@@ -3,7 +3,7 @@ package cn.or15.cargoverse.client.renderer;
 import cn.or15.cargoverse.block.PlayerCargoTerminalBlock;
 import cn.or15.cargoverse.blockentity.PlayerCargoTerminalBlockEntity;
 import cn.or15.cargoverse.client.gui.terminal.CargoUnloaderDisplay;
-import cn.or15.cargoverse.client.gui.terminal.ContainerLoaderDisplay;
+import cn.or15.cargoverse.client.gui.terminal.PlayerContainerLoaderDisplay;
 import cn.or15.cargoverse.client.effect.animation.ModPartialModels;
 import cn.or15.cargoverse.client.worldui.WorldUiRenderContext;
 import cn.or15.cargoverse.client.worldui.WorldUiRendererRegistry;
@@ -16,7 +16,6 @@ import cn.or15.cargoverse.client.worldui.terminal.ContainerLoaderViewState;
 import cn.or15.cargoverse.playertrade.PlayerCargoTerminalType;
 import cn.or15.cargoverse.worldui.WorldUiTargetSnapshot;
 import cn.or15.cargoverse.worldui.terminal.CargoUnloaderWorldUi;
-import cn.or15.cargoverse.worldui.terminal.ContainerLoaderWorldUi;
 import cn.or15.cargoverse.worldui.terminal.PlayerCargoTerminalWorldUi;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
@@ -41,8 +40,8 @@ public final class PlayerCargoTerminalRenderer
         ModPartialModels.block("player_container_loader/complete");
     private static final PartialModel UNLOADER_MODEL =
         ModPartialModels.block("player_cargo_unloader/complete");
-    private static final ContainerLoaderDisplay LOADER_DISPLAY =
-        new ContainerLoaderDisplay(true);
+    private static final PlayerContainerLoaderDisplay LOADER_DISPLAY =
+        new PlayerContainerLoaderDisplay();
     private static final CargoUnloaderDisplay UNLOADER_DISPLAY =
         new CargoUnloaderDisplay(true);
     private final Font font;
@@ -142,18 +141,18 @@ public final class PlayerCargoTerminalRenderer
                                       int packedLight) {
         Vec3 origin = Vec3.atLowerCornerOf(terminal.getBlockPos());
         WorldUiSliderComponentRenderer.renderPlaced(
-            ContainerLoaderWorldUi.AMOUNT_SLIDER, terminal.requestedUnits(),
-            target.requireSurface(ContainerLoaderWorldUi.AMOUNT_SLIDER.sliderId()),
+            PlayerCargoTerminalWorldUi.AMOUNT_SLIDER, terminal.requestedUnits(),
+            target.requireSurface(PlayerCargoTerminalWorldUi.AMOUNT_SLIDER.sliderId()),
             origin, state, poseStack, buffers, font, packedLight);
-        for (var button : ContainerLoaderWorldUi.PHYSICAL_BUTTONS) {
+        for (var button : PlayerCargoTerminalWorldUi.LOADER_PHYSICAL_BUTTONS) {
             WorldUiButtonComponentRenderer.renderPlaced(button,
                 target.requireSurface(button.buttonId()), origin, level,
                 PlayerCargoTerminalWorldUi.LOADER_DEFINITION_ID,
                 terminal.getBlockPos(), state, poseStack, buffers, packedLight);
         }
         WorldUiLargeButtonComponentRenderer.renderPlaced(
-            ContainerLoaderWorldUi.LOAD_BUTTON,
-            target.requireSurface(ContainerLoaderWorldUi.LOAD_BUTTON.buttonId()),
+            PlayerCargoTerminalWorldUi.LOAD_BUTTON,
+            target.requireSurface(PlayerCargoTerminalWorldUi.LOAD_BUTTON.buttonId()),
             origin, level, PlayerCargoTerminalWorldUi.LOADER_DEFINITION_ID,
             terminal.getBlockPos(), state, poseStack, buffers, font, packedLight);
     }

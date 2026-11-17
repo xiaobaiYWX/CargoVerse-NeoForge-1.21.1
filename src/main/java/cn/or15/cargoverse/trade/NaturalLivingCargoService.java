@@ -22,35 +22,6 @@ import java.util.*;
 public final class NaturalLivingCargoService {
     private static final CargoMeasure MEASURE = CargoMeasure.ENTITIES;
 
-    public record Selection(LivingCargoIdentity identity, int index, int count) {}
-
-    public static Selection select(
-            ServerLevel level, String point, CargoContainerInstance asset, int preferred) {
-        var choices =
-                TradePointDayProcessor.recoveredState(level, point)
-                        .resourceCatalog()
-                        .sales()
-                        .stream()
-                        .filter(
-                                row ->
-                                        CargoSelectors.kind(row.cargoGood().toString())
-                                                == CargoKind.LIVING)
-                        .map(
-                                row ->
-                                        new LivingCargoIdentity(
-                                                CargoSelectors.entityId(
-                                                        row.cargoGood().toString())))
-                        .filter(
-                                id ->
-                                        asset == null
-                                                || !asset.hasCargo()
-                                                || id.equals(asset.load().identity()))
-                        .sorted(Comparator.comparing(id -> id.key().toString()))
-                        .toList();
-        int index = choices.isEmpty() ? 0 : Math.floorMod(preferred, choices.size());
-        return new Selection(choices.isEmpty() ? null : choices.get(index), index, choices.size());
-    }
-
     public record Preview(
             CargoContainerInstance asset,
             LivingCargoIdentity identity,
@@ -447,57 +418,6 @@ public final class NaturalLivingCargoService {
                     "Natural living transaction failed for {}", asset.containerId(), error);
             return false;
         }
-    }
-
-    public static ContainerLoaderDisplaySnapshot loaderDisplay(
-            ServerLevel level,
-            PlayerTradePointBlockEntity core,
-            String point,
-            CargoContainerInstance asset,
-            int index,
-            int requested) {
-        var choice = select(level, point, asset, index);
-        var p =
-                preview(
-                        level,
-                        null,
-                        core,
-                        point,
-                        asset,
-                        choice.identity(),
-                        false,
-                        requested,
-                        false);
-        var rules =
-                choice.identity() == null
-                        ? null
-                        : CargoDataReloadListener.INSTANCE
-                                .get()
-                                .entityProperties(choice.identity().entityType())
-                                .orElseThrow()
-                                .transport();
-        return new ContainerLoaderDisplaySnapshot(
-                        asset == null ? -1 : asset.containerId(),
-                        asset == null ? "" : asset.displayName(),
-                        asset != null && asset.hasCargo()
-                                ? asset.load().goodId()
-                                : ItemCargoKey.NONE.id(),
-                        p.current(),
-                        p.capacity(),
-                        asset == null ? 0 : asset.totalMass(),
-                        1,
-                        p.identity() == null ? ItemCargoKey.NONE.id() : p.key(),
-                        p.name(level),
-                        rules == null ? "" : rules.affixIdsRaw(),
-                        p.stock(),
-                        p.stockCapacity(),
-                        rules == null ? 0 : rules.unitMass(),
-                        p.price(),
-                        CurrencyService.displayAbbreviation(CurrencyService.DEFAULT_CURRENCY_ID),
-                        requested,
-                        rules == null ? 0 : MEASURE.massFor(p.amount(), rules.unitMass()),
-                        "overload".equals(p.reason()))
-                .withKind(CargoKind.LIVING);
     }
 
     public static CargoUnloaderDisplaySnapshot unloaderDisplay(

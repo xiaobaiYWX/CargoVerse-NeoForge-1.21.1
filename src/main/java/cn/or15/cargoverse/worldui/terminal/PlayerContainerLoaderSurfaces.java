@@ -27,8 +27,8 @@ public final class PlayerContainerLoaderSurfaces {
             new Vec3(0.0D, -1.0D, 0.0D),
             new Vec3(0.0D, 0.0D, -1.0D),
             44.0D, 11.0D,
-            ContainerLoaderWorldUi.TOP_WIDTH,
-            ContainerLoaderWorldUi.TOP_HEIGHT);
+            PlayerCargoTerminalWorldUi.TOP_WIDTH,
+            PlayerCargoTerminalWorldUi.TOP_HEIGHT);
 
         Vec3 consoleOrigin = rotateAroundX(
             new Vec3(28.0D, 12.751D, 16.0D),
@@ -40,18 +40,18 @@ public final class PlayerContainerLoaderSurfaces {
         SurfaceAnchor console = anchor(controller, facing, "console",
             consoleOrigin, new Vec3(-1.0D, 0.0D, 0.0D), consoleDown,
             consoleNormal, 40.0D, 11.0D,
-            ContainerLoaderWorldUi.CONSOLE_WIDTH,
-            ContainerLoaderWorldUi.CONSOLE_HEIGHT);
+            PlayerCargoTerminalWorldUi.CONSOLE_WIDTH,
+            PlayerCargoTerminalWorldUi.CONSOLE_HEIGHT);
         SurfaceAnchor previous = consoleButton(controller, facing,
-            ContainerLoaderWorldUi.PREVIOUS_CARGO_BUTTON,
+            PlayerCargoTerminalWorldUi.PREVIOUS_CARGO_BUTTON,
             new Vec3(27.0D, 12.751D, 3.0D));
         SurfaceAnchor next = consoleButton(controller, facing,
-            ContainerLoaderWorldUi.NEXT_CARGO_BUTTON,
+            PlayerCargoTerminalWorldUi.NEXT_CARGO_BUTTON,
             new Vec3(23.0D, 12.751D, 3.0D));
         Vec3 sliderModelOrigin = rotateAroundX(
             new Vec3(4.0D, 12.751D, 3.0D),
             CONSOLE_PIVOT, CONSOLE_ANGLE);
-        SurfaceAnchor slider = ContainerLoaderWorldUi.AMOUNT_SLIDER.place(
+        SurfaceAnchor slider = PlayerCargoTerminalWorldUi.AMOUNT_SLIDER.place(
             controller,
             rotateFacing(sliderModelOrigin.scale(1.0D / 16.0D), facing)
                 .add(Vec3.atLowerCornerOf(controller)),
@@ -76,7 +76,7 @@ public final class PlayerContainerLoaderSurfaces {
             new Vec3(0.0D, 0.0D, -1.0D), CONSOLE_ANGLE), facing);
         Vec3 normal = rotateFacingVector(rotateAroundXVector(
             new Vec3(0.0D, 1.0D, 0.0D), CONSOLE_ANGLE), facing);
-        return ContainerLoaderWorldUi.LOAD_BUTTON.place(controller, center,
+        return PlayerCargoTerminalWorldUi.LOAD_BUTTON.place(controller, center,
             right, down, normal, facing);
     }
 

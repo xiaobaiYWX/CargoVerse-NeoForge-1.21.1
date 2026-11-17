@@ -25,6 +25,14 @@ public final class ContainerLoaderSurfaces {
         result.add(ContainerLoaderWorldUi.NEXT_CARGO_BUTTON.place(pos,world(new Vec3(27,12.001,11.5),pos,facing),right.scale(-1),down.scale(-1),normal,facing));
         result.add(ContainerLoaderWorldUi.SELECT_BUTTON.place(pos,world(new Vec3(28.5,12.001,15.5),pos,facing),right,down,normal,facing));
         result.add(ContainerLoaderWorldUi.AMOUNT_SLIDER.place(pos,world(new Vec3(29,12.001,8.25),pos,facing),right,down,normal,facing,amount));
+        // The upper right fascia is authored as a +22.5 degree prism. Its north
+        // face carries the lever; the component supplies rail, handle and hit plane.
+        var leverCenter=rotate(new Vec3(5,22.5,15.999),new Vec3(5.7,16,16),22.5);
+        result.add(ContainerLoaderWorldUi.START_BUTTON.place(pos,
+            facingPoint(leverCenter.scale(1d/16),facing).add(Vec3.atLowerCornerOf(pos)),
+            facingVector(new Vec3(-1,0,0),facing),
+            facingVector(vector(new Vec3(0,-1,0),22.5),facing),
+            facingVector(vector(new Vec3(0,0,-1),22.5),facing),facing));
         return List.copyOf(result);
     }
     private static SurfaceAnchor panel(BlockPos pos,Direction facing,String id,double x,double y,double z,double w,double h) {

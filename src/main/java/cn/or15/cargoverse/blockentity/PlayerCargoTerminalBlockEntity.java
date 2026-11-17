@@ -20,7 +20,7 @@ import cn.or15.cargoverse.trade.CargoTerminalDetectionService;
 import cn.or15.cargoverse.worldui.terminal.CargoUnloaderDisplaySnapshot;
 import cn.or15.cargoverse.worldui.terminal.CargoUnloaderWorldUi;
 import cn.or15.cargoverse.worldui.terminal.ContainerLoaderDisplaySnapshot;
-import cn.or15.cargoverse.worldui.terminal.ContainerLoaderWorldUi;
+import cn.or15.cargoverse.worldui.terminal.PlayerCargoTerminalWorldUi;
 import java.util.UUID;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
@@ -170,7 +170,7 @@ public final class PlayerCargoTerminalBlockEntity
     public boolean setRequestedUnits(double value) {
         if (!PlayerTradeFacilityAccess.isStatic(level, worldPosition)) return false;
         double next = terminalType() == PlayerCargoTerminalType.LOADER
-            ? ContainerLoaderWorldUi.AMOUNT_SLIDER.quantize(value)
+            ? PlayerCargoTerminalWorldUi.AMOUNT_SLIDER.quantize(value)
             : CargoUnloaderWorldUi.AMOUNT_SLIDER.quantize(value);
         if (Math.abs(next - requestedUnits) < 1.0E-9D) return true;
         requestedUnits = next;

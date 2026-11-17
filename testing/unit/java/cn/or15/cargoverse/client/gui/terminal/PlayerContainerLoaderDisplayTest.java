@@ -6,7 +6,7 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 
-class ContainerLoaderDisplayTest {
+class PlayerContainerLoaderDisplayTest {
     @Test
     void readoutsKeepNamesSeparateFromPhysicalAndMarketValues() {
         var snapshot = new ContainerLoaderDisplaySnapshot(
@@ -14,27 +14,27 @@ class ContainerLoaderDisplayTest {
             245.5D, 0.8D,
             "cargoverse:test/good", "测试货物", "fragile", 37.0D,
             100.0D, 1_500.0D, 480, "终币", 12, 18.0D, false);
-        assertEquals("12/160pcs", ContainerLoaderDisplay.capacityValue(snapshot));
-        assertEquals(9, ContainerLoaderDisplay.LOADED_CARGO_NAME_SLOTS);
-        assertEquals("测试货物", ContainerLoaderDisplay.cargoName(snapshot));
-        assertEquals("246Kpg", ContainerLoaderDisplay.massValue(245.5D));
-        assertEquals("37/100", ContainerLoaderDisplay.stockValue(37.0D,
+        assertEquals("12/160pcs", PlayerContainerLoaderDisplay.capacityValue(snapshot));
+        assertEquals(9, PlayerContainerLoaderDisplay.LOADED_CARGO_NAME_SLOTS);
+        assertEquals("测试货物", PlayerContainerLoaderDisplay.cargoName(snapshot));
+        assertEquals("246Kpg", PlayerContainerLoaderDisplay.massValue(245.5D));
+        assertEquals("37/100", PlayerContainerLoaderDisplay.stockValue(37.0D,
             100.0D));
-        assertEquals("N/A", ContainerLoaderDisplay.stockValue(
+        assertEquals("N/A", PlayerContainerLoaderDisplay.stockValue(
             Double.MAX_VALUE, Double.MAX_VALUE));
-        assertEquals("1.5KKpg", ContainerLoaderDisplay.unitMassValue(1_500.0D));
-        assertEquals("999Kpg", ContainerLoaderDisplay.unitMassValue(999.0D));
-        assertEquals("480终币", ContainerLoaderDisplay.priceValue(480, "终币"));
-        assertEquals(28, ContainerLoaderDisplay.CONTAINER_NAME_SLOTS);
-        assertEquals(17, ContainerLoaderDisplay.CAPACITY_SLOTS);
-        assertEquals(18, ContainerLoaderDisplay.MASS_SLOTS);
-        assertEquals(160, ContainerLoaderDisplay.TOP_SHORT_VALUE_WIDTH);
-        assertEquals(192, ContainerLoaderDisplay.TOP_LONG_VALUE_WIDTH);
-        assertEquals(88, ContainerLoaderDisplay.LOADED_CARGO_NAME_WIDTH);
-        assertEquals(96, ContainerLoaderDisplay.CAPACITY_X);
-        assertEquals(96, ContainerLoaderDisplay.CAPACITY_WIDTH);
-        assertEquals(200, ContainerLoaderDisplay.TOP_DELTA_X);
-        assertEquals(88, ContainerLoaderDisplay.TOP_DELTA_WIDTH);
+        assertEquals("1.5KKpg", PlayerContainerLoaderDisplay.unitMassValue(1_500.0D));
+        assertEquals("999Kpg", PlayerContainerLoaderDisplay.unitMassValue(999.0D));
+        assertEquals("480终币", PlayerContainerLoaderDisplay.priceValue(480, "终币"));
+        assertEquals(28, PlayerContainerLoaderDisplay.CONTAINER_NAME_SLOTS);
+        assertEquals(17, PlayerContainerLoaderDisplay.CAPACITY_SLOTS);
+        assertEquals(18, PlayerContainerLoaderDisplay.MASS_SLOTS);
+        assertEquals(160, PlayerContainerLoaderDisplay.TOP_SHORT_VALUE_WIDTH);
+        assertEquals(192, PlayerContainerLoaderDisplay.TOP_LONG_VALUE_WIDTH);
+        assertEquals(88, PlayerContainerLoaderDisplay.LOADED_CARGO_NAME_WIDTH);
+        assertEquals(96, PlayerContainerLoaderDisplay.CAPACITY_X);
+        assertEquals(96, PlayerContainerLoaderDisplay.CAPACITY_WIDTH);
+        assertEquals(200, PlayerContainerLoaderDisplay.TOP_DELTA_X);
+        assertEquals(88, PlayerContainerLoaderDisplay.TOP_DELTA_WIDTH);
     }
 
     @Test

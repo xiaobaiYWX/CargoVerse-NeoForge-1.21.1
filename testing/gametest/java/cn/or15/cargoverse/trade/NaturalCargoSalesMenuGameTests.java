@@ -62,4 +62,58 @@ public class NaturalCargoSalesMenuGameTests {
         h.assertTrue(!menu.stillValid(player)&&!menu.clickMenuButton(player,1),"Remote selector action accepted");
         h.succeed();
     }
+    @GameTest(template="rail_empty",timeoutTicks=25,batch="natural_sales_capacity_status")
+    public static void fullContainerAndEmptyStationHaveDistinctConfirmationMessages(GameTestHelper h) {
+        var level=h.getLevel();
+        var pos=h.absolutePos(new BlockPos(1,1,1));
+        level.setBlock(pos,ModBlocks.TRADE_POINT_INFORMATION_CABINET.get().defaultBlockState(),3);
+        String point="sales-capacity-"+UUID.randomUUID();
+        var data=CargoDataReloadListener.INSTANCE.get();
+        var definition=CargoDataReloadListener.INSTANCE.snapshot().tradePoints().values().iterator().next();
+        ((TradePointInformationCabinetBlockEntity)level.getBlockEntity(pos))
+            .bindTradePointRegistration(point,definition.id().toString());
+        var table=ResourceTableDefinition.fromJson(ResourceLocation.parse("test:capacity_status"),JsonParser.parseString("""
+            {"schema_version":3,"sales":[
+              {"rule_id":"iron","item":"minecraft:iron_ingot","unit_price":0,"stock":{"initial":10,"capacity":10}}
+            ],"acquisitions":[]}
+            """).getAsJsonObject());
+        var state=TradePointState.initial(point,level.getGameTime(),definition,table.catalog());
+        var economy=TradePointEconomySavedData.get(level);
+        economy.put(state);
+        var player=FakePlayerFactory.get(level,new GameProfile(UUID.randomUUID(),"CapacityViewer"));
+        cn.or15.cargoverse.player.PlayerShippingProfileSavedData.get(level).register(player.getUUID(),"CapacityViewer",0,point,
+            ResourceLocation.parse("cargoverse:skyport"),new cn.or15.cargoverse.registration.RegistrationPointDefinition(
+                ResourceLocation.parse("test:capacity_registration"),"Test","cargo","S",List.of(),0));
+        var good=data.good(ResourceLocation.parse("minecraft:iron_ingot")).orElseThrow();
+        var box=data.container(ResourceLocation.parse("cargoverse:aui/atlas_sd_s")).orElseThrow();
+        var equipment=new cn.or15.cargoverse.cargo.CargoContainerSnapshot(box.displayName(),"",box.template().toString(),
+            box.manufacturer().toString(),"S",1,box.capacity(),box.emptyMass(),
+            box.allowedCargoClasses().stream().map(CargoClass::id).toList(),List.of(),"",0);
+        var repository=cn.or15.cargoverse.cargo.CargoInstanceRepository.get(level);
+        long id=repository.allocateId();
+        var empty=new cn.or15.cargoverse.cargo.CargoContainerInstance(id,player.getUUID(),"capacity-status",box.id().toString(),
+            equipment,cn.or15.cargoverse.cargo.CargoLoad.EMPTY,null,"active","",0,0,pos);
+        var full=CargoLoadAssembler.append(level,empty,box,good,equipment.capacityFor(good.transport()),"cargoverse:void_byte",0,0);
+        repository.save(full);
+        var draft=CargoTransferOrderDraft.forSelection(cn.or15.cargoverse.network.CargoTransferOrderPacket.Operation.LOAD,
+            pos,point,id,good.id().toString(),1);
+        var backend=new ItemCargoTransferBackend();
+        var preview=backend.preview(player,level,draft);
+        h.assertTrue(preview!=null && !preview.confirmable() && preview.transferredUnits()==0
+            && preview.status().getContents() instanceof net.minecraft.network.chat.contents.TranslatableContents message
+            && message.getKey().equals("message.cargoverse.container_loader.reason.container_full"),
+            "A full container was reported as an empty station");
+        h.assertTrue(TradePointInventoryService.consumeOutputAmount(level,point,good.id().toString(),
+            good.measure().nativeAmount(10),good.measure()),"Could not empty station stock");
+        preview=backend.preview(player,level,draft);
+        h.assertTrue(preview.status().getContents() instanceof net.minecraft.network.chat.contents.TranslatableContents message
+            && message.getKey().endsWith(".container_full"),"Full capacity must take precedence when stock is also empty");
+        repository.save(empty);
+        preview=backend.preview(player,level,draft);
+        h.assertTrue(!preview.confirmable() && preview.status().getContents() instanceof net.minecraft.network.chat.contents.TranslatableContents message
+            && message.getKey().equals("message.cargoverse.container_loader.reason.stock_empty"),
+            "An empty station with available container space must still report insufficient stock");
+        h.succeed();
+    }
+
 }

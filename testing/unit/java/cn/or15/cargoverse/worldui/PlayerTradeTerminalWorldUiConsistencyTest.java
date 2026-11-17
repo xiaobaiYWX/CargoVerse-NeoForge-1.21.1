@@ -1,7 +1,6 @@
 package cn.or15.cargoverse.worldui;
 
 import cn.or15.cargoverse.worldui.terminal.CargoUnloaderWorldUi;
-import cn.or15.cargoverse.worldui.terminal.ContainerLoaderWorldUi;
 import cn.or15.cargoverse.worldui.terminal.PlayerCargoTerminalWorldUi;
 import cn.or15.cargoverse.worldui.terminal.PlayerTradeBeaconWorldUi;
 import cn.or15.cargoverse.worldui.terminal.PlayerTradePointWorldUi;
@@ -37,11 +36,11 @@ class PlayerTradeTerminalWorldUiConsistencyTest {
                 PlayerTradeBeaconWorldUi.LARGE_BUTTONS.stream()
                     .map(button -> button.buttonId())).collect(Collectors.toSet()));
 
-        Set<String> loader = ContainerLoaderWorldUi.PHYSICAL_BUTTONS.stream()
+        Set<String> loader = PlayerCargoTerminalWorldUi.LOADER_PHYSICAL_BUTTONS.stream()
             .map(button -> button.buttonId()).collect(Collectors.toCollection(
                 HashSet::new));
-        loader.add(ContainerLoaderWorldUi.LOAD_BUTTON.buttonId());
-        loader.add(ContainerLoaderWorldUi.AMOUNT_SLIDER.sliderId());
+        loader.add(PlayerCargoTerminalWorldUi.LOAD_BUTTON.buttonId());
+        loader.add(PlayerCargoTerminalWorldUi.AMOUNT_SLIDER.sliderId());
         assertControls(PlayerCargoTerminalWorldUi.LOADER_DEFINITION_ID, loader);
 
         Set<String> unloader = CargoUnloaderWorldUi.PHYSICAL_BUTTONS.stream()

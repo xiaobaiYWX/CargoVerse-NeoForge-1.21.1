@@ -20,8 +20,8 @@ import java.util.List;
 import java.util.Objects;
 import net.minecraft.network.chat.Component;
 
-/** Instrument-only renderer fitted to the two authored container-loader panels. */
-public final class ContainerLoaderDisplay {
+/** Instruments fitted to the player cargo loader panels. */
+public final class PlayerContainerLoaderDisplay {
     static final int CONTAINER_NAME_SLOTS = 28;
     static final int LOADED_CARGO_NAME_SLOTS = 9;
     static final int CAPACITY_SLOTS = 17;
@@ -57,8 +57,6 @@ public final class ContainerLoaderDisplay {
     private static final SplitFlapDisplay STOCK = metric("trade_point_stock");
     private static final SplitFlapDisplay UNIT_MASS = metric("cargo_unit_mass");
     private static final SplitFlapDisplay PRICE = metric("loading_price");
-    private static final PercentageMeter CARGO_FILL = new PercentageMeter(
-        InstrumentInfo.localized("cargo_fill"));
     private static final PercentageMeter WAREHOUSE_INTEGRITY = new PercentageMeter(
         InstrumentInfo.localized("warehouse_cargo_fill"));
     // Seven character slots fit the shortened 11 MCpx delta-meter recess.
@@ -72,20 +70,11 @@ public final class ContainerLoaderDisplay {
         InstrumentInfo.localized("container_affix"));
     private static final double[] AFFIX_X = {0.0D, 40.0D, 80.0D, 120.0D, 160.0D};
 
-    private final boolean warehouseFillRatio;
-    private final PercentageMeter fillMeter;
     private final InstrumentStateCache<AnimationState> animations;
 
-    public ContainerLoaderDisplay() {
-        this(false);
-    }
-
-    public ContainerLoaderDisplay(boolean warehouseFillRatio) {
-        this.warehouseFillRatio = warehouseFillRatio;
-        this.fillMeter = warehouseFillRatio
-            ? WAREHOUSE_INTEGRITY : CARGO_FILL;
+    public PlayerContainerLoaderDisplay() {
         this.animations = new InstrumentStateCache<>(
-            ignored -> new AnimationState(this.fillMeter));
+            ignored -> new AnimationState());
     }
 
     public void render(WorldUiRenderContext context, ContainerLoaderViewState state) {
@@ -119,7 +108,7 @@ public final class ContainerLoaderDisplay {
             CAPACITY.renderAnimated(context, "",
                 new SurfaceRect(CAPACITY_X, 64, CAPACITY_WIDTH, 24),
                 WorldUiRenderLayers.CONTENT, animation.capacity);
-            this.fillMeter.renderEmpty(context,
+            WAREHOUSE_INTEGRITY.renderEmpty(context,
                 new SurfaceRect(296, 0, 56, 88), WorldUiRenderLayers.CONTENT);
             MASS_DELTA.renderAnimatedMessage(context, 0.0D, "",
                 new SurfaceRect(TOP_DELTA_X, 32, TOP_DELTA_WIDTH, 24),
@@ -169,14 +158,13 @@ public final class ContainerLoaderDisplay {
             WorldUiRenderLayers.CONTENT,
             animation.capacity);
         SurfaceRect integrityBounds = new SurfaceRect(296, 0, 56, 88);
-        if (this.warehouseFillRatio ? snapshot.hasCargo()
-            : snapshot.hasLoadedCargo()) {
-            this.fillMeter.renderAnimated(context,
+        if (snapshot.hasCargo()) {
+            WAREHOUSE_INTEGRITY.renderAnimated(context,
                 snapshot.cargoFillRatio(),
                 integrityBounds, WorldUiRenderLayers.CONTENT,
                 animation.cargoFill);
         } else {
-            this.fillMeter.renderEmpty(context, integrityBounds,
+            WAREHOUSE_INTEGRITY.renderEmpty(context, integrityBounds,
                 WorldUiRenderLayers.CONTENT);
         }
         int requestedUnits = snapshot.requestedUnits();
@@ -341,8 +329,8 @@ public final class ContainerLoaderDisplay {
         private final SplitFlapDisplay.AnimationState price =
             PRICE.createAnimationState();
 
-        private AnimationState(PercentageMeter fillMeter) {
-            this.cargoFill = fillMeter.createAnimationState();
+        private AnimationState() {
+            this.cargoFill = WAREHOUSE_INTEGRITY.createAnimationState();
         }
     }
 }

@@ -80,7 +80,7 @@ public record ContainerLoaderDisplaySnapshot(
         cargoUnitMass = finite(cargoUnitMass);
         cargoTotalPrice = Math.max(0, cargoTotalPrice);
         currencyName = safe(currencyName);
-        requestedUnits = Math.clamp(requestedUnits, 1, 100);
+        requestedUnits = Math.clamp(requestedUnits, 1, 256);
         requestedMass = finite(requestedMass);
     }
 

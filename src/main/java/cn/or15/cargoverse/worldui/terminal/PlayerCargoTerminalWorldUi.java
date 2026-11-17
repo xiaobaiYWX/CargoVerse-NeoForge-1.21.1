@@ -9,6 +9,14 @@ import cn.or15.cargoverse.worldui.WorldUiSurfaceDefinition;
 import cn.or15.cargoverse.worldui.action.WorldUiActionResult;
 import cn.or15.cargoverse.worldui.button.WorldUiButtonSet;
 import cn.or15.cargoverse.worldui.slider.WorldUiSliderSet;
+import cn.or15.cargoverse.worldui.button.WorldUiButtonComponents;
+import cn.or15.cargoverse.worldui.button.WorldUiButtonDirection;
+import cn.or15.cargoverse.worldui.button.WorldUiButtonInstance;
+import cn.or15.cargoverse.worldui.button.WorldUiLargeButtonColor;
+import cn.or15.cargoverse.worldui.button.WorldUiLargeButtonInstance;
+import cn.or15.cargoverse.worldui.slider.WorldUiSliderComponents;
+import cn.or15.cargoverse.worldui.slider.WorldUiSliderInstance;
+import net.minecraft.network.chat.Component;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.resources.ResourceLocation;
@@ -19,6 +27,21 @@ public final class PlayerCargoTerminalWorldUi {
         id("player_container_loader");
     public static final ResourceLocation UNLOADER_DEFINITION_ID =
         id("player_cargo_unloader");
+    public static final int TOP_WIDTH = 352;
+    public static final int TOP_HEIGHT = 88;
+    public static final int CONSOLE_WIDTH = 320;
+    public static final int CONSOLE_HEIGHT = 88;
+    public static final WorldUiButtonInstance PREVIOUS_CARGO_BUTTON =
+        WorldUiButtonComponents.NORMAL.instance("previous_cargo", WorldUiButtonDirection.LEFT);
+    public static final WorldUiButtonInstance NEXT_CARGO_BUTTON =
+        WorldUiButtonComponents.NORMAL.instance("next_cargo", WorldUiButtonDirection.RIGHT);
+    public static final List<WorldUiButtonInstance> LOADER_PHYSICAL_BUTTONS =
+        List.of(PREVIOUS_CARGO_BUTTON, NEXT_CARGO_BUTTON);
+    public static final WorldUiLargeButtonInstance LOAD_BUTTON =
+        WorldUiButtonComponents.LARGE_BUTTON.instance("load",
+            WorldUiLargeButtonColor.RED, Component.literal("LOAD"));
+    public static final WorldUiSliderInstance AMOUNT_SLIDER =
+        WorldUiSliderComponents.HORIZONTAL.instance("amount", 16.0D, 1.0D, 100.0D, 1.0D);
     private static final WorldUiButtonSet<PlayerCargoTerminalBlockEntity>
         LOADER_BUTTONS = loaderButtons();
     private static final WorldUiSliderSet<PlayerCargoTerminalBlockEntity>
@@ -33,11 +56,11 @@ public final class PlayerCargoTerminalWorldUi {
         if (registered) return;
         List<WorldUiSurfaceDefinition> loader = new ArrayList<>();
         loader.add(WorldUiSurfaceDefinition.overlay("top",
-            ContainerLoaderWorldUi.TOP_WIDTH,
-            ContainerLoaderWorldUi.TOP_HEIGHT));
+            TOP_WIDTH,
+            TOP_HEIGHT));
         loader.add(WorldUiSurfaceDefinition.overlay("console",
-            ContainerLoaderWorldUi.CONSOLE_WIDTH,
-            ContainerLoaderWorldUi.CONSOLE_HEIGHT));
+            CONSOLE_WIDTH,
+            CONSOLE_HEIGHT));
         loader.addAll(LOADER_BUTTONS.surfaces());
         loader.addAll(LOADER_SLIDERS.surfaces());
         WorldUiDefinitionRegistry.GLOBAL.register(new WorldUiDefinition(
@@ -68,13 +91,13 @@ public final class PlayerCargoTerminalWorldUi {
     loaderButtons() {
         var builder = WorldUiButtonSet.builder(LOADER_DEFINITION_ID,
             PlayerCargoTerminalBlockEntity.class);
-        ContainerLoaderWorldUi.PREVIOUS_CARGO_BUTTON.install(builder,
+        PREVIOUS_CARGO_BUTTON.install(builder,
             id("player_container_loader/previous_cargo"),
             (context, terminal) -> result(terminal.changeSelectedCargo(-1)));
-        ContainerLoaderWorldUi.NEXT_CARGO_BUTTON.install(builder,
+        NEXT_CARGO_BUTTON.install(builder,
             id("player_container_loader/next_cargo"),
             (context, terminal) -> result(terminal.changeSelectedCargo(1)));
-        ContainerLoaderWorldUi.LOAD_BUTTON.install(builder,
+        LOAD_BUTTON.install(builder,
             id("player_container_loader/load"),
             (context, terminal) -> result(terminal.executeTransaction(
                 context.player())));
@@ -85,7 +108,7 @@ public final class PlayerCargoTerminalWorldUi {
     loaderSliders() {
         var builder = WorldUiSliderSet.builder(LOADER_DEFINITION_ID,
             PlayerCargoTerminalBlockEntity.class);
-        ContainerLoaderWorldUi.AMOUNT_SLIDER.install(builder,
+        AMOUNT_SLIDER.install(builder,
             id("player_container_loader/amount"),
             PlayerCargoTerminalBlockEntity::requestedUnits,
             (player, terminal, value) -> terminal.setRequestedUnits(value));

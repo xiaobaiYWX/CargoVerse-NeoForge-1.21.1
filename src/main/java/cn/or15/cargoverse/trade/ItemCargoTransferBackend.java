@@ -186,11 +186,12 @@ final class ItemCargoTransferBackend implements CargoTransferBackend {
         boolean inventoryTracked = sale != null && sale.createInventory();
         double stock = good.measure().availableNative(TradePointInventoryService.outputUnits(level,
             draft.tradePointId(), good.id().toString()));
+        int remainingCapacity = CargoLoadingRules.remainingCapacity(capacity, currentUnits);
         CargoTransactionQuantity.Loading quantity =
             CargoTransactionQuantity.loading(draft.requestedUnits(), stock,
-                CargoLoadingRules.remainingCapacity(capacity, currentUnits), good.measure());
+                remainingCapacity, good.measure());
         if (reason == null && quantity.effectiveUnits() <= 0) {
-            reason = "stock_empty";
+            reason = remainingCapacity <= 0 ? "container_full" : "stock_empty";
         }
         int units = quantity.effectiveUnits();
         double market = TradePointPricingService.currentBuyModifier(level,

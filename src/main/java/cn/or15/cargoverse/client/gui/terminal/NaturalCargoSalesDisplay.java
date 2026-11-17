@@ -27,11 +27,19 @@ public final class NaturalCargoSalesDisplay {
             case "container_name" -> CONTAINER.renderAnimated(context,state.bound()&&d.hasContainer()?d.containerName():unavailable,rect,WorldUiRenderLayers.CONTENT,a.container);
             case "price" -> PRICE.renderAnimated(context,goods?d.cargoTotalPrice()+d.currencyName():"---",rect,WorldUiRenderLayers.CONTENT,a.price);
             case "mass" -> MASS.renderAnimated(context,goods?number(d.requestedMass())+"Kpg":"---",rect,WorldUiRenderLayers.CONTENT,a.mass);
-            case "stock" -> STOCK.renderAnimated(context,goods?stock(d.tradePointStock(),d.kind().unit()):"---",rect,WorldUiRenderLayers.CONTENT,a.stock);
+            case "stock" -> STOCK.renderAnimated(context,goods?stock(d):"---",rect,WorldUiRenderLayers.CONTENT,a.stock);
             default -> {}
         }
     }
-    private static String stock(double amount,String unit) {return amount>=Integer.MAX_VALUE?"∞":number(amount)+unit;}
+    private static String stock(cn.or15.cargoverse.worldui.terminal.ContainerLoaderDisplaySnapshot snapshot) {
+        double amount=snapshot.tradePointStock();
+        if(amount>=Integer.MAX_VALUE)return "∞";
+        if(snapshot.kind()!=cn.or15.cargoverse.cargo.content.CargoKind.SOLID)
+            return number(amount)+snapshot.kind().unit();
+        String groups=BigDecimal.valueOf(amount).divide(BigDecimal.valueOf(snapshot.operationStep()),6,RoundingMode.HALF_UP)
+            .stripTrailingZeros().toPlainString();
+        return groups+"stk";
+    }
     private static String number(double value) {return BigDecimal.valueOf(value).setScale(1,RoundingMode.CEILING).stripTrailingZeros().toPlainString();}
     private static final class State {
         final IconMonitor.AnimationState icon=ICON.createAnimationState();

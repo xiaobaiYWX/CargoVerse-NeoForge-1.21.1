@@ -21,37 +21,30 @@ import net.minecraft.network.chat.Component;
 import java.util.List;
 import java.util.ArrayList;
 
-/** Instrument surfaces and packaged controls for the container loader. */
+/** Current natural cargo sales instruments and packaged controls. */
 public final class ContainerLoaderWorldUi {
     public static final ResourceLocation DEFINITION_ID = ResourceLocation
         .fromNamespaceAndPath(CargoVerseMod.MOD_ID, "container_loader");
-    public static final int TOP_WIDTH = 352;
-    public static final int TOP_HEIGHT = 88;
-    public static final int CONSOLE_WIDTH = 320;
-    public static final int CONSOLE_HEIGHT = 88;
     public static final ResourceLocation PREVIOUS_CARGO_ACTION = id(
         "container_loader/previous_cargo");
     public static final ResourceLocation NEXT_CARGO_ACTION = id(
         "container_loader/next_cargo");
     public static final ResourceLocation AMOUNT_ACTION = id(
         "container_loader/amount");
-    public static final ResourceLocation LOAD_ACTION = id(
-        "container_loader/load");
     public static final WorldUiButtonInstance PREVIOUS_CARGO_BUTTON =
         WorldUiButtonComponents.NORMAL.instance("previous_cargo",
             WorldUiButtonDirection.LEFT);
     public static final WorldUiButtonInstance NEXT_CARGO_BUTTON =
         WorldUiButtonComponents.NORMAL.instance("next_cargo",
             WorldUiButtonDirection.RIGHT);
+    public static final WorldUiButtonInstance START_BUTTON =
+        WorldUiButtonComponents.PULL_LEVER.instance("start");
     public static final List<WorldUiButtonInstance> PHYSICAL_BUTTONS = List.of(
-        PREVIOUS_CARGO_BUTTON, NEXT_CARGO_BUTTON);
-    public static final WorldUiLargeButtonInstance LOAD_BUTTON =
-        WorldUiButtonComponents.LARGE_BUTTON.instance("load",
-            WorldUiLargeButtonColor.RED, Component.literal("LOAD"));
+        PREVIOUS_CARGO_BUTTON, NEXT_CARGO_BUTTON, START_BUTTON);
     public static final WorldUiLargeButtonInstance SELECT_BUTTON = WorldUiButtonComponents.LARGE_BUTTON.instance("select",WorldUiLargeButtonColor.YELLOW,Component.literal("SET"));
     public static final WorldUiSliderInstance AMOUNT_SLIDER =
         WorldUiSliderComponents.HORIZONTAL.instance("amount", 16.0D,
-            1.0D, 100.0D, 1.0D);
+            1.0D, 256.0D, 1.0D);
     private static final WorldUiButtonSet<ContainerLoaderBlockEntity> BUTTONS =
         createButtons();
     private static final WorldUiSliderSet<ContainerLoaderBlockEntity> SLIDERS =
@@ -83,7 +76,8 @@ public final class ContainerLoaderWorldUi {
         NEXT_CARGO_BUTTON.install(builder, NEXT_CARGO_ACTION,
             (context, loader) -> result(loader.changeSelectedCargo(1)));
         SELECT_BUTTON.install(builder,id("container_loader/select"),(context,loader)->result(loader.openSalesMenu(context.player())));
-        // Purchase confirmation remains disconnected until the next phase.
+        START_BUTTON.install(builder,id("container_loader/start"),
+            (context,loader)->result(loader.loadSelectedCargo(context.player())));
         return builder.build();
     }
 
