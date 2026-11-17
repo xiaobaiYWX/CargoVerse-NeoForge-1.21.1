@@ -5,12 +5,18 @@ public record WorldUiButtonAnimationSpec(double pressSeconds,
                                          double releaseSeconds,
                                          double modelTravelMcpx,
                                          int cooldownTicks,
-                                         net.minecraft.resources.ResourceLocation pressSound) {
+                                         net.minecraft.resources.ResourceLocation pressSound,
+                                         boolean pressFill) {
     public static final WorldUiButtonAnimationSpec DEFAULT =
         new WorldUiButtonAnimationSpec(0.04D, 0.08D, 1.0D);
 
     public WorldUiButtonAnimationSpec(double pressSeconds, double releaseSeconds, double modelTravelMcpx) {
         this(pressSeconds, releaseSeconds, modelTravelMcpx, 0, null);
+    }
+
+    public WorldUiButtonAnimationSpec(double pressSeconds, double releaseSeconds, double modelTravelMcpx,
+                                     int cooldownTicks, net.minecraft.resources.ResourceLocation pressSound) {
+        this(pressSeconds, releaseSeconds, modelTravelMcpx, cooldownTicks, pressSound, true);
     }
 
     public WorldUiButtonAnimationSpec {

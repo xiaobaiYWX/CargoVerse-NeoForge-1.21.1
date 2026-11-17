@@ -19,7 +19,7 @@ final class WorldUiButtonPressRenderer {
         var level = Minecraft.getInstance().level;
         if (level == null) return;
         for (WorldUiRegion region : surface.regions()) {
-            float progress = WorldUiButtonAnimations.progress(
+            float progress = WorldUiButtonAnimations.fillProgress(
                 new WorldUiButtonKey(level.dimension().location(), definitionId,
                     controllerPos, surface.id(), region.elementId()));
             if (progress <= 0.0F) continue;

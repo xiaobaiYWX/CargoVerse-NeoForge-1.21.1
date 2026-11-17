@@ -46,7 +46,7 @@ public final class WorldUiButtonComponents {
         model("pull_lever/handle"), 6, 7, 6.0D, 7.0D,
         new Vec3(0, 0, -1), new Vec3(8, 0, 7.5),
         new WorldUiButtonAnimationSpec(0.2D, 0.5D, 5.5D, 14,
-            ResourceLocation.withDefaultNamespace("block.iron_trapdoor.open")),
+            ResourceLocation.withDefaultNamespace("block.iron_trapdoor.open"), false),
         new WorldUiButtonModelFrame(new Vec3(8, 0, 7.5),
             new Vec3(-1, 0, 0), new Vec3(0, 0, -1), new Vec3(0, 1, 0),
             3.5D, 0.05D), model("pull_lever/base"));

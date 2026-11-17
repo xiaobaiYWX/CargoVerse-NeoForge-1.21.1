@@ -27,6 +27,13 @@ public final class WorldUiButtonAnimations {
         return progressAt(key, System.nanoTime());
     }
 
+    /** Press fill is optional; model movement uses the full animation independently. */
+    public static synchronized float fillProgress(WorldUiButtonKey key) {
+        Press press = PRESSES.get(Objects.requireNonNull(key, "key"));
+        if (press == null || !press.animation().pressFill()) return 0.0F;
+        return progressAt(key, System.nanoTime());
+    }
+
     static synchronized float progressAt(WorldUiButtonKey key, long nowNanos) {
         Press press = PRESSES.get(Objects.requireNonNull(key, "key"));
         if (press == null) return 0.0F;
