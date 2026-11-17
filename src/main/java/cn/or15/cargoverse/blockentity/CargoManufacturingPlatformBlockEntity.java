@@ -141,7 +141,7 @@ public final class CargoManufacturingPlatformBlockEntity extends BlockEntity
         var recipe = CargoDataReloadListener.INSTANCE.get()
             .manufacturingForContainer(offer.container().container().id()).orElse(null);
         if (recipe == null) return false;
-        if (!cn.or15.cargoverse.manufacturing.CargoManufacturingAccess.checkReputation(player, recipe)) return false;
+        if (!cn.or15.cargoverse.manufacturing.CargoManufacturingAccess.checkBlueprintPrintingReputation(player, recipe)) return false;
         if (!player.isCreative()) {
             if (!PlayerShippingProfileSavedData.get(serverLevel).isRegistered(player.getUUID())) {
                 tell(player,"message.cargoverse.cargo_manufacturing_platform.license_required");

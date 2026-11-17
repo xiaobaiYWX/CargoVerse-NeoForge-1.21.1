@@ -18,7 +18,7 @@ import java.util.*;
 @PrefixGameTestTemplate(false)
 public final class CargoBuilderEntitlementGameTests {
     @GameTest(template = "rail_empty", timeoutTicks = 30, batch = "builder_license")
-    public static void creativeAndSurvivalBothRequireRegistrationAndAdequateLicense(
+    public static void creativeAndSurvivalRequireLicenseButNotBlueprintPrintingReputation(
             GameTestHelper h) {
         var s = CargoBuilderGameTests.setup(h, Direction.NORTH);
         var be = s.builder();
@@ -59,16 +59,25 @@ public final class CargoBuilderEntitlementGameTests {
         licenses.setExperience(player.getUUID(), experience);
         var profiles = cn.or15.cargoverse.player.PlayerShippingProfileSavedData.get(h.getLevel());
         profiles.setManufacturerReputation(player.getUUID(), net.minecraft.resources.ResourceLocation.parse("cargoverse:spl"), 100000);
-        h.assertTrue(
-                !be.start(player) && be.status.equals("reputation") && !be.busy()
-                    && CargoBuilderGameTests.materialCount(be) == s.materials(),
-                "Transferred blueprint or another manufacturer's reputation bypassed construction unlock");
-        profiles.setManufacturerReputation(player.getUUID(), net.minecraft.resources.ResourceLocation.parse("cargoverse:aui"), 100);
-        h.assertTrue(
-                !be.start(player) && be.status.equals("materials"),
-                "M license failed to pass the M entitlement check");
-        be.inputs.setItem(0, CargoBlueprints.create("cargoverse:aui/atlas_sd_s"));
-        h.assertTrue(be.start(player), "Eligible player could not construct S container");
+        profiles.setManufacturerReputation(player.getUUID(), net.minecraft.resources.ResourceLocation.parse("cargoverse:aui"), 0);
+        for (var mode : List.of(GameType.CREATIVE, GameType.SURVIVAL)) {
+            player.setGameMode(mode);
+            h.assertTrue(
+                    !be.start(player) && be.status.equals("materials") && !be.busy()
+                        && CargoBuilderGameTests.materialCount(be) == s.materials(),
+                    "Shared blueprint was reputation-gated or ignored missing materials in " + mode);
+        }
+        var recipe = CargoManufacturingRecipes.INSTANCE.get(
+                net.minecraft.resources.ResourceLocation.parse("cargoverse:aui/atlas_sd_m"));
+        h.assertTrue(recipe.requiredReputation().level() > 0, "Fixture must require printing reputation");
+        var supply = cn.or15.cargoverse.manufacturing.builder.CargoBuilderMaterials.source(be);
+        for (int slot = 0; slot < supply.getSlots(); slot++) supply.extractItem(slot, Integer.MAX_VALUE, false);
+        int slot = 0;
+        for (var cost : recipe.materials().itemCosts()) {
+            var item = net.minecraft.core.registries.BuiltInRegistries.ITEM.get(cost.ingredient().candidates().getFirst());
+            supply.insertItem(slot++, new net.minecraft.world.item.ItemStack(item, cost.count()), false);
+        }
+        h.assertTrue(be.start(player), "Licensed player with zero manufacturer reputation could not build from shared blueprint");
         be.dismantle();
         h.succeed();
     }

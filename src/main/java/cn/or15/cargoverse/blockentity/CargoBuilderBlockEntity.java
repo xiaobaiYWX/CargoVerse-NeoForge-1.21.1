@@ -210,8 +210,6 @@ public final class CargoBuilderBlockEntity extends BlockEntity
         if (!CargoShippingLicense.canPurchase(license,required)) {
             return rejectPlayer(player,"license","message.cargoverse.builder.license_required",required,license);
         }
-        if (!cn.or15.cargoverse.manufacturing.CargoManufacturingAccess.checkReputation(player, recipe))
-            return reject("reputation");
         var usage = CargoInstanceRepository.get(server).dispatchPointUsage(player.getUUID(),license);
         if (offer.container().isStarter() && CargoInstanceRepository.get(server).ownsStarterContainer(player.getUUID()))
             return rejectPlayer(player,"starter_owned","message.cargoverse.builder.starter_owned");

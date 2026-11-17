@@ -6,11 +6,11 @@ import cn.or15.cargoverse.player.PlayerShippingProfileSavedData;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 
-/** Shared player-specific unlock check for blueprint printing and construction starts. */
+/** Personal reputation unlock for printing; written blueprints can be shared with other builders. */
 public final class CargoManufacturingAccess {
     private CargoManufacturingAccess() {}
 
-    public static boolean checkReputation(
+    public static boolean checkBlueprintPrintingReputation(
             ServerPlayer player, CargoManufacturingRecipes.Recipe recipe) {
         var requirement = recipe.requiredReputation();
         var manufacturer = CargoDataReloadListener.INSTANCE.get()
