@@ -54,22 +54,27 @@ final class CargoUnloaderShapes {
         var result=new VoxelShape[parts.length][4];
         for(var part:parts) {
             var local=part.position(BlockPos.ZERO,Direction.NORTH);
-            var cell=new AABB(local);
             for(var facing:Direction.Plane.HORIZONTAL) {
                 var offset=part.position(BlockPos.ZERO,facing);
-                var shape=Shapes.empty();
-                for(var v:SOLIDS) {
-                    var solid=new AABB(v[0],v[1],v[2],v[3],v[4],v[5]);
-                    if(!solid.intersects(cell))continue;
-                    var piece=solid.intersect(cell);
-                    var a=rotate(piece.minX,piece.minZ,facing);
-                    var b=rotate(piece.maxX,piece.maxZ,facing);
-                    shape=Shapes.or(shape,Shapes.box(Math.min(a[0],b[0])-offset.getX(),piece.minY-offset.getY(),Math.min(a[1],b[1])-offset.getZ(),Math.max(a[0],b[0])-offset.getX(),piece.maxY-offset.getY(),Math.max(a[1],b[1])-offset.getZ()));
-                }
-                result[part.ordinal()][facing.get2DDataValue()]=shape.optimize();
+                result[part.ordinal()][facing.get2DDataValue()] = cell(local, offset, facing);
             }
         }
         return result;
+    }
+    static VoxelShape cell(BlockPos local, BlockPos offset, Direction facing) {
+        var cell = new AABB(local);
+        var shape = Shapes.empty();
+        for (var v : SOLIDS) {
+            var solid = new AABB(v[0], v[1], v[2], v[3], v[4], v[5]);
+            if (!solid.intersects(cell)) continue;
+            var piece = solid.intersect(cell);
+            var a = rotate(piece.minX, piece.minZ, facing);
+            var b = rotate(piece.maxX, piece.maxZ, facing);
+            shape = Shapes.or(shape, Shapes.box(Math.min(a[0],b[0])-offset.getX(), piece.minY-offset.getY(),
+                Math.min(a[1],b[1])-offset.getZ(), Math.max(a[0],b[0])-offset.getX(), piece.maxY-offset.getY(),
+                Math.max(a[1],b[1])-offset.getZ()));
+        }
+        return shape.optimize();
     }
     private static double[] rotate(double x,double z,Direction facing) {
             return switch(facing) {

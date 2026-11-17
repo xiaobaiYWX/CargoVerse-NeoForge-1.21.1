@@ -7,8 +7,8 @@ import cn.or15.cargoverse.client.worldui.terminal.ContainerLoaderViewState;
 import cn.or15.cargoverse.worldui.SurfaceRect;
 import java.math.*;
 
-/** Numbered instrument layout of the natural station sales terminal. */
-public final class NaturalCargoSalesDisplay {
+/** Numbered sales instruments shared by natural and player trade terminals. */
+public final class CargoSalesDisplay {
     private static final IconMonitor ICON=new IconMonitor(InstrumentInfo.localized("selected_cargo_icon"));
     private static final SplitFlapDisplay GOODS=new SplitFlapDisplay(18,SplitFlapDisplay.Alignment.LEFT,InstrumentInfo.localized("selected_cargo"));
     private static final SplitFlapDisplay CONTAINER=new SplitFlapDisplay(26,SplitFlapDisplay.Alignment.LEFT,InstrumentInfo.localized("container_name"));

@@ -6,7 +6,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.world.phys.Vec3;
 import java.util.ArrayList;
 import java.util.List;
-import static cn.or15.cargoverse.worldui.terminal.NaturalCargoTerminalGeometry.*;
+import static cn.or15.cargoverse.worldui.terminal.CargoTradeTerminalGeometry.*;
 
 /** Authored acquisition faces; the player unloader has its own layout. */
 public final class CargoUnloaderSurfaces {

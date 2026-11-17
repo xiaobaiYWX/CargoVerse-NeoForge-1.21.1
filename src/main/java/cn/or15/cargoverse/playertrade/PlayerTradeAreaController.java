@@ -1,13 +1,12 @@
 package cn.or15.cargoverse.playertrade;
 
-import cn.or15.cargoverse.locator.CargoOperationArea;
 import java.util.UUID;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 
 /** A terminal's own ground-level operation area; rods never own or route cargo. */
-public interface PlayerTradeAreaController extends CargoOperationArea, PlayerTradePointBoundComponent {
+public interface PlayerTradeAreaController extends PlayerTradeOperationController {
     Level getLevel();
     BlockPos getBlockPos();
     BlockState getBlockState();

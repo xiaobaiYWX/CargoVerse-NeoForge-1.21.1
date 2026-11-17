@@ -5,8 +5,8 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.phys.Vec3;
 
-/** Shared model-pixel transforms for natural cargo terminals; contains no terminal actions or state. */
-public final class NaturalCargoTerminalGeometry {
+/** Shared model-pixel transforms for cargo trade terminals; contains no terminal actions or state. */
+public final class CargoTradeTerminalGeometry {
     private static final Vec3 PANEL_PIVOT = new Vec3(26, 12, 6);
     private static final double PANEL_ANGLE = -22.5;
     private static final Vec3 BLOCK_PIVOT = new Vec3(.5, 0, .5);
@@ -55,5 +55,5 @@ public final class NaturalCargoTerminalGeometry {
         };
     }
 
-    private NaturalCargoTerminalGeometry() {}
+    private CargoTradeTerminalGeometry() {}
 }

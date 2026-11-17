@@ -5,16 +5,16 @@ import net.minecraft.client.renderer.texture.OverlayTexture;
 import cn.or15.cargoverse.block.CargoUnloaderBlock;
 import cn.or15.cargoverse.blockentity.CargoUnloaderBlockEntity;
 import cn.or15.cargoverse.client.effect.animation.ModPartialModels;
-import cn.or15.cargoverse.client.gui.terminal.NaturalCargoAcquisitionDisplay;
+import cn.or15.cargoverse.client.gui.terminal.CargoAcquisitionDisplay;
 import cn.or15.cargoverse.client.gui.instrument.HolographicProjection;
 import cn.or15.cargoverse.client.gui.instrument.InstrumentInfo;
-import cn.or15.cargoverse.worldui.terminal.NaturalCargoTerminalGeometry;
+import cn.or15.cargoverse.worldui.terminal.CargoTradeTerminalGeometry;
 import cn.or15.cargoverse.client.worldui.button.WorldUiButtonComponentRenderer;
 import cn.or15.cargoverse.client.worldui.slider.WorldUiSliderComponentRenderer;
 import cn.or15.cargoverse.client.worldui.WorldUiRenderContext;
 import cn.or15.cargoverse.client.worldui.WorldUiRendererRegistry;
 import cn.or15.cargoverse.client.worldui.WorldUiWorldRenderer;
-import cn.or15.cargoverse.client.worldui.terminal.NaturalCargoAcquisitionViewState;
+import cn.or15.cargoverse.client.worldui.terminal.CargoAcquisitionViewState;
 import cn.or15.cargoverse.worldui.terminal.CargoUnloaderWorldUi;
 import cn.or15.cargoverse.worldui.WorldUiTargetSnapshot;
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -38,7 +38,7 @@ public final class CargoUnloaderRenderer
     implements BlockEntityRenderer<CargoUnloaderBlockEntity> {
     private static final PartialModel MODEL =
         ModPartialModels.block("cargo_unloader/complete");
-    private static final NaturalCargoAcquisitionDisplay DISPLAY = new NaturalCargoAcquisitionDisplay();
+    private static final CargoAcquisitionDisplay DISPLAY = new CargoAcquisitionDisplay();
     private static final HolographicProjection HOLOGRAM = new HolographicProjection(InstrumentInfo.localized("container_preview"));
     private final Font font;
 
@@ -74,7 +74,7 @@ public final class CargoUnloaderRenderer
             unloader.transferFlight(),unloader.getLevel().getGameTime()+partialTick,state,poseStack,buffers,packedLight);
 
         WorldUiWorldRenderer.render(target,
-            new NaturalCargoAcquisitionViewState(unloader.uiRevision(),
+            new CargoAcquisitionViewState(unloader.uiRevision(),
                 unloader.hasTradePointBinding(), unloader.display(),unloader.requestedMass(),
                 unloader.getBlockPos().asLong()),
             partialTick, poseStack, buffers, this.font,
@@ -84,12 +84,12 @@ public final class CargoUnloaderRenderer
     public static void registerWorldUiRenderer() {
         WorldUiRendererRegistry.GLOBAL.register(
             CargoUnloaderWorldUi.DEFINITION_ID,
-            NaturalCargoAcquisitionViewState.class,
+            CargoAcquisitionViewState.class,
             CargoUnloaderRenderer::renderCanvas);
     }
 
     private static void renderCanvas(WorldUiRenderContext context,
-                                     NaturalCargoAcquisitionViewState state) {
+                                     CargoAcquisitionViewState state) {
         DISPLAY.render(context, state);
     }
 
@@ -115,7 +115,7 @@ public final class CargoUnloaderRenderer
         var preview=unloader.preview();
         float scale=preview.isEmpty()?.04f:(float)(.55/Math.max(1,Math.max(preview.sizeX(),Math.max(preview.sizeY(),preview.sizeZ()))));
         var facing=state.getValue(CargoUnloaderBlock.FACING);
-        var base=NaturalCargoTerminalGeometry.facingPoint(new Vec3(21d/16,19.5d/16,28.5d/16),facing);
+        var base=CargoTradeTerminalGeometry.facingPoint(new Vec3(21d/16,19.5d/16,28.5d/16),facing);
         HOLOGRAM.render(preview,state,poseStack,buffers,packedLight,OverlayTexture.NO_OVERLAY,renderOrigin,base,
             new HolographicProjection.Settings(scale,.05,90,facing));
     }

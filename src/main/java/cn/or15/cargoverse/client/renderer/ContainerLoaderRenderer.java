@@ -3,10 +3,10 @@ package cn.or15.cargoverse.client.renderer;
 import cn.or15.cargoverse.block.ContainerLoaderBlock;
 import cn.or15.cargoverse.blockentity.ContainerLoaderBlockEntity;
 import cn.or15.cargoverse.client.effect.animation.ModPartialModels;
-import cn.or15.cargoverse.client.gui.terminal.NaturalCargoSalesDisplay;
+import cn.or15.cargoverse.client.gui.terminal.CargoSalesDisplay;
 import cn.or15.cargoverse.client.gui.instrument.HolographicProjection;
 import cn.or15.cargoverse.client.gui.instrument.InstrumentInfo;
-import cn.or15.cargoverse.worldui.terminal.NaturalCargoTerminalGeometry;
+import cn.or15.cargoverse.worldui.terminal.CargoTradeTerminalGeometry;
 import cn.or15.cargoverse.client.worldui.button.WorldUiButtonComponentRenderer;
 import cn.or15.cargoverse.client.worldui.slider.WorldUiSliderComponentRenderer;
 import cn.or15.cargoverse.client.worldui.WorldUiRenderContext;
@@ -36,7 +36,7 @@ public final class ContainerLoaderRenderer
     implements BlockEntityRenderer<ContainerLoaderBlockEntity> {
     private static final PartialModel MODEL =
         ModPartialModels.block("container_loader/complete");
-    private static final NaturalCargoSalesDisplay DISPLAY = new NaturalCargoSalesDisplay();
+    private static final CargoSalesDisplay DISPLAY = new CargoSalesDisplay();
     private static final HolographicProjection HOLOGRAM = new HolographicProjection(InstrumentInfo.localized("container_preview"));
     private final Font font;
 
@@ -113,7 +113,7 @@ public final class ContainerLoaderRenderer
         var preview=loader.preview();
         float scale=preview.isEmpty()?.04f:(float)(.55/Math.max(1,Math.max(preview.sizeX(),Math.max(preview.sizeY(),preview.sizeZ()))));
         var facing=state.getValue(ContainerLoaderBlock.FACING);
-        var base=NaturalCargoTerminalGeometry.facingPoint(new Vec3(21d/16,19.5d/16,28.5d/16),facing);
+        var base=CargoTradeTerminalGeometry.facingPoint(new Vec3(21d/16,19.5d/16,28.5d/16),facing);
         HOLOGRAM.render(preview,state,poseStack,buffers,packedLight,net.minecraft.client.renderer.texture.OverlayTexture.NO_OVERLAY,renderOrigin,base,
             new HolographicProjection.Settings(scale,.05,90,facing));
     }

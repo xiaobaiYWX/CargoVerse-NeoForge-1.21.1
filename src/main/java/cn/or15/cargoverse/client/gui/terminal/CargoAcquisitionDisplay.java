@@ -5,14 +5,14 @@ import cn.or15.cargoverse.client.gui.ItemCargoIcon;
 import cn.or15.cargoverse.client.gui.instrument.*;
 import cn.or15.cargoverse.client.worldui.WorldUiRenderContext;
 import cn.or15.cargoverse.client.worldui.WorldUiRenderLayers;
-import cn.or15.cargoverse.client.worldui.terminal.NaturalCargoAcquisitionViewState;
+import cn.or15.cargoverse.client.worldui.terminal.CargoAcquisitionViewState;
 import cn.or15.cargoverse.worldui.SurfaceRect;
 import cn.or15.cargoverse.worldui.terminal.CargoUnloaderDisplaySnapshot;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 
 /** Cargo identity and amount remain visible even when this station has no acquisition quote. */
-public final class NaturalCargoAcquisitionDisplay {
+public final class CargoAcquisitionDisplay {
     private static final IconMonitor ICON=new IconMonitor(InstrumentInfo.localized("cargo_icon"));
     private static final SplitFlapDisplay GOODS=flap(18,SplitFlapDisplay.Alignment.LEFT,"container_cargo_name");
     private static final SplitFlapDisplay CONTAINER=flap(26,SplitFlapDisplay.Alignment.LEFT,"container_name");
@@ -21,7 +21,7 @@ public final class NaturalCargoAcquisitionDisplay {
     private static final SplitFlapDisplay AMOUNT=flap(16,SplitFlapDisplay.Alignment.RIGHT,"loaded_cargo_amount");
     private final InstrumentStateCache<State> animations=new InstrumentStateCache<>(key->new State());
 
-    public void render(WorldUiRenderContext context,NaturalCargoAcquisitionViewState state) {
+    public void render(WorldUiRenderContext context,CargoAcquisitionViewState state) {
         var animation=animations.stateFor(state.animationKey());
         var data=state.snapshot();
         var bounds=new SurfaceRect(0,0,context.canvasWidth(),context.canvasHeight());

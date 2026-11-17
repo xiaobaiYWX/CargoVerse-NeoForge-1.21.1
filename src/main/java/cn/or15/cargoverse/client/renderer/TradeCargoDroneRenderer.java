@@ -2,7 +2,7 @@ package cn.or15.cargoverse.client.renderer;
 
 import cn.or15.cargoverse.client.effect.animation.ModPartialModels;
 import cn.or15.cargoverse.trade.visual.CargoDroneFlight;
-import cn.or15.cargoverse.worldui.terminal.NaturalCargoTerminalGeometry;
+import cn.or15.cargoverse.worldui.terminal.CargoTradeTerminalGeometry;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import dev.engine_room.flywheel.lib.model.baked.PartialModel;
@@ -34,7 +34,7 @@ public final class TradeCargoDroneRenderer {
             // The 14px carton sinks 12px into the 16px desk, leaving its top 2px visible.
             // Body and carton share this origin so the parked gripper never floats above it.
             double dockZ=collecting?(drone==0?.5:1.4375):1.5;
-            var dock=NaturalCargoTerminalGeometry.facingPoint(new Vec3(-.5,4d/16,dockZ),facing).add(origin);
+            var dock=CargoTradeTerminalGeometry.facingPoint(new Vec3(-.5,4d/16,dockZ),facing).add(origin);
             var leg=flight;
             if(collecting && flight.startedTick()>=0) {
                 double lane=drone==0?-.75:.75;
