@@ -7,8 +7,7 @@
   ],
   "textures": {
     "1": "cargoverse:block/container_loader/goods_sales_terminal",
-    "particle": "cargoverse:block/container_loader/goods_sales_terminal",
-    "2": "cargoverse:block/container_loader/box"
+    "particle": "cargoverse:block/container_loader/goods_sales_terminal"
   },
   "elements": [
     {
@@ -314,83 +313,6 @@
             0,
             10,
             1.25
-          ],
-          "texture": "#1"
-        }
-      }
-    },
-    {
-      "from": [
-        19.5,
-        19,
-        27
-      ],
-      "to": [
-        22.5,
-        19.5,
-        30
-      ],
-      "rotation": {
-        "angle": 0,
-        "axis": "y",
-        "origin": [
-          29.5,
-          19,
-          22
-        ]
-      },
-      "faces": {
-        "north": {
-          "uv": [
-            5.375,
-            5.75,
-            5.875,
-            5.875
-          ],
-          "texture": "#1"
-        },
-        "east": {
-          "uv": [
-            5.375,
-            5.75,
-            5.875,
-            5.875
-          ],
-          "texture": "#1"
-        },
-        "south": {
-          "uv": [
-            5.375,
-            5.75,
-            5.875,
-            5.875
-          ],
-          "texture": "#1"
-        },
-        "west": {
-          "uv": [
-            5.375,
-            5.75,
-            5.875,
-            5.875
-          ],
-          "texture": "#1"
-        },
-        "up": {
-          "uv": [
-            5.375,
-            5.75,
-            5.875,
-            5.875
-          ],
-          "texture": "#1"
-        },
-        "down": {
-          "uv": [
-            5.375,
-            5.75,
-            5.875,
-            5.875
           ],
           "texture": "#1"
         }
@@ -941,6 +863,7 @@
       }
     },
     {
+      "name": "10",
       "from": [
         11,
         19,
@@ -1018,79 +941,80 @@
       }
     },
     {
+      "name": "11",
       "from": [
-        -15,
-        5,
-        17
+        19.5,
+        19,
+        27
       ],
       "to": [
-        -1,
-        19,
-        31
+        22.5,
+        19.5,
+        30
       ],
       "rotation": {
         "angle": 0,
         "axis": "y",
         "origin": [
-          -1,
-          5,
-          29
+          29.5,
+          19,
+          22
         ]
       },
       "faces": {
         "north": {
           "uv": [
-            0,
-            0,
-            7,
-            7
+            5.375,
+            5.75,
+            5.875,
+            5.875
           ],
-          "texture": "#2"
+          "texture": "#1"
         },
         "east": {
           "uv": [
-            0,
-            7,
-            7,
-            14
+            5.375,
+            5.75,
+            5.875,
+            5.875
           ],
-          "texture": "#2"
+          "texture": "#1"
         },
         "south": {
           "uv": [
-            0,
-            0,
-            7,
-            7
+            5.375,
+            5.75,
+            5.875,
+            5.875
           ],
-          "texture": "#2"
+          "texture": "#1"
         },
         "west": {
           "uv": [
-            0,
-            7,
-            7,
-            14
+            5.375,
+            5.75,
+            5.875,
+            5.875
           ],
-          "texture": "#2"
+          "texture": "#1"
         },
         "up": {
           "uv": [
-            7,
-            0,
-            14,
-            7
+            5.375,
+            5.75,
+            5.875,
+            5.875
           ],
-          "texture": "#2"
+          "texture": "#1"
         },
         "down": {
           "uv": [
-            7,
-            7,
-            14,
-            14
+            5.375,
+            5.75,
+            5.875,
+            5.875
           ],
-          "texture": "#2"
+          "texture": "#1"
         }
       }
     }
@@ -1232,7 +1156,6 @@
     3,
     4,
     5,
-    6,
     {
       "name": "group",
       "origin": [
@@ -1243,6 +1166,7 @@
       "scope": 0,
       "color": 0,
       "children": [
+        6,
         7,
         8,
         9,

@@ -87,6 +87,10 @@ public final class CargoVerseClient {
         event.register(standaloneBlockModel("navigation_guide/arrow"));
         event.register(TRADE_POINT_INFORMATION_CABINET);
         event.register(WAREHOUSE_INFORMATION_CABINET);
+        cn.or15.cargoverse.client.renderer.TradeCargoDroneRenderer.init();
+        event.register(standaloneBlockModel("trade_cargo_drone/body"));
+        event.register(standaloneBlockModel("trade_cargo_drone/box"));
+        for(int i=0;i<4;i++)event.register(standaloneBlockModel("trade_cargo_drone/rotor_"+i));
         event.register(CONTAINER_LOADER);
         event.register(CARGO_UNLOADER);
         event.register(CARGO_MANUFACTURING_PLATFORM_BODY);
@@ -111,6 +115,7 @@ public final class CargoVerseClient {
 
     @SubscribeEvent
     public static void onRegisterScreens(RegisterMenuScreensEvent event) {
+        event.register(ModMenus.NATURAL_CARGO_ACQUISITION.get(),cn.or15.cargoverse.client.screen.NaturalCargoAcquisitionScreen::new);
         event.register(cn.or15.cargoverse.registry.ModMenus.CARGO_DOCKING_FREQUENCY.get(),
             cn.or15.cargoverse.client.screen.CargoDockingFrequencyScreen::new);
         event.register(cn.or15.cargoverse.registry.ModMenus.CARGO_BLUEPRINT_PRINTER.get(),cn.or15.cargoverse.client.screen.CargoBlueprintPrinterScreen::new);

@@ -34,6 +34,8 @@ public final class ModMenus {
 
     public static final DeferredHolder<MenuType<?>,MenuType<cn.or15.cargoverse.menu.NaturalCargoSalesMenu>> NATURAL_CARGO_SALES=MENUS.register("natural_cargo_sales",()->IMenuTypeExtension.create(cn.or15.cargoverse.menu.NaturalCargoSalesMenu::new));
 
+    public static final DeferredHolder<MenuType<?>,MenuType<cn.or15.cargoverse.menu.NaturalCargoAcquisitionMenu>> NATURAL_CARGO_ACQUISITION=MENUS.register("natural_cargo_acquisition",()->IMenuTypeExtension.create(cn.or15.cargoverse.menu.NaturalCargoAcquisitionMenu::new));
+
     private ModMenus() {
     }
 }

@@ -75,11 +75,15 @@ public final class CargoTransferOrderService {
                 UNLOAD_REASON + "empty"), true);
             return false;
         }
-        return open(player, CargoTransferOrderDraft.forSelection(
-            CargoTransferOrderPacket.Operation.UNLOAD,
-            unloader.getBlockPos(), unloader.getTradePointId(),
-            display.containerId(), display.cargoGood(),
-            display.requestedUnits()), level);
+        var draft=CargoTransferOrderDraft.forSelection(CargoTransferOrderPacket.Operation.UNLOAD,
+            unloader.getBlockPos(),unloader.getTradePointId(),display.containerId(),display.cargoGood(),display.requestedUnits());
+        var preview=CargoTransferPreviewService.create(player,level,draft);
+        if(preview==null)return false;
+        if(!preview.confirmable()) {
+            player.displayClientMessage(preview.status(),true);
+            return false;
+        }
+        return open(player,draft,level);
     }
 
     public static boolean openLoading(ServerPlayer player, PlayerCargoTerminalBlockEntity loader) {
@@ -203,6 +207,12 @@ public final class CargoTransferOrderService {
             return;
         }
         release(session);
+        try {
+            cn.or15.cargoverse.trade.visual.CargoDroneVisuals.committed(level,terminalPos,session.draft().containerId());
+        } catch(RuntimeException exception) {
+            // Cosmetic failure must never undo a committed transaction or request a retry.
+            LOGGER.warn("Cargo transaction {} committed but drone receipt failed",token,exception);
+        }
         CargoTransferOrderPacket resultPacket;
         try {
             resultPacket = CargoTransferPreviewService.resultPacket(player, level,

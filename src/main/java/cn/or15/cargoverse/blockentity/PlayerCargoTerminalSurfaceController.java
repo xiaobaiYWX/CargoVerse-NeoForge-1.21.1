@@ -5,7 +5,7 @@ import cn.or15.cargoverse.playertrade.PlayerCargoTerminalType;
 import cn.or15.cargoverse.worldui.WorldUiController;
 import cn.or15.cargoverse.worldui.WorldUiTargetSnapshot;
 import cn.or15.cargoverse.worldui.WorldUiTargetCache;
-import cn.or15.cargoverse.worldui.terminal.CargoUnloaderSurfaces;
+import cn.or15.cargoverse.worldui.terminal.PlayerCargoUnloaderSurfaces;
 import cn.or15.cargoverse.worldui.terminal.PlayerContainerLoaderSurfaces;
 import cn.or15.cargoverse.worldui.terminal.PlayerCargoTerminalWorldUi;
 import net.minecraft.core.BlockPos;
@@ -47,7 +47,7 @@ public abstract class PlayerCargoTerminalSurfaceController extends BlockEntity
             () -> terminalType() == PlayerCargoTerminalType.LOADER
                 ? PlayerContainerLoaderSurfaces.create(worldPosition, facing,
                     requestedUnits())
-                : CargoUnloaderSurfaces.create(worldPosition, facing,
+                : PlayerCargoUnloaderSurfaces.create(worldPosition, facing,
                     requestedUnits()));
     }
 }

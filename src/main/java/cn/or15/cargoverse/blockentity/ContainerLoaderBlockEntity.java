@@ -1,5 +1,7 @@
 package cn.or15.cargoverse.blockentity;
 
+import cn.or15.cargoverse.trade.visual.CargoDroneFlight;
+import cn.or15.cargoverse.menu.CargoStructurePreviewSnapshot;
 import cn.or15.cargoverse.block.ContainerLoaderBlock;
 import cn.or15.cargoverse.cargo.CargoContainerInstance;
 import cn.or15.cargoverse.cargo.data.CargoDataReloadListener;
@@ -41,8 +43,16 @@ import java.util.List;
 public final class ContainerLoaderBlockEntity extends BlockEntity
     implements WorldUiController, TradePointInstanceBindingTarget {
     private static final int REFRESH_INTERVAL = 10;
-    private cn.or15.cargoverse.menu.CargoStructurePreviewSnapshot preview = cn.or15.cargoverse.menu.CargoStructurePreviewSnapshot.EMPTY;
-    public cn.or15.cargoverse.menu.CargoStructurePreviewSnapshot preview() { return preview; }
+    private CargoDroneFlight transferFlight = CargoDroneFlight.IDLE;
+    public CargoDroneFlight transferFlight() { return transferFlight; }
+    public void playTransferFlight(CargoDroneFlight flight) {
+        if (!(this.level instanceof ServerLevel) || this.transferFlight.playing(this.level.getGameTime())) return;
+        this.transferFlight = flight;
+        markUpdated();
+    }
+
+    private CargoStructurePreviewSnapshot preview = CargoStructurePreviewSnapshot.EMPTY;
+    public CargoStructurePreviewSnapshot preview() { return preview; }
     private String tradePointId = "";
     private List<String> loadingPointIds = List.of();
     private long uiRevision;
@@ -208,6 +218,7 @@ public final class ContainerLoaderBlockEntity extends BlockEntity
     protected void loadAdditional(CompoundTag tag,
                                   HolderLookup.Provider registries) {
         super.loadAdditional(tag, registries);
+        this.transferFlight = CargoDroneFlight.read(tag.getCompound("TransferFlight"));
         this.tradePointId = TradePointIds.normalize(tag.getString("TradePointId"));
         this.loadingPointIds = CargoLocatorService.parseBindings(
             tag.getString("LoadingPointIds"), CargoLocatorType.LOADING);
@@ -217,7 +228,7 @@ public final class ContainerLoaderBlockEntity extends BlockEntity
             this.requestedUnits = ContainerLoaderWorldUi.AMOUNT_SLIDER.quantize(
                 tag.getDouble("RequestedUnits"));
         }
-        preview = cn.or15.cargoverse.menu.CargoStructurePreviewSnapshot.readFromTag(tag.getCompound("ContainerPreview"));
+        preview = CargoStructurePreviewSnapshot.readFromTag(tag.getCompound("ContainerPreview"));
         if (tag.contains("UiDisplay", Tag.TAG_COMPOUND)) {
             this.display = ContainerLoaderDisplaySnapshot.read(
                 tag.getCompound("UiDisplay"));
@@ -228,6 +239,7 @@ public final class ContainerLoaderBlockEntity extends BlockEntity
     public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
         CompoundTag tag = saveWithoutMetadata(registries);
         tag.put("UiDisplay", this.display.write());
+        tag.put("TransferFlight",this.transferFlight.write());
         tag.put("ContainerPreview", preview.saveToTag());
         return tag;
     }
@@ -245,8 +257,8 @@ public final class ContainerLoaderBlockEntity extends BlockEntity
         if (next.containerId()!=display.containerId() || next.currentUnits()!=display.currentUnits()
             || next.containerMass()!=display.containerMass() || !next.loadedCargoGood().equals(display.loadedCargoGood())) {
             var asset=next.hasContainer()?cn.or15.cargoverse.cargo.CargoInstanceRepository.get(serverLevel).peekById(next.containerId()):null;
-            preview=asset==null?cn.or15.cargoverse.menu.CargoStructurePreviewSnapshot.EMPTY:
-                cn.or15.cargoverse.menu.CargoStructurePreviewSnapshot.read(serverLevel,asset);
+            preview=asset==null?CargoStructurePreviewSnapshot.EMPTY:
+                CargoStructurePreviewSnapshot.read(serverLevel,asset);
         }
         this.display = next;
         this.uiRevision++;

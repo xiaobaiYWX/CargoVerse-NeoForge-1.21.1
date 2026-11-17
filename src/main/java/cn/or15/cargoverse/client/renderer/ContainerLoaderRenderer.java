@@ -6,7 +6,7 @@ import cn.or15.cargoverse.client.effect.animation.ModPartialModels;
 import cn.or15.cargoverse.client.gui.terminal.NaturalCargoSalesDisplay;
 import cn.or15.cargoverse.client.gui.instrument.HolographicProjection;
 import cn.or15.cargoverse.client.gui.instrument.InstrumentInfo;
-import cn.or15.cargoverse.worldui.terminal.ContainerLoaderSurfaces;
+import cn.or15.cargoverse.worldui.terminal.NaturalCargoTerminalGeometry;
 import cn.or15.cargoverse.client.worldui.button.WorldUiButtonComponentRenderer;
 import cn.or15.cargoverse.client.worldui.slider.WorldUiSliderComponentRenderer;
 import cn.or15.cargoverse.client.worldui.WorldUiRenderContext;
@@ -68,6 +68,9 @@ public final class ContainerLoaderRenderer
                 buffers, packedLight);
         }
 
+        if(loader.getLevel()!=null)TradeCargoDroneRenderer.render(loader.getBlockPos(),state.getValue(ContainerLoaderBlock.FACING),false,
+            loader.transferFlight(),loader.getLevel().getGameTime()+partialTick,state,poseStack,buffers,packedLight);
+
         WorldUiWorldRenderer.render(target,
             new ContainerLoaderViewState(loader.uiRevision(),
                 loader.hasTradePointBinding(), loader.display(),
@@ -110,7 +113,7 @@ public final class ContainerLoaderRenderer
         var preview=loader.preview();
         float scale=preview.isEmpty()?.04f:(float)(.55/Math.max(1,Math.max(preview.sizeX(),Math.max(preview.sizeY(),preview.sizeZ()))));
         var facing=state.getValue(ContainerLoaderBlock.FACING);
-        var base=ContainerLoaderSurfaces.facingPoint(new Vec3(21d/16,19.5d/16,28.5d/16),facing);
+        var base=NaturalCargoTerminalGeometry.facingPoint(new Vec3(21d/16,19.5d/16,28.5d/16),facing);
         HOLOGRAM.render(preview,state,poseStack,buffers,packedLight,net.minecraft.client.renderer.texture.OverlayTexture.NO_OVERLAY,renderOrigin,base,
             new HolographicProjection.Settings(scale,.05,90,facing));
     }
@@ -137,7 +140,8 @@ public final class ContainerLoaderRenderer
             maxZ = Math.max(maxZ, pos.getZ());
         }
         return new AABB(minX, minY, minZ, maxX + 1.0D, maxY + 1.0D,
-            maxZ + 1.0D).inflate(0.125D);
+            maxZ + 1.0D).inflate(0.125D).minmax(TradeCargoDroneRenderer.bounds(controller,loader.transferFlight(),
+                loader.getLevel()==null?0:loader.getLevel().getGameTime()));
     }
 
     private static float rotationDegrees(Direction facing) {

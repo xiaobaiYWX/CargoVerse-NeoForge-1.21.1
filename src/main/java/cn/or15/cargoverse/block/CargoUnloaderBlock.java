@@ -39,7 +39,6 @@ import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.level.material.PushReaction;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
-import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jetbrains.annotations.Nullable;
 
@@ -91,7 +90,7 @@ public final class CargoUnloaderBlock extends BaseEntityBlock
         }
     }
 
-    private static boolean placeMissingParts(Level level, BlockPos controller,
+    public static boolean placeMissingParts(Level level, BlockPos controller,
                                              Direction facing) {
         BlockState controllerState = level.getBlockState(controller);
         if (!(controllerState.getBlock() instanceof CargoUnloaderBlock)
@@ -177,14 +176,14 @@ public final class CargoUnloaderBlock extends BaseEntityBlock
     @Override
     protected VoxelShape getShape(BlockState state, BlockGetter level,
                                   BlockPos pos, CollisionContext context) {
-        return Shapes.block();
+        return CargoUnloaderShapes.get(state.getValue(PART), state.getValue(FACING));
     }
 
     @Override
     protected VoxelShape getCollisionShape(BlockState state, BlockGetter level,
                                            BlockPos pos,
                                            CollisionContext context) {
-        return Shapes.block();
+        return CargoUnloaderShapes.get(state.getValue(PART), state.getValue(FACING));
     }
 
     @Override
@@ -250,6 +249,7 @@ public final class CargoUnloaderBlock extends BaseEntityBlock
         BOTTOM_BACK_CENTER("bottom_back_center", 0, 0, -1),
         BOTTOM_BACK_RIGHT("bottom_back_right", 1, 0, -1),
         TOP_FRONT_RIGHT("top_front_right", 1, 1, 0),
+        TOP_FRONT_CENTER("top_front_center", 0, 1, 0),
         TOP_BACK_LEFT("top_back_left", -1, 1, -1),
         TOP_BACK_CENTER("top_back_center", 0, 1, -1),
         TOP_BACK_RIGHT("top_back_right", 1, 1, -1);

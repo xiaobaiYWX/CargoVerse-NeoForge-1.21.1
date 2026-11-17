@@ -4,145 +4,31 @@ import cn.or15.cargoverse.worldui.SurfaceAnchor;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.phys.Vec3;
-
+import java.util.ArrayList;
 import java.util.List;
+import static cn.or15.cargoverse.worldui.terminal.NaturalCargoTerminalGeometry.*;
 
-/** Exact anchors derived from the model's named instrument elements. */
+/** Authored acquisition faces; the player unloader has its own layout. */
 public final class CargoUnloaderSurfaces {
-    public static final Vec3 LOWER_PANEL_PIVOT =
-        new Vec3(3.0D, 14.59541D, 9.74476D);
-    public static final double LOWER_PANEL_ANGLE = -22.5D;
-    /** Pivot of the physical sloped console shell underneath the controls. */
-    public static final Vec3 CONTROL_PANEL_PIVOT =
-        LOWER_PANEL_PIVOT;
-    public static final double CONTROL_PANEL_SURFACE_Y = 14.78631D;
-    /** Moves the front controls inward so their bases remain on the authored slope. */
-    public static final double FRONT_CONTROL_Z_OFFSET = 1.39659D;
-    /** Authored track-model origin before the console slope is applied. */
-    public static final Vec3 SLIDER_MODEL_ORIGIN =
-        new Vec3(3.0D, CONTROL_PANEL_SURFACE_Y,
-            1.25D + FRONT_CONTROL_Z_OFFSET);
-    public static final Vec3 UNLOAD_BUTTON_CENTER =
-        new Vec3(5.0D, CONTROL_PANEL_SURFACE_Y,
-            0.5D + FRONT_CONTROL_Z_OFFSET);
-
-    public static List<SurfaceAnchor> create(BlockPos controller,
-                                             Direction facing,
-                                             double requestedUnits) {
-        SurfaceAnchor icon = vertical(controller, facing, "cargo_icon",
-            14.0D, 29.0D, 4.0D, 4.0D, 32, 32);
-        SurfaceAnchor goodName = vertical(controller, facing, "good_name",
-            9.0D, 29.0D, 23.0D, 3.0D, 184, 24);
-        SurfaceAnchor totalPrice = vertical(controller, facing, "total_price",
-            2.0D, 23.0D, 16.0D, 3.0D, 128, 24);
-        SurfaceAnchor priceDelta = vertical(controller, facing, "price_delta",
-            14.0D, 23.0D, 11.0D, 3.0D, 88, 24);
-
-        SurfaceAnchor containerName = tilted(controller, facing,
-            "container_name", new Vec3(15.0D, 15.21196D, 15.39659D),
-            LOWER_PANEL_PIVOT, 28.0D, 3.0D,
-            224, 24);
-        SurfaceAnchor cargoName = tilted(controller, facing, "cargo_name",
-            new Vec3(2.0D, 15.21196D, 11.39659D), LOWER_PANEL_PIVOT,
-            15.0D, 3.0D, 120, 24);
-        SurfaceAnchor capacity = tilted(controller, facing, "capacity",
-            new Vec3(2.0D, 15.21196D, 7.39659D), LOWER_PANEL_PIVOT,
-            15.0D, 3.0D, 120, 24);
-        SurfaceAnchor integrity = tilted(controller, facing, "integrity",
-            new Vec3(15.0D, 15.21196D, 11.39659D), LOWER_PANEL_PIVOT,
-            7.0D, 11.0D, 56, 88);
-
-        Vec3 down = rotateAroundXVector(new Vec3(0.0D, 0.0D, -1.0D),
-            LOWER_PANEL_ANGLE);
-        Vec3 normal = rotateAroundXVector(new Vec3(0.0D, 1.0D, 0.0D),
-            LOWER_PANEL_ANGLE);
-        Vec3 sliderModelOrigin = rotateAroundX(SLIDER_MODEL_ORIGIN,
-            CONTROL_PANEL_PIVOT, LOWER_PANEL_ANGLE);
-        SurfaceAnchor slider = CargoUnloaderWorldUi.AMOUNT_SLIDER.place(
-            controller, world(controller, facing, sliderModelOrigin),
-            vector(facing, new Vec3(-1.0D, 0.0D, 0.0D)),
-            vector(facing, down), vector(facing, normal), facing,
-            requestedUnits);
-        Vec3 buttonCenter = rotateAroundX(UNLOAD_BUTTON_CENTER,
-            CONTROL_PANEL_PIVOT,
-            LOWER_PANEL_ANGLE);
-        SurfaceAnchor unload = CargoUnloaderWorldUi.UNLOAD_BUTTON.place(
-            controller, world(controller, facing, buttonCenter),
-            vector(facing, new Vec3(-1.0D, 0.0D, 0.0D)),
-            vector(facing, down), vector(facing, normal), facing);
-        return List.of(icon, goodName, totalPrice, priceDelta, containerName,
-            cargoName, capacity, integrity, slider, unload);
-    }
-
-    private static SurfaceAnchor vertical(BlockPos controller,
-                                          Direction facing, String id,
-                                          double maxX, double maxY,
-                                          double widthMcpx,
-                                          double heightMcpx,
-                                          int canvasWidth,
-                                          int canvasHeight) {
-        return anchor(controller, facing, id,
-            new Vec3(maxX, maxY, 15.49D),
-            new Vec3(-1.0D, 0.0D, 0.0D),
-            new Vec3(0.0D, -1.0D, 0.0D),
-            new Vec3(0.0D, 0.0D, -1.0D), widthMcpx, heightMcpx,
-            canvasWidth, canvasHeight);
-    }
-
-    private static SurfaceAnchor tilted(BlockPos controller, Direction facing,
-                                        String id, Vec3 unrotatedOrigin,
-                                        Vec3 pivot, double widthMcpx,
-                                        double heightMcpx, int canvasWidth,
-                                        int canvasHeight) {
-        return anchor(controller, facing, id,
-            rotateAroundX(unrotatedOrigin, pivot, LOWER_PANEL_ANGLE),
-            new Vec3(-1.0D, 0.0D, 0.0D),
-            rotateAroundXVector(new Vec3(0.0D, 0.0D, -1.0D),
-                LOWER_PANEL_ANGLE),
-            rotateAroundXVector(new Vec3(0.0D, 1.0D, 0.0D),
-                LOWER_PANEL_ANGLE), widthMcpx, heightMcpx,
-            canvasWidth, canvasHeight);
-    }
-
-    private static SurfaceAnchor anchor(BlockPos controller, Direction facing,
-                                        String id, Vec3 origin, Vec3 right,
-                                        Vec3 down, Vec3 normal,
-                                        double widthMcpx, double heightMcpx,
-                                        int canvasWidth, int canvasHeight) {
-        return new SurfaceAnchor(controller, id, world(controller, facing, origin),
-            vector(facing, right), vector(facing, down), vector(facing, normal),
-            widthMcpx / 16.0D, heightMcpx / 16.0D,
-            canvasWidth, canvasHeight, facing);
-    }
-
-    private static Vec3 world(BlockPos controller, Direction facing, Vec3 raw) {
-        return rotateFacing(raw.scale(1.0D / 16.0D), facing)
-            .add(Vec3.atLowerCornerOf(controller));
-    }
-    private static Vec3 vector(Direction facing, Vec3 value) {
-        return rotateFacingVector(value, facing);
-    }
-    public static Vec3 rotateAroundX(Vec3 point, Vec3 pivot, double degrees) {
-        return pivot.add(rotateAroundXVector(point.subtract(pivot), degrees));
-    }
-    public static Vec3 rotateAroundXVector(Vec3 vector, double degrees) {
-        double angle = Math.toRadians(degrees);
-        double c = Math.cos(angle), s = Math.sin(angle);
-        return new Vec3(vector.x, vector.y * c - vector.z * s,
-            vector.y * s + vector.z * c);
-    }
-    private static Vec3 rotateFacing(Vec3 point, Direction facing) {
-        Vec3 pivot = new Vec3(0.5D, 0.0D, 0.5D);
-        return pivot.add(rotateFacingVector(point.subtract(pivot), facing));
-    }
-    private static Vec3 rotateFacingVector(Vec3 vector, Direction facing) {
-        double angle = Math.toRadians(switch (facing) {
-            case EAST -> 270.0D; case SOUTH -> 180.0D;
-            case WEST -> 90.0D; default -> 0.0D;
-        });
-        double c = Math.cos(angle), s = Math.sin(angle);
-        return new Vec3(vector.x * c + vector.z * s, vector.y,
-            -vector.x * s + vector.z * c);
+    public static List<SurfaceAnchor> create(BlockPos pos, Direction facing, double amount) {
+        var result = new ArrayList<SurfaceAnchor>();
+        result.add(panel(pos,facing,"goods_icon",31,12.501,22,4,4));
+        result.add(panel(pos,facing,"goods_name",26,12.501,21,15,3));
+        result.add(panel(pos,facing,"price",23,12.501,17,12,2));
+        result.add(panel(pos,facing,"mass",23,12.501,14.5,12,2));
+        result.add(panel(pos,facing,"stock",23,12.501,12,12,2));
+        result.add(anchor(pos,facing,"container_name",rotate(new Vec3(31,21,22.499),new Vec3(29,19,22.5),22.5),
+            new Vec3(-1,0,0),vector(new Vec3(0,-1,0),22.5),vector(new Vec3(0,0,-1),22.5),20,2,160,16));
+        var right=facingVector(new Vec3(-1,0,0),facing);
+        var down=facingVector(vector(new Vec3(0,0,-1),-22.5),facing);
+        var normal=facingVector(vector(new Vec3(0,1,0),-22.5),facing);
+        result.add(CargoUnloaderWorldUi.PREVIEW_BUTTON.place(pos,world(new Vec3(28.5,12.001,11.5),pos,facing),right,down,normal,facing));
+        result.add(CargoUnloaderWorldUi.AMOUNT_SLIDER.place(pos,world(new Vec3(29,12.001,8.25),pos,facing),right,down,normal,facing,amount));
+        var leverCenter=rotate(new Vec3(5,22.5,9.999),new Vec3(5.7,16,10),22.5);
+        result.add(CargoUnloaderWorldUi.START_BUTTON.place(pos,
+            facingPoint(leverCenter.scale(1d/16),facing).add(Vec3.atLowerCornerOf(pos)),right,
+            facingVector(vector(new Vec3(0,-1,0),22.5),facing),facingVector(vector(new Vec3(0,0,-1),22.5),facing),facing));
+        return List.copyOf(result);
     }
     private CargoUnloaderSurfaces() {}
 }

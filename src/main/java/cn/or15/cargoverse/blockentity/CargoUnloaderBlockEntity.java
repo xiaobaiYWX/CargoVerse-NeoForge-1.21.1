@@ -2,24 +2,24 @@ package cn.or15.cargoverse.blockentity;
 
 import cn.or15.cargoverse.block.CargoUnloaderBlock;
 import cn.or15.cargoverse.cargo.CargoContainerInstance;
-import cn.or15.cargoverse.cargo.CargoNumbers;
-import cn.or15.cargoverse.cargo.data.CargoDataReloadListener;
+import cn.or15.cargoverse.cargo.CargoInstanceRepository;
 import cn.or15.cargoverse.currency.CurrencyService;
+import cn.or15.cargoverse.menu.CargoStructurePreviewSnapshot;
+import cn.or15.cargoverse.menu.NaturalCargoAcquisitionMenu;
 import cn.or15.cargoverse.registry.ModBlockEntities;
 import cn.or15.cargoverse.locator.CargoLocatorService;
 import cn.or15.cargoverse.locator.CargoLocatorType;
 import cn.or15.cargoverse.trade.CargoTransferOrderService;
 import cn.or15.cargoverse.trade.CargoTerminalDetectionService;
-import cn.or15.cargoverse.trade.CargoTransactionQuantity;
+import cn.or15.cargoverse.trade.ItemCargoKey;
 import cn.or15.cargoverse.trade.TradePointAcquisitionLimit;
 import cn.or15.cargoverse.trade.ManufacturerTradeService;
 import cn.or15.cargoverse.trade.TradePointDayProcessor;
-import cn.or15.cargoverse.trade.TradePointDefinitionResolver;
 import cn.or15.cargoverse.trade.TradePointIds;
-import cn.or15.cargoverse.trade.TradePointInventoryService;
 import cn.or15.cargoverse.trade.TradePointPricingService;
 import cn.or15.cargoverse.trade.TradePointRegistrationService;
 import cn.or15.cargoverse.trade.TradePointInstanceBindingTarget;
+import cn.or15.cargoverse.trade.visual.CargoDroneFlight;
 import cn.or15.cargoverse.worldui.WorldUiController;
 import cn.or15.cargoverse.worldui.WorldUiTargetSnapshot;
 import cn.or15.cargoverse.worldui.WorldUiTargetCache;
@@ -35,9 +35,9 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.SimpleMenuProvider;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
@@ -47,6 +47,9 @@ import java.util.List;
 public final class CargoUnloaderBlockEntity extends BlockEntity
     implements WorldUiController, TradePointInstanceBindingTarget {
     private static final int REFRESH_INTERVAL = 10;
+    private CargoDroneFlight transferFlight = CargoDroneFlight.IDLE;
+    private CargoStructurePreviewSnapshot preview = CargoStructurePreviewSnapshot.EMPTY;
+    private double requestedMass;
     private String tradePointId = "";
     private List<String> unloadingPointIds = List.of();
     private long uiRevision;
@@ -76,10 +79,21 @@ public final class CargoUnloaderBlockEntity extends BlockEntity
     }
 
     public CargoUnloaderDisplaySnapshot display() { return this.display; }
+    public CargoDroneFlight transferFlight() { return this.transferFlight; }
+    public CargoStructurePreviewSnapshot preview() { return this.preview; }
+    public double requestedMass() { return this.requestedMass; }
     public long uiRevision() { return this.uiRevision; }
     public double requestedUnits() { return this.requestedUnits; }
     public String getTradePointId() { return this.tradePointId; }
     public boolean hasTradePointBinding() { return !this.tradePointId.isBlank(); }
+
+    public void playTransferFlight(CargoDroneFlight flight) {
+        if (!(this.level instanceof ServerLevel)
+            || this.transferFlight.playing(this.level.getGameTime())) return;
+        this.transferFlight = flight;
+        markUpdated();
+    }
+
     private String unloadingPointBindings() {
         return CargoLocatorService.serializeBindings(this.unloadingPointIds,
             CargoLocatorType.UNLOADING);
@@ -91,8 +105,20 @@ public final class CargoUnloaderBlockEntity extends BlockEntity
         if (Math.abs(next - this.requestedUnits) < 1.0E-9D) return true;
         this.requestedUnits = next;
         this.uiRevision++;
-        refreshDisplay();
+        refreshDisplay(false);
         markUpdated();
+        return true;
+    }
+
+    public boolean openAcquisitionMenu(ServerPlayer player) {
+        if (player.isSpectator() || !player.isAlive() || !hasTradePointBinding()
+            || !isWorldUiStructureValid() || player.level() != level
+            || player.distanceToSqr(worldPosition.getCenter()) > 64
+            || !TradePointRegistrationService.isActive(player.serverLevel(), getTradePointId())) return false;
+        player.openMenu(new SimpleMenuProvider(
+            (id, inventory, viewer) -> new NaturalCargoAcquisitionMenu(id, inventory, this),
+            Component.translatable("screen.cargoverse.cargo_acquisition.title")), worldPosition);
+        if (player.containerMenu instanceof NaturalCargoAcquisitionMenu menu) menu.broadcastChanges();
         return true;
     }
 
@@ -137,6 +163,10 @@ public final class CargoUnloaderBlockEntity extends BlockEntity
     @Override protected void loadAdditional(CompoundTag tag,
                                              HolderLookup.Provider registries) {
         super.loadAdditional(tag, registries);
+        this.preview = CargoStructurePreviewSnapshot.readFromTag(tag.getCompound("ContainerPreview"));
+        double mass = tag.getDouble("RequestedMass");
+        this.requestedMass = Double.isFinite(mass) ? Math.max(0, mass) : 0;
+        this.transferFlight = CargoDroneFlight.read(tag.getCompound("TransferFlight"));
         this.tradePointId = TradePointIds.normalize(tag.getString("TradePointId"));
         this.unloadingPointIds = CargoLocatorService.parseBindings(
             tag.getString("UnloadingPointIds"), CargoLocatorType.UNLOADING);
@@ -153,6 +183,9 @@ public final class CargoUnloaderBlockEntity extends BlockEntity
     @Override public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
         CompoundTag tag = saveWithoutMetadata(registries);
         tag.put("UiDisplay", this.display.write());
+        tag.put("ContainerPreview", this.preview.saveToTag());
+        tag.putDouble("RequestedMass", this.requestedMass);
+        tag.put("TransferFlight", this.transferFlight.write());
         return tag;
     }
 
@@ -160,68 +193,63 @@ public final class CargoUnloaderBlockEntity extends BlockEntity
         return ClientboundBlockEntityDataPacket.create(this);
     }
 
-    private void refreshDisplay() {
+    private void refreshDisplay() { refreshDisplay(true); }
+    private void refreshDisplay(boolean detectContainer) {
         if (!(this.level instanceof ServerLevel serverLevel)) return;
-        CargoUnloaderDisplaySnapshot next = scanDisplay(serverLevel);
-        if (next.equals(this.display)) return;
+        double previousMass = requestedMass;
+        CargoUnloaderDisplaySnapshot next = scanDisplay(serverLevel, detectContainer);
+        if (next.equals(display) && previousMass == requestedMass) return;
+        if (next.containerId() != display.containerId() || next.currentUnits() != display.currentUnits()
+            || !next.cargoGood().equals(display.cargoGood())) {
+            var asset = next.hasContainer()
+                ? CargoInstanceRepository.get(serverLevel).peekById(next.containerId()) : null;
+            preview = asset == null ? CargoStructurePreviewSnapshot.EMPTY
+                : CargoStructurePreviewSnapshot.read(serverLevel, asset);
+        }
         this.display = next;
         this.uiRevision++;
         markUpdated();
     }
 
-    private CargoUnloaderDisplaySnapshot scanDisplay(ServerLevel level) {
+    private CargoUnloaderDisplaySnapshot scanDisplay(ServerLevel level, boolean detectContainer) {
+        requestedMass = 0;
+        int requested = (int) Math.round(requestedUnits);
         if (!TradePointRegistrationService.isActive(level, getTradePointId())) {
-            return CargoUnloaderDisplaySnapshot.EMPTY;
-        }
-        CargoContainerInstance instance = selectedContainer(level);
-        int requested = (int) Math.round(this.requestedUnits);
-        if (instance == null) {
             return CargoUnloaderDisplaySnapshot.empty(requested);
         }
-        if(cn.or15.cargoverse.trade.LivingCargoService.handles(instance)) return cn.or15.cargoverse.trade.NaturalLivingCargoService.unloaderDisplay(level,null,getTradePointId(),instance,requested);
-        if(cn.or15.cargoverse.trade.FluidCargoService.handles(instance)) return cn.or15.cargoverse.trade.FluidCargoService.unloaderDisplay(level,null,getTradePointId(),instance,requested);
-        String containerName = instance.displayName();
-        if (!instance.hasCargo()) {
-            return new CargoUnloaderDisplaySnapshot(instance.containerId(),
-                containerName, cn.or15.cargoverse.trade.ItemCargoKey.NONE.id(), "",
-                0, instance.container().capacity(), 0.0D, 1.0D, 0, "",
-                requested, false);
+        // Slider changes reuse the last detected asset; only the scheduled refresh scans the area.
+        var asset = detectContainer ? selectedContainer(level)
+            : CargoInstanceRepository.get(level).peekById(display.containerId());
+        if (asset == null) return CargoUnloaderDisplaySnapshot.empty(requested);
+        var load = asset.load();
+        if (!asset.hasCargo() || load.content() == null) {
+            return new CargoUnloaderDisplaySnapshot(asset.containerId(), asset.displayName(),
+                ItemCargoKey.NONE.id(), "", 0, asset.container().capacity(), 0, 1, 0, "", requested, false);
         }
-        var loaded = instance.load();
-        var good = CargoDataReloadListener.INSTANCE.get().good(
-            ResourceLocation.tryParse(loaded.goodId())).orElse(null);
-        String goodName = good == null ? loaded.cargoGood() : good.displayName();
-        int capacity = loaded.capacityIn(instance.container());
-        double ratio = 1.0D;
-        String pointId = TradePointIds.effective(getTradePointId());
-        double marketModifier = TradePointPricingService.currentSellModifier(
-            level, pointId, loaded.cargoGood());
-        double signedModifier = ManufacturerTradeService.signedSellModifier(
-            level, pointId, instance.ownerId());
-        double modifier = marketModifier * signedModifier;
-        var pointState = TradePointDayProcessor.recoveredState(level, pointId);
-        var acquisition = pointState.resourceCatalog().acquisition(loaded.cargoGood()).orElse(null);
-        boolean demanded = acquisition != null;
-        boolean sellable = TradePointRegistrationService.isActive(level, pointId)
-            && demanded && good != null
-            && instance.isActive() && !instance.isInvalid()
-            && !loaded.isInvalid()
-            && instance.container().supports(loaded.goodId())
-            && ((acquisition == null ? 0 : acquisition.unitPrice()) <= 0
-                || (!loaded.currencyId().isBlank()
-                    && CurrencyService.isValid(loaded.currencyId())));
-        int effectiveUnits = sellable
-            ? loaded.content().measure().transferableAmount(requested,loaded.units(),TradePointAcquisitionLimit.remainingNative(pointState,loaded.cargoGood(),loaded.content().measure())) : 0;
-        sellable = sellable && TradePointAcquisitionLimit.accepts(pointState,
-            loaded.cargoGood(), effectiveUnits,loaded.content().measure());
-        int price=0;
-        if(sellable) try { price=loaded.content().measure().priceFor(effectiveUnits,acquisition.unitPrice(),marketModifier,signedModifier); }
-        catch(ArithmeticException overflow) { sellable=false; }
-        return new CargoUnloaderDisplaySnapshot(instance.containerId(),
-            containerName, loaded.cargoGood(), goodName, loaded.units(), capacity,
-            ratio, modifier, price,
-            CurrencyService.displayAbbreviation(loaded.currencyId()),
-            requested, sellable).withOperationStep(loaded.content().measure().transferStep());
+        var content = load.content();
+        var measure = content.measure();
+        String key = load.goodId();
+        var point = TradePointDayProcessor.recoveredState(level, getTradePointId());
+        var acquisition = point.resourceCatalog().acquisition(key).orElse(null);
+        int available = acquisition == null ? Integer.MAX_VALUE
+            : TradePointAcquisitionLimit.remainingNative(point, acquisition, measure);
+        int amount = measure.transferableAmount(requested, load.units(), available);
+        requestedMass = measure.massFor(amount, content.transport().unitMass());
+        double market = TradePointPricingService.currentSellModifier(level, getTradePointId(), key);
+        double signed = ManufacturerTradeService.signedSellModifier(level, getTradePointId(), asset.ownerId());
+        boolean sellable = acquisition != null && amount > 0 && asset.isActive()
+            && !asset.isInvalid() && !load.isInvalid();
+        int price = 0;
+        if (sellable) {
+            try {
+                price = measure.priceFor(amount, acquisition.unitPrice(), market, signed);
+            } catch (ArithmeticException overflow) {
+                sellable = false;
+            }
+        }
+        return new CargoUnloaderDisplaySnapshot(asset.containerId(), asset.displayName(), key, content.displayName(),
+            load.units(), content.capacityIn(asset.container()), 0, market * signed, price,
+            CurrencyService.displayAbbreviation(load.currencyId()), requested, sellable, content.kind(), measure.transferStep());
     }
 
     public CargoContainerInstance selectedContainer(ServerLevel level) {

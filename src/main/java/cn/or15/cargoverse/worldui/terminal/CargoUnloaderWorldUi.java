@@ -2,84 +2,52 @@ package cn.or15.cargoverse.worldui.terminal;
 
 import cn.or15.cargoverse.CargoVerseMod;
 import cn.or15.cargoverse.blockentity.CargoUnloaderBlockEntity;
-import cn.or15.cargoverse.worldui.WorldUiDefinition;
-import cn.or15.cargoverse.worldui.WorldUiDefinitionRegistry;
-import cn.or15.cargoverse.worldui.WorldUiSurfaceDefinition;
+import cn.or15.cargoverse.worldui.*;
 import cn.or15.cargoverse.worldui.action.WorldUiActionResult;
-import cn.or15.cargoverse.worldui.button.WorldUiButtonComponents;
-import cn.or15.cargoverse.worldui.button.WorldUiButtonInstance;
-import cn.or15.cargoverse.worldui.button.WorldUiButtonSet;
-import cn.or15.cargoverse.worldui.button.WorldUiLargeButtonColor;
-import cn.or15.cargoverse.worldui.button.WorldUiLargeButtonInstance;
-import cn.or15.cargoverse.worldui.slider.WorldUiSliderComponents;
-import cn.or15.cargoverse.worldui.slider.WorldUiSliderInstance;
-import cn.or15.cargoverse.worldui.slider.WorldUiSliderSet;
+import cn.or15.cargoverse.worldui.button.*;
+import cn.or15.cargoverse.worldui.slider.*;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
-
 import java.util.ArrayList;
 import java.util.List;
 
-/** Named instrument surfaces and packaged controls for the cargo unloader. */
+/** Natural acquisition terminal: one loaded species/item/fluid and a confirmation lever. */
 public final class CargoUnloaderWorldUi {
     public static final ResourceLocation DEFINITION_ID = id("cargo_unloader");
     public static final WorldUiSliderInstance AMOUNT_SLIDER =
-        WorldUiSliderComponents.HORIZONTAL.instance("amount", 16.0D,
-            1.0D, 100.0D, 1.0D);
-    public static final WorldUiLargeButtonInstance UNLOAD_BUTTON =
-        WorldUiButtonComponents.LARGE_BUTTON.instance("unload",
-            WorldUiLargeButtonColor.GREEN, Component.literal("UNLOAD"));
-    public static final List<WorldUiButtonInstance> PHYSICAL_BUTTONS =
-        List.of();
-    private static final ResourceLocation AMOUNT_ACTION = id("cargo_unloader/amount");
-    private static final ResourceLocation UNLOAD_ACTION = id("cargo_unloader/unload");
+        WorldUiSliderComponents.HORIZONTAL.instance("amount",16,1,256,1);
+    public static final WorldUiButtonInstance START_BUTTON = WorldUiButtonComponents.PULL_LEVER.instance("start");
+    public static final WorldUiLargeButtonInstance PREVIEW_BUTTON = WorldUiButtonComponents.LARGE_BUTTON.instance(
+        "preview",WorldUiLargeButtonColor.YELLOW,Component.literal("SET"));
+    public static final List<WorldUiButtonInstance> PHYSICAL_BUTTONS = List.of(START_BUTTON);
     private static final WorldUiButtonSet<CargoUnloaderBlockEntity> BUTTONS = buttons();
     private static final WorldUiSliderSet<CargoUnloaderBlockEntity> SLIDERS = sliders();
     private static boolean registered;
 
     public static synchronized void bootstrap() {
-        if (registered) return;
-        var surfaces = new ArrayList<WorldUiSurfaceDefinition>();
-        surfaces.add(WorldUiSurfaceDefinition.overlay("cargo_icon", 32, 32));
-        surfaces.add(WorldUiSurfaceDefinition.overlay("good_name", 184, 24));
-        surfaces.add(WorldUiSurfaceDefinition.overlay("total_price", 128, 24));
-        surfaces.add(WorldUiSurfaceDefinition.overlay("price_delta", 88, 24));
-        surfaces.add(WorldUiSurfaceDefinition.overlay("container_name", 224, 24));
-        surfaces.add(WorldUiSurfaceDefinition.overlay("cargo_name", 120, 24));
-        surfaces.add(WorldUiSurfaceDefinition.overlay("capacity", 120, 24));
-        surfaces.add(WorldUiSurfaceDefinition.overlay("integrity", 56, 88));
-        surfaces.addAll(BUTTONS.surfaces());
-        surfaces.addAll(SLIDERS.surfaces());
-        WorldUiDefinitionRegistry.GLOBAL.register(new WorldUiDefinition(
-            DEFINITION_ID, surfaces));
-        BUTTONS.register();
-        SLIDERS.register();
-        registered = true;
+        if(registered)return;
+        var surfaces=new ArrayList<WorldUiSurfaceDefinition>();
+        surfaces.add(WorldUiSurfaceDefinition.overlay("goods_icon",32,32));
+        surfaces.add(WorldUiSurfaceDefinition.overlay("goods_name",120,24));
+        for(String name:List.of("price","mass","stock"))surfaces.add(WorldUiSurfaceDefinition.overlay(name,96,16));
+        surfaces.add(WorldUiSurfaceDefinition.overlay("container_name",160,16));
+        surfaces.addAll(BUTTONS.surfaces());surfaces.addAll(SLIDERS.surfaces());
+        WorldUiDefinitionRegistry.GLOBAL.register(new WorldUiDefinition(DEFINITION_ID,surfaces));
+        BUTTONS.register();SLIDERS.register();registered=true;
     }
-
     private static WorldUiButtonSet<CargoUnloaderBlockEntity> buttons() {
-        var builder = WorldUiButtonSet.builder(DEFINITION_ID,
-            CargoUnloaderBlockEntity.class);
-        UNLOAD_BUTTON.install(builder, UNLOAD_ACTION, (context, unloader) ->
-            result(unloader.unloadSelectedCargo(context.player())));
+        var builder=WorldUiButtonSet.builder(DEFINITION_ID,CargoUnloaderBlockEntity.class);
+        START_BUTTON.install(builder,id("cargo_unloader/start"),(context,terminal)->result(terminal.unloadSelectedCargo(context.player())));
+        // Catalogue browsing is separate from the actual load and confirmation lever.
+        PREVIEW_BUTTON.install(builder,id("cargo_unloader/preview"),(context,terminal)->result(terminal.openAcquisitionMenu(context.player())));
         return builder.build();
     }
-
     private static WorldUiSliderSet<CargoUnloaderBlockEntity> sliders() {
-        var builder = WorldUiSliderSet.builder(DEFINITION_ID,
-            CargoUnloaderBlockEntity.class);
-        AMOUNT_SLIDER.install(builder, AMOUNT_ACTION,
-            CargoUnloaderBlockEntity::requestedUnits,
-            (player, unloader, value) -> unloader.setRequestedUnits(value));
-        return builder.build();
+        var builder=WorldUiSliderSet.builder(DEFINITION_ID,CargoUnloaderBlockEntity.class);
+        AMOUNT_SLIDER.install(builder,id("cargo_unloader/amount"),CargoUnloaderBlockEntity::requestedUnits,
+            (player,terminal,value)->terminal.setRequestedUnits(value));return builder.build();
     }
-
-    private static ResourceLocation id(String path) {
-        return ResourceLocation.fromNamespaceAndPath(CargoVerseMod.MOD_ID, path);
-    }
-    private static WorldUiActionResult result(boolean changed) {
-        return changed ? WorldUiActionResult.success()
-            : WorldUiActionResult.rejected();
-    }
+    private static WorldUiActionResult result(boolean changed) {return changed?WorldUiActionResult.success():WorldUiActionResult.rejected();}
+    private static ResourceLocation id(String path) {return ResourceLocation.fromNamespaceAndPath(CargoVerseMod.MOD_ID,path);}
     private CargoUnloaderWorldUi() {}
 }

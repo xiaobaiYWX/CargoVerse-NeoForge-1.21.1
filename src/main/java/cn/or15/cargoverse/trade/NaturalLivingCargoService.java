@@ -7,7 +7,6 @@ import cn.or15.cargoverse.cargo.data.CargoDataReloadListener;
 import cn.or15.cargoverse.cargo.entity.*;
 import cn.or15.cargoverse.currency.CurrencyService;
 import cn.or15.cargoverse.player.PlayerShippingProfileSavedData;
-import cn.or15.cargoverse.worldui.terminal.*;
 
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
@@ -420,30 +419,4 @@ public final class NaturalLivingCargoService {
         }
     }
 
-    public static CargoUnloaderDisplaySnapshot unloaderDisplay(
-            ServerLevel level,
-            PlayerTradePointBlockEntity core,
-            String point,
-            CargoContainerInstance asset,
-            int requested) {
-        var id =
-                asset != null && asset.load().content() instanceof LivingCargoLoad f
-                        ? f.identity()
-                        : null;
-        var p = preview(level, null, core, point, asset, id, true, requested, false);
-        return new CargoUnloaderDisplaySnapshot(
-                        asset == null ? -1 : asset.containerId(),
-                        asset == null ? "" : asset.displayName(),
-                        id == null ? ItemCargoKey.NONE.id() : p.key(),
-                        p.name(level),
-                        p.current(),
-                        p.capacity(),
-                        1,
-                        p.market(),
-                        p.price(),
-                        CurrencyService.displayAbbreviation(CurrencyService.DEFAULT_CURRENCY_ID),
-                        requested,
-                        p.allowed())
-                .withKind(CargoKind.LIVING);
-    }
 }

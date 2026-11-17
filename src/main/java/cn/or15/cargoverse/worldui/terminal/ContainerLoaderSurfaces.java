@@ -4,7 +4,9 @@ import cn.or15.cargoverse.worldui.SurfaceAnchor;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.phys.Vec3;
-import java.util.*;
+import java.util.ArrayList;
+import java.util.List;
+import static cn.or15.cargoverse.worldui.terminal.NaturalCargoTerminalGeometry.*;
 
 /** Authored numbered faces of the natural cargo sales terminal, in model pixels. */
 public final class ContainerLoaderSurfaces {
@@ -34,31 +36,6 @@ public final class ContainerLoaderSurfaces {
             facingVector(vector(new Vec3(0,-1,0),22.5),facing),
             facingVector(vector(new Vec3(0,0,-1),22.5),facing),facing));
         return List.copyOf(result);
-    }
-    private static SurfaceAnchor panel(BlockPos pos,Direction facing,String id,double x,double y,double z,double w,double h) {
-        return anchor(pos,facing,id,rotate(new Vec3(x,y,z),new Vec3(26,12,6),-22.5),new Vec3(-1,0,0),vector(new Vec3(0,0,-1),-22.5),vector(new Vec3(0,1,0),-22.5),w,h,(int)(w*8),(int)(h*8));
-    }
-    private static Vec3 world(Vec3 raw,BlockPos pos,Direction facing) {
-        return facingPoint(rotate(raw,new Vec3(26,12,6),-22.5).scale(1d/16),facing).add(Vec3.atLowerCornerOf(pos));
-    }
-    private static SurfaceAnchor anchor(BlockPos pos,Direction facing,String id,Vec3 origin,Vec3 right,Vec3 down,Vec3 normal,double w,double h,int cw,int ch) {
-        return new SurfaceAnchor(pos,id,facingPoint(origin.scale(1d/16),facing).add(Vec3.atLowerCornerOf(pos)),facingVector(right,facing),facingVector(down,facing),facingVector(normal,facing),w/16,h/16,cw,ch,facing);
-    }
-    private static Vec3 rotate(Vec3 point,Vec3 pivot,double degrees) { return pivot.add(vector(point.subtract(pivot),degrees)); }
-    private static Vec3 vector(Vec3 v,double degrees) {
-        double a=Math.toRadians(degrees),c=Math.cos(a),s=Math.sin(a);
-        return new Vec3(v.x,v.y*c-v.z*s,v.y*s+v.z*c);
-    }
-    public static Vec3 facingPoint(Vec3 point,Direction facing) {
-        var pivot=new Vec3(.5,0,.5);return pivot.add(facingVector(point.subtract(pivot),facing));
-    }
-    private static Vec3 facingVector(Vec3 v,Direction facing) {
-        return switch(facing) {
-            case EAST -> new Vec3(-v.z,v.y,v.x);
-            case SOUTH -> new Vec3(-v.x,v.y,-v.z);
-            case WEST -> new Vec3(v.z,v.y,-v.x);
-            default -> v;
-        };
     }
     private ContainerLoaderSurfaces() {}
 }

@@ -74,7 +74,6 @@ public final class NaturalCargoSalesScreen extends AbstractContainerScreen<Natur
             var row=menu.rows().get(index);int x=leftPos+4+(i%5)*44,y=topPos+68+(i/5)*36;
             g.blit(ATLAS,x,y,0,223,40,33,227,256);
             ItemCargoIcon.render(g,row.key(),x+10,y+3,20);
-            if(row.soldOut())g.blit(ATLAS,x,y+5,40,14,40,241,44,15,227,256);
             if(row.key().equals(menu.selected())) {
                 g.fill(x+1,y+1,x+39,y+32,0x22ffffff);
                 g.renderOutline(x,y,40,33,0xffffffff);
@@ -84,6 +83,14 @@ public final class NaturalCargoSalesScreen extends AbstractContainerScreen<Natur
             float scale=Math.min(.7f,30f/Math.max(1,font.width(amount)));
             g.pose().pushPose();g.pose().translate(x+20,y+26,0);g.pose().scale(scale,scale,1);
             g.drawString(font,amount,-font.width(amount)/2,0,0xffffffff,false);g.pose().popPose();
+            if(row.soldOut()) {
+                // Vanilla item rendering uses a raised GUI depth; draw the stamp
+                // above both the item model and the card's selection highlight.
+                g.pose().pushPose();
+                g.pose().translate(0,0,200);
+                g.blit(ATLAS,x,y+5,40,14,40,241,44,15,227,256);
+                g.pose().popPose();
+            }
         }
         if(maxScroll()>0) {
             int h=Math.max(8,108*3/((menu.rows().size()+4)/5));

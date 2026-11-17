@@ -17,8 +17,8 @@ import cn.or15.cargoverse.worldui.terminal.CargoUnloaderDisplaySnapshot;
 import java.util.Objects;
 import net.minecraft.network.chat.Component;
 
-/** Instruments fitted to the model's named cargo-unloader recesses. */
-public final class CargoUnloaderDisplay {
+/** Instruments fitted to the player cargo unloader's existing recesses. */
+public final class PlayerCargoUnloaderDisplay {
     private static final IconMonitor ICON = new IconMonitor(
         InstrumentInfo.localized("cargo_icon"));
     private static final SplitFlapDisplay GOOD_NAME = flap(23,
@@ -33,21 +33,14 @@ public final class CargoUnloaderDisplay {
         SplitFlapDisplay.Alignment.LEFT, "container_cargo_name");
     private static final SplitFlapDisplay CAPACITY = flap(15,
         SplitFlapDisplay.Alignment.RIGHT, "container_capacity");
-    private static final PercentageMeter INTEGRITY = new PercentageMeter(
-        InstrumentInfo.localized("cargo_fill"));
     private static final PercentageMeter WAREHOUSE_INTEGRITY =
         new PercentageMeter(InstrumentInfo.localized(
             "warehouse_cargo_fill"));
     private final PercentageMeter fillMeter;
     private final InstrumentStateCache<Animation> animations;
 
-    public CargoUnloaderDisplay() {
-        this(false);
-    }
-
-    public CargoUnloaderDisplay(boolean warehouseFillRatio) {
-        this.fillMeter = warehouseFillRatio
-            ? WAREHOUSE_INTEGRITY : INTEGRITY;
+    public PlayerCargoUnloaderDisplay() {
+        this.fillMeter = WAREHOUSE_INTEGRITY;
         this.animations = new InstrumentStateCache<>(
             ignored -> new Animation(this.fillMeter));
     }

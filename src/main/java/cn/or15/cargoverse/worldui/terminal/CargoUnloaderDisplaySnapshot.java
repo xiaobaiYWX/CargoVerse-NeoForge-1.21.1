@@ -44,7 +44,7 @@ public record CargoUnloaderDisplaySnapshot(
         priceModifier = finite(priceModifier);
         totalPrice = Math.max(0, totalPrice);
         currencyName = safe(currencyName);
-        requestedUnits = Math.clamp(requestedUnits, 1, 100);
+        requestedUnits = Math.clamp(requestedUnits, 1, 256);
     }
 
     public int requestedNativeAmount() { return measure().nativeAmount(requestedUnits); }

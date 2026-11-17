@@ -18,7 +18,6 @@ import cn.or15.cargoverse.trade.PlayerTradeTransactionService;
 import cn.or15.cargoverse.trade.PlayerTradeTransferSelector;
 import cn.or15.cargoverse.trade.CargoTerminalDetectionService;
 import cn.or15.cargoverse.worldui.terminal.CargoUnloaderDisplaySnapshot;
-import cn.or15.cargoverse.worldui.terminal.CargoUnloaderWorldUi;
 import cn.or15.cargoverse.worldui.terminal.ContainerLoaderDisplaySnapshot;
 import cn.or15.cargoverse.worldui.terminal.PlayerCargoTerminalWorldUi;
 import java.util.UUID;
@@ -171,7 +170,7 @@ public final class PlayerCargoTerminalBlockEntity
         if (!PlayerTradeFacilityAccess.isStatic(level, worldPosition)) return false;
         double next = terminalType() == PlayerCargoTerminalType.LOADER
             ? PlayerCargoTerminalWorldUi.AMOUNT_SLIDER.quantize(value)
-            : CargoUnloaderWorldUi.AMOUNT_SLIDER.quantize(value);
+            : PlayerCargoTerminalWorldUi.UNLOAD_AMOUNT_SLIDER.quantize(value);
         if (Math.abs(next - requestedUnits) < 1.0E-9D) return true;
         requestedUnits = next;
         uiRevision++;

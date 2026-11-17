@@ -1,0 +1,59 @@
+package cn.or15.cargoverse.worldui.terminal;
+
+import cn.or15.cargoverse.worldui.SurfaceAnchor;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.world.phys.Vec3;
+
+/** Shared model-pixel transforms for natural cargo terminals; contains no terminal actions or state. */
+public final class NaturalCargoTerminalGeometry {
+    private static final Vec3 PANEL_PIVOT = new Vec3(26, 12, 6);
+    private static final double PANEL_ANGLE = -22.5;
+    private static final Vec3 BLOCK_PIVOT = new Vec3(.5, 0, .5);
+
+    static SurfaceAnchor panel(BlockPos pos, Direction facing, String id,
+                               double x, double y, double z, double width, double height) {
+        return anchor(pos, facing, id, rotate(new Vec3(x, y, z), PANEL_PIVOT, PANEL_ANGLE),
+            new Vec3(-1, 0, 0), vector(new Vec3(0, 0, -1), PANEL_ANGLE),
+            vector(new Vec3(0, 1, 0), PANEL_ANGLE), width, height, (int) (width * 8), (int) (height * 8));
+    }
+
+    static Vec3 world(Vec3 raw, BlockPos pos, Direction facing) {
+        return facingPoint(rotate(raw, PANEL_PIVOT, PANEL_ANGLE).scale(1d / 16), facing)
+            .add(Vec3.atLowerCornerOf(pos));
+    }
+
+    static SurfaceAnchor anchor(BlockPos pos, Direction facing, String id, Vec3 origin,
+                                Vec3 right, Vec3 down, Vec3 normal, double width, double height,
+                                int canvasWidth, int canvasHeight) {
+        return new SurfaceAnchor(pos, id,
+            facingPoint(origin.scale(1d / 16), facing).add(Vec3.atLowerCornerOf(pos)),
+            facingVector(right, facing), facingVector(down, facing), facingVector(normal, facing),
+            width / 16, height / 16, canvasWidth, canvasHeight, facing);
+    }
+
+    static Vec3 rotate(Vec3 point, Vec3 pivot, double degrees) {
+        return pivot.add(vector(point.subtract(pivot), degrees));
+    }
+
+    static Vec3 vector(Vec3 value, double degrees) {
+        double angle = Math.toRadians(degrees), cosine = Math.cos(angle), sine = Math.sin(angle);
+        return new Vec3(value.x, value.y * cosine - value.z * sine, value.y * sine + value.z * cosine);
+    }
+
+    /** Rotate a block-local point around the controller centre, retaining its height. */
+    public static Vec3 facingPoint(Vec3 point, Direction facing) {
+        return BLOCK_PIVOT.add(facingVector(point.subtract(BLOCK_PIVOT), facing));
+    }
+
+    static Vec3 facingVector(Vec3 value, Direction facing) {
+        return switch (facing) {
+            case EAST -> new Vec3(-value.z, value.y, value.x);
+            case SOUTH -> new Vec3(-value.x, value.y, -value.z);
+            case WEST -> new Vec3(value.z, value.y, -value.x);
+            default -> value;
+        };
+    }
+
+    private NaturalCargoTerminalGeometry() {}
+}

@@ -42,6 +42,12 @@ public final class PlayerCargoTerminalWorldUi {
             WorldUiLargeButtonColor.RED, Component.literal("LOAD"));
     public static final WorldUiSliderInstance AMOUNT_SLIDER =
         WorldUiSliderComponents.HORIZONTAL.instance("amount", 16.0D, 1.0D, 100.0D, 1.0D);
+    public static final WorldUiLargeButtonInstance UNLOAD_BUTTON =
+        WorldUiButtonComponents.LARGE_BUTTON.instance("unload",
+            WorldUiLargeButtonColor.GREEN, Component.literal("UNLOAD"));
+    public static final WorldUiSliderInstance UNLOAD_AMOUNT_SLIDER =
+        WorldUiSliderComponents.HORIZONTAL.instance("amount", 16.0D, 1.0D, 100.0D, 1.0D);
+    public static final List<WorldUiButtonInstance> UNLOADER_PHYSICAL_BUTTONS = List.of();
     private static final WorldUiButtonSet<PlayerCargoTerminalBlockEntity>
         LOADER_BUTTONS = loaderButtons();
     private static final WorldUiSliderSet<PlayerCargoTerminalBlockEntity>
@@ -119,7 +125,7 @@ public final class PlayerCargoTerminalWorldUi {
     unloaderButtons() {
         var builder = WorldUiButtonSet.builder(UNLOADER_DEFINITION_ID,
             PlayerCargoTerminalBlockEntity.class);
-        CargoUnloaderWorldUi.UNLOAD_BUTTON.install(builder,
+        UNLOAD_BUTTON.install(builder,
             id("player_cargo_unloader/unload"),
             (context, terminal) -> result(terminal.executeTransaction(
                 context.player())));
@@ -130,7 +136,7 @@ public final class PlayerCargoTerminalWorldUi {
     unloaderSliders() {
         var builder = WorldUiSliderSet.builder(UNLOADER_DEFINITION_ID,
             PlayerCargoTerminalBlockEntity.class);
-        CargoUnloaderWorldUi.AMOUNT_SLIDER.install(builder,
+        UNLOAD_AMOUNT_SLIDER.install(builder,
             id("player_cargo_unloader/amount"),
             PlayerCargoTerminalBlockEntity::requestedUnits,
             (player, terminal, value) -> terminal.setRequestedUnits(value));
