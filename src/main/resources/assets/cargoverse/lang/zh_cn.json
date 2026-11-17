@@ -1130,5 +1130,14 @@
   "screen.cargoverse.blueprint.abilities": "货柜能力",
   "message.cargoverse.builder.registration_required": "制造失败：请先注册运输许可证",
   "message.cargoverse.builder.license_required": "制造失败：需要 %s 运输许可，当前许可为 %s",
-  "message.cargoverse.builder.dispatch_required": "制造失败：剩余调度点 %s，本货柜需要 %s（已占用 %s / %s）"
+  "message.cargoverse.builder.dispatch_required": "制造失败：剩余调度点 %s，本货柜需要 %s（已占用 %s / %s）",
+  "screen.cargoverse.cargo_sales.title": "货物出售终端",
+  "screen.cargoverse.cargo_sales.market": "市场价",
+  "screen.cargoverse.cargo_sales.current": "当前价格",
+  "screen.cargoverse.cargo_sales.change": "价格涨跌幅",
+  "screen.cargoverse.cargo_sales.stock": "剩余可售数量",
+  "screen.cargoverse.cargo_sales.empty": "暂无出售商品",
+  "screen.cargoverse.cargo_sales.unit": "每份：%s",
+  "screen.cargoverse.cargo_sales.available": "可售：%s",
+  "screen.cargoverse.cargo_sales.unlimited": "不限量"
 }

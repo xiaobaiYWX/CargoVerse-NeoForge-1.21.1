@@ -3,16 +3,13 @@ package cn.or15.cargoverse.blockentity;
 import cn.or15.cargoverse.block.ContainerLoaderBlock;
 import cn.or15.cargoverse.cargo.CargoContainerInstance;
 import cn.or15.cargoverse.cargo.data.CargoDataReloadListener;
-import cn.or15.cargoverse.cargo.data.ItemCargoOption;
 import cn.or15.cargoverse.currency.CurrencyService;
 import cn.or15.cargoverse.registry.ModBlockEntities;
 import cn.or15.cargoverse.locator.CargoLocatorService;
 import cn.or15.cargoverse.locator.CargoLocatorType;
 import cn.or15.cargoverse.trade.ItemCargoKey;
-import cn.or15.cargoverse.trade.CargoLoadingRules;
 import cn.or15.cargoverse.trade.CargoTerminalDetectionService;
 import cn.or15.cargoverse.trade.TradePointDayProcessor;
-import cn.or15.cargoverse.trade.TradePointInventoryService;
 import cn.or15.cargoverse.trade.TradePointIds;
 import cn.or15.cargoverse.trade.TradePointPricingService;
 import cn.or15.cargoverse.trade.CargoTransferOrderService;
@@ -44,6 +41,8 @@ import java.util.List;
 public final class ContainerLoaderBlockEntity extends BlockEntity
     implements WorldUiController, TradePointInstanceBindingTarget {
     private static final int REFRESH_INTERVAL = 10;
+    private cn.or15.cargoverse.menu.CargoStructurePreviewSnapshot preview = cn.or15.cargoverse.menu.CargoStructurePreviewSnapshot.EMPTY;
+    public cn.or15.cargoverse.menu.CargoStructurePreviewSnapshot preview() { return preview; }
     private String tradePointId = "";
     private List<String> loadingPointIds = List.of();
     private long uiRevision;
@@ -114,33 +113,46 @@ public final class ContainerLoaderBlockEntity extends BlockEntity
         if (Math.abs(next - this.requestedUnits) < 1.0E-9D) return true;
         this.requestedUnits = next;
         this.uiRevision++;
-        refreshDisplay();
+        refreshDisplay(false);
         markUpdated();
         return true;
     }
 
     public boolean changeSelectedCargo(int delta) {
-        if (!hasTradePointBinding() || delta == 0
-            || !(this.level instanceof ServerLevel serverLevel)) {
-            return false;
-        }
-        CargoContainerInstance container = selectedContainer(serverLevel);
-        if(cn.or15.cargoverse.trade.LivingCargoService.handles(container)) {
-            int count=cn.or15.cargoverse.trade.NaturalLivingCargoService.select(serverLevel,tradePointId(),container,selectedCargoIndex).count();
-            if(count<=1)return false;
-            selectedCargoIndex=Math.floorMod(selectedCargoIndex+Integer.signum(delta),count);refreshDisplay();markUpdated();return true;
-        }
-        if(cn.or15.cargoverse.trade.FluidCargoService.handles(container)) {
-            int count=cn.or15.cargoverse.trade.FluidCargoService.select(serverLevel,null,tradePointId(),container,false,selectedCargoIndex,false).count();
-            if(count<=1) return false; selectedCargoIndex=Math.floorMod(selectedCargoIndex+Integer.signum(delta),count); refreshDisplay(); markUpdated(); return true;
-        }
-        List<CargoOption> options = availableOptions(serverLevel, container);
-        if (options.size() <= 1) return false;
-        this.selectedCargoIndex = Math.floorMod(
-            this.selectedCargoIndex + Integer.signum(delta), options.size());
-        this.uiRevision++;
-        refreshDisplay();
+        if(!hasTradePointBinding() || delta==0 || !(level instanceof ServerLevel server))return false;
+        var keys=selectableCargoKeys(server);if(keys.size()<=1)return false;
+        selectedCargoIndex=Math.floorMod(selectedCargoIndex+Integer.signum(delta),keys.size());
+        uiRevision++;refreshDisplay(false);markUpdated();return true;
+    }
+
+    /** Browse the complete sale table independently of the loading area and current container. */
+    public List<String> selectableCargoKeys(ServerLevel level) {
+        return TradePointDayProcessor.recoveredState(level,tradePointId()).resourceCatalog().saleGoods().stream().sorted().toList();
+    }
+    public String selectedCargoKey(ServerLevel level) {
+        var keys=selectableCargoKeys(level);
+        return keys.isEmpty()?ItemCargoKey.NONE.id():keys.get(Math.floorMod(selectedCargoIndex,keys.size()));
+    }
+
+    public boolean selectCargo(String key) {
+        if (!(level instanceof ServerLevel server) || !hasTradePointBinding()) return false;
+        int index=selectableCargoKeys(server).indexOf(key);
+        if(index<0)return false;
+        selectedCargoIndex=index;
+        uiRevision++;
+        refreshDisplay(false);
         markUpdated();
+        return true;
+    }
+
+    public boolean openSalesMenu(ServerPlayer player) {
+        if(player.isSpectator() || !hasTradePointBinding() || !isWorldUiStructureValid()
+            || player.level()!=level || player.distanceToSqr(worldPosition.getCenter())>64
+            || !cn.or15.cargoverse.trade.TradePointRegistrationService.isActive(player.serverLevel(),tradePointId()))return false;
+        player.openMenu(new net.minecraft.world.SimpleMenuProvider(
+            (id,inventory,viewer)->new cn.or15.cargoverse.menu.NaturalCargoSalesMenu(id,inventory,this),
+            net.minecraft.network.chat.Component.translatable("screen.cargoverse.cargo_sales.title")),worldPosition);
+        if(player.containerMenu instanceof cn.or15.cargoverse.menu.NaturalCargoSalesMenu menu)menu.broadcastChanges();
         return true;
     }
 
@@ -205,6 +217,7 @@ public final class ContainerLoaderBlockEntity extends BlockEntity
             this.requestedUnits = ContainerLoaderWorldUi.AMOUNT_SLIDER.quantize(
                 tag.getDouble("RequestedUnits"));
         }
+        preview = cn.or15.cargoverse.menu.CargoStructurePreviewSnapshot.readFromTag(tag.getCompound("ContainerPreview"));
         if (tag.contains("UiDisplay", Tag.TAG_COMPOUND)) {
             this.display = ContainerLoaderDisplaySnapshot.read(
                 tag.getCompound("UiDisplay"));
@@ -215,6 +228,7 @@ public final class ContainerLoaderBlockEntity extends BlockEntity
     public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
         CompoundTag tag = saveWithoutMetadata(registries);
         tag.put("UiDisplay", this.display.write());
+        tag.put("ContainerPreview", preview.saveToTag());
         return tag;
     }
 
@@ -223,74 +237,64 @@ public final class ContainerLoaderBlockEntity extends BlockEntity
         return ClientboundBlockEntityDataPacket.create(this);
     }
 
-    private void refreshDisplay() {
+    private void refreshDisplay() { refreshDisplay(true); }
+    private void refreshDisplay(boolean detectContainer) {
         if (!(this.level instanceof ServerLevel serverLevel)) return;
-        ContainerLoaderDisplaySnapshot next = scanDisplay(serverLevel);
+        ContainerLoaderDisplaySnapshot next = scanDisplay(serverLevel,detectContainer);
         if (next.equals(this.display)) return;
+        if (next.containerId()!=display.containerId() || next.currentUnits()!=display.currentUnits()
+            || next.containerMass()!=display.containerMass() || !next.loadedCargoGood().equals(display.loadedCargoGood())) {
+            var asset=next.hasContainer()?cn.or15.cargoverse.cargo.CargoInstanceRepository.get(serverLevel).peekById(next.containerId()):null;
+            preview=asset==null?cn.or15.cargoverse.menu.CargoStructurePreviewSnapshot.EMPTY:
+                cn.or15.cargoverse.menu.CargoStructurePreviewSnapshot.read(serverLevel,asset);
+        }
         this.display = next;
         this.uiRevision++;
         markUpdated();
     }
 
-    private ContainerLoaderDisplaySnapshot scanDisplay(ServerLevel serverLevel) {
-        if (!cn.or15.cargoverse.trade.TradePointRegistrationService.isActive(
-            serverLevel, tradePointId())) {
-            this.selectedCargoIndex = 0;
-            return ContainerLoaderDisplaySnapshot.EMPTY;
+    private ContainerLoaderDisplaySnapshot scanDisplay(ServerLevel server,boolean detectContainer) {
+        if(!cn.or15.cargoverse.trade.TradePointRegistrationService.isActive(server,tradePointId())) {
+            selectedCargoIndex=0;return ContainerLoaderDisplaySnapshot.EMPTY;
         }
-        CargoContainerInstance instance = selectedContainer(serverLevel);
-        if (instance == null) {
-            List<CargoOption> options = availableOptions(serverLevel, null);
-            if (options.isEmpty()) this.selectedCargoIndex = 0;
-            else this.selectedCargoIndex = Math.floorMod(
-                this.selectedCargoIndex, options.size());
-            CargoOption selected = options.isEmpty() ? null
-                : options.get(this.selectedCargoIndex);
-            return withoutContainer(selected,
-                (int)Math.round(this.requestedUnits));
+        var asset=detectContainer?selectedContainer(server):
+            cn.or15.cargoverse.cargo.CargoInstanceRepository.get(server).peekById(display.containerId());
+        var data=CargoDataReloadListener.INSTANCE.get();
+        String key=selectedCargoKey(server);
+        var kind=cn.or15.cargoverse.cargo.content.CargoSelectors.kind(key);
+        int step=1;double mass=0;String name="",affixes="";
+        if(!ItemCargoKey.NONE.id().equals(key)) {
+            if(kind==cn.or15.cargoverse.cargo.content.CargoKind.SOLID) {
+                var good=data.good(ResourceLocation.parse(key)).orElse(null);
+                if(good!=null) {step=good.measure().transferStep();mass=good.unitMass();name=good.displayName();affixes=good.transport().affixIdsRaw();}
+            } else if(kind.isFluid()) {
+                step=1000;var id=data.fluid(ResourceLocation.parse(key)).orElse(null);
+                if(id!=null) {
+                    var properties=data.fluidTransport(id.fluidId());
+                    mass=properties.massPerBucket();affixes=properties.affixIdsRaw();name=new net.neoforged.neoforge.fluids.FluidStack(net.minecraft.core.registries.BuiltInRegistries.FLUID.get(id.fluidId()),1000).getHoverName().getString();
+                }
+            } else {
+                var id=cn.or15.cargoverse.cargo.content.CargoSelectors.entityId(key);
+                name=net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.get(id).getDescription().getString();
+                var properties=data.entityProperties(id).orElse(null);
+                if(properties!=null) {mass=properties.transport().unitMass();affixes=properties.transport().affixIdsRaw();}
+            }
         }
-        if(cn.or15.cargoverse.trade.LivingCargoService.handles(instance))
-            return cn.or15.cargoverse.trade.NaturalLivingCargoService.loaderDisplay(serverLevel,null,tradePointId(),instance,selectedCargoIndex,(int)requestedUnits);
-        if(cn.or15.cargoverse.trade.FluidCargoService.handles(instance)) {
-            var choice=cn.or15.cargoverse.trade.FluidCargoService.select(serverLevel,null,tradePointId(),instance,false,selectedCargoIndex,false); selectedCargoIndex=choice.index();
-            return cn.or15.cargoverse.trade.FluidCargoService.loaderDisplay(serverLevel,null,tradePointId(),instance,selectedCargoIndex,(int)requestedUnits);
-        }
-        List<CargoOption> options = availableOptions(serverLevel, instance);
-        if (options.isEmpty()) this.selectedCargoIndex = 0;
-        else this.selectedCargoIndex = Math.min(this.selectedCargoIndex,
-            options.size() - 1);
-        CargoOption selected = options.isEmpty() ? null
-            : options.get(this.selectedCargoIndex);
-
-        int currentUnits = instance.hasCargo() ? instance.load().units() : 0;
-        int capacity = selected == null
-            ? instance.hasCargo()
-                ? instance.load().capacityIn(instance.container())
-                : instance.container().capacity()
-            : instance.container().capacityFor(selected.cargoGood());
-        int requested = (int) Math.round(this.requestedUnits);
-        int amount=selected==null?0:selected.measure().transferableAmount(requested,(int)Math.min(Integer.MAX_VALUE,selected.stock()),Math.max(0,capacity-currentUnits));
-        boolean capacityExceeded = selected != null && amount==0 && capacity<=currentUnits;
-        double cargoFill = instance.hasCargo()
-            ? 1.0D : 0.0D;
-        double selectedMass = selected == null ? 0.0D
-            : selected.measure().massFor(amount,selected.unitMass());
-        String containerName = instance.displayName();
-        return new ContainerLoaderDisplaySnapshot(
-            instance.containerId(), containerName,
-            instance.hasCargo() ? instance.load().cargoGood()
-                : ItemCargoKey.NONE.id(),
-            currentUnits, capacity,
-            instance.totalMass(), cargoFill,
-            selected == null ? ItemCargoKey.NONE.id() : selected.cargoGood(),
-            selected == null ? "" : selected.displayName(),
-            selected == null ? "" : selected.affixIdsRaw(),
-            selected == null ? 0.0D : selected.stock(),
-            selected == null ? 0.0D : selected.maximumStock(),
-            selected == null ? 0.0D : selected.unitMass(),
-            selected == null ? 0 : selected.totalPriceAmount(amount),
-            selected == null ? "" : selected.currencyName(),
-            requested, selectedMass, capacityExceeded).withOperationStep(selected==null?1:selected.measure().transferStep());
+        var measure=new cn.or15.cargoverse.cargo.content.CargoMeasure(kind.unit(),step);
+        var state=TradePointDayProcessor.recoveredState(server,tradePointId());
+        var sale=state.resourceCatalog().sale(key).orElse(null);
+        int stock=sale==null?0:sale.createInventory()?measure.availableNative(state.outputCargoUnits().getOrDefault(key,0d)):Integer.MAX_VALUE;
+        int amount=measure.transferableAmount((int)requestedUnits,stock,Integer.MAX_VALUE);
+        double signed=asset==null?1:ManufacturerTradeService.signedBuyModifier(server,tradePointId(),asset.ownerId());
+        int price=0;
+        if(sale!=null)try {price=measure.priceFor(amount,sale.unitPrice(),TradePointPricingService.currentBuyModifier(server,tradePointId(),key),signed);}
+        catch(ArithmeticException overflow){price=Integer.MAX_VALUE;}
+        return new ContainerLoaderDisplaySnapshot(asset==null?-1:asset.containerId(),asset==null?"":asset.displayName(),
+            asset!=null&&asset.hasCargo()?asset.load().goodId():ItemCargoKey.NONE.id(),asset!=null&&asset.hasCargo()?asset.load().units():0,
+            asset==null?0:asset.container().capacity(),asset==null?0:asset.totalMass(),0,key,name,affixes,stock,
+            sale==null?0:sale.createInventory()?measure.availableNative(sale.capacityPerGood()):Integer.MAX_VALUE,
+            mass,price,CurrencyService.displayAbbreviation(CurrencyService.DEFAULT_CURRENCY_ID),(int)requestedUnits,
+            measure.massFor(amount,mass),false,kind,step);
     }
 
     public CargoContainerInstance selectedContainer(ServerLevel serverLevel) {
@@ -298,67 +302,6 @@ public final class ContainerLoaderBlockEntity extends BlockEntity
             CargoLocatorService.resolveAll(serverLevel, CargoLocatorType.LOADING,
                 this.loadingPointIds, tradePointId());
         return CargoTerminalDetectionService.detect(serverLevel, points);
-    }
-
-    private List<CargoOption> availableOptions(ServerLevel level,
-                                               CargoContainerInstance container) {
-        var listener = CargoDataReloadListener.INSTANCE;
-        if (listener.revision() == 0) return List.of();
-        var data = listener.get();
-        return TradePointDayProcessor.recoveredState(level, tradePointId())
-            .resourceCatalog().saleGoods().stream()
-            .sorted()
-            .filter(id -> TradePointInventoryService.outputUnits(
-                level, tradePointId(), id) >= 1.0D)
-            .map(ResourceLocation::tryParse)
-            .map(data::good)
-            .flatMap(java.util.Optional::stream)
-            .filter(good -> CargoLoadingRules.acceptsContainer(container, good))
-            .map(good -> option(level, container, good))
-            .toList();
-    }
-
-    private CargoOption option(ServerLevel level,
-                               CargoContainerInstance container,
-                               ItemCargoOption good) {
-        String id = good.id().toString();
-        double stock = TradePointInventoryService.outputUnits(level,
-            tradePointId(), id);
-        var listing = TradePointDayProcessor.recoveredState(level, tradePointId())
-            .resourceCatalog().sale(id).orElseThrow();
-        double maximumStock = listing.createInventory()
-            ? listing.capacityPerGood() : Double.MAX_VALUE;
-        double priceModifier = TradePointPricingService.currentBuyModifier(
-            level, tradePointId(), id)
-            * (container == null ? 1.0D
-                : ManufacturerTradeService.signedBuyModifier(level,
-                    tradePointId(), container.ownerId()));
-        String currencyId = container != null && container.hasCargo()
-            && !container.load().settlementCurrencyId().isBlank()
-            ? container.load().settlementCurrencyId()
-            : good.tradeCurrency().toString();
-        String affixes = good.transport().affixIdsRaw();
-        return new CargoOption(id, good.displayName(), good.unitMass(),
-            affixes, good.measure().availableNative(stock), good.measure().availableNative(maximumStock), listing.unitPrice(),
-            TradePointPricingService.currentBuyModifier(level,tradePointId(),id),
-            container==null?1:ManufacturerTradeService.signedBuyModifier(level,tradePointId(),container.ownerId()),
-            CurrencyService.displayAbbreviation(currencyId),good.measure().transferStep());
-    }
-
-    private static ContainerLoaderDisplaySnapshot withoutContainer(
-        CargoOption selected, int requested) {
-        return new ContainerLoaderDisplaySnapshot(-1L, "",
-            ItemCargoKey.NONE.id(), 0, 0, 0.0D, 0.0D,
-            selected == null ? ItemCargoKey.NONE.id() : selected.cargoGood(),
-            selected == null ? "" : selected.displayName(),
-            selected == null ? "" : selected.affixIdsRaw(),
-            selected == null ? 0.0D : selected.stock(),
-            selected == null ? 0.0D : selected.maximumStock(),
-            selected == null ? 0.0D : selected.unitMass(),
-            selected == null ? 0 : selected.totalPrice(requested),
-            selected == null ? "" : selected.currencyName(), requested,
-            selected == null ? 0.0D : selected.unitMass() * requested,
-            false).withOperationStep(selected==null?1:selected.measure().transferStep());
     }
 
     private void markUpdated() {
@@ -369,16 +312,4 @@ public final class ContainerLoaderBlockEntity extends BlockEntity
         }
     }
 
-    private record CargoOption(String cargoGood, String displayName,
-                               double unitMass, String affixIdsRaw,
-                               double stock, double maximumStock,
-                               int baseUnitPrice, double marketModifier, double signedModifier,
-                               String currencyName, int stackSize) {
-        private cn.or15.cargoverse.cargo.content.CargoMeasure measure() { return cn.or15.cargoverse.cargo.content.CargoMeasure.items(stackSize); }
-        private int totalPrice(int groups) { return totalPriceAmount(measure().transferableAmount(groups,(int)stock,Integer.MAX_VALUE)); }
-        private int totalPriceAmount(int amount) {
-            try { return measure().priceFor(amount,baseUnitPrice,marketModifier,signedModifier); }
-            catch(ArithmeticException overflow) { return Integer.MAX_VALUE; }
-        }
-    }
 }

@@ -3,9 +3,11 @@ package cn.or15.cargoverse.client.renderer;
 import cn.or15.cargoverse.block.ContainerLoaderBlock;
 import cn.or15.cargoverse.blockentity.ContainerLoaderBlockEntity;
 import cn.or15.cargoverse.client.effect.animation.ModPartialModels;
-import cn.or15.cargoverse.client.gui.terminal.ContainerLoaderDisplay;
+import cn.or15.cargoverse.client.gui.terminal.NaturalCargoSalesDisplay;
+import cn.or15.cargoverse.client.gui.instrument.HolographicProjection;
+import cn.or15.cargoverse.client.gui.instrument.InstrumentInfo;
+import cn.or15.cargoverse.worldui.terminal.ContainerLoaderSurfaces;
 import cn.or15.cargoverse.client.worldui.button.WorldUiButtonComponentRenderer;
-import cn.or15.cargoverse.client.worldui.button.WorldUiLargeButtonComponentRenderer;
 import cn.or15.cargoverse.client.worldui.slider.WorldUiSliderComponentRenderer;
 import cn.or15.cargoverse.client.worldui.WorldUiRenderContext;
 import cn.or15.cargoverse.client.worldui.WorldUiRendererRegistry;
@@ -34,8 +36,8 @@ public final class ContainerLoaderRenderer
     implements BlockEntityRenderer<ContainerLoaderBlockEntity> {
     private static final PartialModel MODEL =
         ModPartialModels.block("container_loader/complete");
-    private static final ContainerLoaderDisplay DISPLAY =
-        new ContainerLoaderDisplay();
+    private static final NaturalCargoSalesDisplay DISPLAY = new NaturalCargoSalesDisplay();
+    private static final HolographicProjection HOLOGRAM = new HolographicProjection(InstrumentInfo.localized("container_preview"));
     private final Font font;
 
     public ContainerLoaderRenderer(BlockEntityRendererProvider.Context context) {
@@ -102,12 +104,15 @@ public final class ContainerLoaderRenderer
                 ContainerLoaderWorldUi.DEFINITION_ID, loader.getBlockPos(),
                 state, poseStack, buffers, packedLight);
         }
-        WorldUiLargeButtonComponentRenderer.renderPlaced(
-            ContainerLoaderWorldUi.LOAD_BUTTON,
-            target.requireSurface(ContainerLoaderWorldUi.LOAD_BUTTON.buttonId()),
-            renderOrigin, level, ContainerLoaderWorldUi.DEFINITION_ID,
-            loader.getBlockPos(), state, poseStack, buffers, this.font,
-            packedLight);
+        cn.or15.cargoverse.client.worldui.button.WorldUiLargeButtonComponentRenderer.renderPlaced(
+            ContainerLoaderWorldUi.SELECT_BUTTON,target.requireSurface("select"),renderOrigin,level,
+            ContainerLoaderWorldUi.DEFINITION_ID,loader.getBlockPos(),state,poseStack,buffers,this.font,packedLight);
+        var preview=loader.preview();
+        float scale=preview.isEmpty()?.04f:(float)(.55/Math.max(1,Math.max(preview.sizeX(),Math.max(preview.sizeY(),preview.sizeZ()))));
+        var facing=state.getValue(ContainerLoaderBlock.FACING);
+        var base=ContainerLoaderSurfaces.facingPoint(new Vec3(21d/16,19.5d/16,28.5d/16),facing);
+        HOLOGRAM.render(preview,state,poseStack,buffers,packedLight,net.minecraft.client.renderer.texture.OverlayTexture.NO_OVERLAY,renderOrigin,base,
+            new HolographicProjection.Settings(scale,.05,90,facing));
     }
 
     @Override

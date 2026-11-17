@@ -1,107 +1,40 @@
 package cn.or15.cargoverse.worldui;
-
-import cn.or15.cargoverse.worldui.terminal.ContainerLoaderSurfaces;
-import cn.or15.cargoverse.worldui.terminal.ContainerLoaderWorldUi;
-import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
-import net.minecraft.world.phys.Vec3;
+import cn.or15.cargoverse.worldui.terminal.*;
+import net.minecraft.core.*;
+import java.util.*;
 import org.junit.jupiter.api.Test;
-
-import java.util.Set;
-import java.util.stream.Collectors;
-
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.*;
 
 class ContainerLoaderWorldUiTest {
-    @Test
-    void authoredVerticalAndAngledPanelsRemainFacingThePlayer() {
-        for (Direction facing : Direction.Plane.HORIZONTAL) {
-            var surfaces = ContainerLoaderSurfaces.create(BlockPos.ZERO, facing);
-            assertEquals(6, surfaces.size());
-            assertEquals(Set.of("top", "console", "previous_cargo",
-                "next_cargo", "amount", "load"), surfaces.stream()
-                .map(SurfaceAnchor::surfaceId).collect(Collectors.toSet()));
-
-            SurfaceAnchor top = surfaces.stream()
-                .filter(value -> "top".equals(value.surfaceId()))
-                .findFirst().orElseThrow();
-            assertEquals(ContainerLoaderWorldUi.TOP_WIDTH, top.canvasWidth());
-            assertEquals(ContainerLoaderWorldUi.TOP_HEIGHT, top.canvasHeight());
-            assertEquals(44.0D / 16.0D, top.worldWidth(), 1.0E-8D);
-            assertEquals(11.0D / 16.0D, top.worldHeight(), 1.0E-8D);
-            Vec3 expectedNormal = Vec3.atLowerCornerOf(facing.getNormal());
-            assertEquals(expectedNormal.x, top.normal().x, 1.0E-8D);
-            assertEquals(expectedNormal.y, top.normal().y, 1.0E-8D);
-            assertEquals(expectedNormal.z, top.normal().z, 1.0E-8D);
-
-            SurfaceAnchor console = surfaces.stream()
-                .filter(value -> "console".equals(value.surfaceId()))
-                .findFirst().orElseThrow();
-            assertEquals(ContainerLoaderWorldUi.CONSOLE_WIDTH,
-                console.canvasWidth());
-            assertEquals(ContainerLoaderWorldUi.CONSOLE_HEIGHT,
-                console.canvasHeight());
-            assertEquals(40.0D / 16.0D, console.worldWidth(), 1.0E-8D);
-            assertEquals(11.0D / 16.0D, console.worldHeight(), 1.0E-8D);
-            assertTrue(console.normal().y > 0.0D);
-            assertTrue(console.down().y < 0.0D);
-
-            SurfaceAnchor slider = surfaces.stream()
-                .filter(value -> "amount".equals(value.surfaceId()))
-                .findFirst().orElseThrow();
-            assertEquals(1.0D / 16.0D, slider.worldWidth(), 1.0E-8D);
-            assertEquals(2.5D / 16.0D, slider.worldHeight(), 1.0E-8D);
-            assertTrue(slider.normal().y > 0.0D);
-
-            SurfaceAnchor previousCargo = surfaces.stream()
-                .filter(value -> "previous_cargo".equals(value.surfaceId()))
-                .findFirst().orElseThrow();
-            assertVec(rotateFacingVector(new Vec3(1.0D, 0.0D, 0.0D),
-                facing), previousCargo.right());
-            assertVec(rotateFacingVector(rotateX(
-                new Vec3(0.0D, 0.0D, 1.0D), -22.5D), facing),
-                previousCargo.down());
-
-            SurfaceAnchor load = surfaces.stream()
-                .filter(value -> "load".equals(value.surfaceId()))
-                .findFirst().orElseThrow();
-            assertEquals(4.0D / 16.0D, load.worldWidth(), 1.0E-8D);
-            assertEquals(3.0D / 16.0D, load.worldHeight(), 1.0E-8D);
-            assertTrue(load.normal().y > 0.0D);
-            assertVec(rotateFacingVector(new Vec3(-1.0D, 0.0D, 0.0D),
-                facing), load.right());
-            assertVec(rotateFacingVector(rotateX(
-                new Vec3(0.0D, 0.0D, -1.0D), -22.5D), facing),
-                load.down());
+    @Test void authoredInstrumentsAndControlsMatchAcrossAllFacings() {
+        WorldUiBootstrap.bootstrap();
+        var definition=WorldUiDefinitionRegistry.GLOBAL.get(ContainerLoaderWorldUi.DEFINITION_ID).orElseThrow();
+        var expected=Set.of("goods_icon","goods_name","price","mass","stock","container_name","previous_cargo","next_cargo","amount","select");
+        assertEquals(expected,definition.surfaces().stream().map(WorldUiSurfaceDefinition::id).collect(java.util.stream.Collectors.toSet()));
+        for(var facing:Direction.Plane.HORIZONTAL) {
+            var surfaces=ContainerLoaderSurfaces.create(BlockPos.ZERO,facing,61);
+            assertEquals(expected,surfaces.stream().map(SurfaceAnchor::surfaceId).collect(java.util.stream.Collectors.toSet()));
+            var icon=surfaces.stream().filter(a->a.surfaceId().equals("goods_icon")).findFirst().orElseThrow();
+            assertEquals(4d/16,icon.worldWidth(),1e-8);
+            assertEquals(4d/16,icon.worldHeight(),1e-8);
+            assertTrue(icon.normal().y>0);
+            assertTrue(icon.down().y<0);
+            var name=surfaces.stream().filter(a->a.surfaceId().equals("container_name")).findFirst().orElseThrow();
+            assertTrue(name.normal().dot(new net.minecraft.world.phys.Vec3(facing.getStepX(),0,facing.getStepZ()))>.9,
+                "Container name must face the viewer on the north face of the authored bar");
+            assertEquals(2d/16,name.worldHeight(),1e-8);
+            var previous=surfaces.stream().filter(a->a.surfaceId().equals("previous_cargo")).findFirst().orElseThrow();
+            assertEquals(-1,previous.right().dot(icon.right()),1e-8,
+                "Arrow models require the opposite local basis to point outward");
+            var frame=ContainerLoaderWorldUi.PREVIOUS_CARGO_BUTTON.component().modelFrame();
+            var base=previous.point(previous.canvasWidth()/2d,previous.canvasHeight()/2d,0)
+                .subtract(previous.normal().scale(frame.interactionOffsetMcpx()/16));
+            double angle=Math.toRadians(-22.5);
+            double expectedY=(12+.001*Math.cos(angle)-5.5*Math.sin(angle))/16;
+            assertEquals(expectedY,base.y,1e-8,"Button base must sit on the desk, without the locator's half-pixel height");
+            for(var a:surfaces) assertEquals(1,a.down().cross(a.right()).dot(a.normal()),1e-8);
         }
-    }
-
-    private static void assertVec(Vec3 expected, Vec3 actual) {
-        assertEquals(expected.x, actual.x, 1.0E-8D);
-        assertEquals(expected.y, actual.y, 1.0E-8D);
-        assertEquals(expected.z, actual.z, 1.0E-8D);
-    }
-
-    private static Vec3 rotateFacingVector(Vec3 vector, Direction facing) {
-        double angle = Math.toRadians(switch (facing) {
-            case EAST -> 270.0D;
-            case SOUTH -> 180.0D;
-            case WEST -> 90.0D;
-            default -> 0.0D;
-        });
-        double cosine = Math.cos(angle);
-        double sine = Math.sin(angle);
-        return new Vec3(vector.x * cosine + vector.z * sine, vector.y,
-            -vector.x * sine + vector.z * cosine);
-    }
-
-    private static Vec3 rotateX(Vec3 vector, double degrees) {
-        double angle = Math.toRadians(degrees);
-        double cosine = Math.cos(angle);
-        double sine = Math.sin(angle);
-        return new Vec3(vector.x,
-            vector.y * cosine - vector.z * sine,
-            vector.y * sine + vector.z * cosine);
+        assertTrue(definition.surfaces().stream().filter(s->s.kind()==WorldUiSurfaceKind.CONTROL)
+            .noneMatch(s->s.id().equals("load")));
     }
 }

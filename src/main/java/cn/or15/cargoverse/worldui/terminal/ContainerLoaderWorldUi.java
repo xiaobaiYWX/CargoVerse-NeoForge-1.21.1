@@ -48,6 +48,7 @@ public final class ContainerLoaderWorldUi {
     public static final WorldUiLargeButtonInstance LOAD_BUTTON =
         WorldUiButtonComponents.LARGE_BUTTON.instance("load",
             WorldUiLargeButtonColor.RED, Component.literal("LOAD"));
+    public static final WorldUiLargeButtonInstance SELECT_BUTTON = WorldUiButtonComponents.LARGE_BUTTON.instance("select",WorldUiLargeButtonColor.YELLOW,Component.literal("SET"));
     public static final WorldUiSliderInstance AMOUNT_SLIDER =
         WorldUiSliderComponents.HORIZONTAL.instance("amount", 16.0D,
             1.0D, 100.0D, 1.0D);
@@ -60,10 +61,11 @@ public final class ContainerLoaderWorldUi {
     public static synchronized void bootstrap() {
         if (registered) return;
         List<WorldUiSurfaceDefinition> surfaces = new ArrayList<>();
-        surfaces.add(WorldUiSurfaceDefinition.overlay("top", TOP_WIDTH,
-            TOP_HEIGHT));
-        surfaces.add(WorldUiSurfaceDefinition.overlay("console", CONSOLE_WIDTH,
-            CONSOLE_HEIGHT));
+        surfaces.add(WorldUiSurfaceDefinition.overlay("goods_icon",32,32));
+        surfaces.add(WorldUiSurfaceDefinition.overlay("goods_name",120,24));
+        for (String id : List.of("price","mass","stock"))
+            surfaces.add(WorldUiSurfaceDefinition.overlay(id,96,16));
+        surfaces.add(WorldUiSurfaceDefinition.overlay("container_name",160,16));
         surfaces.addAll(BUTTONS.surfaces());
         surfaces.addAll(SLIDERS.surfaces());
         WorldUiDefinitionRegistry.GLOBAL.register(new WorldUiDefinition(
@@ -80,8 +82,8 @@ public final class ContainerLoaderWorldUi {
             (context, loader) -> result(loader.changeSelectedCargo(-1)));
         NEXT_CARGO_BUTTON.install(builder, NEXT_CARGO_ACTION,
             (context, loader) -> result(loader.changeSelectedCargo(1)));
-        LOAD_BUTTON.install(builder, LOAD_ACTION, (context, loader) ->
-            result(loader.loadSelectedCargo(context.player())));
+        SELECT_BUTTON.install(builder,id("container_loader/select"),(context,loader)->result(loader.openSalesMenu(context.player())));
+        // Purchase confirmation remains disconnected until the next phase.
         return builder.build();
     }
 

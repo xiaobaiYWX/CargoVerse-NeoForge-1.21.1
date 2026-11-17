@@ -133,13 +133,13 @@ public final class ContainerLoaderBlock extends BaseEntityBlock
     @Override
     protected VoxelShape getShape(BlockState state, BlockGetter level,
                                   BlockPos pos, CollisionContext context) {
-        return Shapes.block();
+        return ContainerLoaderShapes.get(state.getValue(PART), state.getValue(FACING));
     }
 
     @Override
     protected VoxelShape getCollisionShape(BlockState state, BlockGetter level,
                                             BlockPos pos, CollisionContext context) {
-        return Shapes.block();
+        return ContainerLoaderShapes.get(state.getValue(PART), state.getValue(FACING));
     }
 
     @Override

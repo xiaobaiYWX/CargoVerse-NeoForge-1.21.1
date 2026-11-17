@@ -6,7 +6,7 @@ import cn.or15.cargoverse.worldui.WorldUiController;
 import cn.or15.cargoverse.worldui.WorldUiTargetSnapshot;
 import cn.or15.cargoverse.worldui.WorldUiTargetCache;
 import cn.or15.cargoverse.worldui.terminal.CargoUnloaderSurfaces;
-import cn.or15.cargoverse.worldui.terminal.ContainerLoaderSurfaces;
+import cn.or15.cargoverse.worldui.terminal.PlayerContainerLoaderSurfaces;
 import cn.or15.cargoverse.worldui.terminal.PlayerCargoTerminalWorldUi;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -45,7 +45,7 @@ public abstract class PlayerCargoTerminalSurfaceController extends BlockEntity
         return WorldUiTargetCache.snapshot(this,
             PlayerCargoTerminalWorldUi.definitionId(terminalType()), uiRevision(), requestedUnits(),
             () -> terminalType() == PlayerCargoTerminalType.LOADER
-                ? ContainerLoaderSurfaces.create(worldPosition, facing,
+                ? PlayerContainerLoaderSurfaces.create(worldPosition, facing,
                     requestedUnits())
                 : CargoUnloaderSurfaces.create(worldPosition, facing,
                     requestedUnits()));

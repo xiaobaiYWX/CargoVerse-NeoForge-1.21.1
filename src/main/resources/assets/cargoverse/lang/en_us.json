@@ -1130,5 +1130,14 @@
   "screen.cargoverse.blueprint.abilities": "Abilities",
   "message.cargoverse.builder.registration_required": "Construction denied: register a shipping license first",
   "message.cargoverse.builder.license_required": "Construction denied: requires %s shipping license; current license: %s",
-  "message.cargoverse.builder.dispatch_required": "Construction denied: %s dispatch points available, %s required (occupied %s / %s)"
+  "message.cargoverse.builder.dispatch_required": "Construction denied: %s dispatch points available, %s required (occupied %s / %s)",
+  "screen.cargoverse.cargo_sales.title": "Cargo Sales Terminal",
+  "screen.cargoverse.cargo_sales.market": "Market price",
+  "screen.cargoverse.cargo_sales.current": "Current price",
+  "screen.cargoverse.cargo_sales.change": "Price change",
+  "screen.cargoverse.cargo_sales.stock": "Available stock",
+  "screen.cargoverse.cargo_sales.empty": "No products available",
+  "screen.cargoverse.cargo_sales.unit": "Per operation: %s",
+  "screen.cargoverse.cargo_sales.available": "Available: %s",
+  "screen.cargoverse.cargo_sales.unlimited": "Unlimited"
 }

@@ -98,7 +98,7 @@ class WorldUiTerminalSurfaceMatrixTest {
                 facing -> CargoUnloaderSurfaces.create(CONTROLLER, facing, 61.0D)),
             new Terminal("player_container_loader",
                 PlayerCargoTerminalWorldUi.LOADER_DEFINITION_ID,
-                facing -> ContainerLoaderSurfaces.create(CONTROLLER, facing,
+                facing -> cn.or15.cargoverse.worldui.terminal.PlayerContainerLoaderSurfaces.create(CONTROLLER, facing,
                     61.0D)),
             new Terminal("player_cargo_unloader",
                 PlayerCargoTerminalWorldUi.UNLOADER_DEFINITION_ID,
