@@ -41,6 +41,16 @@ public final class WorldUiButtonComponents {
             WorldUiButtonModelFrame.horizontal(
                 new Vec3(8.0D, 0.0D, 8.5D), 1.0D));
 
+    /** Fixed rails with a fast pull and an automatic return. */
+    public static final WorldUiButtonComponent PULL_LEVER = new WorldUiButtonComponent(
+        model("pull_lever/handle"), 6, 7, 6.0D, 7.0D,
+        new Vec3(0, 0, -1), new Vec3(8, 0, 7.5),
+        new WorldUiButtonAnimationSpec(0.2D, 0.5D, 5.5D, 14,
+            ResourceLocation.withDefaultNamespace("block.iron_trapdoor.open")),
+        new WorldUiButtonModelFrame(new Vec3(8, 0, 7.5),
+            new Vec3(-1, 0, 0), new Vec3(0, 0, -1), new Vec3(0, 1, 0),
+            3.5D, 0.05D), model("pull_lever/base"));
+
     public static final WorldUiButtonComponent WAREHOUSE_PAGE_PREVIOUS =
         embeddedComponent("warehouse_information_cabinet/page_previous", 16, 16,
             3.0D, 2.0D, new Vec3(0.0D, 0.0D, 1.0D),
@@ -51,13 +61,15 @@ public final class WorldUiButtonComponents {
             warehouseFrame(new Vec3(-5.5D, 22.5D, 5.0D)));
 
     private static final List<WorldUiButtonComponent> MOMENTARY_COMPONENTS = List.of(
-        NORMAL.component(),
+        NORMAL.component(), PULL_LEVER,
         WAREHOUSE_PAGE_PREVIOUS, WAREHOUSE_PAGE_NEXT);
 
     public static List<ResourceLocation> modelLocations() {
         List<ResourceLocation> models = new ArrayList<>();
         MOMENTARY_COMPONENTS.stream().map(WorldUiButtonComponent::model)
             .forEach(models::add);
+        MOMENTARY_COMPONENTS.stream().map(WorldUiButtonComponent::baseModel)
+            .filter(java.util.Objects::nonNull).forEach(models::add);
         models.addAll(TOGGLE_SWITCH.models());
         models.addAll(LARGE_BUTTON.modelLocations());
         return List.copyOf(models);

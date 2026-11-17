@@ -118,6 +118,9 @@ public final class InstrumentTestBlockEntity extends BlockEntity
         surfaces.add(anchor);
         surfaces.add(normalButton);
         surfaces.add(toggleSwitch);
+        surfaces.add(InstrumentTestWorldUi.PULL_LEVER.place(this.worldPosition,
+            Vec3.atLowerCornerOf(this.worldPosition).add(0.5D, 0.0D, 0.5D),
+            new Vec3(1, 0, 0), new Vec3(0, 0, -1), new Vec3(0, -1, 0), Direction.DOWN));
         surfaces.add(InstrumentTestWorldUi.SLIDER.place(this.worldPosition,
             Vec3.atLowerCornerOf(this.worldPosition).add(
                 0.0D, 1.0D, 1.0D / 16.0D),

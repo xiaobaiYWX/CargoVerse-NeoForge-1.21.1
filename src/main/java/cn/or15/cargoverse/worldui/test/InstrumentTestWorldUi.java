@@ -44,6 +44,8 @@ public final class InstrumentTestWorldUi {
     public static final WorldUiButtonInstance NORMAL_BUTTON =
         WorldUiButtonComponents.NORMAL.instance(NORMAL_BUTTON_ID,
             WorldUiButtonDirection.UP);
+    public static final WorldUiButtonInstance PULL_LEVER =
+        WorldUiButtonComponents.PULL_LEVER.instance("pull_lever");
     public static final WorldUiToggleInstance TOGGLE_SWITCH =
         WorldUiButtonComponents.TOGGLE_SWITCH.instance("toggle_switch");
     public static final WorldUiSliderInstance SLIDER =
@@ -90,6 +92,8 @@ public final class InstrumentTestWorldUi {
                 InstrumentTestBlockEntity.class);
         NORMAL_BUTTON.install(builder, NORMAL_BUTTON_ACTION,
             (context, controller) -> WorldUiActionResult.success());
+        PULL_LEVER.install(builder, ResourceLocation.fromNamespaceAndPath(CargoVerseMod.MOD_ID,
+            "instrument_test/pull_lever"), (context, controller) -> WorldUiActionResult.success());
         TOGGLE_SWITCH.install(builder, TOGGLE_SWITCH_ACTION,
             (context, controller) -> controller.toggleSwitch()
                 ? WorldUiActionResult.success()

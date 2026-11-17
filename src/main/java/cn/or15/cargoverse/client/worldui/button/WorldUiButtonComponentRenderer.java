@@ -44,6 +44,10 @@ public final class WorldUiButtonComponentRenderer {
         Objects.requireNonNull(buffers, "buffers");
         poseStack.pushPose();
         rotate(poseStack, component, instance.direction());
+        if (component.baseModel() != null) {
+            CachedBuffers.partial(model(component.baseModel()), referenceState)
+                .light(packedLight).renderInto(poseStack, buffers.getBuffer(RenderType.cutout()));
+        }
         float progress = WorldUiButtonModelAnimation.translate(poseStack, level,
             definitionId, controllerPos, instance.buttonId(),
             instance.buttonId(),

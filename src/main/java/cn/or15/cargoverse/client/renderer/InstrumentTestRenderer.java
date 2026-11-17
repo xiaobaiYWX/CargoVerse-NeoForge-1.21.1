@@ -143,6 +143,11 @@ public final class InstrumentTestRenderer
                 renderOrigin, clientLevel, InstrumentTestWorldUi.DEFINITION_ID,
                 blockEntity.getBlockPos(), blockEntity.getBlockState(),
                 poseStack, buffers, controlLight);
+            WorldUiButtonComponentRenderer.renderPlaced(
+                InstrumentTestWorldUi.PULL_LEVER,
+                target.requireSurface(InstrumentTestWorldUi.PULL_LEVER.buttonId()),
+                renderOrigin, clientLevel, InstrumentTestWorldUi.DEFINITION_ID,
+                blockEntity.getBlockPos(), blockEntity.getBlockState(), poseStack, buffers, controlLight);
             WorldUiToggleComponentRenderer.renderPlaced(
                 InstrumentTestWorldUi.TOGGLE_SWITCH, blockEntity.toggleOn(),
                 target.requireSurface(

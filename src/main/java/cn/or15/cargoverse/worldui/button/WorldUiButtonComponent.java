@@ -21,7 +21,16 @@ public record WorldUiButtonComponent(ResourceLocation model,
                                      Vec3 localPressDirection,
                                      Vec3 localRotationPivotMcpx,
                                      WorldUiButtonAnimationSpec animation,
-                                     WorldUiButtonModelFrame modelFrame) {
+                                     WorldUiButtonModelFrame modelFrame,
+                                     ResourceLocation baseModel) {
+    public WorldUiButtonComponent(ResourceLocation model, int canvasWidth, int canvasHeight,
+            double worldWidthMcpx, double worldHeightMcpx, Vec3 localPressDirection,
+            Vec3 localRotationPivotMcpx, WorldUiButtonAnimationSpec animation,
+            WorldUiButtonModelFrame modelFrame) {
+        this(model, canvasWidth, canvasHeight, worldWidthMcpx, worldHeightMcpx,
+            localPressDirection, localRotationPivotMcpx, animation, modelFrame, null);
+    }
+
     public WorldUiButtonComponent {
         Objects.requireNonNull(model, "model");
         if (canvasWidth <= 0 || canvasHeight <= 0) {

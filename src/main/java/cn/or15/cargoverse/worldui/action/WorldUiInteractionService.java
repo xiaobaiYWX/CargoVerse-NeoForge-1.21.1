@@ -36,6 +36,8 @@ public final class WorldUiInteractionService {
     private final WorldUiActionRegistry actions;
     private final double maxReachSquared;
     private final double planeTolerance;
+    private final cn.or15.cargoverse.worldui.button.WorldUiButtonCooldowns buttonCooldowns =
+        new cn.or15.cargoverse.worldui.button.WorldUiButtonCooldowns();
     private final WorldUiActionDeduplicator deduplicator =
         new WorldUiActionDeduplicator();
 
@@ -108,6 +110,13 @@ public final class WorldUiInteractionService {
         if (this.deduplicator.wasAccepted(requestKey, gameTime)) {
             return WorldUiDispatchResult.handled();
         }
+        var hit = resolved.get();
+        var buttonKey = new cn.or15.cargoverse.worldui.button.WorldUiButtonKey(
+            level.dimension().location(), target.definitionId(), controllerPos,
+            hit.surface().id(), hit.region().elementId());
+        var button = cn.or15.cargoverse.worldui.button.WorldUiButtonRegistry.GLOBAL.get(buttonKey).orElse(null);
+        if (button != null && !buttonCooldowns.tryPress(controller, button, gameTime))
+            return WorldUiDispatchResult.handled();
         WorldUiButtonFeedbackService.broadcast(level, target, resolved.get());
         WorldUiActionResult result = this.actions.execute(new WorldUiActionContext(
             level, player, clickedPart, controller, resolved.get()));
@@ -116,7 +125,9 @@ public final class WorldUiInteractionService {
         }
         // A resolved region is a correctly pressed button even when its domain
         // action has no effect. Sound acknowledges the physical hit, not success.
-        player.playNotifySound(SoundEvents.UI_BUTTON_CLICK.value(),
+        player.playNotifySound(button != null && button.animation().pressSound() != null
+                ? net.minecraft.core.registries.BuiltInRegistries.SOUND_EVENT.get(button.animation().pressSound())
+                : SoundEvents.UI_BUTTON_CLICK.value(),
             SoundSource.BLOCKS, 0.65F, 1.0F);
         return result.accepted() ? WorldUiDispatchResult.handled()
             : WorldUiDispatchResult.rejected();
