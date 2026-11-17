@@ -154,8 +154,6 @@ public final class ModBlockEntities {
         PLAYER_TRADE_AREA_MARKER = BLOCK_ENTITY_TYPES.register(
             "player_trade_area_marker", () -> BlockEntityType.Builder.of(
                 PlayerTradeAreaMarkerBlockEntity::new,
-                ModBlocks.PLAYER_LOADING_AREA_MARKER.get(),
-                ModBlocks.PLAYER_UNLOADING_AREA_MARKER.get(),
                 ModBlocks.PLAYER_MANAGEMENT_AREA_MARKER.get(), ModBlocks.PLAYER_BIOLOGICAL_AREA_MARKER.get()).build(null));
 
     public static final DeferredHolder<BlockEntityType<?>,

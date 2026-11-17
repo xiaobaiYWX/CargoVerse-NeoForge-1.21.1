@@ -38,14 +38,14 @@ class PlayerTradeTerminalWorldUiConsistencyTest {
         Set<String> loader = PlayerCargoTerminalWorldUi.LOADER_PHYSICAL_BUTTONS.stream()
             .map(button -> button.buttonId()).collect(Collectors.toCollection(
                 HashSet::new));
-        loader.add(PlayerCargoTerminalWorldUi.LOAD_BUTTON.buttonId());
+        loader.add(PlayerCargoTerminalWorldUi.SELECT_BUTTON.buttonId());
         loader.add(PlayerCargoTerminalWorldUi.AMOUNT_SLIDER.sliderId());
         assertControls(PlayerCargoTerminalWorldUi.LOADER_DEFINITION_ID, loader);
 
         Set<String> unloader = PlayerCargoTerminalWorldUi.UNLOADER_PHYSICAL_BUTTONS.stream()
             .map(button -> button.buttonId()).collect(Collectors.toCollection(
                 HashSet::new));
-        unloader.add(PlayerCargoTerminalWorldUi.UNLOAD_BUTTON.buttonId());
+        unloader.add(PlayerCargoTerminalWorldUi.ACQUISITION_PREVIEW_BUTTON.buttonId());
         unloader.add(PlayerCargoTerminalWorldUi.UNLOAD_AMOUNT_SLIDER.sliderId());
         assertControls(PlayerCargoTerminalWorldUi.UNLOADER_DEFINITION_ID,
             unloader);

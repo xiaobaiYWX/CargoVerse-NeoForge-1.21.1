@@ -174,18 +174,12 @@ public final class ModBlocks {
             "player_warehouse_information_cabinet",
             PlayerWarehouseInformationCabinetBlock::new);
 
-    public static final DeferredHolder<Block, Block>
-        PLAYER_LOADING_AREA_MARKER = BLOCKS.register(
-            "player_loading_area_marker", () ->
-                new PlayerTradeAreaMarkerBlock(PlayerTradeAreaType.LOADING));
+
 
     public static final DeferredHolder<Block, Block> PLAYER_TRADE_VAULT_RECEIVER = BLOCKS.register(
         "player_trade_vault_receiver", cn.or15.cargoverse.block.PlayerTradeVaultReceiverBlock::new);
 
-    public static final DeferredHolder<Block, Block>
-        PLAYER_UNLOADING_AREA_MARKER = BLOCKS.register(
-            "player_unloading_area_marker", () ->
-                new PlayerTradeAreaMarkerBlock(PlayerTradeAreaType.UNLOADING));
+
 
     public static final DeferredHolder<Block, Block> PLAYER_BIO_PACKER = BLOCKS.register(
         "player_bio_packer", cn.or15.cargoverse.block.PlayerBioPackerBlock::new);

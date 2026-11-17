@@ -105,8 +105,15 @@ public final class CargoTransferOrderService {
             || !terminal.isWorldUiInteractionAllowed(player)) return false;
         var display=terminal.unloaderDisplay();
         if(!display.hasContainer() || !display.hasCargo()) return false;
-        return open(player,CargoTransferOrderDraft.forSelection(CargoTransferOrderPacket.Operation.UNLOAD,terminal.getBlockPos(),
-            terminal.core().tradePointId().toString(),display.containerId(),display.cargoGood(),display.requestedUnits()),player.serverLevel());
+        var draft = CargoTransferOrderDraft.forSelection(CargoTransferOrderPacket.Operation.UNLOAD,terminal.getBlockPos(),
+            terminal.core().tradePointId().toString(),display.containerId(),display.cargoGood(),display.requestedUnits());
+        var preview = CargoTransferPreviewService.create(player,player.serverLevel(),draft);
+        if (preview == null) return false;
+        if (!preview.confirmable()) {
+            player.displayClientMessage(preview.status(),true);
+            return false;
+        }
+        return open(player,draft,player.serverLevel());
     }
 
     /** Immediate management operations must not bypass a pending public confirmation, even for its owner. */

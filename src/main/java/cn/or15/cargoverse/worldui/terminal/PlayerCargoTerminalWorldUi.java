@@ -27,27 +27,23 @@ public final class PlayerCargoTerminalWorldUi {
         id("player_container_loader");
     public static final ResourceLocation UNLOADER_DEFINITION_ID =
         id("player_cargo_unloader");
-    public static final int TOP_WIDTH = 352;
-    public static final int TOP_HEIGHT = 88;
-    public static final int CONSOLE_WIDTH = 320;
-    public static final int CONSOLE_HEIGHT = 88;
     public static final WorldUiButtonInstance PREVIOUS_CARGO_BUTTON =
         WorldUiButtonComponents.NORMAL.instance("previous_cargo", WorldUiButtonDirection.LEFT);
     public static final WorldUiButtonInstance NEXT_CARGO_BUTTON =
         WorldUiButtonComponents.NORMAL.instance("next_cargo", WorldUiButtonDirection.RIGHT);
+    public static final WorldUiButtonInstance START_BUTTON = WorldUiButtonComponents.PULL_LEVER.instance("start");
     public static final List<WorldUiButtonInstance> LOADER_PHYSICAL_BUTTONS =
-        List.of(PREVIOUS_CARGO_BUTTON, NEXT_CARGO_BUTTON);
-    public static final WorldUiLargeButtonInstance LOAD_BUTTON =
-        WorldUiButtonComponents.LARGE_BUTTON.instance("load",
-            WorldUiLargeButtonColor.RED, Component.literal("LOAD"));
+        List.of(PREVIOUS_CARGO_BUTTON, NEXT_CARGO_BUTTON, START_BUTTON);
+    public static final WorldUiLargeButtonInstance SELECT_BUTTON =
+        WorldUiButtonComponents.LARGE_BUTTON.instance("select", WorldUiLargeButtonColor.YELLOW, Component.literal("SET"));
     public static final WorldUiSliderInstance AMOUNT_SLIDER =
-        WorldUiSliderComponents.HORIZONTAL.instance("amount", 16.0D, 1.0D, 100.0D, 1.0D);
-    public static final WorldUiLargeButtonInstance UNLOAD_BUTTON =
-        WorldUiButtonComponents.LARGE_BUTTON.instance("unload",
-            WorldUiLargeButtonColor.GREEN, Component.literal("UNLOAD"));
+        WorldUiSliderComponents.HORIZONTAL.instance("amount", 16.0D, 1.0D, 256.0D, 1.0D);
+    public static final WorldUiButtonInstance UNLOAD_START_BUTTON = WorldUiButtonComponents.PULL_LEVER.instance("start");
+    public static final WorldUiLargeButtonInstance ACQUISITION_PREVIEW_BUTTON =
+        WorldUiButtonComponents.LARGE_BUTTON.instance("preview",WorldUiLargeButtonColor.YELLOW,Component.literal("SET"));
     public static final WorldUiSliderInstance UNLOAD_AMOUNT_SLIDER =
-        WorldUiSliderComponents.HORIZONTAL.instance("amount", 16.0D, 1.0D, 100.0D, 1.0D);
-    public static final List<WorldUiButtonInstance> UNLOADER_PHYSICAL_BUTTONS = List.of();
+        WorldUiSliderComponents.HORIZONTAL.instance("amount",16,1,256,1);
+    public static final List<WorldUiButtonInstance> UNLOADER_PHYSICAL_BUTTONS = List.of(UNLOAD_START_BUTTON);
     private static final WorldUiButtonSet<PlayerCargoTerminalBlockEntity>
         LOADER_BUTTONS = loaderButtons();
     private static final WorldUiSliderSet<PlayerCargoTerminalBlockEntity>
@@ -61,26 +57,22 @@ public final class PlayerCargoTerminalWorldUi {
     public static synchronized void bootstrap() {
         if (registered) return;
         List<WorldUiSurfaceDefinition> loader = new ArrayList<>();
-        loader.add(WorldUiSurfaceDefinition.overlay("top",
-            TOP_WIDTH,
-            TOP_HEIGHT));
-        loader.add(WorldUiSurfaceDefinition.overlay("console",
-            CONSOLE_WIDTH,
-            CONSOLE_HEIGHT));
+        loader.add(WorldUiSurfaceDefinition.overlay("goods_icon", 32, 32));
+        loader.add(WorldUiSurfaceDefinition.overlay("goods_name", 120, 24));
+        for (String field : List.of("price", "mass", "stock"))
+            loader.add(WorldUiSurfaceDefinition.overlay(field, 96, 16));
+        loader.add(WorldUiSurfaceDefinition.overlay("container_name", 160, 16));
         loader.addAll(LOADER_BUTTONS.surfaces());
         loader.addAll(LOADER_SLIDERS.surfaces());
         WorldUiDefinitionRegistry.GLOBAL.register(new WorldUiDefinition(
             LOADER_DEFINITION_ID, loader));
 
         List<WorldUiSurfaceDefinition> unloader = new ArrayList<>();
-        unloader.add(WorldUiSurfaceDefinition.overlay("cargo_icon", 32, 32));
-        unloader.add(WorldUiSurfaceDefinition.overlay("good_name", 184, 24));
-        unloader.add(WorldUiSurfaceDefinition.overlay("total_price", 128, 24));
-        unloader.add(WorldUiSurfaceDefinition.overlay("price_delta", 88, 24));
-        unloader.add(WorldUiSurfaceDefinition.overlay("container_name", 224, 24));
-        unloader.add(WorldUiSurfaceDefinition.overlay("cargo_name", 120, 24));
-        unloader.add(WorldUiSurfaceDefinition.overlay("capacity", 120, 24));
-        unloader.add(WorldUiSurfaceDefinition.overlay("integrity", 56, 88));
+        unloader.add(WorldUiSurfaceDefinition.overlay("goods_icon",32,32));
+        unloader.add(WorldUiSurfaceDefinition.overlay("goods_name",120,24));
+        for (String field : List.of("price","mass","stock"))
+            unloader.add(WorldUiSurfaceDefinition.overlay(field,96,16));
+        unloader.add(WorldUiSurfaceDefinition.overlay("container_name",160,16));
         unloader.addAll(UNLOADER_BUTTONS.surfaces());
         unloader.addAll(UNLOADER_SLIDERS.surfaces());
         WorldUiDefinitionRegistry.GLOBAL.register(new WorldUiDefinition(
@@ -103,8 +95,10 @@ public final class PlayerCargoTerminalWorldUi {
         NEXT_CARGO_BUTTON.install(builder,
             id("player_container_loader/next_cargo"),
             (context, terminal) -> result(terminal.changeSelectedCargo(1)));
-        LOAD_BUTTON.install(builder,
-            id("player_container_loader/load"),
+        SELECT_BUTTON.install(builder, id("player_container_loader/select"),
+            (context, terminal) -> result(terminal.openSalesMenu(context.player())));
+        START_BUTTON.install(builder,
+            id("player_container_loader/start"),
             (context, terminal) -> result(terminal.executeTransaction(
                 context.player())));
         return builder.build();
@@ -125,8 +119,10 @@ public final class PlayerCargoTerminalWorldUi {
     unloaderButtons() {
         var builder = WorldUiButtonSet.builder(UNLOADER_DEFINITION_ID,
             PlayerCargoTerminalBlockEntity.class);
-        UNLOAD_BUTTON.install(builder,
-            id("player_cargo_unloader/unload"),
+        ACQUISITION_PREVIEW_BUTTON.install(builder,id("player_cargo_unloader/preview"),
+            (context,terminal) -> result(terminal.openAcquisitionMenu(context.player())));
+        UNLOAD_START_BUTTON.install(builder,
+            id("player_cargo_unloader/start"),
             (context, terminal) -> result(terminal.executeTransaction(
                 context.player())));
         return builder.build();

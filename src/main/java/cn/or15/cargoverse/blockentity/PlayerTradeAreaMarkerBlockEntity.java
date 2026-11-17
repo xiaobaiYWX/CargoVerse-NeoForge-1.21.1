@@ -23,7 +23,7 @@ public final class PlayerTradeAreaMarkerBlockEntity extends BlockEntity {
         super(ModBlockEntities.PLAYER_TRADE_AREA_MARKER.get(), pos, state);
     }
     public PlayerTradeAreaType areaType() {
-        return getBlockState().getBlock() instanceof PlayerTradeAreaMarkerBlock block ? block.areaType() : PlayerTradeAreaType.LOADING;
+        return getBlockState().getBlock() instanceof PlayerTradeAreaMarkerBlock block ? block.areaType() : PlayerTradeAreaType.MANAGEMENT;
     }
     public UUID areaId() { return areaId; }
     public BlockPos terminalPosition() { return terminalPosition; }

@@ -2,8 +2,8 @@ package cn.or15.cargoverse.client.renderer;
 
 import cn.or15.cargoverse.block.PlayerCargoTerminalBlock;
 import cn.or15.cargoverse.blockentity.PlayerCargoTerminalBlockEntity;
-import cn.or15.cargoverse.client.gui.terminal.PlayerCargoUnloaderDisplay;
-import cn.or15.cargoverse.client.gui.terminal.PlayerContainerLoaderDisplay;
+import cn.or15.cargoverse.client.gui.terminal.CargoAcquisitionDisplay;
+import cn.or15.cargoverse.client.gui.terminal.CargoSalesDisplay;
 import cn.or15.cargoverse.client.effect.animation.ModPartialModels;
 import cn.or15.cargoverse.client.worldui.WorldUiRenderContext;
 import cn.or15.cargoverse.client.worldui.WorldUiRendererRegistry;
@@ -11,7 +11,7 @@ import cn.or15.cargoverse.client.worldui.WorldUiWorldRenderer;
 import cn.or15.cargoverse.client.worldui.button.WorldUiButtonComponentRenderer;
 import cn.or15.cargoverse.client.worldui.button.WorldUiLargeButtonComponentRenderer;
 import cn.or15.cargoverse.client.worldui.slider.WorldUiSliderComponentRenderer;
-import cn.or15.cargoverse.client.worldui.terminal.CargoUnloaderViewState;
+import cn.or15.cargoverse.client.worldui.terminal.CargoAcquisitionViewState;
 import cn.or15.cargoverse.client.worldui.terminal.ContainerLoaderViewState;
 import cn.or15.cargoverse.playertrade.PlayerCargoTerminalType;
 import cn.or15.cargoverse.worldui.WorldUiTargetSnapshot;
@@ -39,12 +39,14 @@ public final class PlayerCargoTerminalRenderer
         ModPartialModels.block("player_container_loader/complete");
     private static final PartialModel UNLOADER_MODEL =
         ModPartialModels.block("player_cargo_unloader/complete");
-    private static final PlayerContainerLoaderDisplay LOADER_DISPLAY =
-        new PlayerContainerLoaderDisplay();
-    private static final PlayerCargoUnloaderDisplay UNLOADER_DISPLAY =
-        new PlayerCargoUnloaderDisplay();
+    private static final CargoSalesDisplay LOADER_DISPLAY =
+        new CargoSalesDisplay();
+    private static final cn.or15.cargoverse.client.gui.instrument.HolographicProjection HOLOGRAM =
+        new cn.or15.cargoverse.client.gui.instrument.HolographicProjection(
+            cn.or15.cargoverse.client.gui.instrument.InstrumentInfo.localized("container_preview"));
+    private static final CargoAcquisitionDisplay UNLOADER_DISPLAY =
+        new CargoAcquisitionDisplay();
     private final Font font;
-    private final PlayerTradeAreaMarkerVisual markerVisual = new PlayerTradeAreaMarkerVisual();
 
     public PlayerCargoTerminalRenderer(BlockEntityRendererProvider.Context context) {
         this.font = context.getFont();
@@ -60,12 +62,9 @@ public final class PlayerCargoTerminalRenderer
                 != PlayerCargoTerminalBlock.Part.CONTROLLER) return;
         renderTerminalBody(terminal.terminalType(), state, poseStack, buffers,
             packedLight);
-        var mast = PlayerCargoTerminalBlock.Part.MAST.position(terminal.getBlockPos(), state.getValue(PlayerCargoTerminalBlock.FACING));
-        poseStack.pushPose();
-        poseStack.translate(mast.getX() - terminal.getBlockPos().getX(), 2, mast.getZ() - terminal.getBlockPos().getZ());
-        markerVisual.render(terminal, terminal.areaType(), terminal.isAreaFormed(), partialTick,
-            poseStack, buffers, packedLight, packedOverlay);
-        poseStack.popPose();
+        if (terminal.getLevel()!=null) TradeCargoDroneRenderer.render(terminal.getBlockPos(),state.getValue(PlayerCargoTerminalBlock.FACING),
+            terminal.terminalType()==PlayerCargoTerminalType.UNLOADER,terminal.transferFlight(),terminal.getLevel().getGameTime()+partialTick,
+            state,poseStack,buffers,packedLight);
         WorldUiTargetSnapshot target = terminal.worldUiTargetSnapshot();
         if (terminal.getLevel() instanceof ClientLevel clientLevel) {
             if (terminal.terminalType() == PlayerCargoTerminalType.LOADER) {
@@ -76,6 +75,7 @@ public final class PlayerCargoTerminalRenderer
                     poseStack, buffers, packedLight);
             }
         }
+        renderPreview(terminal,state,poseStack,buffers,packedLight);
         Vec3 origin = Vec3.atLowerCornerOf(terminal.getBlockPos());
         if (terminal.terminalType() == PlayerCargoTerminalType.LOADER) {
             WorldUiWorldRenderer.render(target, new ContainerLoaderViewState(
@@ -84,9 +84,9 @@ public final class PlayerCargoTerminalRenderer
                 partialTick, poseStack, buffers, font, origin, packedLight,
                 packedOverlay);
         } else {
-            WorldUiWorldRenderer.render(target, new CargoUnloaderViewState(
+            WorldUiWorldRenderer.render(target, new CargoAcquisitionViewState(
                 terminal.uiRevision(), terminal.hasTradePointBinding(),
-                terminal.unloaderDisplay(), terminal.getBlockPos().asLong(), terminal.isAreaUsable()),
+                terminal.unloaderDisplay(), terminal.unloadingMass(), terminal.getBlockPos().asLong()),
                 partialTick, poseStack, buffers, font, origin, packedLight,
                 packedOverlay);
         }
@@ -103,9 +103,7 @@ public final class PlayerCargoTerminalRenderer
         poseStack.translate(0.5D, 0.0D, 0.5D);
         poseStack.mulPose(Axis.YP.rotationDegrees(rotationDegrees(
             state.getValue(PlayerCargoTerminalBlock.FACING))));
-        // Authored body is lowered by 16px to keep the added mast inside JSON
-        // vertex limits. Apply that offset here, not to the baked vertices/UI.
-        poseStack.translate(-0.5D, 1.0D, -0.5D);
+        poseStack.translate(-0.5D,0,-0.5D);
         CachedBuffers.partial(model, state)
             .light(packedLight)
             .renderInto(poseStack, buffers.getBuffer(RenderType.cutout()));
@@ -119,7 +117,7 @@ public final class PlayerCargoTerminalRenderer
             PlayerCargoTerminalRenderer::renderLoaderCanvas);
         WorldUiRendererRegistry.GLOBAL.register(
             PlayerCargoTerminalWorldUi.UNLOADER_DEFINITION_ID,
-            CargoUnloaderViewState.class,
+            CargoAcquisitionViewState.class,
             PlayerCargoTerminalRenderer::renderUnloaderCanvas);
     }
 
@@ -128,7 +126,7 @@ public final class PlayerCargoTerminalRenderer
         LOADER_DISPLAY.render(context, state);
     }
     private static void renderUnloaderCanvas(WorldUiRenderContext context,
-                                             CargoUnloaderViewState state) {
+                                             CargoAcquisitionViewState state) {
         UNLOADER_DISPLAY.render(context, state);
     }
 
@@ -150,10 +148,21 @@ public final class PlayerCargoTerminalRenderer
                 terminal.getBlockPos(), state, poseStack, buffers, packedLight);
         }
         WorldUiLargeButtonComponentRenderer.renderPlaced(
-            PlayerCargoTerminalWorldUi.LOAD_BUTTON,
-            target.requireSurface(PlayerCargoTerminalWorldUi.LOAD_BUTTON.buttonId()),
+            PlayerCargoTerminalWorldUi.SELECT_BUTTON,
+            target.requireSurface(PlayerCargoTerminalWorldUi.SELECT_BUTTON.buttonId()),
             origin, level, PlayerCargoTerminalWorldUi.LOADER_DEFINITION_ID,
             terminal.getBlockPos(), state, poseStack, buffers, font, packedLight);
+        }
+
+    private static void renderPreview(PlayerCargoTerminalBlockEntity terminal,BlockState state,
+                                      PoseStack poseStack,MultiBufferSource buffers,int packedLight) {
+        Vec3 origin = Vec3.atLowerCornerOf(terminal.getBlockPos());
+        var preview = terminal.preview();
+        var facing = state.getValue(PlayerCargoTerminalBlock.FACING);
+        float scale = preview.isEmpty() ? .04f : (float) (.55 / Math.max(1, Math.max(preview.sizeX(), Math.max(preview.sizeY(), preview.sizeZ()))));
+        var base = cn.or15.cargoverse.worldui.terminal.CargoTradeTerminalGeometry.facingPoint(new Vec3(21d/16,19.5d/16,28.5d/16),facing);
+        HOLOGRAM.render(preview,state,poseStack,buffers,packedLight,net.minecraft.client.renderer.texture.OverlayTexture.NO_OVERLAY,origin,base,
+            new cn.or15.cargoverse.client.gui.instrument.HolographicProjection.Settings(scale,.05,90,facing));
     }
 
     private void renderUnloaderControls(PlayerCargoTerminalBlockEntity terminal,
@@ -172,8 +181,8 @@ public final class PlayerCargoTerminalRenderer
                 buffers, packedLight, button, origin);
         }
         WorldUiLargeButtonComponentRenderer.renderPlaced(
-            PlayerCargoTerminalWorldUi.UNLOAD_BUTTON,
-            target.requireSurface(PlayerCargoTerminalWorldUi.UNLOAD_BUTTON.buttonId()),
+            PlayerCargoTerminalWorldUi.ACQUISITION_PREVIEW_BUTTON,
+            target.requireSurface(PlayerCargoTerminalWorldUi.ACQUISITION_PREVIEW_BUTTON.buttonId()),
             origin, level, PlayerCargoTerminalWorldUi.UNLOADER_DEFINITION_ID,
             terminal.getBlockPos(), state, poseStack, buffers, font, packedLight);
     }
@@ -211,6 +220,8 @@ public final class PlayerCargoTerminalRenderer
                     terminal.getBlockPos(), facing)));
             }
         }
+        bounds = bounds.minmax(TradeCargoDroneRenderer.bounds(terminal.getBlockPos(), terminal.transferFlight(),
+                terminal.getLevel() == null ? 0 : terminal.getLevel().getGameTime()));
         return bounds.inflate(0.4D);
     }
 }

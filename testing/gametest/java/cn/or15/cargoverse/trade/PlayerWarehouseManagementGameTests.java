@@ -82,7 +82,7 @@ public final class PlayerWarehouseManagementGameTests {
             helper.assertTrue(selected.count() == 3 && !core.isOperational()
                 && core.listingSnapshot().stream().noneMatch(PlayerTradeListing::salesEnabled),
                 "Closed/unlisted stock was filtered from management candidates");
-            helper.assertTrue(PlayerTradeTransferSelector.select(level, core, null, 0, false).cargoCount() == 0,
+            helper.assertTrue(PlayerCargoSalesCatalogue.offers(core).isEmpty(),
                 "Public loading exposed unlisted stock");
             var wheat = data.good(ResourceLocation.parse("minecraft:wheat")).orElseThrow();
             // Quotation prices and listing switches do not constrain free management transfers.

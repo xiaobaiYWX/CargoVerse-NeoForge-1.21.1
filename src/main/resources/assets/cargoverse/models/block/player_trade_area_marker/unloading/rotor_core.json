@@ -1,6 +1,0 @@
-{
-  "parent": "cargoverse:block/player_trade_area_marker/rotor_core",
-  "textures": {
-    "marker": "cargoverse:block/player_unloading_area_marker"
-  }
-}

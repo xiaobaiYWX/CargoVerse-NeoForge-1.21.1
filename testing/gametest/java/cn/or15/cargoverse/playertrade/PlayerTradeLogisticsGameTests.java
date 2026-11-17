@@ -46,46 +46,11 @@ public final class PlayerTradeLogisticsGameTests {
             helper.absolutePos(new BlockPos(6, 1, 3)), (ItemVaultBlockEntity)level.getBlockEntity(tank));
     }
     @GameTest(template="rail_empty", timeoutTicks=70)
-    public static void cargoTerminalMastsReserveSpaceUseNarrowCollisionAndRemoveWithTheirTerminal(GameTestHelper helper) {
-        var level = helper.getLevel();
-        var origin = helper.absolutePos(new BlockPos(10, 1, 10));
-        var player = net.neoforged.neoforge.common.util.FakePlayerFactory.getMinecraft(level);
-        for (var candidate : java.util.List.of(ModBlocks.PLAYER_CONTAINER_LOADER.get(), ModBlocks.PLAYER_CARGO_UNLOADER.get())) {
-            var block = (cn.or15.cargoverse.block.PlayerCargoTerminalBlock)candidate;
-            for (var facing : Direction.Plane.HORIZONTAL) {
-                var state = block.defaultBlockState().setValue(cn.or15.cargoverse.block.PlayerCargoTerminalBlock.FACING, facing);
-                var mast = cn.or15.cargoverse.block.PlayerCargoTerminalBlock.Part.MAST.position(origin, facing);
-                player.setYRot(facing.getOpposite().toYRot());
-                var context = new net.minecraft.world.item.context.BlockPlaceContext(level, player, net.minecraft.world.InteractionHand.MAIN_HAND,
-                    new ItemStack(block), new net.minecraft.world.phys.BlockHitResult(origin.getCenter(), Direction.UP, origin, false));
-                level.setBlock(mast, net.minecraft.world.level.block.Blocks.STONE.defaultBlockState(), Block.UPDATE_ALL);
-                helper.assertTrue(block.getStateForPlacement(context) == null, "Mast placement overwrote an occupied block");
-                level.removeBlock(mast, false);
-                helper.assertTrue(block.getStateForPlacement(context) != null, "Clear mast space rejected terminal placement");
-                level.setBlock(origin, state, Block.UPDATE_ALL);
-                block.setPlacedBy(level, origin, state, null, ItemStack.EMPTY);
-                var mastState = level.getBlockState(mast);
-                helper.assertTrue(mastState.is(block) && mastState.getValue(cn.or15.cargoverse.block.PlayerCargoTerminalBlock.PART)
-                    == cn.or15.cargoverse.block.PlayerCargoTerminalBlock.Part.MAST, "Mast placeholder was not placed");
-                helper.assertTrue(cn.or15.cargoverse.block.PlayerCargoTerminalBlock.controllerPosition(mast, mastState).equals(origin),
-                    "Mast did not resolve its actual controller");
-                var bounds = mastState.getCollisionShape(level, mast).bounds();
-                helper.assertTrue(bounds.getXsize() < 0.5 && bounds.getZsize() < 0.5 && bounds.maxY == 15.0 / 16,
-                    "Mast retained a full-block collision");
-                helper.assertTrue(!PlayerTradeLogisticsEndpoints.connects(mastState, facing.getOpposite()), "Mast became a logistics inlet");
-                level.removeBlock(mast, false);
-                for (var part : block.parts()) helper.assertTrue(level.getBlockState(part.position(origin, facing)).isAir(),
-                    "Removing mast retained a terminal member: " + part);
-            }
-        }
-        helper.succeed();
-    }
-    @GameTest(template="rail_empty", timeoutTicks=70)
     public static void paintedInletsAreTheOnlyTerminalPortsForEveryFacingAndMember(GameTestHelper helper) {
         var blocks = java.util.List.of(ModBlocks.PLAYER_TRADE_POINT.get(), ModBlocks.PLAYER_CONTAINER_LOADER.get(),
             ModBlocks.PLAYER_CARGO_UNLOADER.get(), ModBlocks.PLAYER_TRADE_INVENTORY_TERMINAL.get(),
             ModBlocks.PLAYER_TRADE_BEACON.get(), ModBlocks.PLAYER_WAREHOUSE_INFORMATION_CABINET.get());
-        var expected = java.util.List.of("bottom_right", "bottom_back_center", "bottom_back_right", "bottom_back_center", "bottom_left", "bottom_left");
+        var expected = java.util.List.of("bottom_right", "bottom_back_left", "bottom_back_left", "bottom_back_center", "bottom_left", "bottom_left");
         for (int i = 0; i < blocks.size(); i++) for (var facing : Direction.Plane.HORIZONTAL) {
             int ports = 0;
             for (var state : blocks.get(i).getStateDefinition().getPossibleStates()) {
@@ -93,7 +58,7 @@ public final class PlayerTradeLogisticsGameTests {
                 String part = state.getValues().entrySet().stream().filter(e -> e.getKey().getName().equals("part"))
                     .map(e -> ((net.minecraft.util.StringRepresentable)e.getValue()).getSerializedName()).findFirst().orElseThrow();
                 for (var outward : Direction.values()) {
-                    boolean allowed = part.equals(expected.get(i)) && outward == facing.getOpposite();
+                    boolean allowed = part.equals(expected.get(i)) && outward == (i == 1 || i == 2 ? facing.getCounterClockWise() : facing.getOpposite());
                     helper.assertTrue(PlayerTradeLogisticsEndpoints.connects(state, outward) == allowed,
                         "Unexpected painted port: " + state + " side=" + outward);
                     if (allowed) ports++;

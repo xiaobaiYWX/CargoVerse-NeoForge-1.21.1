@@ -128,14 +128,10 @@ public final class ModItems {
         PLAYER_WAREHOUSE_INFORMATION_CABINET = registerBlockItem(
             "player_warehouse_information_cabinet",
             ModBlocks.PLAYER_WAREHOUSE_INFORMATION_CABINET);
-    public static final DeferredHolder<Item, Item> PLAYER_LOADING_AREA_MARKER =
-        registerBlockItem("player_loading_area_marker",
-            ModBlocks.PLAYER_LOADING_AREA_MARKER);
+
     public static final DeferredHolder<Item, Item> PLAYER_TRADE_VAULT_RECEIVER =
         registerBlockItem("player_trade_vault_receiver", ModBlocks.PLAYER_TRADE_VAULT_RECEIVER);
-    public static final DeferredHolder<Item, Item> PLAYER_UNLOADING_AREA_MARKER =
-        registerBlockItem("player_unloading_area_marker",
-            ModBlocks.PLAYER_UNLOADING_AREA_MARKER);
+
     public static final DeferredHolder<Item, Item> PLAYER_BIO_PACKER = registerBlockItem("player_bio_packer", ModBlocks.PLAYER_BIO_PACKER);
     public static final DeferredHolder<Item, Item> PLAYER_BIOLOGICAL_AREA_MARKER = registerBlockItem("player_biological_area_marker", ModBlocks.PLAYER_BIOLOGICAL_AREA_MARKER);
     public static final DeferredHolder<Item, Item> PLAYER_MANAGEMENT_AREA_MARKER =

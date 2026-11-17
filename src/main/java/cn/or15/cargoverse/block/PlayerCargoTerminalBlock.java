@@ -35,11 +35,9 @@ import net.minecraft.world.level.block.state.properties.DirectionProperty;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.phys.shapes.CollisionContext;
-import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.util.StringRepresentable;
-import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
 import org.jetbrains.annotations.Nullable;
@@ -47,8 +45,6 @@ import org.jetbrains.annotations.Nullable;
 /** Breakable player version of the cargo transfer terminal. */
 public final class PlayerCargoTerminalBlock extends BaseEntityBlock
     implements WorldUiPart {
-    private static final VoxelShape MAST_SHAPE = Shapes.or(
-        Block.box(5, 0, 5, 11, 2, 11), Block.box(7, 0, 7, 9, 15, 9)).optimize();
     public static final DirectionProperty FACING =
         BlockStateProperties.HORIZONTAL_FACING;
     public static final EnumProperty<Part> PART = EnumProperty.create("part",
@@ -125,11 +121,6 @@ public final class PlayerCargoTerminalBlock extends BaseEntityBlock
         if (!(player instanceof ServerPlayer serverPlayer)) {
             return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
         }
-        if (stack.is(com.simibubi.create.AllItems.WRENCH.get())) {
-            var result = cn.or15.cargoverse.playertrade.PlayerTradeAreaFormationService.form(serverPlayer.serverLevel(), pos, player.getUUID());
-            player.displayClientMessage(Component.translatable(result.translationKey()), true);
-            return ItemInteractionResult.sidedSuccess(false);
-        }
         WorldUiDispatchResult result = WorldUiInteractionService.GLOBAL.dispatch(
             serverPlayer, pos, hit);
         return result.kind() == WorldUiDispatchResult.Kind.PASS
@@ -173,7 +164,7 @@ public final class PlayerCargoTerminalBlock extends BaseEntityBlock
                                              net.minecraft.world.level.BlockGetter level,
                                              BlockPos pos,
                                              CollisionContext context) {
-        return state.getValue(PART) == Part.MAST ? MAST_SHAPE : Shapes.block();
+        return PlayerCargoTerminalShapes.get(terminalType, state.getValue(PART), state.getValue(FACING));
     }
     @Override protected VoxelShape getCollisionShape(BlockState state,
                                                       net.minecraft.world.level.BlockGetter level,
@@ -192,7 +183,6 @@ public final class PlayerCargoTerminalBlock extends BaseEntityBlock
             part -> part.position(controller, facing), () -> {
                 if (level.getBlockEntity(controller)
                     instanceof PlayerCargoTerminalBlockEntity terminal) {
-                    terminal.dissolveArea();
                     terminal.unbind();
                 }
             });
@@ -210,12 +200,7 @@ public final class PlayerCargoTerminalBlock extends BaseEntityBlock
         return super.getDestroyProgress(state, player, level, pos);
     }
 
-    public List<Part> parts() {
-        return terminalType == PlayerCargoTerminalType.UNLOADER
-            ? Arrays.asList(Part.values())
-            : Arrays.stream(Part.values())
-                .filter(part -> part != Part.TOP_FRONT_RIGHT).toList();
-    }
+    public List<Part> parts() { return List.of(Part.values()); }
 
     public static BlockPos controllerPosition(BlockPos partPos,
                                                BlockState state) {
@@ -239,11 +224,9 @@ public final class PlayerCargoTerminalBlock extends BaseEntityBlock
         BOTTOM_BACK_LEFT("bottom_back_left", -1, 0, -1),
         BOTTOM_BACK_CENTER("bottom_back_center", 0, 0, -1),
         BOTTOM_BACK_RIGHT("bottom_back_right", 1, 0, -1),
-        TOP_FRONT_RIGHT("top_front_right", 1, 1, 0),
-        TOP_BACK_LEFT("top_back_left", -1, 1, -1),
+        TOP_FRONT_CENTER("top_front_center", 0, 1, 0),
         TOP_BACK_CENTER("top_back_center", 0, 1, -1),
-        TOP_BACK_RIGHT("top_back_right", 1, 1, -1),
-        MAST("mast", 1, 2, -1);
+        TOP_BACK_RIGHT("top_back_right", 1, 1, -1);
 
         private final String name;
         private final int localX, localY, localDepth;

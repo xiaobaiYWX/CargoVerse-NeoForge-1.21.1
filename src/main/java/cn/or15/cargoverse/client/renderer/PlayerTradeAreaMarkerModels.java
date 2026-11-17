@@ -17,6 +17,7 @@ public final class PlayerTradeAreaMarkerModels {
 
     /** Rotor first, followed by the four arms in their authored order. */
     public static List<ResourceLocation> parts(PlayerTradeAreaType type) {
+        if (type == PlayerTradeAreaType.LOADING || type == PlayerTradeAreaType.UNLOADING) return List.of();
         String root = "block/player_trade_area_marker/"
             + type.name().toLowerCase(Locale.ROOT) + "/";
         return PARTS.stream().map(part -> ResourceLocation.fromNamespaceAndPath(

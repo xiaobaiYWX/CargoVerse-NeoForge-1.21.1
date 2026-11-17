@@ -115,6 +115,8 @@ public final class CargoVerseClient {
 
     @SubscribeEvent
     public static void onRegisterScreens(RegisterMenuScreensEvent event) {
+        event.register(ModMenus.PLAYER_CARGO_ACQUISITION.get(),cn.or15.cargoverse.client.screen.PlayerCargoAcquisitionScreen::new);
+        event.register(ModMenus.PLAYER_CARGO_SALES.get(), cn.or15.cargoverse.client.screen.PlayerCargoSalesScreen::new);
         event.register(ModMenus.NATURAL_CARGO_ACQUISITION.get(),cn.or15.cargoverse.client.screen.NaturalCargoAcquisitionScreen::new);
         event.register(cn.or15.cargoverse.registry.ModMenus.CARGO_DOCKING_FREQUENCY.get(),
             cn.or15.cargoverse.client.screen.CargoDockingFrequencyScreen::new);

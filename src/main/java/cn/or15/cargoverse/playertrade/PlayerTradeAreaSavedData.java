@@ -41,7 +41,7 @@ public final class PlayerTradeAreaSavedData extends SavedData {
 
     public synchronized void register(UUID areaId, PlayerTradeAreaType type,
         ServerLevel level, BlockPos terminal, BlockPos[] corners) {
-        if (areaId == null || type == null || level == null
+        if (areaId == null || type == null || (type == PlayerTradeAreaType.LOADING || type == PlayerTradeAreaType.UNLOADING) || level == null
             || terminal == null || !PlayerTradeAreaGeometry.isSquare(corners)) return;
         Entry next = new Entry(areaId, null, type,
             level.dimension().location().toString(), terminal.immutable(), copy(corners));
@@ -147,6 +147,7 @@ public final class PlayerTradeAreaSavedData extends SavedData {
             } catch (IllegalArgumentException exception) {
                 return null;
             }
+            if ((type == PlayerTradeAreaType.LOADING || type == PlayerTradeAreaType.UNLOADING)) return null;
             long[] encoded = tag.getLongArray("Corners");
             if (encoded.length != 4) return null;
             BlockPos[] corners = Arrays.stream(encoded).mapToObj(BlockPos::of)

@@ -12,6 +12,9 @@ import static cn.or15.cargoverse.worldui.terminal.CargoTradeTerminalGeometry.*;
 public final class ContainerLoaderSurfaces {
     public static List<SurfaceAnchor> create(BlockPos pos, Direction facing) { return create(pos,facing,1); }
     public static List<SurfaceAnchor> create(BlockPos pos, Direction facing,double amount) {
+        return create(pos, facing, amount, false);
+    }
+    static List<SurfaceAnchor> create(BlockPos pos, Direction facing, double amount, boolean player) {
         var result=new ArrayList<SurfaceAnchor>();
         result.add(panel(pos,facing,"goods_icon",31,12.501,22,4,4));
         result.add(panel(pos,facing,"goods_name",26,12.501,21,15,3));
@@ -23,14 +26,14 @@ public final class ContainerLoaderSurfaces {
         var right=facingVector(new Vec3(-1,0,0),facing);
         var down=facingVector(vector(new Vec3(0,0,-1),-22.5),facing);
         var normal=facingVector(vector(new Vec3(0,1,0),-22.5),facing);
-        result.add(ContainerLoaderWorldUi.PREVIOUS_CARGO_BUTTON.place(pos,world(new Vec3(30,12.001,11.5),pos,facing),right.scale(-1),down.scale(-1),normal,facing));
-        result.add(ContainerLoaderWorldUi.NEXT_CARGO_BUTTON.place(pos,world(new Vec3(27,12.001,11.5),pos,facing),right.scale(-1),down.scale(-1),normal,facing));
-        result.add(ContainerLoaderWorldUi.SELECT_BUTTON.place(pos,world(new Vec3(28.5,12.001,15.5),pos,facing),right,down,normal,facing));
-        result.add(ContainerLoaderWorldUi.AMOUNT_SLIDER.place(pos,world(new Vec3(29,12.001,8.25),pos,facing),right,down,normal,facing,amount));
+        result.add((player ? PlayerCargoTerminalWorldUi.PREVIOUS_CARGO_BUTTON : ContainerLoaderWorldUi.PREVIOUS_CARGO_BUTTON).place(pos,world(new Vec3(30,12.001,11.5),pos,facing),right.scale(-1),down.scale(-1),normal,facing));
+        result.add((player ? PlayerCargoTerminalWorldUi.NEXT_CARGO_BUTTON : ContainerLoaderWorldUi.NEXT_CARGO_BUTTON).place(pos,world(new Vec3(27,12.001,11.5),pos,facing),right.scale(-1),down.scale(-1),normal,facing));
+        result.add((player ? PlayerCargoTerminalWorldUi.SELECT_BUTTON : ContainerLoaderWorldUi.SELECT_BUTTON).place(pos,world(new Vec3(28.5,12.001,15.5),pos,facing),right,down,normal,facing));
+        result.add((player ? PlayerCargoTerminalWorldUi.AMOUNT_SLIDER : ContainerLoaderWorldUi.AMOUNT_SLIDER).place(pos,world(new Vec3(29,12.001,8.25),pos,facing),right,down,normal,facing,amount));
         // The upper right fascia is authored as a +22.5 degree prism. Its north
         // face carries the lever; the component supplies rail, handle and hit plane.
         var leverCenter=rotate(new Vec3(5,22.5,15.999),new Vec3(5.7,16,16),22.5);
-        result.add(ContainerLoaderWorldUi.START_BUTTON.place(pos,
+        result.add((player ? PlayerCargoTerminalWorldUi.START_BUTTON : ContainerLoaderWorldUi.START_BUTTON).place(pos,
             facingPoint(leverCenter.scale(1d/16),facing).add(Vec3.atLowerCornerOf(pos)),
             facingVector(new Vec3(-1,0,0),facing),
             facingVector(vector(new Vec3(0,-1,0),22.5),facing),

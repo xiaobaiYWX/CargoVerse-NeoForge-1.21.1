@@ -144,11 +144,8 @@ public final class CargoTransferConfirmationGameTests {
             helper.assertTrue(PlayerTradeLogisticsTestFixture.connect(level.getBlockEntity(terminalPos), core), "Main terminal did not bind");
         }
         var terminal = (PlayerCargoTerminalBlockEntity)level.getBlockEntity(terminalPos);
-        helper.assertTrue(terminal.markerGroundPosition().equals(helper.absolutePos(origin)), "Fixture corner did not match terminal mast");
-        var marker = unloading ? ModBlocks.PLAYER_UNLOADING_AREA_MARKER.get() : ModBlocks.PLAYER_LOADING_AREA_MARKER.get();
-        for (var local : List.of(origin.east(4), origin.south(4), origin.east(4).south(4)))
-            level.setBlock(helper.absolutePos(local), marker.defaultBlockState(), Block.UPDATE_ALL);
-        helper.assertTrue(PlayerTradeAreaFormationService.form(level, terminalPos) == PlayerTradeAreaFormationService.Result.SUCCESS, "Terminal plus three rods did not form");
+        helper.assertTrue(terminal.isAreaUsable() && terminal.areaBounds().getXsize()==16
+            && terminal.areaBounds().getZsize()==16,"Fixed transfer area was not available");
     }
     private CargoTransferConfirmationGameTests() {}
 }

@@ -19,9 +19,7 @@ public final class PlayerTradePointSystem {
         output.accept(ModItems.PLAYER_CONTAINER_LOADER.get());
         output.accept(ModItems.PLAYER_CARGO_UNLOADER.get());
         output.accept(ModItems.PLAYER_WAREHOUSE_INFORMATION_CABINET.get());
-        output.accept(ModItems.PLAYER_LOADING_AREA_MARKER.get());
         output.accept(ModItems.PLAYER_TRADE_VAULT_RECEIVER.get());
-        output.accept(ModItems.PLAYER_UNLOADING_AREA_MARKER.get());
         output.accept(ModItems.PLAYER_MANAGEMENT_AREA_MARKER.get());
         output.accept(ModItems.PLAYER_BIO_PACKER.get());
         output.accept(ModItems.PLAYER_BIOLOGICAL_AREA_MARKER.get());

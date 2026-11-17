@@ -2,6 +2,8 @@ package cn.or15.cargoverse.trade.visual;
 
 import cn.or15.cargoverse.blockentity.CargoUnloaderBlockEntity;
 import cn.or15.cargoverse.blockentity.ContainerLoaderBlockEntity;
+import cn.or15.cargoverse.blockentity.PlayerCargoTerminalBlockEntity;
+import cn.or15.cargoverse.playertrade.PlayerCargoTerminalType;
 import cn.or15.cargoverse.cargo.CargoInstanceRepository;
 import cn.or15.cargoverse.physics.CargoPhysicsSnapshotCache;
 import net.minecraft.core.BlockPos;
@@ -12,8 +14,11 @@ import net.minecraft.world.phys.Vec3;
 public final class CargoDroneVisuals {
     public static void committed(ServerLevel level, BlockPos terminalPos, long cargoId) {
         var terminal=level.getBlockEntity(terminalPos);
-        if (!(terminal instanceof ContainerLoaderBlockEntity) && !(terminal instanceof CargoUnloaderBlockEntity)) return;
-        var current=terminal instanceof ContainerLoaderBlockEntity loader?loader.transferFlight():((CargoUnloaderBlockEntity)terminal).transferFlight();
+        boolean playerTerminal = terminal instanceof PlayerCargoTerminalBlockEntity;
+        if (!(terminal instanceof ContainerLoaderBlockEntity) && !(terminal instanceof CargoUnloaderBlockEntity) && !playerTerminal) return;
+        var current = terminal instanceof ContainerLoaderBlockEntity loader ? loader.transferFlight()
+            : terminal instanceof CargoUnloaderBlockEntity unloader ? unloader.transferFlight()
+            : ((PlayerCargoTerminalBlockEntity)terminal).transferFlight();
         // Busy visuals drop the trigger, not the trade. Do not resolve another target or queue a replay.
         if(current.playing(level.getGameTime()))return;
         var asset=CargoInstanceRepository.get(level).peekById(cargoId);
@@ -28,9 +33,11 @@ public final class CargoDroneVisuals {
             : new Vec3(physics.posX(),physics.posY()+Math.max(1,physical.sizeY())/2d,physics.posZ());
         target=target.add(0,.15,0);
         if (!Double.isFinite(target.lengthSqr()) || target.distanceToSqr(terminalPos.getCenter())>256d*256d) return;
-        var flight=new CargoDroneFlight(level.getGameTime(),target,terminal instanceof CargoUnloaderBlockEntity);
+        var flight=new CargoDroneFlight(level.getGameTime(),target,terminal instanceof CargoUnloaderBlockEntity
+            || terminal instanceof PlayerCargoTerminalBlockEntity player && player.terminalType()==PlayerCargoTerminalType.UNLOADER);
         if (terminal instanceof ContainerLoaderBlockEntity loader) loader.playTransferFlight(flight);
         else if (terminal instanceof CargoUnloaderBlockEntity unloader) unloader.playTransferFlight(flight);
+        else if (terminal instanceof PlayerCargoTerminalBlockEntity player) player.playTransferFlight(flight);
     }
     private CargoDroneVisuals() {}
 }

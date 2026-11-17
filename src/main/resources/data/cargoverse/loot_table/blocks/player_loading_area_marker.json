@@ -1,1 +1,0 @@
-{ "type":"minecraft:block", "pools":[{"rolls":1,"entries":[{"type":"minecraft:item","name":"cargoverse:player_loading_area_marker"}],"conditions":[{"condition":"minecraft:survives_explosion"}]}] }

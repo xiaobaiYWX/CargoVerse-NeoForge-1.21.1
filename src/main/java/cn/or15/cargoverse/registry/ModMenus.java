@@ -12,6 +12,10 @@ public final class ModMenus {
     public static final DeferredRegister<MenuType<?>> MENUS =
         DeferredRegister.create(Registries.MENU, CargoVerseMod.MOD_ID);
 
+    public static final DeferredHolder<MenuType<?>, MenuType<cn.or15.cargoverse.menu.PlayerCargoAcquisitionMenu>> PLAYER_CARGO_ACQUISITION =
+        MENUS.register("player_cargo_acquisition", () -> IMenuTypeExtension.create(cn.or15.cargoverse.menu.PlayerCargoAcquisitionMenu::new));
+    public static final DeferredHolder<MenuType<?>, MenuType<cn.or15.cargoverse.menu.PlayerCargoSalesMenu>> PLAYER_CARGO_SALES =
+        MENUS.register("player_cargo_sales", () -> IMenuTypeExtension.create(cn.or15.cargoverse.menu.PlayerCargoSalesMenu::new));
     public static final DeferredHolder<MenuType<?>, MenuType<cn.or15.cargoverse.menu.CargoDockingFrequencyMenu>>
         CARGO_DOCKING_FREQUENCY = MENUS.register("cargo_docking_frequency", () ->
             IMenuTypeExtension.create(cn.or15.cargoverse.menu.CargoDockingFrequencyMenu::new));

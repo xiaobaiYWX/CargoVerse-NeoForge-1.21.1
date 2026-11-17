@@ -33,7 +33,7 @@ public final class PlayerTradeAreaMarkerVisual {
         2.0D / 16.0D / Math.sqrt(2.0D);
 
     private static final Map<PlayerTradeAreaType, MarkerModels> MODELS =
-        Arrays.stream(PlayerTradeAreaType.values()).collect(Collectors.toUnmodifiableMap(
+        Arrays.stream(PlayerTradeAreaType.values()).filter(type -> type != PlayerTradeAreaType.LOADING && type != PlayerTradeAreaType.UNLOADING).collect(Collectors.toUnmodifiableMap(
             type -> type, PlayerTradeAreaMarkerVisual::models));
 
     private final Map<BlockEntity, AnimationState>

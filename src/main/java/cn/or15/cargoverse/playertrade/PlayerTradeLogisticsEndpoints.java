@@ -32,12 +32,9 @@ public final class PlayerTradeLogisticsEndpoints {
         if (block instanceof PlayerTradePointBlock)
             return state.getValue(PlayerTradePointBlock.PART) == PlayerTradePointBlock.Part.BOTTOM_RIGHT
                 && outward == state.getValue(PlayerTradePointBlock.FACING).getOpposite();
-        if (block instanceof PlayerCargoTerminalBlock terminal) {
-            var inlet = terminal.terminalType() == PlayerCargoTerminalType.UNLOADER
-                ? PlayerCargoTerminalBlock.Part.BOTTOM_BACK_RIGHT : PlayerCargoTerminalBlock.Part.BOTTOM_BACK_CENTER;
-            return state.getValue(PlayerCargoTerminalBlock.PART) == inlet
-                && outward == state.getValue(PlayerCargoTerminalBlock.FACING).getOpposite();
-        }
+        if (block instanceof PlayerCargoTerminalBlock)
+            return state.getValue(PlayerCargoTerminalBlock.PART) == PlayerCargoTerminalBlock.Part.BOTTOM_BACK_LEFT
+                && outward == state.getValue(PlayerCargoTerminalBlock.FACING).getCounterClockWise();
         if (block instanceof PlayerWarehouseTerminalBlock)
             return state.getValue(PlayerWarehouseTerminalBlock.PART) == PlayerWarehouseTerminalBlock.Part.BOTTOM_BACK_CENTER
                 && outward == state.getValue(PlayerWarehouseTerminalBlock.FACING).getOpposite();

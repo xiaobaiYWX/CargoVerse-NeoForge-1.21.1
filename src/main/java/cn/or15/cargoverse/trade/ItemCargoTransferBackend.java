@@ -57,7 +57,7 @@ final class ItemCargoTransferBackend implements CargoTransferBackend {
     private static CargoTransferPreview create(ServerPlayer player, ServerLevel level,
                                        CargoTransferOrderDraft draft) {
         if (level.getBlockEntity(draft.terminalPos()) instanceof PlayerCargoTerminalBlockEntity terminal) {
-            return playerLoading(player, terminal, draft);
+            return playerTransfer(player, terminal, draft);
         }
         return draft.operation() == CargoTransferOrderPacket.Operation.LOAD
             ? loading(player, level, draft)
@@ -129,26 +129,29 @@ final class ItemCargoTransferBackend implements CargoTransferBackend {
             draft.tradePointId()).currentDayTradeValue();
     }
 
-    private static CargoTransferPreview playerLoading(ServerPlayer player,
+    private static CargoTransferPreview playerTransfer(ServerPlayer player,
         PlayerCargoTerminalBlockEntity terminal, CargoTransferOrderDraft draft) {
         var core = terminal.core();
-        if (core == null || !core.tradePointId().toString().equals(draft.tradePointId())
-            || terminal.terminalType() != cn.or15.cargoverse.playertrade.PlayerCargoTerminalType.LOADER
-            || draft.operation() != CargoTransferOrderPacket.Operation.LOAD) return null;
+        boolean unloading = draft.operation() == CargoTransferOrderPacket.Operation.UNLOAD;
+        var type = unloading ? cn.or15.cargoverse.playertrade.PlayerCargoTerminalType.UNLOADER
+            : cn.or15.cargoverse.playertrade.PlayerCargoTerminalType.LOADER;
+        if (core == null || !core.tradePointId().toString().equals(draft.tradePointId()) || terminal.terminalType() != type) return null;
         core.refreshVaultStock();
         var preview = PlayerTradeTransactionService.preview(player, core, terminal,
             draft.cargoGood(), draft.requestedUnits());
         var asset = preview.container();
         if (asset == null || asset.containerId() != draft.containerId()) return null;
-        var good = CargoDataReloadListener.INSTANCE.get().good(ResourceLocation.parse(draft.cargoGood())).orElse(null);
+        if (unloading && asset.hasCargo() && !asset.load().goodId().equals(draft.cargoGood())) return null;
+        var good = unloading && asset.hasCargo() && !asset.load().isInvalid() ? ItemCargoLoads.option(asset.load())
+            : CargoDataReloadListener.INSTANCE.get().good(ResourceLocation.parse(draft.cargoGood())).orElse(null);
         if (good == null) return null;
-        return new CargoTransferPreview(CargoTransferOrderPacket.Operation.LOAD,
+        return new CargoTransferPreview(draft.operation(),
             good.id().toString(), good.displayName(), preview.amount(), good.transport().massFor(preview.amount()),
-            preview.containerUnits(), preview.containerCapacity(), preview.amount(),
-            CurrencyService.availableValue(player, CurrencyService.DEFAULT_CURRENCY_ID), -preview.price(),
+            preview.containerUnits(), preview.containerCapacity(), unloading ? -preview.amount() : preview.amount(),
+            CurrencyService.availableValue(player, CurrencyService.DEFAULT_CURRENCY_ID), unloading ? preview.price() : -preview.price(),
             CurrencyService.DEFAULT_CURRENCY_ID, CurrencyService.displayAbbreviation(CurrencyService.DEFAULT_CURRENCY_ID),
-            CargoTransferOrderPacket.Metric.PLAYER_STOCK, preview.stock(), -preview.amount(), 0,
-            0, 0, 0, 0, 0, 0, preview.allowed(), preview.allowed() ? loadingStatus(asset, good)
+            CargoTransferOrderPacket.Metric.PLAYER_STOCK, preview.stock(), unloading ? preview.amount() : -preview.amount(), 0,
+            0, 0, 0, 0, 0, 0, preview.allowed(), preview.allowed() ? unloading ? Component.translatable(LANG+"ready") : loadingStatus(asset, good)
                 : Component.translatable("message.cargoverse.player_trade_point.reason." + preview.reason()),
             CargoDataReloadListener.INSTANCE.revision()).withOperationStep(good.measure().transferStep());
     }

@@ -2,25 +2,28 @@ package cn.or15.cargoverse.blockentity;
 
 import cn.or15.cargoverse.block.PlayerCargoTerminalBlock;
 import cn.or15.cargoverse.cargo.CargoContainerInstance;
-import cn.or15.cargoverse.cargo.data.CargoDataReloadListener;
-import cn.or15.cargoverse.cargo.data.ItemCargoOption;
-import cn.or15.cargoverse.currency.CurrencyService;
 import cn.or15.cargoverse.locator.CargoLocatorType;
 import cn.or15.cargoverse.playertrade.PlayerCargoTerminalType;
-import cn.or15.cargoverse.playertrade.PlayerTradeListing;
 import cn.or15.cargoverse.playertrade.PlayerTradePointComponentType;
 import cn.or15.cargoverse.playertrade.PlayerTradePointSavedData;
 import cn.or15.cargoverse.playertrade.PlayerTradeFacilityAccess;
 import cn.or15.cargoverse.playertrade.PlayerTradeAreaType;
 import cn.or15.cargoverse.registry.ModBlockEntities;
 import cn.or15.cargoverse.trade.ItemCargoKey;
-import cn.or15.cargoverse.trade.PlayerTradeTransactionService;
-import cn.or15.cargoverse.trade.PlayerTradeTransferSelector;
 import cn.or15.cargoverse.trade.CargoTerminalDetectionService;
 import cn.or15.cargoverse.worldui.terminal.CargoUnloaderDisplaySnapshot;
 import cn.or15.cargoverse.worldui.terminal.ContainerLoaderDisplaySnapshot;
 import cn.or15.cargoverse.worldui.terminal.PlayerCargoTerminalWorldUi;
 import java.util.UUID;
+import java.util.List;
+import cn.or15.cargoverse.playertrade.PlayerCargoArea;
+import cn.or15.cargoverse.menu.CargoStructurePreviewSnapshot;
+import cn.or15.cargoverse.menu.PlayerCargoSalesMenu;
+import cn.or15.cargoverse.menu.PlayerCargoAcquisitionMenu;
+import cn.or15.cargoverse.trade.PlayerCargoSalesCatalogue;
+import cn.or15.cargoverse.trade.visual.CargoDroneFlight;
+import cn.or15.cargoverse.cargo.CargoInstanceRepository;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
@@ -38,14 +41,17 @@ import net.minecraft.world.phys.AABB;
 /** Player-operated cargo terminal and its server-authoritative surface UI. */
 public final class PlayerCargoTerminalBlockEntity
     extends PlayerCargoTerminalSurfaceController
-    implements cn.or15.cargoverse.playertrade.PlayerTradeAreaController {
+    implements cn.or15.cargoverse.playertrade.PlayerTradeOperationController {
     private static final int REFRESH_INTERVAL = 10;
+    private PlayerCargoArea.Alignment areaAlignment = PlayerCargoArea.Alignment.CENTER;
+    private String selectedSaleKey = "";
+    private CargoStructurePreviewSnapshot preview = CargoStructurePreviewSnapshot.EMPTY;
+    private double unloadingMass;
+    public double unloadingMass() { return unloadingMass; }
+    private CargoDroneFlight transferFlight = CargoDroneFlight.IDLE;
     private UUID tradePointId;
     private UUID ownerId;
-    private UUID areaId;
-    private BlockPos[] areaCorners = new BlockPos[0];
     private long uiRevision;
-    private int selectedCargoIndex;
     private double requestedUnits = 1.0D;
     private ContainerLoaderDisplaySnapshot loaderDisplay =
         ContainerLoaderDisplaySnapshot.EMPTY;
@@ -61,7 +67,6 @@ public final class PlayerCargoTerminalBlockEntity
         if (!(level instanceof ServerLevel)
             || (level.getGameTime() + pos.asLong()) % REFRESH_INTERVAL != 0L) return;
         if (!PlayerTradeFacilityAccess.isStatic(level, pos)) return;
-        cn.or15.cargoverse.playertrade.PlayerTradeAreaFormationService.reconcile(terminal);
         terminal.refreshDisplay();
     }
 
@@ -76,36 +81,14 @@ public final class PlayerCargoTerminalBlockEntity
         return terminalType().componentType();
     }
 
-    /** The elevated mast is visual only; its logical corner is on the terminal's base plane. */
-    public BlockPos markerGroundPosition() {
-        return PlayerCargoTerminalBlock.Part.BOTTOM_BACK_RIGHT.position(worldPosition,
-            getBlockState().getValue(PlayerCargoTerminalBlock.FACING));
-    }
     public PlayerTradeAreaType areaType() {
         return terminalType() == PlayerCargoTerminalType.LOADER ? PlayerTradeAreaType.LOADING : PlayerTradeAreaType.UNLOADING;
     }
-    public UUID areaId() { return areaId; }
-    public BlockPos[] areaCorners() { return areaCorners.clone(); }
-    public boolean isAreaFormed() { return areaId != null && areaCorners.length == 4; }
-    public boolean isAreaUsable() { return cn.or15.cargoverse.playertrade.PlayerTradeAreaFormationService.usable(this); }
-    public void formArea(UUID id, BlockPos[] corners) {
-        areaId = id; areaCorners = java.util.Arrays.stream(corners).map(BlockPos::immutable).toArray(BlockPos[]::new);
-        if (level instanceof ServerLevel server && tradePointId != null)
-            cn.or15.cargoverse.playertrade.PlayerTradeAreaSavedData.get(server).bind(id, tradePointId);
-        uiRevision++; markUpdated();
-    }
-    public void clearArea(UUID expected) {
-        if (expected != null && !expected.equals(areaId)) return;
-        areaId = null; areaCorners = new BlockPos[0]; uiRevision++; markUpdated();
-    }
-    public void dissolveArea() {
-        if (level instanceof ServerLevel server && areaId != null) {
-            cn.or15.cargoverse.playertrade.PlayerTradeAreaFormationService.dissolve(server, areaId);
-            if (areaId != null) clearArea(areaId);
-        }
+    public boolean isAreaUsable() {
+        return !isRemoved() && isWorldUiStructureValid() && PlayerTradeFacilityAccess.isStatic(level, worldPosition);
     }
     @Override public AABB areaBounds() {
-        return isAreaFormed() ? cn.or15.cargoverse.playertrade.PlayerTradeAreaGeometry.bounds(areaCorners) : new AABB(worldPosition);
+        return PlayerCargoArea.bounds(worldPosition, getBlockState().getValue(PlayerCargoTerminalBlock.FACING), areaAlignment);
     }
 
     public PlayerCargoTerminalBlockEntity operationArea() {
@@ -136,9 +119,6 @@ public final class PlayerCargoTerminalBlockEntity
             || !core.bindComponent(componentType(), worldPosition)) return false;
         tradePointId = core.tradePointId();
         ownerId = core.ownerId();
-        if (isAreaFormed() && level instanceof ServerLevel server)
-            cn.or15.cargoverse.playertrade.PlayerTradeAreaSavedData.get(server).bind(areaId, tradePointId);
-        selectedCargoIndex = 0;
         uiRevision++;
         refreshDisplay();
         markUpdated();
@@ -156,12 +136,12 @@ public final class PlayerCargoTerminalBlockEntity
     }
 
     private void clearBinding() {
-        if (isAreaFormed() && level instanceof ServerLevel server)
-            cn.or15.cargoverse.playertrade.PlayerTradeAreaSavedData.get(server).unbind(areaId, tradePointId);
         tradePointId = null;
         ownerId = null;
         loaderDisplay = ContainerLoaderDisplaySnapshot.EMPTY;
+        preview = CargoStructurePreviewSnapshot.EMPTY;
         unloaderDisplay = CargoUnloaderDisplaySnapshot.EMPTY;
+        unloadingMass = 0;
         uiRevision++;
         markUpdated();
     }
@@ -174,62 +154,77 @@ public final class PlayerCargoTerminalBlockEntity
         if (Math.abs(next - requestedUnits) < 1.0E-9D) return true;
         requestedUnits = next;
         uiRevision++;
-        refreshDisplay();
+        refreshDisplay(false);
         markUpdated();
         return true;
     }
 
-    public boolean changeSelectedCargo(int delta) {
-        if (terminalType() != PlayerCargoTerminalType.LOADER || delta == 0
-            || !(level instanceof ServerLevel serverLevel)) return false;
-        var detected=cn.or15.cargoverse.trade.CargoTerminalDetectionService.detect(serverLevel,this);
-        if(cn.or15.cargoverse.trade.LivingCargoService.handles(detected)) {
-            int count=cn.or15.cargoverse.trade.LivingCargoService.select(core(),detected,false,selectedCargoIndex,false).count();
-            if(count<=1)return false;selectedCargoIndex=Math.floorMod(selectedCargoIndex+Integer.signum(delta),count);refreshDisplay();markUpdated();return true;
-        }
-        if(cn.or15.cargoverse.trade.FluidCargoService.handles(detected)) {
-            int count=cn.or15.cargoverse.trade.FluidCargoService.select(serverLevel,core(),"",detected,false,selectedCargoIndex,false).count();
-            if(count<=1) return false; selectedCargoIndex=Math.floorMod(selectedCargoIndex+Integer.signum(delta),count); refreshDisplay(); markUpdated(); return true;
-        }
-        int count = PlayerTradeTransferSelector.select(serverLevel, core(),
-            this, selectedCargoIndex, false)
-            .cargoCount();
-        if (count <= 1) return false;
-        selectedCargoIndex = Math.floorMod(selectedCargoIndex
-            + Integer.signum(delta), count);
+    public List<PlayerCargoSalesCatalogue.Offer> saleOffers() {
+        return terminalType() == PlayerCargoTerminalType.LOADER ? PlayerCargoSalesCatalogue.offers(core()) : List.of();
+    }
+    public String selectedSaleKey() { return selectedSaleKey; }
+    public CargoStructurePreviewSnapshot preview() { return preview; }
+    public CargoDroneFlight transferFlight() { return transferFlight; }
+    public void playTransferFlight(CargoDroneFlight flight) {
+        if (!(level instanceof ServerLevel) || transferFlight.playing(level.getGameTime())) return;
+        transferFlight = flight;
+        markUpdated();
+    }
+    public PlayerCargoArea.Alignment areaAlignment() { return areaAlignment; }
+    public boolean setAreaAlignment(ServerPlayer player, PlayerCargoArea.Alignment alignment) {
+        var core = core();
+        if (core == null || alignment == null
+            || !isWorldUiStructureValid() || !core.requireManagementAccess(player)) return false;
+        if (areaAlignment == alignment) return true;
+        areaAlignment = alignment;
         uiRevision++;
         refreshDisplay();
         markUpdated();
         return true;
     }
+    public boolean selectCargo(String key) {
+        var offers = saleOffers();
+        if (offers.stream().noneMatch(offer -> offer.key().equals(key))) return false;
+        selectedSaleKey = key;
+        refreshDisplay(false);
+        markUpdated();
+        return true;
+    }
+    public boolean changeSelectedCargo(int delta) {
+        var offers = saleOffers();
+        if (delta == 0 || offers.size() <= 1) return false;
+        int index = 0;
+        for (int i = 0; i < offers.size(); i++) if (offers.get(i).key().equals(selectedSaleKey)) index = i;
+        return selectCargo(offers.get(Math.floorMod(index + Integer.signum(delta), offers.size())).key());
+    }
+    public boolean openSalesMenu(ServerPlayer player) {
+        if (player == null || player.isSpectator() || !player.isAlive() || player.level() != level
+            || player.distanceToSqr(worldPosition.getCenter()) > 64 || !isWorldUiStructureValid()
+            || !PlayerTradeFacilityAccess.requireStatic(player, worldPosition) || core() == null) return false;
+        player.openMenu(new net.minecraft.world.SimpleMenuProvider(
+            (id, inventory, viewer) -> new PlayerCargoSalesMenu(id, inventory, this),
+            net.minecraft.network.chat.Component.translatable("screen.cargoverse.player_cargo_sales.title")), worldPosition);
+        if (player.containerMenu instanceof PlayerCargoSalesMenu menu) menu.broadcastChanges();
+        return true;
+    }
+
+    public boolean openAcquisitionMenu(ServerPlayer player) {
+        if (terminalType() != PlayerCargoTerminalType.UNLOADER || player == null || player.isSpectator()
+            || !player.isAlive() || player.level() != level || player.distanceToSqr(worldPosition.getCenter()) > 64
+            || !isWorldUiStructureValid() || !PlayerTradeFacilityAccess.requireStatic(player, worldPosition) || core() == null) return false;
+        player.openMenu(new net.minecraft.world.SimpleMenuProvider(
+            (id,inventory,viewer) -> new PlayerCargoAcquisitionMenu(id,inventory,this),
+            net.minecraft.network.chat.Component.translatable("screen.cargoverse.player_cargo_acquisition.title")),worldPosition);
+        if (player.containerMenu instanceof PlayerCargoAcquisitionMenu menu) menu.broadcastChanges();
+        return true;
+    }
 
     public boolean executeTransaction(ServerPlayer player) {
-        if (!PlayerTradeFacilityAccess.requireStatic(player, worldPosition)) return false;
-        if (!isAreaUsable()) {
-            if (player != null) player.displayClientMessage(net.minecraft.network.chat.Component.translatable(
-                "message.cargoverse.player_trade_point.reason.area_incomplete"), true);
-            return false;
-        }
+        if (!PlayerTradeFacilityAccess.requireStatic(player,worldPosition) || !isAreaUsable()) return false;
         refreshDisplay();
-        if (terminalType() == PlayerCargoTerminalType.LOADER) {
-            refreshDisplay();
-            return cn.or15.cargoverse.trade.CargoTransferOrderService.openLoading(player, this);
-        }
-        PlayerTradePointBlockEntity core = core();
-        if (player == null || core == null) return false;
-        if(cn.or15.cargoverse.cargo.content.CargoSelectors.kind(unloaderDisplay.cargoGood())!=cn.or15.cargoverse.cargo.content.CargoKind.SOLID) return cn.or15.cargoverse.trade.CargoTransferOrderService.openUnloading(player,this);
-        var detected = level instanceof ServerLevel server ? CargoTerminalDetectionService.detect(server, this) : null;
-        if (detected != null && !cn.or15.cargoverse.trade.CargoTransferOrderService.availableForImmediateTransfer(player.serverLevel(), detected.containerId())) {
-            player.displayClientMessage(net.minecraft.network.chat.Component.translatable(
-                "message.cargoverse.player_trade_point.reason.asset_busy"), true);
-            return false;
-        }
-        PlayerTradeTransactionService.Result result =
-            PlayerTradeTransactionService.transact(player, core, this,
-                selectedGoodId(), (int)Math.round(requestedUnits));
-        player.displayClientMessage(result.message(), false);
-        refreshDisplay();
-        return result.success();
+        return terminalType() == PlayerCargoTerminalType.LOADER
+            ? cn.or15.cargoverse.trade.CargoTransferOrderService.openLoading(player,this)
+            : cn.or15.cargoverse.trade.CargoTransferOrderService.openUnloading(player,this);
     }
 
     public void refreshTransferDisplay() { refreshDisplay(); }
@@ -242,10 +237,6 @@ public final class PlayerCargoTerminalBlockEntity
         super.onLoad();
         if (!(level instanceof ServerLevel serverLevel)) return;
         if (!PlayerTradeFacilityAccess.isStatic(level, worldPosition)) return;
-        // Neighbor block entities may not have received onLoad yet; defer live
-        // corner checks to the existing short-cycle server tick.
-        if (isAreaFormed() && cn.or15.cargoverse.playertrade.PlayerTradeAreaSavedData.get(serverLevel).entry(areaId) == null)
-            clearArea(areaId);
         cn.or15.cargoverse.playertrade.PlayerTradeLogisticsNetwork.get(serverLevel).reconcile(serverLevel, this);
         if (tradePointId != null
             && !PlayerTradePointSavedData.get(serverLevel).contains(tradePointId)) {
@@ -266,12 +257,9 @@ public final class PlayerCargoTerminalBlockEntity
         if (tradePointId != null) tag.putUUID("TradePointId", tradePointId);
         if (ownerId != null) tag.putUUID("OwnerId", ownerId);
         tag.putLong("UiRevision", uiRevision);
-        tag.putInt("SelectedCargoIndex", selectedCargoIndex);
+        tag.putString("SelectedSaleKey", selectedSaleKey);
+        tag.putString("LoadingAlignment", areaAlignment.name());
         tag.putDouble("RequestedUnits", requestedUnits);
-        if (isAreaFormed()) {
-            tag.putUUID("AreaId", areaId);
-            tag.putLongArray("AreaCorners", java.util.Arrays.stream(areaCorners).mapToLong(BlockPos::asLong).toArray());
-        }
     }
 
     @Override protected void loadAdditional(CompoundTag tag,
@@ -279,13 +267,17 @@ public final class PlayerCargoTerminalBlockEntity
         super.loadAdditional(tag, registries);
         tradePointId = tag.hasUUID("TradePointId") ? tag.getUUID("TradePointId") : null;
         ownerId = tag.hasUUID("OwnerId") ? tag.getUUID("OwnerId") : null;
-        long[] corners = tag.getLongArray("AreaCorners");
-        areaId = tag.hasUUID("AreaId") && corners.length == 4 ? tag.getUUID("AreaId") : null;
-        areaCorners = areaId == null ? new BlockPos[0] : java.util.Arrays.stream(corners).mapToObj(BlockPos::of).toArray(BlockPos[]::new);
         uiRevision = Math.max(0L, tag.getLong("UiRevision"));
-        selectedCargoIndex = Math.max(0, tag.getInt("SelectedCargoIndex"));
+        selectedSaleKey = tag.getString("SelectedSaleKey");
+        areaAlignment = PlayerCargoArea.Alignment.read(tag.getString("LoadingAlignment"));
+        preview = CargoStructurePreviewSnapshot.readFromTag(tag.getCompound("ContainerPreview"));
+        transferFlight = CargoDroneFlight.read(tag.getCompound("TransferFlight"));
+        double mass = tag.getDouble("UnloadingMass");
+        unloadingMass = Double.isFinite(mass) ? Math.max(0,mass) : 0;
         if (tag.contains("RequestedUnits")) {
-            requestedUnits = Math.clamp(tag.getDouble("RequestedUnits"), 1.0D, 100.0D);
+            requestedUnits = (terminalType() == PlayerCargoTerminalType.LOADER
+                ? PlayerCargoTerminalWorldUi.AMOUNT_SLIDER : PlayerCargoTerminalWorldUi.UNLOAD_AMOUNT_SLIDER)
+                .quantize(tag.getDouble("RequestedUnits"));
         }
         if (tag.contains("LoaderDisplay", Tag.TAG_COMPOUND)) {
             loaderDisplay = ContainerLoaderDisplaySnapshot.read(
@@ -300,7 +292,10 @@ public final class PlayerCargoTerminalBlockEntity
     @Override public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
         CompoundTag tag = saveWithoutMetadata(registries);
         tag.put("LoaderDisplay", loaderDisplay.write());
+        tag.put("ContainerPreview", preview.saveToTag());
+        tag.put("TransferFlight", transferFlight.write());
         tag.put("UnloaderDisplay", unloaderDisplay.write());
+        tag.putDouble("UnloadingMass",unloadingMass);
         return tag;
     }
 
@@ -308,127 +303,92 @@ public final class PlayerCargoTerminalBlockEntity
         return ClientboundBlockEntityDataPacket.create(this);
     }
 
-    public void refreshDisplay() {
+    public void refreshDisplay() { refreshDisplay(true); }
+    private void refreshDisplay(boolean detectContainer) {
         if (!(level instanceof ServerLevel serverLevel)
             || !PlayerTradeFacilityAccess.isStatic(level, worldPosition)) return;
         PlayerTradePointBlockEntity core = core();
+        double previousMass = unloadingMass;
         ContainerLoaderDisplaySnapshot nextLoader = loaderDisplay;
         CargoUnloaderDisplaySnapshot nextUnloader = unloaderDisplay;
         if (terminalType() == PlayerCargoTerminalType.LOADER) {
-            nextLoader = scanLoader(serverLevel, core);
+            nextLoader = scanLoader(serverLevel, core, detectContainer);
         } else {
-            nextUnloader = scanUnloader(serverLevel, core);
+            nextUnloader = scanUnloader(serverLevel, core, detectContainer);
         }
-        if (nextLoader.equals(loaderDisplay) && nextUnloader.equals(unloaderDisplay)) return;
+        if (nextLoader.equals(loaderDisplay) && nextUnloader.equals(unloaderDisplay) && previousMass == unloadingMass) return;
+        if (terminalType() == PlayerCargoTerminalType.LOADER && (nextLoader.containerId() != loaderDisplay.containerId()
+            || nextLoader.currentUnits() != loaderDisplay.currentUnits()
+            || !nextLoader.loadedCargoGood().equals(loaderDisplay.loadedCargoGood()))) {
+            var asset = nextLoader.hasContainer() ? CargoInstanceRepository.get(serverLevel).peekById(nextLoader.containerId()) : null;
+            preview = asset == null ? CargoStructurePreviewSnapshot.EMPTY : CargoStructurePreviewSnapshot.read(serverLevel, asset);
+        }
+        if (terminalType() == PlayerCargoTerminalType.UNLOADER && (nextUnloader.containerId() != unloaderDisplay.containerId()
+            || nextUnloader.currentUnits() != unloaderDisplay.currentUnits() || !nextUnloader.cargoGood().equals(unloaderDisplay.cargoGood()))) {
+            var asset = nextUnloader.hasContainer() ? CargoInstanceRepository.get(serverLevel).peekById(nextUnloader.containerId()) : null;
+            preview = asset == null ? CargoStructurePreviewSnapshot.EMPTY : CargoStructurePreviewSnapshot.read(serverLevel,asset);
+        }
         loaderDisplay = nextLoader;
         unloaderDisplay = nextUnloader;
         uiRevision++;
         markUpdated();
     }
 
-    private ContainerLoaderDisplaySnapshot scanLoader(ServerLevel level,
-                                                        PlayerTradePointBlockEntity core) {
-        int requested = (int)Math.round(requestedUnits);
-        if (core == null) return ContainerLoaderDisplaySnapshot
-            .emptyWithRequestedUnits(requested);
-        var detected=cn.or15.cargoverse.trade.CargoTerminalDetectionService.detect(level,this);
-        if(cn.or15.cargoverse.trade.LivingCargoService.handles(detected)) {
-            var choice=cn.or15.cargoverse.trade.LivingCargoService.select(core,detected,false,selectedCargoIndex,false);selectedCargoIndex=choice.index();
-            return cn.or15.cargoverse.trade.LivingCargoService.loaderDisplay(level,core,detected,selectedCargoIndex,requested);
+    private ContainerLoaderDisplaySnapshot scanLoader(ServerLevel level, PlayerTradePointBlockEntity core,
+                                                        boolean detectContainer) {
+        int requested = (int) Math.round(requestedUnits);
+        if (core == null) return ContainerLoaderDisplaySnapshot.emptyWithRequestedUnits(requested);
+        var offers = PlayerCargoSalesCatalogue.offers(core);
+        var offer = offers.stream().filter(row -> row.key().equals(selectedSaleKey)).findFirst()
+            .orElse(offers.isEmpty() ? null : offers.getFirst());
+        selectedSaleKey = offer == null ? "" : offer.key();
+        var asset = detectContainer ? CargoTerminalDetectionService.detect(level, this)
+            : CargoInstanceRepository.get(level).peekById(loaderDisplay.containerId());
+        if (offer == null) {
+            if (asset == null) return ContainerLoaderDisplaySnapshot.emptyWithRequestedUnits(requested);
+            return new ContainerLoaderDisplaySnapshot(asset.containerId(), asset.displayName(),
+                asset.hasCargo() ? asset.load().goodId() : ItemCargoKey.NONE.id(), asset.hasCargo() ? asset.load().units() : 0,
+                asset.hasCargo() ? asset.load().capacityIn(asset.container()) : 0, asset.totalMass(), 1,
+                ItemCargoKey.NONE.id(), "", "", 0, 0, 0, 0, "VB", requested, 0, false);
         }
-        if(cn.or15.cargoverse.trade.FluidCargoService.handles(detected)) {
-            var choice=cn.or15.cargoverse.trade.FluidCargoService.select(level,core,"",detected,false,selectedCargoIndex,false); selectedCargoIndex=choice.index();
-            return cn.or15.cargoverse.trade.FluidCargoService.loaderDisplay(level,core,"",detected,selectedCargoIndex,requested);
-        }
-        var selection = PlayerTradeTransferSelector.select(level, core, this,
-            selectedCargoIndex, false);
-        CargoContainerInstance selectedContainer = selection.container();
-        selectedCargoIndex = selection.cargoIndex();
-        ItemCargoOption good = selection.good();
-        String goodId = good == null ? "" : good.id().toString();
-        if (selectedContainer == null) {
-            return loaderWithoutContainer(core, good, requested);
-        }
-        var preview = PlayerTradeTransactionService.previewDisplay(level, core,
-            this, goodId, requested);
-        CargoContainerInstance container = preview.container();
-        if (container == null) {
-            return ContainerLoaderDisplaySnapshot.emptyWithRequestedUnits(requested);
-        }
-        PlayerTradeListing listing = core.listing(goodId);
-        String affixes = good == null ? "" : good.transport().affixIdsRaw();
-        int currentUnits = container.hasCargo() ? container.load().units() : 0;
-        int capacity = preview.containerCapacity();
-        double unitMass = good == null ? 0.0D : good.unitMass();
-        String containerName = container.displayName();
-        return new ContainerLoaderDisplaySnapshot(container.containerId(),
-            containerName, container.hasCargo()
-                ? container.load().cargoGood() : ItemCargoKey.NONE.id(),
-            currentUnits, capacity, container.totalMass(),
-            1.0D,
-            good == null ? ItemCargoKey.NONE.id() : goodId,
-            good == null ? "" : good.displayName(), affixes,
-            listing == null ? 0 : listing.units(),
-            listing == null ? 0 : listing.capacity(), unitMass,
-            preview.price(), CurrencyService.displayAbbreviation(
-                CurrencyService.DEFAULT_CURRENCY_ID), requested,
-            good==null?0:good.transport().massFor(preview.amount()), false).withOperationStep(good==null?1:good.measure().transferStep());
+        int amount = offer.measure().transferableAmount(requested, offer.stock(), Integer.MAX_VALUE);
+        int current = asset != null && asset.hasCargo() ? asset.load().units() : 0;
+        int capacity = asset == null ? 0 : asset.hasCargo() ? asset.load().capacityIn(asset.container())
+            : cn.or15.cargoverse.trade.CargoLoadingRules.equipment(asset).capacityForForm(
+                cn.or15.cargoverse.cargo.content.CargoSelectors.kind(offer.key()).form());
+        int price;
+        try { price = offer.measure().priceFor(amount, offer.price()); }
+        catch (ArithmeticException overflow) { price = Integer.MAX_VALUE; }
+        return new ContainerLoaderDisplaySnapshot(asset == null ? -1 : asset.containerId(),
+            asset == null ? "" : asset.displayName(), asset != null && asset.hasCargo() ? asset.load().goodId() : ItemCargoKey.NONE.id(),
+            current, capacity, asset == null ? 0 : asset.totalMass(), 1, offer.key(), offer.name(), "",
+            offer.stock(), offer.stock(), offer.unitMass(), price, "VB", requested,
+            offer.measure().massFor(amount, offer.unitMass()), false).withOperationStep(offer.operationStep());
     }
 
-    private static ContainerLoaderDisplaySnapshot loaderWithoutContainer(
-        PlayerTradePointBlockEntity core, ItemCargoOption good,
-        int requested) {
-        if (good == null) {
-            return ContainerLoaderDisplaySnapshot.emptyWithRequestedUnits(
-                requested);
-        }
-        String goodId = good.id().toString();
-        PlayerTradeListing listing = core.listing(goodId);
-        String affixes = good.transport().affixIdsRaw();
-        int price = listing == null ? 0 : (int)Math.min(Integer.MAX_VALUE,
-            requested * (long)listing.salePrice());
-        return new ContainerLoaderDisplaySnapshot(-1L, "",
-            ItemCargoKey.NONE.id(), 0, 0, 0.0D,
-            1.0D, goodId,
-            good.displayName(), affixes, listing == null ? 0 : listing.units(),
-            listing == null ? 0 : listing.capacity(), good.unitMass(), price,
-            CurrencyService.displayAbbreviation(
-                CurrencyService.DEFAULT_CURRENCY_ID), requested,
-            good.measure().massFor(good.measure().transferableAmount(requested,listing==null?0:listing.units(),Integer.MAX_VALUE),good.unitMass()), false).withOperationStep(good.measure().transferStep());
-    }
-
-    private CargoUnloaderDisplaySnapshot scanUnloader(ServerLevel level,
-                                                        PlayerTradePointBlockEntity core) {
-        int requested = (int)Math.round(requestedUnits);
+    private CargoUnloaderDisplaySnapshot scanUnloader(ServerLevel level, PlayerTradePointBlockEntity core, boolean detectContainer) {
+        unloadingMass = 0;
+        int requested = (int) Math.round(requestedUnits);
         if (core == null) return CargoUnloaderDisplaySnapshot.empty(requested);
-        var detected = CargoTerminalDetectionService.detect(level, this);
-        if (cn.or15.cargoverse.trade.LivingCargoService.handles(detected)) return cn.or15.cargoverse.trade.LivingCargoService.unloaderDisplay(level,core,detected,requested);
-        if (cn.or15.cargoverse.trade.FluidCargoService.handles(detected)) return cn.or15.cargoverse.trade.FluidCargoService.unloaderDisplay(level,core,"",detected,requested);
-        var preview = PlayerTradeTransactionService.previewDisplay(level, core,
-            this, "", requested);
-        CargoContainerInstance container = preview.container();
-        if (container == null) {
-            return CargoUnloaderDisplaySnapshot.empty(requested);
+        var asset = detectContainer ? CargoTerminalDetectionService.detect(level,this)
+            : CargoInstanceRepository.get(level).peekById(unloaderDisplay.containerId());
+        if (asset == null) return CargoUnloaderDisplaySnapshot.empty(requested);
+        if (!asset.hasCargo() || asset.load().content() == null)
+            return new CargoUnloaderDisplaySnapshot(asset.containerId(),asset.displayName(),ItemCargoKey.NONE.id(),"",0,
+                asset.container().capacity(),0,1,0,"VB",requested,false);
+        var load = asset.load(); var content = load.content(); var measure = content.measure();
+        var listing = core.listing(load.goodId());
+        int amount = measure.transferableAmount(requested,load.units(),Integer.MAX_VALUE);
+        unloadingMass = measure.massFor(amount,content.transport().unitMass());
+        boolean sellable = listing != null && listing.purchasesEnabled() && core.isOperational()
+            && asset.isActive() && !asset.isInvalid() && !load.isInvalid();
+        int price = 0;
+        if (sellable) {
+            try { price = measure.priceFor(amount,listing.purchasePrice()); }
+            catch (ArithmeticException overflow) { sellable = false; }
         }
-        String containerName = container.displayName();
-        if (!container.hasCargo()) {
-            return new CargoUnloaderDisplaySnapshot(container.containerId(),
-                containerName, ItemCargoKey.NONE.id(), "", 0,
-                container.container().capacity(), 0.0D, 1.0D, 0,
-                CurrencyService.displayAbbreviation(
-                    CurrencyService.DEFAULT_CURRENCY_ID), requested, false);
-        }
-        String goodId = container.load().goodId();
-        ItemCargoOption good = CargoDataReloadListener.INSTANCE.get().good(
-            net.minecraft.resources.ResourceLocation.tryParse(goodId)).orElse(null);
-        PlayerTradeListing listing = core.listing(goodId);
-        return new CargoUnloaderDisplaySnapshot(container.containerId(),
-            containerName, container.load().cargoGood(),
-            good == null ? container.load().cargoGood() : good.displayName(),
-            container.load().units(), preview.containerCapacity(),
-            1.0D, 1.0D,
-            preview.price(), CurrencyService.displayAbbreviation(
-                CurrencyService.DEFAULT_CURRENCY_ID), requested, preview.allowed()).withOperationStep(container.load().content().measure().transferStep());
+        return new CargoUnloaderDisplaySnapshot(asset.containerId(),asset.displayName(),load.goodId(),content.displayName(),
+            load.units(),content.capacityIn(asset.container()),0,1,price,"VB",requested,sellable,content.kind(),measure.transferStep());
     }
 
     private void markUpdated() {
