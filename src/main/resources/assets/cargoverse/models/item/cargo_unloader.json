@@ -12,7 +12,7 @@
     "6": "cargoverse:block/trade_terminal/natural/miscellaneous",
     "7": "cargoverse:block/trade_terminal/natural/box/box",
     "8": "cargoverse:block/trade_terminal/natural/cargo_drones",
-    "particle": "cargoverse:block/trade_terminal/natural/terminal_components_2"
+    "particle": "cargoverse:block/trade_terminal/natural/box/box"
   },
   "elements": [
     {
@@ -1437,55 +1437,55 @@
       "faces": {
         "north": {
           "uv": [
-            7,
+            16,
             0,
-            0,
-            7
+            8,
+            8
           ],
           "texture": "#7"
         },
         "east": {
           "uv": [
-            7,
-            7,
+            8,
+            8,
             0,
-            14
+            16
           ],
           "texture": "#7"
         },
         "south": {
           "uv": [
-            7,
+            16,
             0,
-            0,
-            7
+            8,
+            8
           ],
           "texture": "#7"
         },
         "west": {
           "uv": [
-            7,
-            7,
+            8,
+            8,
             0,
-            14
+            16
           ],
           "texture": "#7"
         },
         "up": {
           "uv": [
-            14,
+            8,
             0,
-            7,
-            7
+            0,
+            8
           ],
           "texture": "#7"
         },
         "down": {
           "uv": [
-            14,
-            7,
-            7,
-            14
+            16,
+            8,
+            8,
+            16
           ],
           "texture": "#7"
         }
@@ -4116,12 +4116,12 @@
         0
       ],
       "translation": [
-        3,
+        2.25,
         -2,
         0
       ],
       "scale": [
-        0.2,
+        0.25,
         0.25,
         0.25
       ]
@@ -4129,13 +4129,8 @@
     "head": {
       "translation": [
         0,
-        10.5,
-        -6.5
-      ],
-      "scale": [
-        0.5,
-        0.5,
-        0.5
+        0,
+        -16
       ]
     },
     "fixed": {

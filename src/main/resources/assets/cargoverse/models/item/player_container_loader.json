@@ -12,7 +12,7 @@
     "7": "cargoverse:block/trade_terminal/player/terminal_components_2",
     "8": "cargoverse:block/trade_terminal/player/miscellaneous",
     "9": "cargoverse:block/trade_terminal/player/terminal_components_1",
-    "particle": "cargoverse:block/trade_terminal/player/cargo_drones"
+    "particle": "cargoverse:block/trade_terminal/player/shipping_point_unload"
   },
   "elements": [
     {
@@ -6577,21 +6577,26 @@
         0
       ],
       "translation": [
-        3,
+        2.25,
         -2,
         0
       ],
       "scale": [
-        0.3,
-        0.3,
-        0.3
+        0.25,
+        0.25,
+        0.25
       ]
     },
     "head": {
       "translation": [
         0,
-        0,
-        -16
+        10.5,
+        -6.5
+      ],
+      "scale": [
+        0.5,
+        0.5,
+        0.5
       ]
     },
     "fixed": {

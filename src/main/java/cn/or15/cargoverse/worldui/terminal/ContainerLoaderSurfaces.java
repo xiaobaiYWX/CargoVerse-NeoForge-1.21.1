@@ -26,10 +26,9 @@ public final class ContainerLoaderSurfaces {
         var right=facingVector(new Vec3(-1,0,0),facing);
         var down=facingVector(vector(new Vec3(0,0,-1),-22.5),facing);
         var normal=facingVector(vector(new Vec3(0,1,0),-22.5),facing);
-        result.add((player ? PlayerCargoTerminalWorldUi.PREVIOUS_CARGO_BUTTON : ContainerLoaderWorldUi.PREVIOUS_CARGO_BUTTON).place(pos,world(new Vec3(30,12.001,11.5),pos,facing),right.scale(-1),down.scale(-1),normal,facing));
-        result.add((player ? PlayerCargoTerminalWorldUi.NEXT_CARGO_BUTTON : ContainerLoaderWorldUi.NEXT_CARGO_BUTTON).place(pos,world(new Vec3(27,12.001,11.5),pos,facing),right.scale(-1),down.scale(-1),normal,facing));
+        result.add((player ? PlayerCargoTerminalWorldUi.PREVIOUS_CARGO_BUTTON : ContainerLoaderWorldUi.PREVIOUS_CARGO_BUTTON).place(pos,world(new Vec3(player?27:30,12.001,11.5),pos,facing),right.scale(-1),down.scale(-1),normal,facing));
+        result.add((player ? PlayerCargoTerminalWorldUi.NEXT_CARGO_BUTTON : ContainerLoaderWorldUi.NEXT_CARGO_BUTTON).place(pos,world(new Vec3(player?30:27,12.001,11.5),pos,facing),right.scale(-1),down.scale(-1),normal,facing));
         result.add((player ? PlayerCargoTerminalWorldUi.SELECT_BUTTON : ContainerLoaderWorldUi.SELECT_BUTTON).place(pos,world(new Vec3(28.5,12.001,15.5),pos,facing),right,down,normal,facing));
-        result.add((player ? PlayerCargoTerminalWorldUi.AMOUNT_SLIDER : ContainerLoaderWorldUi.AMOUNT_SLIDER).place(pos,world(new Vec3(29,12.001,8.25),pos,facing),right,down,normal,facing,amount));
         // The upper right fascia is authored as a +22.5 degree prism. Its north
         // face carries the lever; the component supplies rail, handle and hit plane.
         double leverZ = player ? 10 : 16;
@@ -39,7 +38,9 @@ public final class ContainerLoaderSurfaces {
             facingVector(new Vec3(-1,0,0),facing),
             facingVector(vector(new Vec3(0,-1,0),22.5),facing),
             facingVector(vector(new Vec3(0,0,-1),22.5),facing),facing));
-        return player ? mirrorX(result,pos,facing) : List.copyOf(result);
+        if (player) result = new ArrayList<>(mirrorX(result,pos,facing));
+        result.add(amountSlider(pos, facing, player ? PlayerCargoTerminalWorldUi.AMOUNT_SLIDER : ContainerLoaderWorldUi.AMOUNT_SLIDER, amount, player));
+        return List.copyOf(result);
     }
     private ContainerLoaderSurfaces() {}
 }

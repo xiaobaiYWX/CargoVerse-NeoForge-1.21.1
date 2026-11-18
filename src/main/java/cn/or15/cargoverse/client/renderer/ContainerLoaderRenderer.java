@@ -115,7 +115,7 @@ public final class ContainerLoaderRenderer
         var facing=state.getValue(ContainerLoaderBlock.FACING);
         var base=CargoTradeTerminalGeometry.facingPoint(new Vec3(21d/16,19.5d/16,28.5d/16),facing);
         HOLOGRAM.render(preview,state,poseStack,buffers,packedLight,net.minecraft.client.renderer.texture.OverlayTexture.NO_OVERLAY,renderOrigin,base,
-            new HolographicProjection.Settings(scale,.05,90,facing));
+            new HolographicProjection.Settings(scale,.05,180,facing));
     }
 
     @Override

@@ -24,7 +24,7 @@ import java.util.UUID;
 @PrefixGameTestTemplate(false)
 public final class PlayerCargoSalesGameTests {
     @GameTest(template="rail_empty",timeoutTicks=60)
-    public static void allFacingsHaveFixedAreasNoMastAndOnlyTheRightInlet(GameTestHelper h) {
+    public static void allFacingsHaveFixedAreasNoMastAndOnlyTheAuthoredInlet(GameTestHelper h) {
         var level = h.getLevel(); var root = h.absolutePos(new BlockPos(12,1,12));
         for (var block : java.util.List.of((PlayerCargoTerminalBlock)ModBlocks.PLAYER_CONTAINER_LOADER.get(),
                 (PlayerCargoTerminalBlock)ModBlocks.PLAYER_CARGO_UNLOADER.get())) for (var facing : Direction.Plane.HORIZONTAL) {
@@ -43,7 +43,9 @@ public final class PlayerCargoSalesGameTests {
                     && shape.bounds().maxZ<=1+1e-8,"Collision escaped its local cell");
                 for (var direction : Direction.values()) if (PlayerTradeLogisticsEndpoints.connects(member,direction)) {
                     ports++;
-                    h.assertTrue(part==PlayerCargoTerminalBlock.Part.BOTTOM_BACK_LEFT && direction==facing.getCounterClockWise(),"Wrong inlet face");
+                    boolean mirrored = block.terminalType() == PlayerCargoTerminalType.LOADER;
+                    h.assertTrue(part == (mirrored ? PlayerCargoTerminalBlock.Part.BOTTOM_BACK_RIGHT : PlayerCargoTerminalBlock.Part.BOTTOM_BACK_LEFT)
+                        && direction == (mirrored ? facing.getClockWise() : facing.getCounterClockWise()), "Wrong authored inlet face");
                 }
             }
             h.assertTrue(ports==1,"Terminal has multiple inlets");

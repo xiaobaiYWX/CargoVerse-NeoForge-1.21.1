@@ -26,13 +26,14 @@ public final class CargoUnloaderSurfaces {
         var down=facingVector(vector(new Vec3(0,0,-1),-22.5),facing);
         var normal=facingVector(vector(new Vec3(0,1,0),-22.5),facing);
         result.add((player ? PlayerCargoTerminalWorldUi.ACQUISITION_PREVIEW_BUTTON : CargoUnloaderWorldUi.PREVIEW_BUTTON).place(pos,world(new Vec3(28.5,12.001,player?11.5:15.5),pos,facing),right,down,normal,facing));
-        result.add((player ? PlayerCargoTerminalWorldUi.UNLOAD_AMOUNT_SLIDER : CargoUnloaderWorldUi.AMOUNT_SLIDER).place(pos,world(new Vec3(29,12.001,8.25),pos,facing),right,down,normal,facing,amount));
         double leverZ = player ? 10 : 16;
         var leverCenter=rotate(new Vec3(5,22.5,leverZ-.001),new Vec3(5.7,16,leverZ),22.5);
         result.add((player ? PlayerCargoTerminalWorldUi.UNLOAD_START_BUTTON : CargoUnloaderWorldUi.START_BUTTON).place(pos,
             facingPoint(leverCenter.scale(1d/16),facing).add(Vec3.atLowerCornerOf(pos)),right,
             facingVector(vector(new Vec3(0,-1,0),22.5),facing),facingVector(vector(new Vec3(0,0,-1),22.5),facing),facing));
-        return player ? List.copyOf(result) : mirrorX(result,pos,facing);
+        if (!player) result = new ArrayList<>(mirrorX(result,pos,facing));
+        result.add(amountSlider(pos, facing, player ? PlayerCargoTerminalWorldUi.UNLOAD_AMOUNT_SLIDER : CargoUnloaderWorldUi.AMOUNT_SLIDER, amount, !player));
+        return List.copyOf(result);
     }
     private CargoUnloaderSurfaces() {}
 }

@@ -161,7 +161,7 @@ public final class PlayerCargoTerminalRenderer
         float scale = preview.isEmpty() ? .04f : (float) (.55 / Math.max(1, Math.max(preview.sizeX(), Math.max(preview.sizeY(), preview.sizeZ()))));
         var base = cn.or15.cargoverse.worldui.terminal.CargoTradeTerminalGeometry.facingPoint(new Vec3((terminal.terminalType()==PlayerCargoTerminalType.LOADER?-5d:21d)/16,19.5d/16,28.5d/16),facing);
         HOLOGRAM.render(preview,state,poseStack,buffers,packedLight,net.minecraft.client.renderer.texture.OverlayTexture.NO_OVERLAY,origin,base,
-            new cn.or15.cargoverse.client.gui.instrument.HolographicProjection.Settings(scale,.05,90,facing));
+            new cn.or15.cargoverse.client.gui.instrument.HolographicProjection.Settings(scale,.05,180,facing));
     }
 
     private void renderUnloaderControls(PlayerCargoTerminalBlockEntity terminal,

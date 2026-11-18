@@ -158,6 +158,23 @@ public final class TunnelStorageLinkGameTests {
         ((TunnelLinkerBlockEntity)level.getBlockEntity(pos)).configure(new TunnelLinkerItem.Target(level.dimension().location().toString(),s.terminal.getBlockPos(),s.terminal.inventory().id()));
         s.terminal.inventory().refreshVaultStock();h.assertTrue(s.terminal.inventory().listing("minecraft:bread").units()==13,"Duplicate linker counted the inlet twice");h.succeed();
     }
+    @GameTest(template="rail_empty",timeoutTicks=40,batch="mirrored_terminal_ports")
+    public static void playerSalesPortFollowsMirroredModelWithoutMovingAcquisitionPort(GameTestHelper h) {
+        for (var type : PlayerCargoTerminalType.values()) {
+            var block = type == PlayerCargoTerminalType.LOADER ? ModBlocks.PLAYER_CONTAINER_LOADER.get() : ModBlocks.PLAYER_CARGO_UNLOADER.get();
+            for (var facing : Direction.Plane.HORIZONTAL) for (var part : PlayerCargoTerminalBlock.Part.values()) {
+                var state = block.defaultBlockState().setValue(PlayerCargoTerminalBlock.FACING, facing).setValue(PlayerCargoTerminalBlock.PART, part);
+                for (var side : Direction.values()) {
+                    boolean expected = type == PlayerCargoTerminalType.LOADER
+                        ? part == PlayerCargoTerminalBlock.Part.BOTTOM_BACK_RIGHT && side == facing.getClockWise()
+                        : part == PlayerCargoTerminalBlock.Part.BOTTOM_BACK_LEFT && side == facing.getCounterClockWise();
+                    h.assertTrue(PlayerTradeLogisticsEndpoints.connects(state, side) == expected,
+                        "Port differs from authored terminal side: " + type + " " + facing + " " + part + " " + side);
+                }
+            }
+        }
+        h.succeed();
+    }
     @GameTest(template="rail_empty",timeoutTicks=40,batch="generic_receipts")
     public static void plainCapabilitiesAndMultiTankCompensationDoNotRequireCreate(GameTestHelper h){
         var storage=new net.neoforged.neoforge.items.ItemStackHandler(2){@Override protected int getStackLimit(int slot,ItemStack stack){return 1000;}};storage.setStackInSlot(0,new ItemStack(Items.BREAD,200));

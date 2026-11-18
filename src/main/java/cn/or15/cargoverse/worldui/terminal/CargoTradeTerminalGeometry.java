@@ -1,6 +1,7 @@
 package cn.or15.cargoverse.worldui.terminal;
 
 import cn.or15.cargoverse.worldui.SurfaceAnchor;
+import cn.or15.cargoverse.worldui.slider.WorldUiSliderInstance;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.phys.Vec3;
@@ -56,6 +57,21 @@ public final class CargoTradeTerminalGeometry {
             return new SurfaceAnchor(pos, anchor.surfaceId(), origin, anchor.right(), anchor.down(), anchor.normal(),
                 anchor.worldWidth(), anchor.worldHeight(), anchor.canvasWidth(), anchor.canvasHeight(), anchor.interactionFace());
         }).toList();
+    }
+
+    /** Mirror the fixed track footprint before deriving the value-dependent thumb hit plane. */
+    static SurfaceAnchor amountSlider(BlockPos pos, Direction facing, WorldUiSliderInstance slider,
+                                      double value, boolean mirrored) {
+        Vec3 right = facingVector(new Vec3(-1, 0, 0), facing);
+        Vec3 down = facingVector(vector(new Vec3(0, 0, -1), PANEL_ANGLE), facing);
+        Vec3 normal = facingVector(vector(new Vec3(0, 1, 0), PANEL_ANGLE), facing);
+        Vec3 origin = world(new Vec3(29, 12.001, 8.25), pos, facing);
+        if (mirrored) {
+            Vec3 axis = facingVector(new Vec3(1, 0, 0), facing);
+            Vec3 end = origin.add(right.scale(slider.trackLengthMcpx() / 16));
+            origin = end.add(axis.scale(2 * Vec3.atCenterOf(pos).subtract(end).dot(axis)));
+        }
+        return slider.place(pos, origin, right, down, normal, facing, value);
     }
 
     static Vec3 facingVector(Vec3 value, Direction facing) {

@@ -12,7 +12,7 @@
     "6": "cargoverse:block/trade_terminal/natural/miscellaneous",
     "7": "cargoverse:block/trade_terminal/natural/box/box",
     "8": "cargoverse:block/trade_terminal/natural/cargo_drones",
-    "particle": "cargoverse:block/trade_terminal/natural/terminal_components_2"
+    "particle": "cargoverse:block/trade_terminal/natural/box/box"
   },
   "elements": [
     {
@@ -1436,55 +1436,55 @@
       "faces": {
         "north": {
           "uv": [
+            8,
             0,
-            0,
-            7,
-            7
+            16,
+            8
           ],
           "texture": "#7"
         },
         "east": {
           "uv": [
             0,
-            7,
-            7,
-            14
+            8,
+            8,
+            16
           ],
           "texture": "#7"
         },
         "south": {
           "uv": [
+            8,
             0,
-            0,
-            7,
-            7
+            16,
+            8
           ],
           "texture": "#7"
         },
         "west": {
           "uv": [
             0,
-            7,
-            7,
-            14
+            8,
+            8,
+            16
           ],
           "texture": "#7"
         },
         "up": {
           "uv": [
-            7,
             0,
-            14,
-            7
+            0,
+            8,
+            8
           ],
           "texture": "#7"
         },
         "down": {
           "uv": [
-            7,
-            7,
-            14,
-            14
+            8,
+            8.05,
+            16,
+            16
           ],
           "texture": "#7"
         }
@@ -4120,9 +4120,9 @@
         0
       ],
       "scale": [
-        0.3,
-        0.3,
-        0.3
+        0.25,
+        0.25,
+        0.25
       ]
     },
     "head": {
