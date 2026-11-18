@@ -77,13 +77,20 @@ public final class PlayerCargoSalesGameTests {
             h.assertTrue(menu.select(guest,good.id().toString()) && terminal.loaderDisplay().hasCargo()
                 && !terminal.loaderDisplay().hasContainer(),"Public selection required a compatible container");
             var original = terminal.areaBounds();
-            h.assertTrue(!menu.align(guest,0) && terminal.areaAlignment()==PlayerCargoArea.Alignment.CENTER,"Guest changed alignment");
+            guest.containerMenu=menu;
+            h.assertTrue(!new cn.or15.cargoverse.network.PlayerCargoAreaAlignmentPacket(menu.containerId,0).apply(guest)
+                && terminal.areaAlignment()==PlayerCargoArea.Alignment.CENTER,"Public catalogue changed alignment");
             h.assertTrue(terminal.setAreaAlignment(owner,PlayerCargoArea.Alignment.LEFT)
                 && !terminal.areaBounds().equals(original),"Owner could not move the loading area");
             core.addManager(guest.getUUID(),"SalesGuest");
-            h.assertTrue(menu.align(guest,2) && terminal.areaAlignment()==PlayerCargoArea.Alignment.RIGHT,"Delegated manager could not align");
+            h.assertTrue(!new cn.or15.cargoverse.network.PlayerCargoAreaAlignmentPacket(menu.containerId,2).apply(guest),"Manager changed area through public catalogue");
+            var admin=new cn.or15.cargoverse.menu.PlayerTradeInventoryMenu(42,guest.getInventory(),terminal);guest.containerMenu=admin;
+            h.assertTrue(new cn.or15.cargoverse.network.PlayerCargoAreaAlignmentPacket(admin.containerId,2).apply(guest)
+                && terminal.areaAlignment()==PlayerCargoArea.Alignment.RIGHT,"Administrator editor could not align");
             core.removeManager(guest.getUUID());
-            h.assertTrue(!menu.align(guest,1) && terminal.areaAlignment()==PlayerCargoArea.Alignment.RIGHT,"Revoked manager retained authority");
+            h.assertTrue(!new cn.or15.cargoverse.network.PlayerCargoAreaAlignmentPacket(admin.containerId,1).apply(guest)
+                && terminal.areaAlignment()==PlayerCargoArea.Alignment.RIGHT,"Revoked manager retained authority");
+            guest.containerMenu=guest.inventoryMenu;
             var saved = terminal.saveWithoutMetadata(level.registryAccess());
             h.assertTrue(saved.getString("LoadingAlignment").equals("RIGHT") && !saved.contains("AreaId")
                 && !saved.contains("AreaCorners") && !saved.contains("TransferFlight"),"Fixed geometry or transient animation persisted as marker data");

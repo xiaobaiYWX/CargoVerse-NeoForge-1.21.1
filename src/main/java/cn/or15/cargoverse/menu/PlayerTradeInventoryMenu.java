@@ -67,7 +67,10 @@ public final class PlayerTradeInventoryMenu extends AbstractContainerMenu implem
         }
         lastRows=null;lastStations=null;broadcastChanges();
     }
-    public void align(ServerPlayer player,int id){if(player==viewer&&stillValid(player)&&cargoTerminal()!=null&&id>=0&&id<PlayerCargoArea.Alignment.values().length)cargoTerminal().setAreaAlignment(player,PlayerCargoArea.Alignment.values()[id]);}
+    public boolean align(ServerPlayer player,int id) {
+        return player==viewer && stillValid(player) && cargoTerminal()!=null && id>=0 && id<PlayerCargoArea.Alignment.values().length
+            && cargoTerminal().setAreaAlignment(player,PlayerCargoArea.Alignment.values()[id]);
+    }
     public void configure(ServerPlayer player,String key,boolean sale,int price,boolean enabled){
         if(player!=viewer||!stillValid(player)||!canEditOffers()||sale!=saleMode()
             ||cn.or15.cargoverse.cargo.content.CargoSelectors.kind(key)!=warehouseType.cargoKind())return;

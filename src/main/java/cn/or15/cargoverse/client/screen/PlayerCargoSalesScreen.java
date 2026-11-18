@@ -23,7 +23,6 @@ public final class PlayerCargoSalesScreen extends AbstractContainerScreen<Player
     @Override protected void renderLabels(GuiGraphics g,int x,int y) {}
     @Override protected void init() {
         super.init();
-        alignmentButtons();
         for(int cell=0;cell<15;cell++) {
             final int offset=cell;
             addRenderableWidget(new Button(leftPos+4+(cell%5)*44,topPos+68+(cell/5)*36,40,33,
@@ -52,10 +51,6 @@ public final class PlayerCargoSalesScreen extends AbstractContainerScreen<Player
                 if(pressed||isHoveredOrFocused())g.renderOutline(getX(),getY(),width,height,0xffffffff);
             }
         });
-    }
-    private void alignmentButtons() {
-        for (int i=0;i<3;i++) addRenderableWidget(PlayerCargoAreaAlignmentButtons.create(
-            leftPos+4+i*21,topPos+185,menu.containerId,i,menu::manager,()->menu.alignment().ordinal()));
     }
     private int maxScroll() {return Math.max(0,(menu.rows().size()+4)/5-3);}
     @Override public boolean mouseScrolled(double x,double y,double dx,double dy) {

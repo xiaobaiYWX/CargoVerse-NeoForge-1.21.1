@@ -45,11 +45,17 @@ public final class PlayerCargoAcquisitionGameTests {
             h.assertTrue(menu.rows().stream().anyMatch(row->row.key().equals(good.id().toString()) && row.acquisitionPrice()==1)
                 && menu.slots.isEmpty(),"Read-only catalogue required a container or omitted purchase quote");
             h.assertTrue(!menu.clickMenuButton(guest,1) && !terminal.unloaderDisplay().hasCargo(),"Quote selection changed surface cargo");
-            h.assertTrue(!menu.align(guest,0) && terminal.areaAlignment()==PlayerCargoArea.Alignment.CENTER,"Guest changed unloading alignment");
+            guest.containerMenu=menu;
+            h.assertTrue(!new cn.or15.cargoverse.network.PlayerCargoAreaAlignmentPacket(menu.containerId,0).apply(guest)
+                && terminal.areaAlignment()==PlayerCargoArea.Alignment.CENTER,"Public catalogue changed unloading alignment");
             core.addManager(guest.getUUID(),"BuyerGuest");
-            h.assertTrue(menu.align(guest,2) && terminal.areaAlignment()==PlayerCargoArea.Alignment.RIGHT,"Manager could not align unloading region");
+            h.assertTrue(!new cn.or15.cargoverse.network.PlayerCargoAreaAlignmentPacket(menu.containerId,2).apply(guest),"Manager changed unloading region through public catalogue");
+            var admin=new cn.or15.cargoverse.menu.PlayerTradeInventoryMenu(52,guest.getInventory(),terminal);guest.containerMenu=admin;
+            h.assertTrue(new cn.or15.cargoverse.network.PlayerCargoAreaAlignmentPacket(admin.containerId,2).apply(guest)
+                && terminal.areaAlignment()==PlayerCargoArea.Alignment.RIGHT,"Administrator editor could not align unloading region");
             core.removeManager(guest.getUUID());
-            h.assertTrue(!menu.align(guest,0),"Revoked manager retained area permission");
+            h.assertTrue(!new cn.or15.cargoverse.network.PlayerCargoAreaAlignmentPacket(admin.containerId,0).apply(guest),"Revoked manager retained area permission");
+            guest.containerMenu=guest.inventoryMenu;
             h.assertTrue(terminal.setAreaAlignment(owner,PlayerCargoArea.Alignment.CENTER),"Owner could not restore region");
             var box=data.container(ResourceLocation.parse("cargoverse:aui/atlas_sd_s")).orElseThrow();
             var equipment=new CargoContainerSnapshot(box.displayName(),"",box.template().toString(),box.manufacturer().toString(),"S",1,

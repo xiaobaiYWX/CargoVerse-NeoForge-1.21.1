@@ -1,7 +1,6 @@
 package cn.or15.cargoverse.network;
 
 import cn.or15.cargoverse.menu.PlayerCargoAcquisitionRow;
-import cn.or15.cargoverse.playertrade.PlayerCargoArea;
 import io.netty.buffer.Unpooled;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.network.RegistryFriendlyByteBuf;
@@ -14,7 +13,7 @@ class PlayerCargoAcquisitionPacketsTest {
         var packet=new PlayerCargoAcquisitionSnapshotPacket(8,List.of(
             new PlayerCargoAcquisitionRow("minecraft:bread",0,64,5,false),
             new PlayerCargoAcquisitionRow("cargoverse:liquid/minecraft/water",500,1000,7,false),
-            new PlayerCargoAcquisitionRow("cargoverse:living/minecraft/sheep",0,1,3,true)),true,PlayerCargoArea.Alignment.LEFT);
+            new PlayerCargoAcquisitionRow("cargoverse:living/minecraft/sheep",0,1,3,true)));
         var buffer=new RegistryFriendlyByteBuf(Unpooled.buffer(),RegistryAccess.EMPTY);
         try {
             PlayerCargoAcquisitionSnapshotPacket.STREAM_CODEC.encode(buffer,packet);

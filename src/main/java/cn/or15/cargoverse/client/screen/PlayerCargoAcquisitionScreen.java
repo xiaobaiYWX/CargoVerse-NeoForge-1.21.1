@@ -27,8 +27,6 @@ public final class PlayerCargoAcquisitionScreen extends AbstractContainerScreen<
     @Override protected void renderLabels(GuiGraphics g,int x,int y) {}
     @Override protected void init() {
         super.init();
-        for (int i=0;i<3;i++) addRenderableWidget(PlayerCargoAreaAlignmentButtons.create(
-            leftPos+4+i*21,topPos+185,menu.containerId,i,menu::manager,()->menu.alignment().ordinal()));
         for(int cell=0;cell<15;cell++) {
             final int offset=cell;
             addRenderableWidget(new Button(leftPos+4+(cell%5)*44,topPos+68+(cell/5)*36,40,33,

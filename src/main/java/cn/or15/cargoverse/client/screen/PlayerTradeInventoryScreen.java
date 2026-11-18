@@ -62,7 +62,7 @@ public final class PlayerTradeInventoryScreen extends AbstractContainerScreen<Pl
         stationButtons.clear();
         for (int i = 0; i < VISIBLE_STATIONS; i++)
             stationButtons.add(addRenderableWidget(new StationButton(i)));
-        if(menu.cargoTerminal()!=null)for(int i=0;i<3;i++)addRenderableWidget(PlayerCargoAreaAlignmentButtons.create(leftPos+4+i*21,topPos+PANEL_HEIGHT,menu.containerId,i,()->true,()->menu.cargoTerminal().areaAlignment().ordinal()));
+        if(menu.cargoTerminal()!=null)for(int i=0;i<3;i++)addRenderableWidget(PlayerCargoAreaAlignmentButtons.create(leftPos+4+i*21,topPos+PANEL_HEIGHT,menu.containerId,i,()->menu.cargoTerminal().areaAlignment().ordinal()));
         sortButtons.clear();
         warehouseButtons.clear();
         searchBox = addRenderableWidget(new EditBox(font, leftPos + SEARCH_X, topPos + SEARCH_Y, SEARCH_W, 12, text("search")));

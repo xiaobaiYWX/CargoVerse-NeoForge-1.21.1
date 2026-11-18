@@ -1,7 +1,6 @@
 package cn.or15.cargoverse.network;
 
 import cn.or15.cargoverse.menu.PlayerCargoSalesRow;
-import cn.or15.cargoverse.playertrade.PlayerCargoArea;
 import io.netty.buffer.Unpooled;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.network.RegistryFriendlyByteBuf;
@@ -10,11 +9,11 @@ import java.util.List;
 import static org.junit.jupiter.api.Assertions.*;
 
 class PlayerCargoSalesPacketsTest {
-    @Test void snapshotsAndStableKeyActionsRoundTripWithNativeTailsAndPermissions() {
+    @Test void snapshotsAndStableKeyActionsRoundTripWithNativeTails() {
         var snapshot = new PlayerCargoSalesSnapshotPacket(1, List.of(
             new PlayerCargoSalesRow("minecraft:bread",65,64,10),
             new PlayerCargoSalesRow("cargoverse:liquid/minecraft/water",500,1000,3)),
-            "minecraft:bread",true,PlayerCargoArea.Alignment.RIGHT);
+            "minecraft:bread");
         var buffer = new RegistryFriendlyByteBuf(Unpooled.buffer(),RegistryAccess.EMPTY);
         try {
             PlayerCargoSalesSnapshotPacket.STREAM_CODEC.encode(buffer,snapshot);

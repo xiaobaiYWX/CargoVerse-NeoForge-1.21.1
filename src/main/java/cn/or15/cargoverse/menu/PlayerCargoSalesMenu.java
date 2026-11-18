@@ -3,7 +3,6 @@ package cn.or15.cargoverse.menu;
 import cn.or15.cargoverse.blockentity.PlayerCargoTerminalBlockEntity;
 import cn.or15.cargoverse.network.PlayerCargoSalesSnapshotPacket;
 import cn.or15.cargoverse.playertrade.PlayerCargoTerminalType;
-import cn.or15.cargoverse.playertrade.PlayerCargoArea;
 import cn.or15.cargoverse.registry.ModMenus;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.FriendlyByteBuf;
@@ -16,7 +15,7 @@ import net.neoforged.neoforge.network.PacketDistributor;
 import java.util.List;
 import java.util.UUID;
 
-/** Public product selection, with separately authorized loading-area settings. */
+/** Public product selection; area settings belong exclusively to the administrator menu. */
 public final class PlayerCargoSalesMenu extends AbstractContainerMenu {
     private final BlockPos pos;
     private final Player viewer;
@@ -24,8 +23,6 @@ public final class PlayerCargoSalesMenu extends AbstractContainerMenu {
     private final UUID point;
     private List<PlayerCargoSalesRow> rows = List.of();
     private String selected = "";
-    private boolean manager;
-    private PlayerCargoArea.Alignment alignment = PlayerCargoArea.Alignment.CENTER;
     private PlayerCargoSalesSnapshotPacket previous;
     private long refreshed = Long.MIN_VALUE;
 
@@ -39,11 +36,9 @@ public final class PlayerCargoSalesMenu extends AbstractContainerMenu {
     }
     public List<PlayerCargoSalesRow> rows() { return rows; }
     public String selected() { return selected; }
-    public boolean manager() { return manager; }
-    public PlayerCargoArea.Alignment alignment() { return alignment; }
     public void acceptSnapshot(PlayerCargoSalesSnapshotPacket packet) {
         if (!viewer.level().isClientSide) return;
-        rows = packet.rows(); selected = packet.selected(); manager = packet.manager(); alignment = packet.alignment();
+        rows = packet.rows(); selected = packet.selected();
     }
     @Override public boolean stillValid(Player player) {
         if (player != viewer || !player.isAlive() || player.isSpectator()
@@ -60,9 +55,7 @@ public final class PlayerCargoSalesMenu extends AbstractContainerMenu {
         refreshed = now;
         rows = terminal.saleOffers().stream().limit(PlayerCargoSalesSnapshotPacket.MAX_ROWS).map(PlayerCargoSalesRow::from).toList();
         selected = terminal.selectedSaleKey();
-        manager = terminal.core().canManage(player);
-        alignment = terminal.areaAlignment();
-        var packet = new PlayerCargoSalesSnapshotPacket(containerId, rows, selected, manager, alignment);
+        var packet = new PlayerCargoSalesSnapshotPacket(containerId, rows, selected);
         if (packet.equals(previous)) return;
         previous = packet;
         PacketDistributor.sendToPlayer(player, packet);
@@ -70,11 +63,6 @@ public final class PlayerCargoSalesMenu extends AbstractContainerMenu {
     public boolean select(ServerPlayer player, String key) {
         if (!stillValid(player)) return false;
         boolean changed = terminal.selectCargo(key);
-        previous = null; broadcastChanges(); return changed;
-    }
-    public boolean align(ServerPlayer player, int alignmentId) {
-        if (!stillValid(player) || alignmentId<0 || alignmentId>=PlayerCargoArea.Alignment.values().length) return false;
-        boolean changed = terminal.setAreaAlignment(player,PlayerCargoArea.Alignment.values()[alignmentId]);
         previous = null; broadcastChanges(); return changed;
     }
     @Override public boolean clickMenuButton(Player player, int button) { return false; }
