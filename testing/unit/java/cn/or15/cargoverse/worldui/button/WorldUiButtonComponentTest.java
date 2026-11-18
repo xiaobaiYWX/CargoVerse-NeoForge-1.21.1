@@ -99,7 +99,7 @@ class WorldUiButtonComponentTest {
         assertEquals(4, button.canvasHeight());
         assertEquals(0.0D, button.animation().modelTravelMcpx());
         assertEquals(0.125D, button.hoverOutlineThickness(), 1.0E-9D);
-        assertEquals(2.625D / 16.0D, button.hoverOutlineOutward(), 1.0E-9D);
+        assertEquals(0.125D / 16.0D, button.hoverOutlineOutward(), 1.0E-9D);
         assertEquals(2, component.models().size());
         assertEquals(-22.5D, component.animation().offAngleDegrees());
         assertEquals(22.5D, component.animation().onAngleDegrees());

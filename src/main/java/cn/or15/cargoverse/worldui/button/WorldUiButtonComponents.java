@@ -31,7 +31,7 @@ public final class WorldUiButtonComponents {
                 new Vec3(1.0D, 0.0D, 0.0D),
                 new Vec3(0.0D, 0.0D, 1.0D),
                 new Vec3(0.0D, 1.0D, 0.0D),
-                1.5D, 2.625D));
+                1.0D, WorldUiButtonHighlightStyle.THIN.clearanceMcpx()));
 
     /** 4x3 MCpx momentary button with four colors and a centered label. */
     public static final WorldUiLargeButtonComponent LARGE_BUTTON =
