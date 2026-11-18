@@ -52,9 +52,13 @@ class CargoDroneFlightTest {
     @Test void rearmingWaitsForTheWholeSequenceAndOpensAtTheExactEndTick() {
         var delivery=new CargoDroneFlight(100,Vec3.ZERO,false);
         var collection=new CargoDroneFlight(100,Vec3.ZERO,true);
-        assertTrue(delivery.playing(269));assertFalse(delivery.playing(270));
-        assertTrue(collection.playing(270));assertTrue(collection.playing(301));
-        assertFalse(collection.playing(302));
-        assertFalse(CargoDroneFlight.IDLE.playing(100));
+        assertTrue(delivery.playing(269,1));assertFalse(delivery.playing(270,1));
+        assertTrue(collection.playing(270,2));assertTrue(collection.playing(301,2));
+        assertFalse(collection.playing(302,2));
+        assertFalse(CargoDroneFlight.IDLE.playing(100,1));
+        // Dock count, not trade direction, controls when the new layouts can rearm.
+        assertFalse(collection.playing(270,1));
+        assertTrue(delivery.playing(301,2));
+        assertFalse(delivery.playing(302,2));
     }
 }

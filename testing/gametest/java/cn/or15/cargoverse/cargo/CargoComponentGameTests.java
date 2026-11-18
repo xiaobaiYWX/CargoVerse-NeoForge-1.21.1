@@ -46,7 +46,12 @@ public final class CargoComponentGameTests {
         var level=helper.getLevel(); var repo=CargoInstanceRepository.get(level);
         var offer=cn.or15.cargoverse.trade.CargoContainerOfferService.resolve("cargoverse:aui/atlas_sd_s").orElseThrow();
         long id=repo.allocateId(); var initial=asset(helper,id,null); repo.save(initial);
-        var spawn=cn.or15.cargoverse.ship.CargoContainerSpawner.spawn(level,offer,initial,helper.absolutePos(new BlockPos(4,2,4)));
+        var template = level.getStructureManager().get(offer.container().template()).orElseThrow();
+        // The five-block-high G2 template must remain below the small scene barrier roof.
+        var centre = helper.absolutePos(new BlockPos(4,1,4));
+        var area = cn.or15.cargoverse.ship.CargoSpawnAreaValidator.validateTemplate(level,centre,template.getSize());
+        helper.assertTrue(area.clear(),"Spawn fixture obstructed: "+area.status()+" at "+area.obstructionPosition()+" / "+area.obstructionName().getString());
+        var spawn=cn.or15.cargoverse.ship.CargoContainerSpawner.spawn(level,offer,initial,centre);
         helper.assertTrue(spawn.success(),"Actual container spawn failed: "+spawn.message());
         helper.runAtTickTime(5,()-> {
             var stored=CargoContainerSavedData.get(level).get(id); var physical=stored.physical();

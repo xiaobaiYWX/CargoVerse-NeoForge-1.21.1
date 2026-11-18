@@ -46,7 +46,7 @@ public final class ContainerLoaderBlockEntity extends BlockEntity
     private CargoDroneFlight transferFlight = CargoDroneFlight.IDLE;
     public CargoDroneFlight transferFlight() { return transferFlight; }
     public void playTransferFlight(CargoDroneFlight flight) {
-        if (!(this.level instanceof ServerLevel) || this.transferFlight.playing(this.level.getGameTime())) return;
+        if (!(this.level instanceof ServerLevel) || this.transferFlight.playing(this.level.getGameTime(),1)) return;
         this.transferFlight = flight;
         markUpdated();
     }
@@ -54,6 +54,8 @@ public final class ContainerLoaderBlockEntity extends BlockEntity
     private CargoStructurePreviewSnapshot preview = CargoStructurePreviewSnapshot.EMPTY;
     public CargoStructurePreviewSnapshot preview() { return preview; }
     private String tradePointId = "";
+    private String boxManufacturer = "";
+    public String boxManufacturer() { return boxManufacturer; }
     private List<String> loadingPointIds = List.of();
     private long uiRevision;
     private int selectedCargoIndex;
@@ -208,6 +210,7 @@ public final class ContainerLoaderBlockEntity extends BlockEntity
                                   HolderLookup.Provider registries) {
         super.saveAdditional(tag, registries);
         tag.putString("TradePointId", this.tradePointId);
+        tag.putString("BoxManufacturer", boxManufacturer);
         tag.putString("LoadingPointIds", loadingPointBindings());
         tag.putLong("UiRevision", this.uiRevision);
         tag.putInt("SelectedCargoIndex", this.selectedCargoIndex);
@@ -220,6 +223,7 @@ public final class ContainerLoaderBlockEntity extends BlockEntity
         super.loadAdditional(tag, registries);
         this.transferFlight = CargoDroneFlight.read(tag.getCompound("TransferFlight"));
         this.tradePointId = TradePointIds.normalize(tag.getString("TradePointId"));
+        this.boxManufacturer = tag.getString("BoxManufacturer");
         this.loadingPointIds = CargoLocatorService.parseBindings(
             tag.getString("LoadingPointIds"), CargoLocatorType.LOADING);
         this.uiRevision = Math.max(0L, tag.getLong("UiRevision"));
@@ -252,8 +256,12 @@ public final class ContainerLoaderBlockEntity extends BlockEntity
     private void refreshDisplay() { refreshDisplay(true); }
     private void refreshDisplay(boolean detectContainer) {
         if (!(this.level instanceof ServerLevel serverLevel)) return;
+        String manufacturer = cn.or15.cargoverse.trade.TradePointDefinitionResolver.resolveBound(serverLevel, tradePointId)
+            .map(cn.or15.cargoverse.trade.TradePointDefinition::manufacturer).map(Object::toString).orElse("");
+        boolean brandChanged = !manufacturer.equals(boxManufacturer);
+        boxManufacturer = manufacturer;
         ContainerLoaderDisplaySnapshot next = scanDisplay(serverLevel,detectContainer);
-        if (next.equals(this.display)) return;
+        if (next.equals(this.display) && !brandChanged) return;
         if (next.containerId()!=display.containerId() || next.currentUnits()!=display.currentUnits()
             || next.containerMass()!=display.containerMass() || !next.loadedCargoGood().equals(display.loadedCargoGood())) {
             var asset=next.hasContainer()?cn.or15.cargoverse.cargo.CargoInstanceRepository.get(serverLevel).peekById(next.containerId()):null;

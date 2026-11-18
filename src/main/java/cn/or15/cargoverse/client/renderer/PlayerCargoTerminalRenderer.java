@@ -26,7 +26,6 @@ import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
-import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
@@ -63,7 +62,7 @@ public final class PlayerCargoTerminalRenderer
         renderTerminalBody(terminal.terminalType(), state, poseStack, buffers,
             packedLight);
         if (terminal.getLevel()!=null) TradeCargoDroneRenderer.render(terminal.getBlockPos(),state.getValue(PlayerCargoTerminalBlock.FACING),
-            terminal.terminalType()==PlayerCargoTerminalType.UNLOADER,terminal.transferFlight(),terminal.getLevel().getGameTime()+partialTick,
+            terminal.terminalType()==PlayerCargoTerminalType.UNLOADER,true,"",terminal.transferFlight(),terminal.getLevel().getGameTime()+partialTick,
             state,poseStack,buffers,packedLight);
         WorldUiTargetSnapshot target = terminal.worldUiTargetSnapshot();
         if (terminal.getLevel() instanceof ClientLevel clientLevel) {
@@ -160,7 +159,7 @@ public final class PlayerCargoTerminalRenderer
         var preview = terminal.preview();
         var facing = state.getValue(PlayerCargoTerminalBlock.FACING);
         float scale = preview.isEmpty() ? .04f : (float) (.55 / Math.max(1, Math.max(preview.sizeX(), Math.max(preview.sizeY(), preview.sizeZ()))));
-        var base = cn.or15.cargoverse.worldui.terminal.CargoTradeTerminalGeometry.facingPoint(new Vec3(21d/16,19.5d/16,28.5d/16),facing);
+        var base = cn.or15.cargoverse.worldui.terminal.CargoTradeTerminalGeometry.facingPoint(new Vec3((terminal.terminalType()==PlayerCargoTerminalType.LOADER?-5d:21d)/16,19.5d/16,28.5d/16),facing);
         HOLOGRAM.render(preview,state,poseStack,buffers,packedLight,net.minecraft.client.renderer.texture.OverlayTexture.NO_OVERLAY,origin,base,
             new cn.or15.cargoverse.client.gui.instrument.HolographicProjection.Settings(scale,.05,90,facing));
     }
@@ -221,7 +220,7 @@ public final class PlayerCargoTerminalRenderer
             }
         }
         bounds = bounds.minmax(TradeCargoDroneRenderer.bounds(terminal.getBlockPos(), terminal.transferFlight(),
-                terminal.getLevel() == null ? 0 : terminal.getLevel().getGameTime()));
+                terminal.getLevel() == null ? 0 : terminal.getLevel().getGameTime(),2));
         return bounds.inflate(0.4D);
     }
 }

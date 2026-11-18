@@ -68,7 +68,7 @@ public final class ContainerLoaderRenderer
                 buffers, packedLight);
         }
 
-        if(loader.getLevel()!=null)TradeCargoDroneRenderer.render(loader.getBlockPos(),state.getValue(ContainerLoaderBlock.FACING),false,
+        if(loader.getLevel()!=null)TradeCargoDroneRenderer.render(loader.getBlockPos(),state.getValue(ContainerLoaderBlock.FACING),false,false,loader.boxManufacturer(),
             loader.transferFlight(),loader.getLevel().getGameTime()+partialTick,state,poseStack,buffers,packedLight);
 
         WorldUiWorldRenderer.render(target,
@@ -141,7 +141,7 @@ public final class ContainerLoaderRenderer
         }
         return new AABB(minX, minY, minZ, maxX + 1.0D, maxY + 1.0D,
             maxZ + 1.0D).inflate(0.125D).minmax(TradeCargoDroneRenderer.bounds(controller,loader.transferFlight(),
-                loader.getLevel()==null?0:loader.getLevel().getGameTime()));
+                loader.getLevel()==null?0:loader.getLevel().getGameTime(),1));
     }
 
     private static float rotationDegrees(Direction facing) {

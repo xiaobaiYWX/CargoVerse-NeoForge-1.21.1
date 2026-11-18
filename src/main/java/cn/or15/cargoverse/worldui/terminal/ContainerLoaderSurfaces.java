@@ -32,13 +32,14 @@ public final class ContainerLoaderSurfaces {
         result.add((player ? PlayerCargoTerminalWorldUi.AMOUNT_SLIDER : ContainerLoaderWorldUi.AMOUNT_SLIDER).place(pos,world(new Vec3(29,12.001,8.25),pos,facing),right,down,normal,facing,amount));
         // The upper right fascia is authored as a +22.5 degree prism. Its north
         // face carries the lever; the component supplies rail, handle and hit plane.
-        var leverCenter=rotate(new Vec3(5,22.5,15.999),new Vec3(5.7,16,16),22.5);
+        double leverZ = player ? 10 : 16;
+        var leverCenter=rotate(new Vec3(5,22.5,leverZ-.001),new Vec3(5.7,16,leverZ),22.5);
         result.add((player ? PlayerCargoTerminalWorldUi.START_BUTTON : ContainerLoaderWorldUi.START_BUTTON).place(pos,
             facingPoint(leverCenter.scale(1d/16),facing).add(Vec3.atLowerCornerOf(pos)),
             facingVector(new Vec3(-1,0,0),facing),
             facingVector(vector(new Vec3(0,-1,0),22.5),facing),
             facingVector(vector(new Vec3(0,0,-1),22.5),facing),facing));
-        return List.copyOf(result);
+        return player ? mirrorX(result,pos,facing) : List.copyOf(result);
     }
     private ContainerLoaderSurfaces() {}
 }

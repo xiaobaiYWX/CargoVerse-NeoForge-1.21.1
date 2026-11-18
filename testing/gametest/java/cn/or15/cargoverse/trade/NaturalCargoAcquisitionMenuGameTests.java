@@ -52,7 +52,7 @@ public class NaturalCargoAcquisitionMenuGameTests {
         first.acceptSnapshot(List.of());h.assertTrue(first.rows().size()==4,"Server accepted a client-style snapshot overwrite");
         h.assertTrue(economy.getOrCreate(point,level.getGameTime(),definition).equals(initial),"Browsing changed stock, quota or trade statistics");
         h.assertTrue(display.equals(terminal.display()) && revision==terminal.uiRevision() && amount==terminal.requestedUnits()
-            && CargoTransferTestAccess.pendingToken(viewer)==null && !terminal.transferFlight().playing(level.getGameTime()),
+            && CargoTransferTestAccess.pendingToken(viewer)==null && !terminal.transferFlight().playing(level.getGameTime(),1),
             "Catalogue browsing changed the surface, created a confirmation or started a flight");
         var water=first.rows().stream().filter(row->CargoSelectors.kind(row.key()).isFluid()).findFirst().orElseThrow();
         var sheep=first.rows().stream().filter(row->CargoSelectors.kind(row.key())==cn.or15.cargoverse.cargo.content.CargoKind.LIVING).findFirst().orElseThrow();

@@ -70,7 +70,7 @@ public final class CargoUnloaderRenderer
                 buffers, packedLight);
         }
 
-        if(unloader.getLevel()!=null)TradeCargoDroneRenderer.render(unloader.getBlockPos(),state.getValue(CargoUnloaderBlock.FACING),true,
+        if(unloader.getLevel()!=null)TradeCargoDroneRenderer.render(unloader.getBlockPos(),state.getValue(CargoUnloaderBlock.FACING),true,false,unloader.boxManufacturer(),
             unloader.transferFlight(),unloader.getLevel().getGameTime()+partialTick,state,poseStack,buffers,packedLight);
 
         WorldUiWorldRenderer.render(target,
@@ -115,7 +115,7 @@ public final class CargoUnloaderRenderer
         var preview=unloader.preview();
         float scale=preview.isEmpty()?.04f:(float)(.55/Math.max(1,Math.max(preview.sizeX(),Math.max(preview.sizeY(),preview.sizeZ()))));
         var facing=state.getValue(CargoUnloaderBlock.FACING);
-        var base=CargoTradeTerminalGeometry.facingPoint(new Vec3(21d/16,19.5d/16,28.5d/16),facing);
+        var base=CargoTradeTerminalGeometry.facingPoint(new Vec3(-5d/16,19.5d/16,28.5d/16),facing);
         HOLOGRAM.render(preview,state,poseStack,buffers,packedLight,OverlayTexture.NO_OVERLAY,renderOrigin,base,
             new HolographicProjection.Settings(scale,.05,90,facing));
     }
@@ -143,7 +143,7 @@ public final class CargoUnloaderRenderer
         }
         return new AABB(minX, minY, minZ, maxX + 1.0D, maxY + 1.0D,
             maxZ + 1.0D).inflate(0.125D).minmax(TradeCargoDroneRenderer.bounds(controller,unloader.transferFlight(),
-                unloader.getLevel()==null?0:unloader.getLevel().getGameTime()));
+                unloader.getLevel()==null?0:unloader.getLevel().getGameTime(),1));
     }
 
     private static float rotationDegrees(Direction facing) {

@@ -90,6 +90,8 @@ public final class CargoVerseClient {
         cn.or15.cargoverse.client.renderer.TradeCargoDroneRenderer.init();
         event.register(standaloneBlockModel("trade_cargo_drone/body"));
         event.register(standaloneBlockModel("trade_cargo_drone/box"));
+        for(String name:cn.or15.cargoverse.client.renderer.TradeCargoDroneRenderer.NATURAL_BOXES)
+            event.register(standaloneBlockModel("trade_cargo_drone/box/"+name));
         for(int i=0;i<4;i++)event.register(standaloneBlockModel("trade_cargo_drone/rotor_"+i));
         event.register(CONTAINER_LOADER);
         event.register(CARGO_UNLOADER);

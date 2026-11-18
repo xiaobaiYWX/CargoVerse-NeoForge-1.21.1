@@ -68,12 +68,12 @@ public final class PlayerCargoAcquisitionGameTests {
             terminal.inventory().configureWarehouseItemOffer(good.identity(),new cn.or15.cargoverse.playertrade.item.ItemTradeOffer(1,0,true,false));
             h.assertTrue(terminal.executeTransaction(owner),"Solid unload did not open confirmation: "+PlayerTradeTransactionService.preview(owner,core,terminal,good.id().toString(),256));
             var token=CargoTransferTestAccess.pendingToken(owner);
-            h.assertTrue(token!=null && repo.peekById(id).load().units()==65 && !terminal.transferFlight().playing(level.getGameTime()),
+            h.assertTrue(token!=null && repo.peekById(id).load().units()==65 && !terminal.transferFlight().playing(level.getGameTime(),2),
                 "Opening confirmation moved cargo or launched drones");
             CargoTransferOrderService.confirm(owner,pos,token);
             h.assertTrue(!repo.peekById(id).hasCargo() && terminal.inventory().listing(good.id().toString()).units()==81
                 && core.walletBalance()==998,"Confirmed unload did not settle exact native stock and rounded price");
-            h.assertTrue(terminal.transferFlight().collecting() && terminal.transferFlight().playing(level.getGameTime()),"Player acquisition did not launch collection drones");
+            h.assertTrue(terminal.transferFlight().collecting() && terminal.transferFlight().playing(level.getGameTime(),2),"Player acquisition did not launch collection drones");
             CargoTransferOrderService.confirm(owner,pos,token);
             h.assertTrue(core.walletBalance()==998 && terminal.inventory().listing(good.id().toString()).units()==81,"Replay unloaded twice");
             h.succeed();

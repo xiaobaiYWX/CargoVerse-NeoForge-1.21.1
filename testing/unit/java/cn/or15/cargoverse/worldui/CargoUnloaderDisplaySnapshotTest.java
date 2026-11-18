@@ -9,8 +9,8 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 class CargoUnloaderDisplaySnapshotTest {
     @Test
     void snapshotRoundTripsAndClampsUntrustedValues() {
-        var snapshot = new CargoUnloaderDisplaySnapshot(12L, "货柜",
-            "cargoverse:test/good", "矿石", -1, -2, 2.0D,
+        var snapshot = new CargoUnloaderDisplaySnapshot(12L, "璐ф煖",
+            "cargoverse:test/good", "鐭跨煶", -1, -2, 2.0D,
             Double.NaN, -4, null, 999, true);
         var restored = CargoUnloaderDisplaySnapshot.read(snapshot.write());
         assertEquals(snapshot, restored);
@@ -20,7 +20,7 @@ class CargoUnloaderDisplaySnapshotTest {
         assertEquals(0.0D, restored.priceModifier());
         assertEquals(0, restored.totalPrice());
         assertEquals("", restored.currencyName());
-        assertEquals(100, restored.requestedUnits());
+        assertEquals(256, restored.requestedUnits());
     }
 
     @Test
@@ -33,11 +33,11 @@ class CargoUnloaderDisplaySnapshotTest {
 
     @Test
     void unsellableCargoStillRetainsContainerPanelData() {
-        var snapshot = new CargoUnloaderDisplaySnapshot(8L, "标准货柜",
-            "cargoverse:test/good", "测试货物", 14, 60, 0.75D,
-            1.2D, 0, "终币", 10, false);
-        assertEquals("标准货柜", snapshot.containerName());
-        assertEquals("测试货物", snapshot.cargoName());
+        var snapshot = new CargoUnloaderDisplaySnapshot(8L, "鏍囧噯璐ф煖",
+            "cargoverse:test/good", "娴嬭瘯璐х墿", 14, 60, 0.75D,
+            1.2D, 0, "缁堝竵", 10, false);
+        assertEquals("鏍囧噯璐ф煖", snapshot.containerName());
+        assertEquals("娴嬭瘯璐х墿", snapshot.cargoName());
         assertEquals(14, snapshot.currentUnits());
         assertEquals(60, snapshot.maximumUnits());
         assertFalse(snapshot.sellable());

@@ -51,6 +51,8 @@ public final class CargoUnloaderBlockEntity extends BlockEntity
     private CargoStructurePreviewSnapshot preview = CargoStructurePreviewSnapshot.EMPTY;
     private double requestedMass;
     private String tradePointId = "";
+    private String boxManufacturer = "";
+    public String boxManufacturer() { return boxManufacturer; }
     private List<String> unloadingPointIds = List.of();
     private long uiRevision;
     private double requestedUnits = 1.0D;
@@ -89,7 +91,7 @@ public final class CargoUnloaderBlockEntity extends BlockEntity
 
     public void playTransferFlight(CargoDroneFlight flight) {
         if (!(this.level instanceof ServerLevel)
-            || this.transferFlight.playing(this.level.getGameTime())) return;
+            || this.transferFlight.playing(this.level.getGameTime(),1)) return;
         this.transferFlight = flight;
         markUpdated();
     }
@@ -155,6 +157,7 @@ public final class CargoUnloaderBlockEntity extends BlockEntity
                                              HolderLookup.Provider registries) {
         super.saveAdditional(tag, registries);
         tag.putString("TradePointId", this.tradePointId);
+        tag.putString("BoxManufacturer", boxManufacturer);
         tag.putString("UnloadingPointIds", unloadingPointBindings());
         tag.putLong("UiRevision", this.uiRevision);
         tag.putDouble("RequestedUnits", this.requestedUnits);
@@ -168,6 +171,7 @@ public final class CargoUnloaderBlockEntity extends BlockEntity
         this.requestedMass = Double.isFinite(mass) ? Math.max(0, mass) : 0;
         this.transferFlight = CargoDroneFlight.read(tag.getCompound("TransferFlight"));
         this.tradePointId = TradePointIds.normalize(tag.getString("TradePointId"));
+        this.boxManufacturer = tag.getString("BoxManufacturer");
         this.unloadingPointIds = CargoLocatorService.parseBindings(
             tag.getString("UnloadingPointIds"), CargoLocatorType.UNLOADING);
         this.uiRevision = Math.max(0L, tag.getLong("UiRevision"));
@@ -197,8 +201,12 @@ public final class CargoUnloaderBlockEntity extends BlockEntity
     private void refreshDisplay(boolean detectContainer) {
         if (!(this.level instanceof ServerLevel serverLevel)) return;
         double previousMass = requestedMass;
+        String manufacturer = cn.or15.cargoverse.trade.TradePointDefinitionResolver.resolveBound(serverLevel, tradePointId)
+            .map(cn.or15.cargoverse.trade.TradePointDefinition::manufacturer).map(Object::toString).orElse("");
+        boolean brandChanged = !manufacturer.equals(boxManufacturer);
+        boxManufacturer = manufacturer;
         CargoUnloaderDisplaySnapshot next = scanDisplay(serverLevel, detectContainer);
-        if (next.equals(display) && previousMass == requestedMass) return;
+        if (next.equals(display) && previousMass == requestedMass && !brandChanged) return;
         if (next.containerId() != display.containerId() || next.currentUnits() != display.currentUnits()
             || !next.cargoGood().equals(display.cargoGood())) {
             var asset = next.hasContainer()

@@ -40,7 +40,12 @@ public class NaturalCargoSalesMenuGameTests {
         level.setBlock(pos,ModBlocks.CONTAINER_LOADER.get().defaultBlockState(),3);
         h.assertTrue(ContainerLoaderBlock.placeMissingParts(level,pos,Direction.NORTH),"Loader footprint blocked");
         var terminal=(ContainerLoaderBlockEntity)level.getBlockEntity(pos);
+        h.assertTrue(terminal.boxManufacturer().isEmpty(),"Unbound terminal did not use the default carton");
         terminal.bindTradePointInstance(point);
+        String manufacturer=definition.manufacturer()==null?"":definition.manufacturer().toString();
+        h.assertTrue(terminal.boxManufacturer().equals(manufacturer)
+            && terminal.getUpdateTag(level.registryAccess()).getString("BoxManufacturer").equals(manufacturer),
+            "Terminal carton did not synchronize the station manufacturer");
         var player=FakePlayerFactory.get(level,new GameProfile(UUID.randomUUID(),"SalesViewer"));
         player.setPos(pos.getCenter());
         var menu=new NaturalCargoSalesMenu(71,player.getInventory(),terminal);

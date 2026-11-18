@@ -6,8 +6,8 @@
     32
   ],
   "textures": {
-    "3": "cargoverse:block/trade_cargo_drone/cargo_drones",
-    "particle": "cargoverse:block/trade_cargo_drone/cargo_drones"
+    "3": "cargoverse:block/trade_terminal/player/cargo_drones",
+    "particle": "cargoverse:block/trade_terminal/player/cargo_drones"
   },
   "elements": [
     {
@@ -90,7 +90,7 @@
   ],
   "groups": [
     {
-      "name": "group",
+      "name": "drones",
       "origin": [
         0,
         14,
@@ -146,5 +146,7 @@
         }
       ]
     }
-  ]
+  ],
+  "ambientocclusion": false,
+  "render_type": "minecraft:cutout"
 }

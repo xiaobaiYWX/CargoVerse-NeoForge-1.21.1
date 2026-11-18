@@ -19,8 +19,8 @@ public record CargoDroneFlight(long startedTick, Vec3 target, boolean collecting
     }
 
     /** The terminal remains visually occupied until its last staggered drone lands. */
-    public boolean playing(double now) {
-        int duration = DURATION + (collecting ? COLLECTION_STAGGER_TICKS : 0);
+    public boolean playing(double now, int droneCount) {
+        int duration = DURATION + (droneCount - 1) * COLLECTION_STAGGER_TICKS;
         return startedTick >= 0 && now >= startedTick && now < startedTick + duration;
     }
 

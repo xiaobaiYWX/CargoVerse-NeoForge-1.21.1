@@ -167,7 +167,7 @@ public final class PlayerCargoTerminalBlockEntity
     public CargoStructurePreviewSnapshot preview() { return preview; }
     public CargoDroneFlight transferFlight() { return transferFlight; }
     public void playTransferFlight(CargoDroneFlight flight) {
-        if (!(level instanceof ServerLevel) || transferFlight.playing(level.getGameTime())) return;
+        if (!(level instanceof ServerLevel) || transferFlight.playing(level.getGameTime(),2)) return;
         transferFlight = flight;
         markUpdated();
     }

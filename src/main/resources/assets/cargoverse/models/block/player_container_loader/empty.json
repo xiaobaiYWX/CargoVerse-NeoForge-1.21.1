@@ -1,6 +1,6 @@
 {
   "parent": "minecraft:block/block",
   "textures": {
-    "particle": "cargoverse:block/player_container_loader/goods_sales_terminal"
+    "particle": "cargoverse:block/trade_terminal/player/shipping_point_unload"
   }
 }

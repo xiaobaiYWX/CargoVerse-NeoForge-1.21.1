@@ -46,6 +46,18 @@ public final class CargoTradeTerminalGeometry {
         return BLOCK_PIVOT.add(facingVector(point.subtract(BLOCK_PIVOT), facing));
     }
 
+    /** Move mirrored instrument positions without mirroring text or component model axes. */
+    static java.util.List<SurfaceAnchor> mirrorX(java.util.List<SurfaceAnchor> surfaces, BlockPos pos, Direction facing) {
+        Vec3 axis = facingVector(new Vec3(1, 0, 0), facing);
+        Vec3 centre = Vec3.atCenterOf(pos);
+        return surfaces.stream().map(anchor -> {
+            Vec3 opposite = anchor.origin().add(anchor.right().scale(anchor.worldWidth()));
+            Vec3 origin = opposite.add(axis.scale(2 * centre.subtract(opposite).dot(axis)));
+            return new SurfaceAnchor(pos, anchor.surfaceId(), origin, anchor.right(), anchor.down(), anchor.normal(),
+                anchor.worldWidth(), anchor.worldHeight(), anchor.canvasWidth(), anchor.canvasHeight(), anchor.interactionFace());
+        }).toList();
+    }
+
     static Vec3 facingVector(Vec3 value, Direction facing) {
         return switch (facing) {
             case EAST -> new Vec3(-value.z, value.y, value.x);

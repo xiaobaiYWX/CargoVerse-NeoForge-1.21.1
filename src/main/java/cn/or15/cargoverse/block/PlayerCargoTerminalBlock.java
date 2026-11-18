@@ -225,6 +225,7 @@ public final class PlayerCargoTerminalBlock extends BaseEntityBlock
         BOTTOM_BACK_CENTER("bottom_back_center", 0, 0, -1),
         BOTTOM_BACK_RIGHT("bottom_back_right", 1, 0, -1),
         TOP_FRONT_CENTER("top_front_center", 0, 1, 0),
+        TOP_BACK_LEFT("top_back_left", -1, 1, -1),
         TOP_BACK_CENTER("top_back_center", 0, 1, -1),
         TOP_BACK_RIGHT("top_back_right", 1, 1, -1);
 

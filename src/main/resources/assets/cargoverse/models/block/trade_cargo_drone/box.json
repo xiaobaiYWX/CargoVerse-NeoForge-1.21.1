@@ -6,8 +6,8 @@
     32
   ],
   "textures": {
-    "0": "cargoverse:block/trade_cargo_drone/box",
-    "particle": "cargoverse:block/trade_cargo_drone/box"
+    "0": "cargoverse:block/trade_terminal/player/box",
+    "particle": "cargoverse:block/trade_terminal/player/box"
   },
   "elements": [
     {
@@ -87,5 +87,7 @@
         }
       }
     }
-  ]
+  ],
+  "ambientocclusion": false,
+  "render_type": "minecraft:cutout"
 }
