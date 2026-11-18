@@ -29,6 +29,9 @@ public final class ModBlockEntities {
     public static final DeferredRegister<BlockEntityType<?>> BLOCK_ENTITY_TYPES =
         DeferredRegister.create(Registries.BLOCK_ENTITY_TYPE, CargoVerseMod.MOD_ID);
 
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<cn.or15.cargoverse.blockentity.TunnelLinkerBlockEntity>> TUNNEL_LINKER =
+        BLOCK_ENTITY_TYPES.register("tunnel_linker", () -> BlockEntityType.Builder.of(cn.or15.cargoverse.blockentity.TunnelLinkerBlockEntity::new, ModBlocks.TUNNEL_LINKER.get()).build(null));
+
     public static final DeferredHolder<BlockEntityType<?>,BlockEntityType<cn.or15.cargoverse.blockentity.CargoBuilderBlockEntity>> CARGO_BUILDER=BLOCK_ENTITY_TYPES.register("cargo_builder",()->BlockEntityType.Builder.of(cn.or15.cargoverse.blockentity.CargoBuilderBlockEntity::new,ModBlocks.CARGO_BUILDER.get()).build(null));
 
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<cn.or15.cargoverse.blockentity.PlayerBioPackerBlockEntity>> PLAYER_BIO_PACKER = BLOCK_ENTITY_TYPES.register(
@@ -157,10 +160,10 @@ public final class ModBlockEntities {
                 ModBlocks.PLAYER_MANAGEMENT_AREA_MARKER.get(), ModBlocks.PLAYER_BIOLOGICAL_AREA_MARKER.get()).build(null));
 
     public static final DeferredHolder<BlockEntityType<?>,
-        BlockEntityType<cn.or15.cargoverse.blockentity.PlayerTradeVaultReceiverBlockEntity>>
-        PLAYER_TRADE_VAULT_RECEIVER = BLOCK_ENTITY_TYPES.register("player_trade_vault_receiver",
-            () -> BlockEntityType.Builder.of(cn.or15.cargoverse.blockentity.PlayerTradeVaultReceiverBlockEntity::new,
-                ModBlocks.PLAYER_TRADE_VAULT_RECEIVER.get()).build(null));
+        BlockEntityType<cn.or15.cargoverse.blockentity.LogisticsTunnelEntranceBlockEntity>>
+        LOGISTICS_TUNNEL_ENTRANCE = BLOCK_ENTITY_TYPES.register("logistics_tunnel_entrance",
+            () -> BlockEntityType.Builder.of(cn.or15.cargoverse.blockentity.LogisticsTunnelEntranceBlockEntity::new,
+                ModBlocks.LOGISTICS_TUNNEL_ENTRANCE.get()).build(null));
 
     public static final DeferredHolder<BlockEntityType<?>,
         BlockEntityType<PlayerTradePointAuxiliaryBlockEntity>>

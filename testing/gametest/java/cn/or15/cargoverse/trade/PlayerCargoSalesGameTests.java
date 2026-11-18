@@ -65,13 +65,13 @@ public final class PlayerCargoSalesGameTests {
             h.assertTrue(PlayerTradeLogisticsTestFixture.connect(setup.receiver(),core),"Warehouse could not bind");
             setup.vault().getInventoryOfBlock().setStackInSlot(0,new ItemStack(Items.BREAD,65));core.refreshVaultStock();
             var good = CargoDataReloadListener.INSTANCE.get().good(ResourceLocation.parse("minecraft:bread")).orElseThrow();
-            core.configureWarehouseItemOffer(good.identity(),new cn.or15.cargoverse.playertrade.item.ItemTradeOffer(0,7,false,true));
+            terminal.inventory().configureWarehouseItemOffer(good.identity(),new cn.or15.cargoverse.playertrade.item.ItemTradeOffer(0,7,false,true));
             var owner = FakePlayerFactory.get(level,new GameProfile(core.ownerId(),"SalesOwner"));
             var guest = FakePlayerFactory.get(level,new GameProfile(UUID.randomUUID(),"SalesGuest"));
             owner.setPos(root.getCenter());guest.setPos(root.getCenter());
             var menu = new PlayerCargoSalesMenu(41,guest.getInventory(),terminal);menu.broadcastChanges();
             h.assertTrue(menu.slots.isEmpty() && menu.rows().stream().anyMatch(row->row.key().equals(good.id().toString())
-                && row.stock()==65 && row.operationStep()==64),"Catalogue hid goods without a container");
+                && row.stock()==65 && row.operationStep()==64),"Catalogue hid goods without a container: rows="+menu.rows()+", offers="+terminal.saleOffers()+", bound="+terminal.core()+", net="+PlayerTradeLogisticsNetwork.get(level).diagnostics(level));
             h.assertTrue(menu.select(guest,good.id().toString()) && terminal.loaderDisplay().hasCargo()
                 && !terminal.loaderDisplay().hasContainer(),"Public selection required a compatible container");
             var original = terminal.areaBounds();

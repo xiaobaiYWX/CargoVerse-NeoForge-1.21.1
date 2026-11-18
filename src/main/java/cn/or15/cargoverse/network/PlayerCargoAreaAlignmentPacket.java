@@ -18,6 +18,7 @@ public record PlayerCargoAreaAlignmentPacket(int menuId,int alignment) implement
     @Override public Type<PlayerCargoAreaAlignmentPacket> type() { return TYPE; }
     public static void handle(PlayerCargoAreaAlignmentPacket packet,IPayloadContext context) {
         context.enqueueWork(() -> {
+            if(context.player() instanceof net.minecraft.server.level.ServerPlayer player && player.containerMenu instanceof cn.or15.cargoverse.menu.PlayerTradeInventoryMenu menu && menu.containerId==packet.menuId())menu.align(player,packet.alignment());
             if (!(context.player() instanceof ServerPlayer player) || player.containerMenu.containerId!=packet.menuId) return;
             if (player.containerMenu instanceof PlayerCargoSalesMenu menu) menu.align(player,packet.alignment);
             else if (player.containerMenu instanceof PlayerCargoAcquisitionMenu menu) menu.align(player,packet.alignment);

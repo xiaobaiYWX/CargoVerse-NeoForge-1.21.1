@@ -13,6 +13,7 @@ public final class CargoVerseConfig {
     public static final ModConfigSpec.DoubleValue dockingAngularCapacityPerConnector;
     public static final ModConfigSpec.IntValue playerTradePointMaxPerOwner;
     public static final ModConfigSpec.IntValue playerTradeLogisticsRange;
+    public static final ModConfigSpec.IntValue playerTradeBindingRange;
     public static final ModConfigSpec.IntValue playerTradeLogisticsWorkPerTick;
 
     static {
@@ -22,7 +23,10 @@ public final class CargoVerseConfig {
         playerTradePointMaxPerOwner = builder
             .comment("Maximum registered player trade-point cores per owner UUID across all dimensions. Unloaded, paused and vehicle-mounted cores still count. Existing registered cores are retained when lowering this limit.")
             .defineInRange("maxPerOwner", 3, 1, Integer.MAX_VALUE);
-        playerTradeLogisticsRange = builder.comment("Maximum logistics tunnel blocks along the shortest path from an activated management core.")
+        playerTradeBindingRange = builder
+            .comment("Maximum straight-line distance for nearby station discovery and terminal binding. Only loaded cores are available; independent of logistics tunnel path length.")
+            .defineInRange("bindingRange", 32, 1, 512);
+        playerTradeLogisticsRange = builder.comment("Maximum logistics tunnel blocks along the shortest path from an inventory device.")
             .defineInRange("logisticsRange", 32, 1, 128);
         playerTradeLogisticsWorkPerTick = builder
             .comment("Shared logistics rebuild work budget per server tick, across networks and dimensions. Units cover candidate visits, tunnel active-state updates and task dispatch checks. Does not limit ordinary inventory transfers. Use /cargoverse logistics to measure before tuning.")

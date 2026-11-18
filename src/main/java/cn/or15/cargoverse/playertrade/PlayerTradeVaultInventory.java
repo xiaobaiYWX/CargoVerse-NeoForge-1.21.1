@@ -7,8 +7,6 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.UUID;
-import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
@@ -16,8 +14,7 @@ import net.minecraft.nbt.Tag;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.item.ItemStack;
-import net.neoforged.neoforge.capabilities.Capabilities;
-import net.neoforged.neoforge.items.IItemHandlerModifiable;
+import net.neoforged.neoforge.items.IItemHandler;
 
 /** Offer configuration plus short-lived observations of external Create storage. No owned items. */
 public final class PlayerTradeVaultInventory {
@@ -25,29 +22,20 @@ public final class PlayerTradeVaultInventory {
     private final Map<ItemCargoIdentity, ItemTradeOffer> offers = new LinkedHashMap<>();
     private long sampledAt = Long.MIN_VALUE;
     private Object sampledHandler;
-    private List<IItemHandlerModifiable> delegates = List.of();
-    private IItemHandlerModifiable combined;
+    private List<IItemHandler> delegates = List.of();
+    private IItemHandler combined;
     private List<PlayerTradeListing> sampledRows = List.of();
     private String error = "";
     private CompoundTag invalidOffers;
     public String error() { return error; }
     public void invalidate() { sampledAt = Long.MIN_VALUE; sampledHandler = null; }
-    public IItemHandlerModifiable resolve(ServerLevel level, UUID core) {
+    public IItemHandler resolve(ServerLevel level, net.minecraft.core.BlockPos core) {
         if (level == null || core == null) return null;
-        var handlers = new ArrayList<IItemHandlerModifiable>();
-        int slots = 0;
-        for (var vault : PlayerTradeStorageSavedData.get(level).resolve(level, core, PlayerWarehouseType.SOLID)) {
-            var handler = level.getCapability(Capabilities.ItemHandler.BLOCK, vault.getBlockPos(), Direction.UP);
-            if (!(handler instanceof IItemHandlerModifiable modifiable) || handler.getSlots() < 0) continue;
-            slots += handler.getSlots();
-            if (slots > 16384) return null;
-            handlers.add(modifiable);
-        }
+        var handlers = PlayerTradeStorageAccess.items(level,core,false);
         if (handlers.isEmpty()) return null;
         if (!handlers.equals(delegates)) {
             delegates = List.copyOf(handlers);
-            combined = new net.neoforged.neoforge.items.wrapper.CombinedInvWrapper(
-                handlers.toArray(IItemHandlerModifiable[]::new));
+            combined = new TunnelItemStorage(handlers);
         }
         return combined;
     }
@@ -62,7 +50,7 @@ public final class PlayerTradeVaultInventory {
         offers.put(identity, offer); invalidate();
     }
     public ItemTradeOffer offer(ItemCargoIdentity identity) { return offers.getOrDefault(identity, ItemTradeOffer.DISABLED); }
-    public int insertable(ServerLevel level, UUID core, ItemCargoIdentity identity, int requested) {
+    public int insertable(ServerLevel level, net.minecraft.core.BlockPos core, ItemCargoIdentity identity, int requested) {
         var handler = resolve(level, core);
         if (handler == null || requested <= 0) return 0;
         ItemStack sample = identity.restore(level.registryAccess());
@@ -75,14 +63,16 @@ public final class PlayerTradeVaultInventory {
         }
         return accepted;
     }
-    public VaultItemTransfer.Receipt transfer(ServerLevel level, UUID core, ItemCargoIdentity identity, int count, boolean insert) {
-        var handler = resolve(level, core);
-        if (handler == null || !error.isEmpty()) throw new IllegalStateException("Vault unavailable");
+    public VaultItemTransfer.Receipt transfer(ServerLevel level, net.minecraft.core.BlockPos core, ItemCargoIdentity identity, int count, boolean insert) {
+        var handlers = PlayerTradeStorageAccess.items(level,core,true);
+        var handler = handlers.isEmpty()?null:new TunnelItemStorage(handlers);
+        if(handler==null)throw new TunnelPathUnavailableException();
+        if(!error.isEmpty())throw new IllegalStateException("Invalid storage offers");
         var receipt = VaultItemTransfer.execute(handler, identity.restore(level.registryAccess()), count, insert);
         invalidate();
         return receipt;
     }
-    public List<PlayerTradeListing> snapshot(ServerLevel level, UUID core) {
+    public List<PlayerTradeListing> snapshot(ServerLevel level, net.minecraft.core.BlockPos core) {
         var handler = resolve(level, core);
         long now = level == null ? 0 : level.getGameTime();
         if (handler == sampledHandler && sampledAt != Long.MIN_VALUE && now - sampledAt < 10) return sampledRows;
@@ -95,8 +85,8 @@ public final class PlayerTradeVaultInventory {
             int limit = handler.getSlotLimit(slot);
             if (item.isEmpty()) { emptyLimits.add(limit); continue; }
             var key = new StackKey(item.copyWithCount(1));
-            stock.merge(key, item.getCount(), Math::addExact);
-            space.merge(key, Math.max(0, Math.min(limit, item.getMaxStackSize()) - item.getCount()), Math::addExact);
+            stock.merge(key, item.getCount(), (a,b)->(int)Math.min(Integer.MAX_VALUE,(long)a+b));
+            space.merge(key, Math.max(0, Math.min(limit, item.getMaxStackSize()) - item.getCount()), (a,b)->(int)Math.min(Integer.MAX_VALUE,(long)a+b));
         }
         var rows = new LinkedHashMap<ItemCargoIdentity, PlayerTradeListing>();
         for (var entry : stock.entrySet()) {

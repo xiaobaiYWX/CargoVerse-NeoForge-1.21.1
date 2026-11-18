@@ -28,7 +28,7 @@ public final class FluidCargoService {
         var forms=CargoLoadingRules.equipment(asset).allowedCargoClasses();
         return java.util.Arrays.stream(CargoKind.values()).filter(k->forms.size()==1 && forms.getFirst().equals(k.id())).findFirst().orElse(CargoKind.SOLID);
     }
-    public static Selection select(ServerLevel level, PlayerTradePointBlockEntity core, String point,
+    public static Selection select(ServerLevel level, cn.or15.cargoverse.playertrade.PlayerTradeContext core, String point,
                                     CargoContainerInstance asset, boolean unloading, int preferred, boolean management) {
         var data=CargoDataReloadListener.INSTANCE.get();
         List<FluidCargoIdentity> choices;
@@ -43,12 +43,13 @@ public final class FluidCargoService {
         return new Selection(asset,choices.isEmpty()?null:choices.get(index),index,choices.size());
     }
     public record Selection(CargoContainerInstance asset,FluidCargoIdentity identity,int index,int count) {}
-    public static Preview preview(ServerLevel level, ServerPlayer player, PlayerTradePointBlockEntity core,
+    public static Preview preview(ServerLevel level, ServerPlayer player, cn.or15.cargoverse.playertrade.PlayerTradeContext core,
                                    String point, CargoContainerInstance asset, FluidCargoIdentity id,
                                    boolean unloading,int requested,boolean management) {
         var data=CargoDataReloadListener.INSTANCE.get();
         int current=asset!=null && asset.hasCargo()?asset.load().units():0;
         int capacity=asset==null?0:CargoLoadingRules.equipment(asset).capacityForForm(kind(asset).form());
+        if(core!=null)core.refreshVaultStock();
         var listing=core==null||id==null?null:core.listing(id.key().toString());
         var state=core==null?TradePointDayProcessor.recoveredState(level,point):null;
         String key=id==null?"":id.key().toString();
@@ -131,7 +132,7 @@ public final class FluidCargoService {
             Math.addExact(asset.hasCargo()?asset.load().acquisitionCost():0,cost),"active","",0));
     }
     /** Call only after a fresh preview inside the serial executor; every mutation has compensation. */
-    public static boolean commit(ServerLevel level,ServerPlayer player,PlayerTradePointBlockEntity core,String point,
+    public static boolean commit(ServerLevel level,ServerPlayer player,cn.or15.cargoverse.playertrade.PlayerTradeContext core,String point,
                                   Preview preview,boolean unloading,boolean management) {
         if(!preview.allowed()) return false;
         var asset=preview.asset(); var repository=CargoInstanceRepository.get(level); int units=preview.amount();
@@ -189,10 +190,11 @@ public final class FluidCargoService {
             if(payment!=null) payment.receipt().complete(); if(credit!=null) credit.receipt().complete(); if(receipt!=null) receipt.complete();
             tx.commit(); CargoPhysicalRefreshService.scheduleAfterTransaction(level,updated); return true;
         } catch(RuntimeException error) {
-            cn.or15.cargoverse.CargoVerseMod.LOGGER.error("Fluid cargo transaction failed for {}",asset.containerId(),error); return false;
+            if(error instanceof TunnelPathUnavailableException){if(player!=null)player.displayClientMessage(Component.translatable("message.cargoverse.player_trade_point.reason.logistics_unavailable"),true);}
+            else cn.or15.cargoverse.CargoVerseMod.LOGGER.error("Fluid cargo transaction failed for {}",asset.containerId(),error);return false;
         }
     }
-    public static ContainerLoaderDisplaySnapshot loaderDisplay(ServerLevel level,PlayerTradePointBlockEntity core,String point,CargoContainerInstance asset,int index,int requested) {
+    public static ContainerLoaderDisplaySnapshot loaderDisplay(ServerLevel level,cn.or15.cargoverse.playertrade.PlayerTradeContext core,String point,CargoContainerInstance asset,int index,int requested) {
         var choice=select(level,core,point,asset,false,index,false); var p=preview(level,null,core,point,asset,choice.identity(),false,requested,false);
         var rules=choice.identity()==null?null:CargoDataReloadListener.INSTANCE.get().fluidTransport(choice.identity().fluidId());
         return new ContainerLoaderDisplaySnapshot(asset==null?-1:asset.containerId(),asset==null?"":asset.displayName(),
@@ -200,14 +202,14 @@ public final class FluidCargoService {
             p.identity()==null?ItemCargoKey.NONE.id():p.key(),p.name(level),rules==null?"":rules.affixIdsRaw(),p.stock(),p.stockCapacity(),rules==null?0:rules.massPerBucket(),
             p.price(),CurrencyService.displayAbbreviation(CurrencyService.DEFAULT_CURRENCY_ID),requested,rules==null?0:rules.massFor(p.amount()),"overload".equals(p.reason())).withKind(kind(asset));
     }
-    public static CargoUnloaderDisplaySnapshot unloaderDisplay(ServerLevel level,PlayerTradePointBlockEntity core,String point,CargoContainerInstance asset,int requested) {
+    public static CargoUnloaderDisplaySnapshot unloaderDisplay(ServerLevel level,cn.or15.cargoverse.playertrade.PlayerTradeContext core,String point,CargoContainerInstance asset,int requested) {
         var id=asset!=null&&asset.load().content() instanceof FluidCargoLoad f?f.identity():null;
         var p=preview(level,null,core,point,asset,id,true,requested,false);
         return new CargoUnloaderDisplaySnapshot(asset==null?-1:asset.containerId(),asset==null?"":asset.displayName(),id==null?ItemCargoKey.NONE.id():p.key(),p.name(level),
             p.current(),p.capacity(),1,p.market(),p.price(),CurrencyService.displayAbbreviation(CurrencyService.DEFAULT_CURRENCY_ID),requested,p.allowed()).withKind(kind(asset));
     }
     public static PlayerWarehouseTransferSnapshot warehousePreview(ServerLevel level,PlayerTradePointAuxiliaryBlockEntity terminal,boolean unloading,int index,int requested) {
-        var core=terminal==null?null:terminal.core();
+        var core=terminal==null?null:cn.or15.cargoverse.playertrade.PlayerTradeContext.of(terminal);
         if(core==null || !core.fluidWarehouseAvailable()) return new PlayerWarehouseTransferSnapshot("","","",0,0,0,0,0,0,requested,unloading,false,false,"warehouse_disconnected");
         var area=terminal.operationArea();
         var asset=area==null?null:CargoTerminalDetectionService.detect(level,area.areaBounds());
@@ -220,7 +222,7 @@ public final class FluidCargoService {
     }
     public static boolean warehouseExecute(ServerPlayer player,PlayerTradePointAuxiliaryBlockEntity terminal) {
         return CargoTradeSerialExecutor.execute(player.serverLevel(),()-> {
-            var core=terminal.core(); if(core==null || !terminal.isWorldUiStructureValid() || !terminal.requireWarehouseAccess(player)
+            var core=cn.or15.cargoverse.playertrade.PlayerTradeContext.of(terminal); if(core==null || !terminal.isWorldUiStructureValid() || !terminal.requireWarehouseAccess(player)
                 || player.distanceToSqr(terminal.getBlockPos().getCenter())>64) return false;
             var area=terminal.operationArea();
             if(area==null) {player.displayClientMessage(Component.translatable("message.cargoverse.player_trade_point.reason.area_incomplete"),true);return false;}

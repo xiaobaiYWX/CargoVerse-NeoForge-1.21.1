@@ -58,4 +58,17 @@ class PlayerTradePointQuotaTest {
         assertFalse(data.register(second, other, "minecraft:overworld", BlockPos.ZERO, 1));
         assertEquals(1, data.countOwned(owner));
     }
+    @Test void nearbyIndexUsesDimensionAndRadiusAndSurvivesMoveReloadAndRemoval() {
+        var data=new PlayerTradePointSavedData();var owner=UUID.randomUUID();var first=UUID.randomUUID();var foreign=UUID.randomUUID();
+        assertTrue(data.register(first,owner,"minecraft:overworld",new BlockPos(-64,20,0),3));
+        assertTrue(data.register(foreign,owner,"minecraft:the_nether",new BlockPos(-64,20,0),3));
+        assertEquals(java.util.List.of(first),data.nearby("minecraft:overworld",new BlockPos(-1,20,0),63).stream().map(PlayerTradePointSavedData.Entry::id).toList());
+        assertTrue(data.nearby("minecraft:overworld",new BlockPos(-1,20,0),62).isEmpty());
+        assertTrue(data.register(first,owner,"minecraft:overworld",new BlockPos(128,20,0),3));
+        assertTrue(data.nearby("minecraft:overworld",new BlockPos(-64,20,0),1).isEmpty());
+        var restored=PlayerTradePointSavedData.load(data.save(new CompoundTag(),null),null);
+        assertEquals(1,restored.nearby("minecraft:overworld",new BlockPos(128,20,0),1).size());
+        restored.remove(first);assertTrue(restored.nearby("minecraft:overworld",new BlockPos(128,20,0),1).isEmpty());
+    }
+
 }

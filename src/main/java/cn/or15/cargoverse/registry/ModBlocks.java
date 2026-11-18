@@ -176,8 +176,10 @@ public final class ModBlocks {
 
 
 
-    public static final DeferredHolder<Block, Block> PLAYER_TRADE_VAULT_RECEIVER = BLOCKS.register(
-        "player_trade_vault_receiver", cn.or15.cargoverse.block.PlayerTradeVaultReceiverBlock::new);
+    public static final DeferredHolder<Block, Block> TUNNEL_LINKER = BLOCKS.register("tunnel_linker",
+        cn.or15.cargoverse.block.TunnelLinkerBlock::new);
+    public static final DeferredHolder<Block, Block> LOGISTICS_TUNNEL_ENTRANCE = BLOCKS.register(
+        "logistics_tunnel_entrance", cn.or15.cargoverse.block.LogisticsTunnelEntranceBlock::new);
 
 
 

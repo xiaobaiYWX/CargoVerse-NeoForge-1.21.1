@@ -128,9 +128,9 @@ public final class CargoTransferSessionGameTests {
             h.assertTrue(PlayerTradeLogisticsTestFixture.connect(setup.receiver(),core),"Vault binding failed");
             setup.vault().getInventoryOfBlock().setStackInSlot(0,new ItemStack(Items.BREAD,30)); core.refreshVaultStock();
             var data=CargoDataReloadListener.INSTANCE.get(); var good=data.good(ResourceLocation.parse("minecraft:bread")).orElseThrow();
-            core.configureWarehouseItemOffer(good.identity(),new cn.or15.cargoverse.playertrade.item.ItemTradeOffer(1,2,true,true));
+            loader.inventory().configureWarehouseItemOffer(good.identity(),new cn.or15.cargoverse.playertrade.item.ItemTradeOffer(1,2,true,true));
             var bank=new ItemStack(ModItems.VOID_SETTLEMENT_UNIT.get());VoidSettlementUnitItem.setBalance(bank,100);core.installSettlementUnit(bank);
-            h.assertTrue(core.enableTrading(),"Point could not open");
+            h.assertTrue(core.isAvailable(),"Point could not open");
             var player=FakePlayerFactory.get(level,new GameProfile(core.ownerId(),"SessionOwner"));
             player.setPos(net.minecraft.world.phys.Vec3.atCenterOf(pos));
             var wallet=new ItemStack(ModItems.VOID_SETTLEMENT_UNIT.get());VoidSettlementUnitItem.setBalance(wallet,1000);player.getInventory().setItem(0,wallet);

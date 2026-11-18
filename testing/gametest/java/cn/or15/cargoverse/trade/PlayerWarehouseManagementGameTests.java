@@ -82,11 +82,11 @@ public final class PlayerWarehouseManagementGameTests {
             helper.assertTrue(selected.count() == 3 && !core.isOperational()
                 && core.listingSnapshot().stream().noneMatch(PlayerTradeListing::salesEnabled),
                 "Closed/unlisted stock was filtered from management candidates");
-            helper.assertTrue(PlayerCargoSalesCatalogue.offers(core).isEmpty(),
+            helper.assertTrue(core.listingSnapshot().isEmpty(),
                 "Public loading exposed unlisted stock");
             var wheat = data.good(ResourceLocation.parse("minecraft:wheat")).orElseThrow();
             // Quotation prices and listing switches do not constrain free management transfers.
-            core.configureWarehouseItemOffer(wheat.identity(),
+            terminal.inventory().configureWarehouseItemOffer(wheat.identity(),
                 new cn.or15.cargoverse.playertrade.item.ItemTradeOffer(8, 9, true, true));
             terminal.changeWarehouseCargo(owner, 1);
             terminal.changeWarehouseCargo(owner, 1);
@@ -98,7 +98,7 @@ public final class PlayerWarehouseManagementGameTests {
             helper.assertTrue(terminal.executeWarehouseTransfer(owner, false), "Courier failed to load actual wheat");
             var loaded = repository.findById(id);
             helper.assertTrue(loaded.load().units() == 320 && ItemCargoLoads.identity(loaded.load()).itemId().equals(ResourceLocation.parse("minecraft:wheat"))
-                && core.listing(wheat.id().toString()).units() == 4,
+                && terminal.inventory().listing(wheat.id().toString()).units() == 4,
                 "Native items/count diverged");
             helper.assertTrue(core.walletBalance() == 0 && core.totalTradeValue() == 0 && core.totalCargoThroughput() == 0
                 && owner.getInventory().isEmpty(), "Management transfer charged money or recorded public trade");
@@ -108,11 +108,11 @@ public final class PlayerWarehouseManagementGameTests {
             helper.assertTrue(!absentLoad.containerPresent() && absentLoad.selectionCount() == 3,
                 "Management no-container loading page hid existing stock");
             repository.save(loaded);
-            helper.assertTrue(!terminal.openSettings(manager), "Manager edited owner-only quotes");
+            helper.assertTrue(terminal.openSettings(manager) && !new cn.or15.cargoverse.menu.PlayerTradeInventoryMenu(72,manager.getInventory(),terminal).canEditOffers(), "Warehouse manager did not receive a read-only inventory editor");
             helper.assertTrue(terminal.toggleWarehouseMode(manager), "Manager could not switch mode");
             terminal.setWarehouseRequestedUnits(manager, 2);
             helper.assertTrue(terminal.executeWarehouseTransfer(manager, true), "Manager failed to unload owner's cargo");
-            helper.assertTrue(repository.findById(id).load().units() == 192 && core.listing(wheat.id().toString()).units() == 132,
+            helper.assertTrue(repository.findById(id).load().units() == 192 && terminal.inventory().listing(wheat.id().toString()).units() == 132,
                 "Management unload did not conserve exact counts");
             helper.assertTrue(PlayerWarehouseManagementService.preview(level, terminal, true, 0, 1).selectionCount() == 1,
                 "Unloading showed goods outside the detected container");
@@ -120,7 +120,7 @@ public final class PlayerWarehouseManagementGameTests {
             core.refreshVaultStock();
             helper.assertTrue(!terminal.executeWarehouseTransfer(owner, true)
                 && repository.findById(id).load().units() == 192, "Full vault consumed cargo");
-            core.configureWarehouseItemOffer(data.good(ResourceLocation.parse("minecraft:wheat")).orElseThrow().identity(),
+            terminal.inventory().configureWarehouseItemOffer(data.good(ResourceLocation.parse("minecraft:wheat")).orElseThrow().identity(),
                 new cn.or15.cargoverse.playertrade.item.ItemTradeOffer(3, 4, true, true));
             var savedOffers = core.saveWithoutMetadata(level.registryAccess()).getCompound("TradeOffers");
             var member = PlayerWarehouseTerminalBlock.Part.TOP_FRONT_RIGHT.position(terminalPos, net.minecraft.core.Direction.NORTH);

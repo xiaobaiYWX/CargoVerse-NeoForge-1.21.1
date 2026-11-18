@@ -4,7 +4,7 @@ import cn.or15.cargoverse.block.PlayerCargoTerminalBlock;
 import cn.or15.cargoverse.block.PlayerBioPackerBlock;
 import cn.or15.cargoverse.block.PlayerTradeBeaconBlock;
 import cn.or15.cargoverse.block.PlayerTradePointBlock;
-import cn.or15.cargoverse.block.PlayerTradeVaultReceiverBlock;
+import cn.or15.cargoverse.block.LogisticsTunnelEntranceBlock;
 import cn.or15.cargoverse.block.PlayerWarehouseInformationCabinetBlock;
 import cn.or15.cargoverse.block.PlayerWarehouseTerminalBlock;
 import java.util.List;
@@ -20,7 +20,7 @@ public final class PlayerTradeLogisticsEndpoints {
         var block = state.getBlock();
         return block instanceof PlayerBioPackerBlock || block instanceof PlayerTradePointBlock || block instanceof PlayerCargoTerminalBlock
             || block instanceof PlayerWarehouseInformationCabinetBlock || block instanceof PlayerWarehouseTerminalBlock
-            || block instanceof PlayerTradeBeaconBlock || block instanceof PlayerTradeVaultReceiverBlock;
+            || block instanceof PlayerTradeBeaconBlock || block instanceof LogisticsTunnelEntranceBlock;
     }
     /** Outward normal of the painted inlet, measured at its actual multiblock member. */
     public static boolean connects(BlockState state, Direction outward) {
@@ -29,23 +29,14 @@ public final class PlayerTradeLogisticsEndpoints {
         if (block instanceof PlayerBioPackerBlock)
             return state.getValue(PlayerBioPackerBlock.PART) == PlayerBioPackerBlock.Part.CONTROLLER
                 && outward == state.getValue(PlayerBioPackerBlock.FACING);
-        if (block instanceof PlayerTradePointBlock)
-            return state.getValue(PlayerTradePointBlock.PART) == PlayerTradePointBlock.Part.BOTTOM_RIGHT
-                && outward == state.getValue(PlayerTradePointBlock.FACING).getOpposite();
         if (block instanceof PlayerCargoTerminalBlock)
             return state.getValue(PlayerCargoTerminalBlock.PART) == PlayerCargoTerminalBlock.Part.BOTTOM_BACK_LEFT
                 && outward == state.getValue(PlayerCargoTerminalBlock.FACING).getCounterClockWise();
         if (block instanceof PlayerWarehouseTerminalBlock)
             return state.getValue(PlayerWarehouseTerminalBlock.PART) == PlayerWarehouseTerminalBlock.Part.BOTTOM_BACK_CENTER
                 && outward == state.getValue(PlayerWarehouseTerminalBlock.FACING).getOpposite();
-        if (block instanceof PlayerWarehouseInformationCabinetBlock)
-            return state.getValue(PlayerWarehouseInformationCabinetBlock.PART) == PlayerWarehouseInformationCabinetBlock.Part.BOTTOM_LEFT
-                && outward == state.getValue(PlayerWarehouseInformationCabinetBlock.FACING).getOpposite();
-        if (block instanceof PlayerTradeBeaconBlock)
-            return state.getValue(PlayerTradeBeaconBlock.PART) == PlayerTradeBeaconBlock.Part.BOTTOM_LEFT
-                && outward == state.getValue(PlayerTradeBeaconBlock.FACING).getOpposite();
-        if (block instanceof PlayerTradeVaultReceiverBlock)
-            return outward == state.getValue(PlayerTradeVaultReceiverBlock.FACING);
+        if (block instanceof LogisticsTunnelEntranceBlock)
+            return outward == state.getValue(LogisticsTunnelEntranceBlock.FACING);
         return false;
     }
     /** Bounded footprint, used for approvals even when the connector hits another member. */
@@ -87,7 +78,9 @@ public final class PlayerTradeLogisticsEndpoints {
         return java.util.Arrays.stream(PlayerTradePointBlock.Part.values()).map(part -> part.position(pos, facing)).toList();
     }
     public static boolean loaded(ServerLevel level, BlockPos pos) {
-        return level.getChunkSource().hasChunk(pos.getX() >> 4, pos.getZ() >> 4);
+        // hasChunk also reports a chunk whose FULL completion callback is still running.
+        // Only getChunkNow guarantees that subsequent world reads will not wait on it.
+        return level.getChunkSource().getChunkNow(pos.getX() >> 4, pos.getZ() >> 4) != null;
     }
     private PlayerTradeLogisticsEndpoints() {}
 }

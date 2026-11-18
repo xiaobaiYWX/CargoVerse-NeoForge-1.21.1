@@ -100,7 +100,7 @@ final class ItemCargoTransferBackend implements CargoTransferBackend {
             var terminal = level.getBlockEntity(draft.terminalPos());
             if (terminal instanceof PlayerCargoTerminalBlockEntity loader && loader.core() != null) {
                 loader.core().refreshVaultStock();
-                var listing = loader.core().listing(draft.cargoGood());
+                var listing = loader.inventory().listing(draft.cargoGood());
                 return listing == null ? 0 : listing.units();
             }
             return before.thirdCurrent();

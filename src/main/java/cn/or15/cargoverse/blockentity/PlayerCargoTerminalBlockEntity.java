@@ -1,7 +1,6 @@
 package cn.or15.cargoverse.blockentity;
 
 import cn.or15.cargoverse.block.PlayerCargoTerminalBlock;
-import cn.or15.cargoverse.cargo.CargoContainerInstance;
 import cn.or15.cargoverse.locator.CargoLocatorType;
 import cn.or15.cargoverse.playertrade.PlayerCargoTerminalType;
 import cn.or15.cargoverse.playertrade.PlayerTradePointComponentType;
@@ -42,6 +41,8 @@ import net.minecraft.world.phys.AABB;
 public final class PlayerCargoTerminalBlockEntity
     extends PlayerCargoTerminalSurfaceController
     implements cn.or15.cargoverse.playertrade.PlayerTradeOperationController {
+    private final cn.or15.cargoverse.playertrade.PlayerTradeInventory inventory = new cn.or15.cargoverse.playertrade.PlayerTradeInventory(this);
+    public cn.or15.cargoverse.playertrade.PlayerTradeInventory inventory() {return inventory;}
     private static final int REFRESH_INTERVAL = 10;
     private PlayerCargoArea.Alignment areaAlignment = PlayerCargoArea.Alignment.CENTER;
     private String selectedSaleKey = "";
@@ -160,7 +161,7 @@ public final class PlayerCargoTerminalBlockEntity
     }
 
     public List<PlayerCargoSalesCatalogue.Offer> saleOffers() {
-        return terminalType() == PlayerCargoTerminalType.LOADER ? PlayerCargoSalesCatalogue.offers(core()) : List.of();
+        return terminalType() == PlayerCargoTerminalType.LOADER ? PlayerCargoSalesCatalogue.offers(this) : List.of();
     }
     public String selectedSaleKey() { return selectedSaleKey; }
     public CargoStructurePreviewSnapshot preview() { return preview; }
@@ -172,9 +173,7 @@ public final class PlayerCargoTerminalBlockEntity
     }
     public PlayerCargoArea.Alignment areaAlignment() { return areaAlignment; }
     public boolean setAreaAlignment(ServerPlayer player, PlayerCargoArea.Alignment alignment) {
-        var core = core();
-        if (core == null || alignment == null
-            || !isWorldUiStructureValid() || !core.requireManagementAccess(player)) return false;
+        if (alignment == null || !isWorldUiStructureValid() || !cn.or15.cargoverse.playertrade.PlayerTradeStationBinding.canManage(player,this)) return false;
         if (areaAlignment == alignment) return true;
         areaAlignment = alignment;
         uiRevision++;
@@ -237,7 +236,6 @@ public final class PlayerCargoTerminalBlockEntity
         super.onLoad();
         if (!(level instanceof ServerLevel serverLevel)) return;
         if (!PlayerTradeFacilityAccess.isStatic(level, worldPosition)) return;
-        cn.or15.cargoverse.playertrade.PlayerTradeLogisticsNetwork.get(serverLevel).reconcile(serverLevel, this);
         if (tradePointId != null
             && !PlayerTradePointSavedData.get(serverLevel).contains(tradePointId)) {
             // The core was removed while this terminal's chunk was unloaded.
@@ -254,6 +252,7 @@ public final class PlayerCargoTerminalBlockEntity
     @Override protected void saveAdditional(CompoundTag tag,
                                              HolderLookup.Provider registries) {
         super.saveAdditional(tag, registries);
+        tag.put("LocalInventory",inventory.save());
         if (tradePointId != null) tag.putUUID("TradePointId", tradePointId);
         if (ownerId != null) tag.putUUID("OwnerId", ownerId);
         tag.putLong("UiRevision", uiRevision);
@@ -265,6 +264,7 @@ public final class PlayerCargoTerminalBlockEntity
     @Override protected void loadAdditional(CompoundTag tag,
                                              HolderLookup.Provider registries) {
         super.loadAdditional(tag, registries);
+        inventory.load(tag.getCompound("LocalInventory"),registries);
         tradePointId = tag.hasUUID("TradePointId") ? tag.getUUID("TradePointId") : null;
         ownerId = tag.hasUUID("OwnerId") ? tag.getUUID("OwnerId") : null;
         uiRevision = Math.max(0L, tag.getLong("UiRevision"));
@@ -291,6 +291,7 @@ public final class PlayerCargoTerminalBlockEntity
 
     @Override public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
         CompoundTag tag = saveWithoutMetadata(registries);
+        tag.remove("LocalInventory");
         tag.put("LoaderDisplay", loaderDisplay.write());
         tag.put("ContainerPreview", preview.saveToTag());
         tag.put("TransferFlight", transferFlight.write());
@@ -338,7 +339,7 @@ public final class PlayerCargoTerminalBlockEntity
                                                         boolean detectContainer) {
         int requested = (int) Math.round(requestedUnits);
         if (core == null) return ContainerLoaderDisplaySnapshot.emptyWithRequestedUnits(requested);
-        var offers = PlayerCargoSalesCatalogue.offers(core);
+        var offers = PlayerCargoSalesCatalogue.offers(this);
         var offer = offers.stream().filter(row -> row.key().equals(selectedSaleKey)).findFirst()
             .orElse(offers.isEmpty() ? null : offers.getFirst());
         selectedSaleKey = offer == null ? "" : offer.key();
@@ -377,7 +378,7 @@ public final class PlayerCargoTerminalBlockEntity
             return new CargoUnloaderDisplaySnapshot(asset.containerId(),asset.displayName(),ItemCargoKey.NONE.id(),"",0,
                 asset.container().capacity(),0,1,0,"VB",requested,false);
         var load = asset.load(); var content = load.content(); var measure = content.measure();
-        var listing = core.listing(load.goodId());
+        var listing = inventory.listing(load.goodId());
         int amount = measure.transferableAmount(requested,load.units(),Integer.MAX_VALUE);
         unloadingMass = measure.massFor(amount,content.transport().unitMass());
         boolean sellable = listing != null && listing.purchasesEnabled() && core.isOperational()

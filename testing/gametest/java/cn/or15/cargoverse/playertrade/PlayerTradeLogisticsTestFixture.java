@@ -1,111 +1,95 @@
 package cn.or15.cargoverse.playertrade;
-
-import cn.or15.cargoverse.blockentity.PlayerTradePointBlockEntity;
-import cn.or15.cargoverse.blockentity.PlayerTradeVaultReceiverBlockEntity;
-import cn.or15.cargoverse.registry.ModBlocks;
-import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
+import cn.or15.cargoverse.blockentity.*;
+import net.minecraft.core.*;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
-
-/** World-test fixture: real horizontal tunnel paths; no remote-binding authority bypass. */
+import net.minecraft.world.level.block.Block;
+import cn.or15.cargoverse.registry.ModBlocks;
+import java.util.*;
+/** Explicit station binding and real physical pipes. Station identity never authorizes a route. */
 public final class PlayerTradeLogisticsTestFixture {
-    /** Previous batches share a server, but must not retain background rebuilds in a budget probe. */
-    public static void pauseExistingNetworks(ServerLevel level) {
-        var data = PlayerTradePointSavedData.get(level);
-        for (var dimension : level.getServer().getAllLevels()) {
-            for (var entry : data.entries()) {
-                var core = data.resolve(dimension, entry.id());
-                if (core != null) core.pauseTrading();
-            }
-        }
-    }
-
-    public static boolean connect(BlockEntity entity, PlayerTradePointBlockEntity core) {
-        if (!(entity instanceof PlayerTradePointBoundComponent component) || !(entity.getLevel() instanceof ServerLevel level)
-            || !core.isAvailable() || entity.isRemoved()) return false;
+    private static final Map<net.minecraft.server.MinecraftServer,Map<UUID,List<BlockEntity>>> SETUPS=new WeakHashMap<>();
+    public static boolean connect(BlockEntity entity,PlayerTradePointBlockEntity core) {
+        if(!(entity.getLevel() instanceof ServerLevel level))return false;
+        if(entity instanceof PlayerTradePointBoundComponent c && !(c.tradePointId()!=null?c.tradePointId().equals(core.tradePointId()):c.bindTo(core)))return false;
+        var devices=SETUPS.computeIfAbsent(level.getServer(),k->new HashMap<>()).computeIfAbsent(core.tradePointId(),k->new ArrayList<>());
+        if(!devices.contains(entity))devices.add(entity);
+        record Pair(BlockEntity source,BlockEntity target){}
+        var pairs=new ArrayList<Pair>();
+        for(var source:devices) if(source instanceof PlayerCargoTerminalBlockEntity || source instanceof PlayerTradePointAuxiliaryBlockEntity aux&&aux.isWarehouseTerminal())
+            for(var target:devices)if(target instanceof LogisticsTunnelEntranceBlockEntity||target instanceof PlayerBioPackerBlockEntity){var inlet=address(source,target);if(inlet!=null)pairs.add(new Pair(source,inlet));}
+        for(var pair:pairs)link(pair.source,pair.target);
+        for(var device:devices)if(device instanceof PlayerCargoTerminalBlockEntity terminal)terminal.inventory().connectedWarehouses();else if(device instanceof PlayerTradePointAuxiliaryBlockEntity aux&&aux.isWarehouseTerminal())aux.inventory().connectedWarehouses();
         PlayerTradeLogisticsNetwork.get(level).tick(level);
-        if (core.isBoundComponent(component.componentType(), entity.getBlockPos())) return true;
-        if (entity instanceof PlayerTradeVaultReceiverBlockEntity receiver && !receiver.bindingRejection(core).isEmpty()) return false;
-        var ports = new java.util.LinkedHashSet<BlockPos>();
-        for (var member : BlockPos.betweenClosed(entity.getBlockPos().offset(-2, 0, -2), entity.getBlockPos().offset(2, 5, 2))) {
-            if (PlayerTradeLogisticsEndpoints.resolve(level, member) != entity) continue;
-            for (var direction : Direction.Plane.HORIZONTAL) {
-                if (!PlayerTradeLogisticsEndpoints.connects(level.getBlockState(member), direction)) continue;
-                var port = member.relative(direction);
-                if (level.getBlockState(port).isAir() || level.getBlockState(port).is(ModBlocks.PLAYER_TRADE_LOGISTICS_TUNNEL.get())) ports.add(port.immutable());
+        return true;
+    }
+    private static Set<BlockPos> ports(BlockEntity device) {
+        var result=new LinkedHashSet<BlockPos>();var level=device.getLevel();
+        for(var member:PlayerTradeLogisticsEndpoints.members(device.getBlockPos(),device.getBlockState()))for(var d:Direction.Plane.HORIZONTAL)
+            if(PlayerTradeLogisticsEndpoints.connects(level.getBlockState(member),d))result.add(member.relative(d));
+        return result;
+    }
+    public static boolean link(BlockEntity source,BlockEntity target) {
+        var level=(ServerLevel)source.getLevel();
+        target=address(source,target);if(target==null)return false;
+        var starts=ports(source);var goals=ports(target);
+        var queue=new ArrayDeque<BlockPos>();var previous=new HashMap<BlockPos,BlockPos>();var distance=new HashMap<BlockPos,Integer>();
+        for(var p:starts){queue.add(p);distance.put(p,1);}
+        while(!queue.isEmpty()&&distance.size()<4096) {
+            var p=queue.removeFirst();if(!PlayerTradeLogisticsEndpoints.loaded(level,p))continue;
+            var state=level.getBlockState(p);if(!state.isAir()&&!state.is(ModBlocks.PLAYER_TRADE_LOGISTICS_TUNNEL.get()))continue;
+            if(goals.contains(p)) {
+                for(var at=p;at!=null;at=previous.get(at))level.setBlock(at,ModBlocks.PLAYER_TRADE_LOGISTICS_TUNNEL.get().defaultBlockState(),Block.UPDATE_ALL);
+                var pieces=new ArrayList<BlockPos>();for(var at=p;at!=null;at=previous.get(at))pieces.add(at);
+                for(int pass=0;pass<3;pass++)for(var at:pieces) {
+                    var current=level.getBlockState(at);var next=PlayerTradeTunnelConnections.calculate(level,at,current.getValue(cn.or15.cargoverse.block.PlayerTradeLogisticsTunnelBlock.SHAPE));
+                    if(next!=current.getValue(cn.or15.cargoverse.block.PlayerTradeLogisticsTunnelBlock.SHAPE))level.setBlock(at,current.setValue(cn.or15.cargoverse.block.PlayerTradeLogisticsTunnelBlock.SHAPE,next),Block.UPDATE_ALL);
+                }
+                PlayerTradeLogisticsNetwork.get(level).changed(level,p);return true;
             }
-        }
-        record Step(BlockPos pos, int distance, int estimate) {}
-        var queue = new java.util.PriorityQueue<Step>(java.util.Comparator.comparingInt(Step::estimate).thenComparingInt(Step::distance));
-        var previous = new java.util.HashMap<BlockPos, BlockPos>();
-        var distance = new java.util.HashMap<BlockPos, Integer>();
-        for (var member : PlayerTradeLogisticsEndpoints.coreMembers(core.getBlockPos(), core.getBlockState()))
-            for (var direction : Direction.Plane.HORIZONTAL) {
-                if (!PlayerTradeLogisticsEndpoints.connects(level.getBlockState(member), direction)) continue;
-                var pos = member.relative(direction);
-                if (allowed(level, pos, core, entity)) { distance.put(pos, 1); queue.add(new Step(pos, 1, 1 + heuristic(pos, ports))); }
-            }
-        while (!queue.isEmpty() && distance.size() < 100000) {
-            var step = queue.remove();
-            if (step.distance > cn.or15.cargoverse.config.CargoVerseConfig.playerTradeLogisticsRange.get()) continue;
-            if (ports.contains(step.pos)) {
-                for (BlockPos pos = step.pos; pos != null; pos = previous.get(pos))
-                    if (level.getBlockState(pos).isAir()) level.setBlock(pos, ModBlocks.PLAYER_TRADE_LOGISTICS_TUNNEL.get().defaultBlockState(), Block.UPDATE_ALL);
-                if (!core.enableTrading()) return false;
-                PlayerTradeLogisticsNetwork.get(level).changed(level, core.getBlockPos());
-                PlayerTradeLogisticsNetwork.get(level).tick(level);
-                return core.isBoundComponent(component.componentType(), entity.getBlockPos());
-            }
-            for (var direction : Direction.Plane.HORIZONTAL) {
-                var pos = step.pos.relative(direction); int next = step.distance + 1;
-                if (distance.getOrDefault(pos, Integer.MAX_VALUE) <= next || !allowed(level, pos, core, entity)) continue;
-                distance.put(pos, next); previous.put(pos, step.pos); queue.add(new Step(pos, next, next + heuristic(pos, ports)));
-            }
+            if(distance.get(p)>=cn.or15.cargoverse.config.CargoVerseConfig.playerTradeLogisticsRange.get())continue;
+            for(var d:Direction.Plane.HORIZONTAL){var n=p.relative(d);if(distance.containsKey(n))continue;distance.put(n,distance.get(p)+1);previous.put(n,p);queue.addLast(n);}
         }
         return false;
     }
-    private static int heuristic(BlockPos pos, java.util.Set<BlockPos> goals) {
-        return goals.stream().mapToInt(goal -> pos.distManhattan(goal)).min().orElse(10000);
-    }
-    private static boolean allowed(ServerLevel level, BlockPos pos, PlayerTradePointBlockEntity core, BlockEntity target) {
-        if (!PlayerTradeLogisticsEndpoints.loaded(level, pos) || !PlayerTradeFacilityAccess.isStatic(level, pos)) return false;
-        var state = level.getBlockState(pos);
-        if (!state.isAir() && !state.is(ModBlocks.PLAYER_TRADE_LOGISTICS_TUNNEL.get())) return false;
-        // Split/merge regressions later fill these gaps with native storage; do not route through the future bridge.
-        if (level.getBlockState(pos.above()).is(com.simibubi.create.AllBlocks.FLUID_TANK.get())
-            && level.getBlockState(pos.below()).is(com.simibubi.create.AllBlocks.FLUID_TANK.get())) return false;
-        if (level.getBlockState(pos.east()).is(com.simibubi.create.AllBlocks.ITEM_VAULT.get())
-            && level.getBlockState(pos.west()).is(com.simibubi.create.AllBlocks.ITEM_VAULT.get())) return false;
-        if (level.getBlockState(pos.north()).is(com.simibubi.create.AllBlocks.ITEM_VAULT.get())
-            && level.getBlockState(pos.south()).is(com.simibubi.create.AllBlocks.ITEM_VAULT.get())) return false;
-        var network = PlayerTradeLogisticsNetwork.get(level);
-        var owner = network.ownerAt(pos);
-        if (owner != null && !owner.equals(core.tradePointId())) return false;
-        for (var direction : Direction.Plane.HORIZONTAL) {
-            var neighbor = pos.relative(direction); owner = network.ownerAt(neighbor);
-            if (owner != null && !owner.equals(core.tradePointId())) return false;
-            var entity = PlayerTradeLogisticsEndpoints.resolve(level, neighbor);
-            if (!PlayerTradeLogisticsEndpoints.connects(level.getBlockState(neighbor), direction.getOpposite())) continue;
-            if (entity instanceof PlayerTradePointBlockEntity other && other != core) return false;
-            // Separate endpoint leaves: do not incidentally claim unrequested stores, or use a
-            // previous receiver's removable access stub as a trunk for another receiver.
-            if (entity instanceof PlayerTradePointBoundComponent && entity != target) return false;
-        }
-        return true;
-    }
-    public static void disconnect(BlockEntity entity) {
-        var level = (ServerLevel)entity.getLevel();
-        for (var member : BlockPos.betweenClosed(entity.getBlockPos().offset(-2, 0, -2), entity.getBlockPos().offset(2, 5, 2))) {
-            if (PlayerTradeLogisticsEndpoints.resolve(level, member) != entity) continue;
-            for (var direction : Direction.Plane.HORIZONTAL) {
-                if (!PlayerTradeLogisticsEndpoints.connects(level.getBlockState(member), direction)) continue;
-                var pos = member.relative(direction);
-                if (level.getBlockState(pos).is(ModBlocks.PLAYER_TRADE_LOGISTICS_TUNNEL.get())) level.removeBlock(pos, false);
+    public static BlockEntity address(BlockEntity source,BlockEntity target) {
+        var level=(ServerLevel)source.getLevel();var inventory=PlayerTradeInventory.at(source);if(inventory==null)return null;
+        var entrance=target instanceof LogisticsTunnelEntranceBlockEntity e?e:null;
+        if (entrance == null) {
+            var members = target instanceof PlayerBioPackerBlockEntity ? PlayerTradeLogisticsEndpoints.members(target.getBlockPos(),target.getBlockState()) : List.of(target.getBlockPos());
+            search: for (var member : members) for (var d : Direction.Plane.HORIZONTAL) {
+                if (level.getBlockEntity(member.relative(d)) instanceof LogisticsTunnelEntranceBlockEntity e && e.storagePosition().equals(member)) { entrance = e; break search; }
+            }
+            if (entrance == null) search: for (int pass=0;pass<2;pass++) for(var member:members) for(var d:Direction.Plane.HORIZONTAL) {
+                var pos=member.relative(d);var state=level.getBlockState(pos);
+                if(!state.isAir()&&!(pass==1&&state.is(ModBlocks.PLAYER_TRADE_LOGISTICS_TUNNEL.get())))continue;
+                level.setBlock(pos,ModBlocks.LOGISTICS_TUNNEL_ENTRANCE.get().defaultBlockState().setValue(cn.or15.cargoverse.block.LogisticsTunnelEntranceBlock.FACING,d),Block.UPDATE_ALL);
+                entrance=(LogisticsTunnelEntranceBlockEntity)level.getBlockEntity(pos);break search;
             }
         }
-        PlayerTradeLogisticsNetwork.get(level).tick(level);
+        if(entrance==null)return null;
+        for (var d : Direction.values()) {
+            if (level.getBlockEntity(entrance.getBlockPos().relative(d)) instanceof TunnelLinkerBlockEntity linker
+                && linker.supportPosition().equals(entrance.getBlockPos()) && linker.targets(source.getBlockPos(),inventory.id())) return entrance;
+        }
+        // Prefer vertical mounting so the address marker never occupies a horizontal pipe port.
+        for (var d : List.of(Direction.UP,Direction.DOWN,Direction.EAST,Direction.WEST,Direction.NORTH,Direction.SOUTH)) {
+            var pos=entrance.getBlockPos().relative(d);
+            if (!level.getBlockState(pos).isAir()) continue;
+            level.setBlock(pos,ModBlocks.TUNNEL_LINKER.get().defaultBlockState().setValue(cn.or15.cargoverse.block.TunnelLinkerBlock.FACING,d),Block.UPDATE_ALL);
+            ((TunnelLinkerBlockEntity)level.getBlockEntity(pos)).configure(new cn.or15.cargoverse.item.TunnelLinkerItem.Target(level.dimension().location().toString(),source.getBlockPos(),inventory.id()));
+            return entrance;
+        }
+        throw new IllegalStateException("No free mounting face for test linker");
     }
-    private PlayerTradeLogisticsTestFixture() {}
+    public static PlayerTradeInventory inventory(PlayerTradePointBlockEntity core) {
+        var level=(ServerLevel)core.getLevel();
+        var list=SETUPS.computeIfAbsent(level.getServer(),k->new HashMap<>()).computeIfAbsent(core.tradePointId(),k->new ArrayList<>());
+        for(var device:list){var inventory=PlayerTradeInventory.at(device);if(inventory!=null)return inventory;}
+        var pos=core.getBlockPos().offset(8,0,14);var block=ModBlocks.PLAYER_TRADE_INVENTORY_TERMINAL.get();var state=block.defaultBlockState();
+        level.setBlock(pos,state,Block.UPDATE_ALL);block.setPlacedBy(level,pos,state,null,net.minecraft.world.item.ItemStack.EMPTY);
+        var device=(PlayerTradePointAuxiliaryBlockEntity)level.getBlockEntity(pos);connect(device,core);return device.inventory();
+    }
+    public static void disconnect(BlockEntity entity) {if(entity instanceof PlayerTradePointBoundComponent c&&entity.getLevel() instanceof ServerLevel level){var core=PlayerTradePointSavedData.get(level).resolve(level,c.tradePointId());if(core!=null)disconnect(entity,core);}}
+    public static void disconnect(BlockEntity entity,PlayerTradePointBlockEntity core) {if(entity instanceof PlayerTradePointBoundComponent c){core.unbindComponent(c.componentType(),entity.getBlockPos());c.clearBindingFromCore(core.tradePointId());}}
 }

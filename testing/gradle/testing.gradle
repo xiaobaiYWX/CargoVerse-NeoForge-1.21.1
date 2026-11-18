@@ -66,7 +66,7 @@ dependencies {
 
 // Reuse the two empty scene sizes. Logistics routes need more horizontal space.
 def scenes = [
-    cargoverse: false, cargoverse_logistics: true, cargoverse_transport: true,
+    cargoverse_storage_links: true, cargoverse_station: true, cargoverse: false, cargoverse_logistics: true, cargoverse_transport: true,
     cargoverse_logistics_budget: true, cargoverse_transport_model: true,
     cargoverse_inspection: false, cargoverse_biological: true, cargoverse_builder: true
 ]

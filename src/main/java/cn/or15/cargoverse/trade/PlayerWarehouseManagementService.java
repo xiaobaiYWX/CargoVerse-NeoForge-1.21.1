@@ -2,7 +2,6 @@ package cn.or15.cargoverse.trade;
 import cn.or15.cargoverse.cargo.item.ItemCargoLoads;
 
 import cn.or15.cargoverse.blockentity.PlayerTradePointAuxiliaryBlockEntity;
-import cn.or15.cargoverse.blockentity.PlayerTradePointBlockEntity;
 import cn.or15.cargoverse.cargo.CargoContainerInstance;
 import cn.or15.cargoverse.cargo.CargoInstanceRepository;
 import cn.or15.cargoverse.cargo.CargoLoadMutation;
@@ -24,7 +23,7 @@ public final class PlayerWarehouseManagementService {
 
     public static Selection select(ServerLevel level, PlayerTradePointAuxiliaryBlockEntity terminal,
                                    boolean unloading, int preferredIndex) {
-        var core = terminal == null ? null : terminal.core();
+        var core = terminal == null ? null : cn.or15.cargoverse.playertrade.PlayerTradeContext.of(terminal);
         if (core == null || !core.isAvailable()) return new Selection(null, null, 0, 0);
         var area = terminal.operationArea();
         var asset = area == null ? null : CargoTerminalDetectionService.detect(level, area.areaBounds());
@@ -46,7 +45,7 @@ public final class PlayerWarehouseManagementService {
 
     public static PlayerWarehouseTransferSnapshot preview(ServerLevel level, PlayerTradePointAuxiliaryBlockEntity terminal,
                                                            boolean unloading, int index, int count) {
-        var core = terminal == null ? null : terminal.core();
+        var core = terminal == null ? null : cn.or15.cargoverse.playertrade.PlayerTradeContext.of(terminal);
         var selection = select(level, terminal, unloading, index);
         var asset = selection.container();
         var good = selection.good();
@@ -66,7 +65,7 @@ public final class PlayerWarehouseManagementService {
             units, capacity, count, unloading, asset != null, reason == null, reason == null ? "" : reason).withOperationStep(good==null?1:good.measure().transferStep());
     }
 
-    private static String validate(ServerLevel level, PlayerTradePointBlockEntity core, CargoContainerInstance asset,
+    private static String validate(ServerLevel level, cn.or15.cargoverse.playertrade.PlayerTradeContext core, CargoContainerInstance asset,
                                    ItemCargoOption good, PlayerTradeListing row, boolean unloading, int count, int capacity) {
         if (core == null || !core.isAvailable() || !core.vaultAvailable()) return "stock_full";
         if (asset == null) return "not_found";
@@ -87,7 +86,7 @@ public final class PlayerWarehouseManagementService {
         return asset.load().units() + (long) count > capacity ? "overload" : null;
     }
 
-    private static int transferAmount(PlayerTradePointBlockEntity core,CargoContainerInstance asset,
+    private static int transferAmount(cn.or15.cargoverse.playertrade.PlayerTradeContext core,CargoContainerInstance asset,
                                       ItemCargoOption good,boolean unloading,int requested,int capacity) {
         var measure=asset.hasCargo()?asset.load().content().measure():good.measure();
         var row=core.listing(good.id().toString());
@@ -102,7 +101,7 @@ public final class PlayerWarehouseManagementService {
         if(terminal.warehouseType().cargoKind().isFluid()) return FluidCargoService.warehouseExecute(player,terminal);
         var level = player.serverLevel();
         return CargoTradeSerialExecutor.execute(level, () -> {
-            var core = terminal.core();
+            var core = cn.or15.cargoverse.playertrade.PlayerTradeContext.of(terminal);
             if (!terminal.isWarehouseTerminal() || core == null || !terminal.isWorldUiStructureValid()
                 || !terminal.requireWarehouseAccess(player)
                 || player.distanceToSqr(terminal.getBlockPos().getCenter()) > 64.0D) return false;
@@ -122,7 +121,7 @@ public final class PlayerWarehouseManagementService {
         });
     }
 
-    static boolean commit(ServerLevel level, PlayerTradePointBlockEntity core, CargoContainerInstance asset,
+    static boolean commit(ServerLevel level, cn.or15.cargoverse.playertrade.PlayerTradeContext core, CargoContainerInstance asset,
                           ItemCargoOption good, boolean unloading, int count, ServerPlayer player) {
         int capacity=asset.hasCargo()?asset.load().capacityIn(asset.container()):CargoLoadingRules.equipment(asset).capacityFor(good.transport());
         count=transferAmount(core,asset,good,unloading,count,capacity);
@@ -144,7 +143,7 @@ public final class PlayerWarehouseManagementService {
             if (receipt != null) receipt.rollback();
             repository.save(asset);
             core.refreshVaultStock();
-            return reject(player, "transaction_failed");
+            return reject(player, failure instanceof cn.or15.cargoverse.playertrade.TunnelPathUnavailableException?"logistics_unavailable":"transaction_failed");
         }
     }
     private static boolean reject(ServerPlayer player, String reason) {

@@ -51,14 +51,14 @@ public final class PlayerTradeVaultTransactionGameTests {
             var inventory = setup.vault().getInventoryOfBlock();
             inventory.setStackInSlot(0, new ItemStack(Items.IRON_INGOT, 30));
             var preview = new PlayerTradeTransactionService.Preview(asset, good.id().toString(), 0, 100, 30, 1, 20, true, "");
-            helper.assertTrue(PlayerTradeTransactionService.load(player, level, core, preview, 5).success(),
+            helper.assertTrue(PlayerTradeTransactionService.load(player, level, core, cn.or15.cargoverse.playertrade.PlayerTradeLogisticsTestFixture.inventory(core), preview, 5).success(),
                 "Public load commit failed");
             var loaded = repository.findById(id);
             helper.assertTrue(loaded.load().units() == 5 && inventory.getStackInSlot(0).getCount() == 25
                 && CurrencyService.availableValue(player, CurrencyService.DEFAULT_CURRENCY_ID) == 980
                 && core.walletBalance() == 1020, "Owner received free public cargo or physical money/stock diverged");
             var unloadPreview = new PlayerTradeTransactionService.Preview(loaded, good.id().toString(), 5, 100, 25, 1, 8, true, "");
-            helper.assertTrue(PlayerTradeTransactionService.unload(player, level, core, unloadPreview, 2).success(),
+            helper.assertTrue(PlayerTradeTransactionService.unload(player, level, core, cn.or15.cargoverse.playertrade.PlayerTradeLogisticsTestFixture.inventory(core), unloadPreview, 2).success(),
                 "Public unload commit failed");
             helper.assertTrue(repository.findById(id).load().units() == 3 && inventory.getStackInSlot(0).getCount() == 27
                 && CurrencyService.availableValue(player, CurrencyService.DEFAULT_CURRENCY_ID) == 988
@@ -66,7 +66,7 @@ public final class PlayerTradeVaultTransactionGameTests {
             var current = repository.findById(id);
             for (int slot = 0; slot < inventory.getSlots(); slot++) inventory.setStackInSlot(slot, new ItemStack(Items.STONE, 64));
             var failed = new PlayerTradeTransactionService.Preview(current, good.id().toString(), 3, 100, 0, 1, 8, true, "");
-            helper.assertTrue(!PlayerTradeTransactionService.unload(player, level, core, failed, 2).success(),
+            helper.assertTrue(!PlayerTradeTransactionService.unload(player, level, core, cn.or15.cargoverse.playertrade.PlayerTradeLogisticsTestFixture.inventory(core), failed, 2).success(),
                 "Full physical vault accepted cargo");
             helper.assertTrue(repository.findById(id).load().units() == 3
                 && inventory.getStackInSlot(0).is(Items.STONE)

@@ -1,0 +1,7 @@
+{
+  "parent": "cargoverse:block/logistics_tunnel_entrance_off",
+  "textures": {
+    "2": "cargoverse:block/logistics_tunnel_entrance_on",
+    "particle": "cargoverse:block/logistics_tunnel_entrance_on"
+  }
+}

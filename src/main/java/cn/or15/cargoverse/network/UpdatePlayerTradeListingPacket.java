@@ -1,8 +1,6 @@
 package cn.or15.cargoverse.network;
 
 import cn.or15.cargoverse.CargoVerseMod;
-import cn.or15.cargoverse.blockentity.PlayerTradePointAuxiliaryBlockEntity;
-import cn.or15.cargoverse.cargo.data.CargoDataReloadListener;
 import cn.or15.cargoverse.menu.PlayerTradeInventoryMenu;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.FriendlyByteBuf;
@@ -58,29 +56,10 @@ public record UpdatePlayerTradeListingPacket(BlockPos pos, String cargoGoodId,
         context.enqueueWork(() -> {
             if (!(context.player() instanceof ServerPlayer player)
                 || !(player.containerMenu instanceof PlayerTradeInventoryMenu menu)
-                || !menu.blockPos().equals(packet.pos)
-                || !ServerPacketValidation.loaded(player, packet.pos)
-                || !(player.level().getBlockEntity(packet.pos)
-                    instanceof PlayerTradePointAuxiliaryBlockEntity terminal)) {
-                return;
-            }
-            var core = menu.core();
-            ResourceLocation id = ResourceLocation.tryParse(packet.cargoGoodId);
-            if (id != null && cn.or15.cargoverse.cargo.content.CargoSelectors.kind(id.toString()) != menu.warehouseType().cargoKind()) return;
-            Object good = id == null ? null : menu.warehouseType()==cn.or15.cargoverse.playertrade.PlayerWarehouseType.LIVING
-                ? CargoDataReloadListener.INSTANCE.get().entityProperties(cn.or15.cargoverse.cargo.content.CargoSelectors.entityId(id.toString())).orElse(null)
-                : menu.warehouseType().cargoKind().isFluid()
-                ? CargoDataReloadListener.INSTANCE.get().fluid(id).orElse(null)
-                : CargoDataReloadListener.INSTANCE.get().good(id).orElse(null);
-            if (!menu.stillValid(player) || !menu.editingImplementedWarehouse() || core == null || !core.isOwner(player) || good == null) return;
-            try {
-                core.configureListingOffer(id.toString(),
-                    packet.saleMode, packet.unitPrice, packet.enabled);
-                core.refreshWarehouseSnapshot();
-            } catch (IllegalArgumentException | IllegalStateException rejected) {
-                player.displayClientMessage(net.minecraft.network.chat.Component.translatable(
-                    "message.cargoverse.player_trade_point.offer_rejected"), true);
-            }
+                || !menu.blockPos().equals(packet.pos) || !menu.stillValid(player))return;
+            try {menu.configure(player,packet.cargoGoodId,packet.saleMode,packet.unitPrice,packet.enabled);}
+            catch(IllegalArgumentException|IllegalStateException rejected){player.displayClientMessage(net.minecraft.network.chat.Component.translatable("message.cargoverse.player_trade_point.offer_rejected"),true);}
+
         });
     }
 }

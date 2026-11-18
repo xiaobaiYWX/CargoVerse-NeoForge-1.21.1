@@ -35,7 +35,7 @@ final class LivingCargoTransferBackend implements CargoTransferBackend {
         return LivingCargoService.preview(
                 level,
                 player,
-                terminal.core(),
+                cn.or15.cargoverse.playertrade.PlayerTradeContext.of(terminal),
                 asset,
                 id,
                 draft.operation() == CargoTransferOrderPacket.Operation.UNLOAD,
@@ -94,7 +94,7 @@ final class LivingCargoTransferBackend implements CargoTransferBackend {
                     var core =
                             level.getBlockEntity(draft.terminalPos())
                                             instanceof PlayerCargoTerminalBlockEntity terminal
-                                    ? terminal.core()
+                                    ? cn.or15.cargoverse.playertrade.PlayerTradeContext.of(terminal)
                                     : null;
                     boolean success =
                             p != null

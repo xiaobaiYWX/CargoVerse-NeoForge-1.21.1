@@ -1,12 +1,10 @@
 package cn.or15.cargoverse.blockentity;
 
-import cn.or15.cargoverse.block.PlayerTradeBeaconBlock;
 import cn.or15.cargoverse.block.PlayerWarehouseInformationCabinetBlock;
 import cn.or15.cargoverse.block.PlayerWarehouseTerminalBlock;
 import cn.or15.cargoverse.menu.PlayerTradeInventoryMenu;
 import cn.or15.cargoverse.menu.PlayerTradeBeaconMenu;
 import cn.or15.cargoverse.playertrade.PlayerTradeFacilityAccess;
-import cn.or15.cargoverse.playertrade.PlayerTradePointBoundComponent;
 import cn.or15.cargoverse.playertrade.PlayerTradePointComponentType;
 import cn.or15.cargoverse.playertrade.PlayerTradePointSavedData;
 import cn.or15.cargoverse.playertrade.PlayerWarehousePaging;
@@ -45,6 +43,8 @@ import net.minecraft.world.level.block.state.BlockState;
 public final class PlayerTradePointAuxiliaryBlockEntity
     extends PlayerTradePointAuxiliarySurfaceController
     implements PlayerTradeAreaController, MenuProvider {
+    private final cn.or15.cargoverse.playertrade.PlayerTradeInventory inventory = new cn.or15.cargoverse.playertrade.PlayerTradeInventory(this);
+    public cn.or15.cargoverse.playertrade.PlayerTradeInventory inventory() {return inventory;}
     private static final int MAX_SYNCED_ROWS = 512;
     private static final float BEACON_ROTATION_DEGREES_PER_TICK = 1.5F;
     private UUID tradePointId;
@@ -115,7 +115,7 @@ public final class PlayerTradePointAuxiliaryBlockEntity
         return isAreaFormed() ? PlayerTradeAreaGeometry.bounds(areaCorners) : new net.minecraft.world.phys.AABB(worldPosition);
     }
     public PlayerTradePointAuxiliaryBlockEntity operationArea() {
-        return isWarehouseTerminal() && isAreaUsable() && core() != null ? this : null;
+        return isWarehouseTerminal() && isAreaUsable() ? this : null;
     }
 
     public PlayerTradePointBlockEntity core() {
@@ -203,7 +203,7 @@ public final class PlayerTradePointAuxiliaryBlockEntity
         if (player == null || componentType() != PlayerTradePointComponentType.BEACON) return false;
         if (tradePointId == null) return true;
         var bound = core();
-        return bound != null && bound.requireManagementAccess(player);
+        return cn.or15.cargoverse.playertrade.PlayerTradeStationBinding.canManage(player,this);
     }
 
     public String markerName() {
@@ -289,7 +289,6 @@ public final class PlayerTradePointAuxiliaryBlockEntity
             clearBindingFromCore(tradePointId);
             return;
         }
-        cn.or15.cargoverse.playertrade.PlayerTradeLogisticsNetwork.get(serverLevel).reconcile(serverLevel, this);
         if (tradePointId != null && ownerId == null) {
             ownerId = PlayerTradePointSavedData.get(serverLevel).ownerOf(
                 tradePointId);
@@ -354,6 +353,7 @@ public final class PlayerTradePointAuxiliaryBlockEntity
     @Override protected void saveAdditional(CompoundTag tag,
                                              HolderLookup.Provider registries) {
         super.saveAdditional(tag, registries);
+        tag.put("LocalInventory",inventory.save());
         saveTerminalState(tag);
     }
 
@@ -382,6 +382,7 @@ public final class PlayerTradePointAuxiliaryBlockEntity
     @Override protected void loadAdditional(CompoundTag tag,
                                              HolderLookup.Provider registries) {
         super.loadAdditional(tag, registries);
+        inventory.load(tag.getCompound("LocalInventory"),registries);
         long[] corners = tag.getLongArray("AreaCorners");
         areaId = isWarehouseTerminal() && tag.hasUUID("AreaId") && corners.length == 4 ? tag.getUUID("AreaId") : null;
         areaCorners = areaId == null ? new BlockPos[0] : java.util.Arrays.stream(corners).mapToObj(BlockPos::of).toArray(BlockPos[]::new);
@@ -416,6 +417,7 @@ public final class PlayerTradePointAuxiliaryBlockEntity
     @Override public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
         CompoundTag tag = new CompoundTag();
         super.saveAdditional(tag, registries);
+        tag.remove("LocalInventory");
         saveTerminalState(tag);
         if (isWarehouseTerminal()) tag.put("WarehouseTransfer", warehouseTransfer.write());
         else tag.put("WarehouseRows", PlayerWarehouseRow.writeRows(warehouseRows));
@@ -459,12 +461,12 @@ public final class PlayerTradePointAuxiliaryBlockEntity
             || !PlayerTradeFacilityAccess.requireStatic(player, worldPosition)
             || player.distanceToSqr(worldPosition.getCenter()) > 64.0D) return false;
         var bound = core();
-        return bound != null && bound.requireManagementAccess(player);
+        return cn.or15.cargoverse.playertrade.PlayerTradeStationBinding.canManage(player,this);
     }
     public boolean warehouseUnloading() { return warehouseUnloading; }
     public PlayerWarehouseType warehouseType() { return warehouseType; }
     public boolean selectWarehouse(ServerPlayer player, PlayerWarehouseType type) {
-        if (type == null || !requireWarehouseAccess(player) || !core().isOwner(player)) return false;
+        if (type == null || !requireWarehouseAccess(player)) return false;
         if (warehouseType == type) return true;
         warehouseType = type;
         warehouseCargoIndex = 0;
@@ -482,14 +484,14 @@ public final class PlayerTradePointAuxiliaryBlockEntity
         if (warehouseType.cargoKind().isFluid()) {
             var area=operationArea();
             var asset=area==null?null:cn.or15.cargoverse.trade.CargoTerminalDetectionService.detect(server,area.areaBounds());
-            int count=cn.or15.cargoverse.trade.FluidCargoService.select(server,core(),"",asset,warehouseUnloading,warehouseCargoIndex,true).count();
+            int count=cn.or15.cargoverse.trade.FluidCargoService.select(server,cn.or15.cargoverse.playertrade.PlayerTradeContext.of(this),"",asset,warehouseUnloading,warehouseCargoIndex,true).count();
             if (count <= 1) return false;
             warehouseCargoIndex = Math.floorMod(warehouseCargoIndex + Integer.signum(delta), count);
             refreshWarehouseTransfer(); markUpdated(); return true;
         }
         if (warehouseType == PlayerWarehouseType.LIVING) {
             var area=operationArea();var asset=area==null?null:cn.or15.cargoverse.trade.CargoTerminalDetectionService.detect(server,area.areaBounds());
-            int count=cn.or15.cargoverse.trade.LivingCargoService.select(core(),asset,warehouseUnloading,warehouseCargoIndex,true).count();
+            int count=cn.or15.cargoverse.trade.LivingCargoService.select(cn.or15.cargoverse.playertrade.PlayerTradeContext.of(this),asset,warehouseUnloading,warehouseCargoIndex,true).count();
             if(count<=1) return false;
             warehouseCargoIndex=Math.floorMod(warehouseCargoIndex+Integer.signum(delta),count);
             refreshWarehouseTransfer(); markUpdated(); return true;
@@ -507,8 +509,8 @@ public final class PlayerTradePointAuxiliaryBlockEntity
     }
     public boolean setWarehouseRequestedUnits(ServerPlayer player, double value) {
         if (!requireWarehouseAccess(player) || !Double.isFinite(value)) return false;
-        if (warehouseType.cargoKind().isFluid() && !core().fluidWarehouseAvailable()) return false;
-        if (warehouseType == PlayerWarehouseType.LIVING && !core().livingWarehouseAvailable()) return false;
+        if (warehouseType.cargoKind().isFluid() && !inventory.fluidWarehouseAvailable()) return false;
+        if (warehouseType == PlayerWarehouseType.LIVING && !inventory.livingWarehouseAvailable()) return false;
         warehouseRequestedUnits = (int) PlayerWarehouseTerminalWorldUi.AMOUNT_SLIDER.quantize(value);
         refreshWarehouseTransfer(); markUpdated(); return true;
     }
@@ -519,25 +521,14 @@ public final class PlayerTradePointAuxiliaryBlockEntity
         return success;
     }
     public boolean openSettings(ServerPlayer player) {
-        if (!requireWarehouseAccess(player)) return false;
-        var bound = core();
-        if (bound == null || !bound.requireAvailable(player)) return false;
-        if (!bound.isOwner(player)) {
-            player.displayClientMessage(Component.translatable("message.cargoverse.player_trade_point.owner_only"), true);
-            return false;
-        }
-        bound.refreshVaultStock();
-        player.openMenu(this, worldPosition);
-        return true;
+        return requireWarehouseAccess(player) && PlayerTradeInventoryMenu.open(player,this);
     }
     @Override public Component getDisplayName() {
         return Component.translatable("screen.cargoverse.player_trade_inventory.title");
     }
     @Override public AbstractContainerMenu createMenu(int id,
         Inventory inventory, Player player) {
-        var bound = core();
-        return isWarehouseTerminal() && isWorldUiStructureValid() && bound != null && bound.isOwner(player)
-            ? new PlayerTradeInventoryMenu(id, inventory, this) : null;
+        return player instanceof ServerPlayer server && cn.or15.cargoverse.playertrade.PlayerTradeStationBinding.canManage(server,this) ? new PlayerTradeInventoryMenu(id,inventory,this):null;
     }
     private void refreshWarehouseTransfer() {
         if (!isWarehouseTerminal() || !(level instanceof ServerLevel server)

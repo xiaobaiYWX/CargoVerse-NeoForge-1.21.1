@@ -168,6 +168,17 @@ public final class PlayerWarehouseTerminalBlock extends BaseEntityBlock
                                                           BlockPos pos,
                                                           Player player,
                                                           BlockHitResult hit) {
+        if(player instanceof ServerPlayer manager) {
+            var device=cn.or15.cargoverse.playertrade.PlayerTradeLogisticsEndpoints.resolve(manager.serverLevel(),pos);
+            if(device instanceof cn.or15.cargoverse.playertrade.PlayerTradePointBoundComponent
+                && cn.or15.cargoverse.playertrade.PlayerTradeStationBinding.canManage(manager,device)) {
+                // Preserve the device's existing surface controls (e.g. beacon compass calibration).
+                var action=cn.or15.cargoverse.worldui.action.WorldUiInteractionService.GLOBAL.dispatch(manager,pos,hit);
+                if(action.kind()!=cn.or15.cargoverse.worldui.action.WorldUiDispatchResult.Kind.PASS)return InteractionResult.SUCCESS;
+                if(cn.or15.cargoverse.menu.PlayerTradeInventoryMenu.open(manager,device))return InteractionResult.SUCCESS;
+            }
+        }
+
         if (level.isClientSide) return InteractionResult.SUCCESS;
         BlockPos controller = controllerPosition(pos, state);
         if (!(level.getBlockEntity(controller)

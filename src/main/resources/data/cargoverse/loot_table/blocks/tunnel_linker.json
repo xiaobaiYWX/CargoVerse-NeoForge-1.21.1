@@ -6,7 +6,7 @@
       "entries": [
         {
           "type": "minecraft:item",
-          "name": "cargoverse:player_trade_vault_receiver"
+          "name": "cargoverse:tunnel_linker"
         }
       ],
       "conditions": [

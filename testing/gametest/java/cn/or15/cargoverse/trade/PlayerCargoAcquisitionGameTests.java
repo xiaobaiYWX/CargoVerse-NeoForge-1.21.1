@@ -35,9 +35,9 @@ public final class PlayerCargoAcquisitionGameTests {
             h.assertTrue(PlayerTradeLogisticsTestFixture.connect(setup.receiver(),core),"Warehouse did not attach");
             setup.vault().getInventoryOfBlock().setStackInSlot(0,new ItemStack(Items.BREAD,16));core.refreshVaultStock();
             var data=CargoDataReloadListener.INSTANCE.get();var good=data.good(ResourceLocation.parse("minecraft:bread")).orElseThrow();
-            core.configureWarehouseItemOffer(good.identity(),new cn.or15.cargoverse.playertrade.item.ItemTradeOffer(1,0,true,false));
+            terminal.inventory().configureWarehouseItemOffer(good.identity(),new cn.or15.cargoverse.playertrade.item.ItemTradeOffer(1,0,true,false));
             var bank=new ItemStack(ModItems.VOID_SETTLEMENT_UNIT.get());VoidSettlementUnitItem.setBalance(bank,1000);core.installSettlementUnit(bank);
-            h.assertTrue(core.enableTrading(),"Trade point could not activate");
+            h.assertTrue(core.isAvailable(),"Trade point could not activate");
             var owner=FakePlayerFactory.get(level,new GameProfile(core.ownerId(),"BuyerOwner"));owner.setPos(pos.getCenter());
             var guest=FakePlayerFactory.get(level,new GameProfile(UUID.randomUUID(),"BuyerGuest"));guest.setPos(pos.getCenter());
             var wallet=new ItemStack(ModItems.VOID_SETTLEMENT_UNIT.get());VoidSettlementUnitItem.setBalance(wallet,0);owner.getInventory().setItem(0,wallet);
@@ -61,21 +61,21 @@ public final class PlayerCargoAcquisitionGameTests {
             terminal.setRequestedUnits(256);terminal.refreshDisplay();
             h.assertTrue(terminal.unloaderDisplay().hasCargo() && terminal.unloaderDisplay().currentUnits()==65,
                 "Actual loaded cargo did not reach acquisition instruments");
-            core.configureWarehouseItemOffer(good.identity(),new cn.or15.cargoverse.playertrade.item.ItemTradeOffer(0,0,false,false));
+            terminal.inventory().configureWarehouseItemOffer(good.identity(),new cn.or15.cargoverse.playertrade.item.ItemTradeOffer(0,0,false,false));
             terminal.refreshDisplay();
             h.assertTrue(terminal.unloaderDisplay().hasCargo() && !terminal.unloaderDisplay().sellable()
                 && !terminal.executeTransaction(owner) && CargoTransferTestAccess.pendingToken(owner)==null,"Unquoted cargo was hidden or transacted");
-            core.configureWarehouseItemOffer(good.identity(),new cn.or15.cargoverse.playertrade.item.ItemTradeOffer(1,0,true,false));
-            h.assertTrue(terminal.executeTransaction(owner),"Solid unload did not open confirmation");
+            terminal.inventory().configureWarehouseItemOffer(good.identity(),new cn.or15.cargoverse.playertrade.item.ItemTradeOffer(1,0,true,false));
+            h.assertTrue(terminal.executeTransaction(owner),"Solid unload did not open confirmation: "+PlayerTradeTransactionService.preview(owner,core,terminal,good.id().toString(),256));
             var token=CargoTransferTestAccess.pendingToken(owner);
             h.assertTrue(token!=null && repo.peekById(id).load().units()==65 && !terminal.transferFlight().playing(level.getGameTime()),
                 "Opening confirmation moved cargo or launched drones");
             CargoTransferOrderService.confirm(owner,pos,token);
-            h.assertTrue(!repo.peekById(id).hasCargo() && core.listing(good.id().toString()).units()==81
+            h.assertTrue(!repo.peekById(id).hasCargo() && terminal.inventory().listing(good.id().toString()).units()==81
                 && core.walletBalance()==998,"Confirmed unload did not settle exact native stock and rounded price");
             h.assertTrue(terminal.transferFlight().collecting() && terminal.transferFlight().playing(level.getGameTime()),"Player acquisition did not launch collection drones");
             CargoTransferOrderService.confirm(owner,pos,token);
-            h.assertTrue(core.walletBalance()==998 && core.listing(good.id().toString()).units()==81,"Replay unloaded twice");
+            h.assertTrue(core.walletBalance()==998 && terminal.inventory().listing(good.id().toString()).units()==81,"Replay unloaded twice");
             h.succeed();
         });
     }

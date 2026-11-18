@@ -43,11 +43,11 @@ public final class CargoTransferConfirmationGameTests {
             core.refreshVaultStock();
             var data = CargoDataReloadListener.INSTANCE.get();
             var good = data.good(ResourceLocation.parse("minecraft:bread")).orElseThrow();
-            core.configureWarehouseItemOffer(good.identity(), new cn.or15.cargoverse.playertrade.item.ItemTradeOffer(1, 2, true, true));
+            loader.inventory().configureWarehouseItemOffer(good.identity(), new cn.or15.cargoverse.playertrade.item.ItemTradeOffer(1, 2, true, true));
             var bank = new ItemStack(ModItems.VOID_SETTLEMENT_UNIT.get());
             VoidSettlementUnitItem.setBalance(bank, 100);
             core.installSettlementUnit(bank);
-            helper.assertTrue(core.enableTrading(), "Ready trade point could not open: " + core.readinessMask());
+            helper.assertTrue(core.isAvailable(), "Ready trade point could not open: " + core.readinessMask());
             var player = FakePlayerFactory.get(level, new GameProfile(core.ownerId(), "ConfirmOwner"));
             var pos = loader.getBlockPos();
             player.setPos(pos.getX() + .5, pos.getY() + .5, pos.getZ() + .5);
@@ -67,7 +67,7 @@ public final class CargoTransferConfirmationGameTests {
             loader.setRequestedUnits(5);
             helper.assertTrue(loader.executeTransaction(player), "Loader did not open confirmation");
             var cancelled = CargoTransferTestAccess.pendingToken(player);
-            helper.assertTrue(!CargoTransferOrderService.availableForImmediateTransfer(level, id), "Management could bypass a pending confirmation");
+            helper.assertTrue(!CargoTransferOrderService.availableForImmediateTransfer(level, id), "Management could bypass a pending confirmation: "+PlayerTradeTransactionService.preview(player,core,loader,good.id().toString(),5));
             helper.assertTrue(cancelled != null && !repository.findById(id).hasCargo()
                 && inv.getStackInSlot(0).getCount() == 30, "Opening confirmation already moved stock");
             var preview = CargoTransferPreviewService.create(player, level, CargoTransferOrderDraft.forSelection(
@@ -94,7 +94,7 @@ public final class CargoTransferConfirmationGameTests {
             CargoTransferOrderService.cancel(stranger, token);
             CargoTransferOrderService.confirm(stranger, pos, token);
             helper.assertTrue(token.equals(CargoTransferTestAccess.pendingToken(player)), "Another player cancelled owner's token");
-            core.configureWarehouseItemOffer(good.identity(), new cn.or15.cargoverse.playertrade.item.ItemTradeOffer(1, 3, true, true));
+            loader.inventory().configureWarehouseItemOffer(good.identity(), new cn.or15.cargoverse.playertrade.item.ItemTradeOffer(1, 3, true, true));
             CargoTransferOrderService.confirm(player, pos, token);
             helper.assertTrue(!repository.findById(id).hasCargo(), "Changed price committed without renewed confirmation");
             CargoTransferOrderService.confirm(player, pos, token);

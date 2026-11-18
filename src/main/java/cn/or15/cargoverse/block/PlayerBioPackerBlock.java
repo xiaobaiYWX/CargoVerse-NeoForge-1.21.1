@@ -138,6 +138,13 @@ public final class PlayerBioPackerBlock extends BaseEntityBlock {
 
     @Override protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos,
                                                           Player player, BlockHitResult hit) {
+        if(player instanceof ServerPlayer manager) {
+            var device=cn.or15.cargoverse.playertrade.PlayerTradeLogisticsEndpoints.resolve(manager.serverLevel(),pos);
+            if(device instanceof cn.or15.cargoverse.playertrade.PlayerTradePointBoundComponent
+                && cn.or15.cargoverse.playertrade.PlayerTradeStationBinding.canManage(manager,device)
+                && cn.or15.cargoverse.menu.PlayerTradeInventoryMenu.open(manager,device))return InteractionResult.SUCCESS;
+        }
+
         if (!level.isClientSide && level.getBlockEntity(controllerPosition(pos, state)) instanceof PlayerBioPackerBlockEntity packer) {
             player.displayClientMessage(Component.translatable(packer.isAreaUsable()
                 ? (packer.core() == null ? "message.cargoverse.bio_packer.disconnected" : "message.cargoverse.bio_packer.ready")

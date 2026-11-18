@@ -22,7 +22,7 @@ public final class LivingCargoService {
     public static boolean handles(CargoContainerInstance asset) { return asset!=null && (asset.load().content() instanceof LivingCargoLoad
         || CargoLoadingRules.equipment(asset).allowedCargoClasses().equals(List.of("living"))); }
     public record Selection(LivingCargoIdentity identity,int index,int count) {}
-    public static Selection select(PlayerTradePointBlockEntity core,CargoContainerInstance asset,boolean unloading,int preferred,boolean management) {
+    public static Selection select(cn.or15.cargoverse.playertrade.PlayerTradeContext core,CargoContainerInstance asset,boolean unloading,int preferred,boolean management) {
         List<LivingCargoIdentity> choices;
         if(unloading) choices=asset!=null&&asset.load().content() instanceof LivingCargoLoad living?List.of(living.identity()):List.of();
         else choices=core==null||asset!=null&&asset.load().isQuarantined()?List.of():core.livingWarehouseRows().stream().filter(row->row.units()>0&&(management||row.salesEnabled()))
@@ -55,7 +55,7 @@ public final class LivingCargoService {
             } catch(java.security.NoSuchAlgorithmException impossible) {throw new IllegalStateException(impossible);}
         }
     }
-    public static Preview preview(ServerLevel level,ServerPlayer player,PlayerTradePointBlockEntity core,CargoContainerInstance asset,
+    public static Preview preview(ServerLevel level,ServerPlayer player,cn.or15.cargoverse.playertrade.PlayerTradeContext core,CargoContainerInstance asset,
                                   LivingCargoIdentity identity,boolean unloading,int requested,boolean management) {
         var data=CargoDataReloadListener.INSTANCE.get();var definition=identity==null?null:data.entityProperties(identity.entityType()).orElse(null);
         var living=asset!=null&&asset.load().content() instanceof LivingCargoLoad content?content:null;
@@ -138,7 +138,7 @@ public final class LivingCargoService {
         return !tag.hasUUID("Owner")||player==null||tag.getUUID("Owner").equals(player.getUUID());
     }
     /** Bounded shared candidate scan; source-water positions come first for every species. */
-    static List<BlockPos> releasePositions(ServerLevel level,PlayerTradePointBlockEntity core) {
+    static List<BlockPos> releasePositions(ServerLevel level,cn.or15.cargoverse.playertrade.PlayerTradeContext core) {
         var wet=new ArrayList<BlockPos>();var other=new ArrayList<BlockPos>();int scanned=0;
         scan: for(var bounds:core.livingAreas()) for(int y=(int)Math.ceil(bounds.minY);y<bounds.maxY;y++)
             for(int x=(int)Math.ceil(bounds.minX);x<bounds.maxX;x++) for(int z=(int)Math.ceil(bounds.minZ);z<bounds.maxZ;z++) {
@@ -150,7 +150,7 @@ public final class LivingCargoService {
             }
         wet.addAll(other);return wet;
     }
-    private static Release findRelease(ServerLevel level,PlayerTradePointBlockEntity core,List<BlockPos> positions,LivingCargoEntity individual,List<Release> planned,int[] budget) {
+    private static Release findRelease(ServerLevel level,cn.or15.cargoverse.playertrade.PlayerTradeContext core,List<BlockPos> positions,LivingCargoEntity individual,List<Release> planned,int[] budget) {
         for(var world:level.getServer().getAllLevels()) if(world.getEntity(individual.uuid())!=null) return null;
         var probe=LivingTransferDurability.restore(level,individual,Vec3.ZERO,UUID.randomUUID());
         var boxes=planned.stream().map(Release::bounds).toList();
@@ -164,8 +164,11 @@ public final class LivingCargoService {
         return null;
     }
 
-    public static boolean commit(ServerLevel level,ServerPlayer player,PlayerTradePointBlockEntity core,Preview preview,boolean management) {
+    public static boolean commit(ServerLevel level,ServerPlayer player,cn.or15.cargoverse.playertrade.PlayerTradeContext core,Preview preview,boolean management) {
         if(!preview.allowed()||preview.amount()==0) return false;
+        var reachable=cn.or15.cargoverse.playertrade.PlayerTradeLivingInventory.transferBounds(core.inventory());
+        if(preview.unloading()?preview.releases().stream().anyMatch(r->reachable.stream().noneMatch(b->b.contains(r.position())))
+            :preview.sources().stream().anyMatch(m->reachable.stream().noneMatch(b->b.contains(m.position()))))return false;
         var repository=CargoInstanceRepository.get(level);var asset=preview.asset();
         if(!asset.equals(repository.findById(asset.containerId()))) return false;
         if(!preview.unloading()) for(int i=0;i<preview.sources().size();i++) {
@@ -232,7 +235,7 @@ public final class LivingCargoService {
         }
     }
     public static PlayerWarehouseTransferSnapshot warehousePreview(ServerLevel level,PlayerTradePointAuxiliaryBlockEntity terminal,boolean unloading,int index,int requested) {
-        var core=terminal.core();var area=terminal.operationArea();var asset=area==null?null:CargoTerminalDetectionService.detect(level,area.areaBounds());
+        var core=cn.or15.cargoverse.playertrade.PlayerTradeContext.of(terminal);var area=terminal.operationArea();var asset=area==null?null:CargoTerminalDetectionService.detect(level,area.areaBounds());
         var choice=select(core,asset,unloading,index,true);var p=preview(level,null,core,asset,choice.identity(),unloading,requested,true);
         return new PlayerWarehouseTransferSnapshot(asset==null?"":asset.displayName(),p.key(),p.name(),choice.index(),choice.count(),p.stock(),Integer.MAX_VALUE,
             p.current(),p.capacity(),requested,unloading,asset!=null,area!=null&&p.allowed(),p.reason()!=null?p.reason():area==null?"area_incomplete":"",1);
@@ -242,20 +245,20 @@ public final class LivingCargoService {
             if(!terminal.requireWarehouseAccess(player)||!terminal.isWorldUiStructureValid()||terminal.operationArea()==null) return false;
             var level=player.serverLevel();var asset=CargoTerminalDetectionService.detect(level,terminal.operationArea().areaBounds());
             if(asset!=null&&!CargoTransferOrderService.availableForImmediateTransfer(level,asset.containerId()))return false;
-            var choice=select(terminal.core(),asset,terminal.warehouseUnloading(),terminal.warehouseCargoIndex(),true);
-            var p=preview(level,player,terminal.core(),asset,choice.identity(),terminal.warehouseUnloading(),(int)terminal.warehouseRequestedUnits(),true);
+            var choice=select(cn.or15.cargoverse.playertrade.PlayerTradeContext.of(terminal),asset,terminal.warehouseUnloading(),terminal.warehouseCargoIndex(),true);
+            var p=preview(level,player,cn.or15.cargoverse.playertrade.PlayerTradeContext.of(terminal),asset,choice.identity(),terminal.warehouseUnloading(),(int)terminal.warehouseRequestedUnits(),true);
             if(!p.allowed()){player.displayClientMessage(Component.translatable("message.cargoverse.player_trade_point.reason."+p.reason()),true);return false;}
-            return commit(level,player,terminal.core(),p,true);
+            return commit(level,player,cn.or15.cargoverse.playertrade.PlayerTradeContext.of(terminal),p,true);
         });
     }
-    public static ContainerLoaderDisplaySnapshot loaderDisplay(ServerLevel level,PlayerTradePointBlockEntity core,CargoContainerInstance asset,int index,int requested) {
+    public static ContainerLoaderDisplaySnapshot loaderDisplay(ServerLevel level,cn.or15.cargoverse.playertrade.PlayerTradeContext core,CargoContainerInstance asset,int index,int requested) {
         var choice=select(core,asset,false,index,false);var p=preview(level,null,core,asset,choice.identity(),false,requested,false);
         var rules=p.definition()==null?null:p.definition().transport();
         return new ContainerLoaderDisplaySnapshot(asset==null?-1:asset.containerId(),asset==null?"":asset.displayName(),asset!=null&&asset.hasCargo()?asset.load().goodId():"none",
             p.current(),p.capacity(),asset==null?0:asset.totalMass(),1,p.identity()==null?"none":p.key(),p.name(),rules==null?"":rules.affixIdsRaw(),p.stock(),Integer.MAX_VALUE,
             rules==null?0:rules.unitMass(),p.price(),"VB",requested,p.mass(),"overload".equals(p.reason())).withKind(CargoKind.LIVING);
     }
-    public static CargoUnloaderDisplaySnapshot unloaderDisplay(ServerLevel level,PlayerTradePointBlockEntity core,CargoContainerInstance asset,int requested) {
+    public static CargoUnloaderDisplaySnapshot unloaderDisplay(ServerLevel level,cn.or15.cargoverse.playertrade.PlayerTradeContext core,CargoContainerInstance asset,int requested) {
         var choice=select(core,asset,true,0,false);var p=preview(level,null,core,asset,choice.identity(),true,requested,false);
         return new CargoUnloaderDisplaySnapshot(asset==null?-1:asset.containerId(),asset==null?"":asset.displayName(),p.identity()==null?"none":p.key(),p.name(),p.current(),p.capacity(),1,0,p.price(),"VB",requested,p.allowed()).withKind(CargoKind.LIVING);
     }

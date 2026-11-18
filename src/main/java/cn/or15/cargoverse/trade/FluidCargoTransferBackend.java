@@ -17,10 +17,10 @@ final class FluidCargoTransferBackend implements CargoTransferBackend {
         if(draft.request().cargo().kind()!=kind() || CargoSelectors.kind(draft.cargoGood())!=kind()) return null;
         var asset=CargoInstanceRepository.get(level).findById(draft.containerId());
         var block=level.getBlockEntity(draft.terminalPos());
-        PlayerTradePointBlockEntity core=null;
+        cn.or15.cargoverse.playertrade.PlayerTradeContext core=null;
         if(block instanceof PlayerCargoTerminalBlockEntity terminal) {
-            core=terminal.core();
-            if(core==null || !core.tradePointId().toString().equals(draft.tradePointId())
+            core=cn.or15.cargoverse.playertrade.PlayerTradeContext.of(terminal);
+            if(core==null || core.station()==null || !core.station().tradePointId().toString().equals(draft.tradePointId())
                 || !terminal.isWorldUiStructureValid() || !terminal.isWorldUiInteractionAllowed(player)) return null;
             var detected=CargoTerminalDetectionService.detect(level,terminal);
             if(detected==null || asset==null || detected.containerId()!=asset.containerId()) return null;
@@ -57,7 +57,7 @@ final class FluidCargoTransferBackend implements CargoTransferBackend {
     public Outcome commit(ServerPlayer player,ServerLevel level,CargoTransferOrderDraft draft) {
         return CargoTradeSerialExecutor.execute(level,()-> {
             var p=project(player,level,draft);
-            var core=level.getBlockEntity(draft.terminalPos()) instanceof PlayerCargoTerminalBlockEntity terminal?terminal.core():null;
+            var core=level.getBlockEntity(draft.terminalPos()) instanceof PlayerCargoTerminalBlockEntity terminal?cn.or15.cargoverse.playertrade.PlayerTradeContext.of(terminal):null;
             boolean success=p!=null && p.allowed() && FluidCargoService.commit(level,player,core,draft.tradePointId(),p,draft.operation()==CargoTransferOrderPacket.Operation.UNLOAD,false);
             return new Outcome(success,Component.translatable("screen.cargoverse.cargo_transfer."+(success?"ready":"failed")));
         });

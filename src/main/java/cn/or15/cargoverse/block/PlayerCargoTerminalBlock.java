@@ -9,7 +9,6 @@ import cn.or15.cargoverse.worldui.action.WorldUiInteractionService;
 import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.InteractionHand;
@@ -121,9 +120,7 @@ public final class PlayerCargoTerminalBlock extends BaseEntityBlock
         if (!(player instanceof ServerPlayer serverPlayer)) {
             return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
         }
-        WorldUiDispatchResult result = WorldUiInteractionService.GLOBAL.dispatch(
-            serverPlayer, pos, hit);
-        return result.kind() == WorldUiDispatchResult.Kind.PASS
+        return interact(serverPlayer, pos, state, hit) == InteractionResult.PASS
             ? ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION
             : ItemInteractionResult.sidedSuccess(false);
     }
@@ -134,17 +131,20 @@ public final class PlayerCargoTerminalBlock extends BaseEntityBlock
                                                           Player player,
                                                           BlockHitResult hit) {
         if (level.isClientSide) return InteractionResult.SUCCESS;
-        BlockPos controller = controllerPosition(pos, state);
-        if (!(player instanceof ServerPlayer serverPlayer)
-            || !(level.getBlockEntity(controller) instanceof PlayerCargoTerminalBlockEntity terminal)) {
-            return InteractionResult.PASS;
-        }
-        WorldUiDispatchResult result = WorldUiInteractionService.GLOBAL.dispatch(
-            serverPlayer, pos, hit);
-        if (result.kind() != WorldUiDispatchResult.Kind.PASS) {
-            return InteractionResult.SUCCESS;
-        }
-        return InteractionResult.PASS;
+        return player instanceof ServerPlayer serverPlayer
+            ? interact(serverPlayer, pos, state, hit) : InteractionResult.PASS;
+    }
+
+    private static InteractionResult interact(ServerPlayer player, BlockPos pos,
+                                               BlockState state, BlockHitResult hit) {
+        // A hit on a surface control consumes the click even when its action is rejected.
+        // Administrative access is only a fallback for clicks outside those controls.
+        var result = WorldUiInteractionService.GLOBAL.dispatch(player, pos, hit);
+        if (result.kind() != WorldUiDispatchResult.Kind.PASS) return InteractionResult.SUCCESS;
+        var controller = controllerPosition(pos, state);
+        return player.serverLevel().getBlockEntity(controller) instanceof PlayerCargoTerminalBlockEntity terminal
+            && cn.or15.cargoverse.menu.PlayerTradeInventoryMenu.open(player, terminal)
+            ? InteractionResult.SUCCESS : InteractionResult.PASS;
     }
 
     @Override public Optional<BlockPos> resolveWorldUiController(

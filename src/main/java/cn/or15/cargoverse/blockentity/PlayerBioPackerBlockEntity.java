@@ -71,7 +71,6 @@ public final class PlayerBioPackerBlockEntity extends BlockEntity implements Pla
         super.onLoad();
         if(!(level instanceof ServerLevel server) || !PlayerTradeFacilityAccess.isStatic(level,worldPosition)) return;
         if(tradePointId!=null && !PlayerTradePointSavedData.get(server).contains(tradePointId)) clearBindingFromCore(tradePointId);
-        PlayerTradeLogisticsNetwork.get(server).reconcile(server,this);
     }
     public static void serverTick(Level level, BlockPos pos, BlockState state, PlayerBioPackerBlockEntity packer) {
         if((level.getGameTime()+pos.asLong())%20==0) PlayerTradeAreaFormationService.reconcile(packer);

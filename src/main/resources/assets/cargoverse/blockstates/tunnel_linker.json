@@ -1,0 +1,30 @@
+{
+  "variants": {
+    "facing=up": {
+      "model": "cargoverse:block/tunnel_linker"
+    },
+    "facing=down": {
+      "model": "cargoverse:block/tunnel_linker",
+      "x": 180
+    },
+    "facing=north": {
+      "model": "cargoverse:block/tunnel_linker",
+      "x": 90
+    },
+    "facing=east": {
+      "model": "cargoverse:block/tunnel_linker",
+      "x": 90,
+      "y": 90
+    },
+    "facing=south": {
+      "model": "cargoverse:block/tunnel_linker",
+      "x": 90,
+      "y": 180
+    },
+    "facing=west": {
+      "model": "cargoverse:block/tunnel_linker",
+      "x": 90,
+      "y": 270
+    }
+  }
+}

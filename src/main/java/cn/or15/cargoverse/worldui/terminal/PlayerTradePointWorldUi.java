@@ -26,7 +26,7 @@ public final class PlayerTradePointWorldUi {
         new ReadinessInstrument("unloader_status", PlayerTradePointReadiness.UNLOADER),
         new ReadinessInstrument("inventory_terminal_status", PlayerTradePointReadiness.INVENTORY_TERMINAL),
         new ReadinessInstrument("beacon_status", PlayerTradePointReadiness.BEACON),
-        new ReadinessInstrument("vault_receiver_status", PlayerTradePointReadiness.VAULT_RECEIVER),
+        new ReadinessInstrument("storage_status", PlayerTradePointReadiness.STORAGE),
         new ReadinessInstrument("information_cabinet_status", PlayerTradePointReadiness.INFORMATION_CABINET));
     public static final String THROUGHPUT = "throughput";
     public static final String TOTAL_TRADE = "total_trade";

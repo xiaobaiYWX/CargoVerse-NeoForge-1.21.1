@@ -1,6 +1,6 @@
 package cn.or15.cargoverse.menu;
 
-import cn.or15.cargoverse.blockentity.PlayerTradePointBlockEntity;
+import cn.or15.cargoverse.blockentity.PlayerCargoTerminalBlockEntity;
 import cn.or15.cargoverse.playertrade.PlayerWarehouseRow;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.resources.ResourceLocation;
@@ -14,11 +14,11 @@ public record PlayerCargoAcquisitionRow(String key, int remaining, int operation
             throw new IllegalArgumentException("Invalid player acquisition quote");
     }
     public boolean soldOut() { return !unlimited && remaining==0; }
-    public static List<PlayerCargoAcquisitionRow> project(PlayerTradePointBlockEntity core) {
-        if (core==null || !core.isAvailable()) return List.of();
+    public static List<PlayerCargoAcquisitionRow> project(PlayerCargoTerminalBlockEntity core) {
+        if (core==null || core.isRemoved()) return List.of();
         var rows = new ArrayList<PlayerWarehouseRow>();
-        core.listingSnapshot().stream().map(PlayerWarehouseRow::fromListing).forEach(rows::add);
-        rows.addAll(core.fluidWarehouseRows());rows.addAll(core.livingWarehouseRows());
+        core.inventory().listingSnapshot().stream().map(PlayerWarehouseRow::fromListing).forEach(rows::add);
+        rows.addAll(core.inventory().fluidWarehouseRows());rows.addAll(core.inventory().livingWarehouseRows());
         return rows.stream().filter(PlayerWarehouseRow::purchasesEnabled)
             .sorted(Comparator.comparing(PlayerWarehouseRow::cargoGoodId))
             .map(row -> new PlayerCargoAcquisitionRow(row.cargoGoodId(),row.purchasableUnits(),row.operationStep(),row.purchasePrice(),

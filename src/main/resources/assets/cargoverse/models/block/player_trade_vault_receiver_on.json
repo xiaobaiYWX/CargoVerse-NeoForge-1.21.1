@@ -1,7 +1,0 @@
-{
-  "parent": "cargoverse:block/player_trade_vault_receiver_off",
-  "textures": {
-    "2": "cargoverse:block/player_trade_vault_receiver_on",
-    "particle": "cargoverse:block/player_trade_vault_receiver_on"
-  }
-}

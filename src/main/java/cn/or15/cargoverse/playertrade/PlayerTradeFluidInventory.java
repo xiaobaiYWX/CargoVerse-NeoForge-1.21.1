@@ -3,7 +3,6 @@ package cn.or15.cargoverse.playertrade;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.UUID;
 import net.minecraft.server.level.ServerLevel;
 import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.capability.IFluidHandler;
@@ -42,26 +41,22 @@ public final class PlayerTradeFluidInventory {
                 configure(id,new cn.or15.cargoverse.playertrade.item.ItemTradeOffer(row.getInt("Buy"),row.getInt("Sell"),row.getBoolean("Buying"),row.getBoolean("Selling"))); }
         } catch(RuntimeException failure) { offers.clear(); invalidOffers=saved.copy(); }
     }
-    public int insertable(ServerLevel level, UUID core, cn.or15.cargoverse.cargo.fluid.FluidCargoIdentity id, int amount) {
+    public int insertable(ServerLevel level, net.minecraft.core.BlockPos core, cn.or15.cargoverse.cargo.fluid.FluidCargoIdentity id, int amount) {
         int accepted=0; var sample=id.restore(level.registryAccess());
         for(var handler: resolve(level,core)) {accepted+=handler.fill(sample.copyWithAmount(amount-accepted),IFluidHandler.FluidAction.SIMULATE); if(accepted==amount) break;}
         return accepted;
     }
-    public TankFluidTransfer.Receipt transfer(ServerLevel level,UUID core,cn.or15.cargoverse.cargo.fluid.FluidCargoIdentity id,int amount,boolean insert) {
+    public TankFluidTransfer.Receipt transfer(ServerLevel level,net.minecraft.core.BlockPos core,cn.or15.cargoverse.cargo.fluid.FluidCargoIdentity id,int amount,boolean insert) {
         if(invalidOffers!=null) throw new IllegalStateException("Invalid fluid configuration");
-        var receipt=TankFluidTransfer.execute(resolve(level,core),id.restore(level.registryAccess()),amount,insert); invalidate(); return receipt;
+        var handlers=PlayerTradeStorageAccess.fluids(level,core,true);if(handlers.isEmpty())throw new TunnelPathUnavailableException();
+        var receipt=TankFluidTransfer.execute(handlers,id.restore(level.registryAccess()),amount,insert); invalidate(); return receipt;
     }
     private long sampledAt = Long.MIN_VALUE;
 
-    public List<IFluidHandler> resolve(ServerLevel level, UUID core) {
-        var handlers = new ArrayList<IFluidHandler>();
-        for (var tank : PlayerTradeStorageSavedData.get(level).resolve(level, core, PlayerWarehouseType.LIQUID)) {
-            var handler = tank instanceof com.simibubi.create.content.fluids.tank.FluidTankBlockEntity nativeTank ? nativeTank.getTankInventory() : null;
-            if (handler instanceof net.neoforged.neoforge.fluids.capability.templates.FluidTank && handler.getTanks() == 1) handlers.add(handler);
-        }
-        return List.copyOf(handlers);
+    public List<IFluidHandler> resolve(ServerLevel level, net.minecraft.core.BlockPos core) {
+        return PlayerTradeStorageAccess.fluids(level,core,false);
     }
-    public List<PlayerWarehouseRow> snapshot(ServerLevel level, UUID core) {
+    public List<PlayerWarehouseRow> snapshot(ServerLevel level, net.minecraft.core.BlockPos core) {
         var handlers = resolve(level, core);
         long now = level.getGameTime();
         if (sampledAt != Long.MIN_VALUE && now - sampledAt < 10 && handlers.equals(sampledHandlers)) return sampledRows;

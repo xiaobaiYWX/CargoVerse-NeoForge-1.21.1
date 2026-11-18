@@ -44,7 +44,7 @@ public final class PlayerWarehouseTypeGameTests {
             helper.assertTrue(menu.warehouseConnected(PlayerWarehouseType.SOLID), "Connected vault not reported");
             for (var type : PlayerWarehouseType.values()) {
                 if (type == PlayerWarehouseType.SOLID) continue;
-                helper.assertTrue(!terminal.selectWarehouse(manager, type), "Manager changed owner-only SET routing");
+                helper.assertTrue(terminal.selectWarehouse(manager, type), "Authorized manager could not select the local warehouse type");
                 menu.selectWarehouse(owner, type);
                 helper.assertTrue(terminal.warehouseType() == type && menu.warehouseType() == type, "Selection not acknowledged");
                 helper.assertTrue(!menu.vaultAvailable() && !menu.editingSolidWarehouse()
@@ -67,9 +67,9 @@ public final class PlayerWarehouseTypeGameTests {
             helper.assertTrue(menu.vaultAvailable() && menu.editingSolidWarehouse()
                 && terminal.warehouseTransfer().selectionCount() == 1, "Switching back did not restore solid choices");
             PlayerTradeLogisticsTestFixture.disconnect(terminal);
-            helper.assertTrue(!menu.stillValid(owner), "Old editor survived a binding change");
+            helper.assertTrue(menu.stillValid(owner), "Independent inventory editor became invalid after unbinding");
             menu.selectWarehouse(owner, PlayerWarehouseType.LIVING);
-            helper.assertTrue(terminal.warehouseType() == PlayerWarehouseType.SOLID, "Stale menu changed selection");
+            helper.assertTrue(terminal.warehouseType() == PlayerWarehouseType.LIVING, "Unbound local editor lost warehouse selection");
             helper.succeed();
         });
     }

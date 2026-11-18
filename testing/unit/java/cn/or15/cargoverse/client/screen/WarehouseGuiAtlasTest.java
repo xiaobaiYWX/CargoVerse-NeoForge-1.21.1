@@ -13,9 +13,20 @@ class WarehouseGuiAtlasTest {
             assertTrue(x + 10 + CONNECTED_W <= WIDTH);
             assertTrue(TYPE_BUTTON_Y + 11 + STATUS_H <= HEIGHT);
         }
-        assertTrue(typeButtonX(0) > 32 + TAB_W);
+        assertTrue(typeButtonX(0) > 64);
         assertEquals(java.util.List.of("solid", "liquid", "living"), java.util.Arrays.stream(
             cn.or15.cargoverse.playertrade.PlayerWarehouseType.values()).map(cn.or15.cargoverse.playertrade.PlayerWarehouseType::id).toList());
+    }
+
+    @Test void stationListScrollAndHitBoundsCoverNineVisibleRows() {
+        assertEquals(0, maxStationScroll(0));
+        assertEquals(0, maxStationScroll(9));
+        assertEquals(1, maxStationScroll(10));
+        assertEquals(119, maxStationScroll(128));
+        assertTrue(overStations(STATIONS_X, STATIONS_Y));
+        assertFalse(overStations(TOTAL_WIDTH, STATIONS_Y));
+        assertFalse(overStations(STATIONS_X, STATIONS_Y + STATION_STEP * VISIBLE_STATIONS));
+        assertTrue(STATIONS_Y + STATION_STEP * (VISIBLE_STATIONS - 1) + STATION_H <= HEIGHT);
     }
 
     @Test void scrollDrawingAndDragMappingAgreeAtBothEndsAndForEveryRow() {

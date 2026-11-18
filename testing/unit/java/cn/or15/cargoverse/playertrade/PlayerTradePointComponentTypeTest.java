@@ -21,7 +21,7 @@ class PlayerTradePointComponentTypeTest {
 
     @Test void areasAreDerivedFactsNotBindableComponents() {
         assertEquals(java.util.Set.of("loader", "unloader", "beacon", "information_cabinet",
-            "vault_receiver", "inventory_terminal", "bio_packer"),
+            "inventory_terminal", "bio_packer"),
             java.util.Arrays.stream(PlayerTradePointComponentType.values()).map(PlayerTradePointComponentType::serializedName)
                 .collect(java.util.stream.Collectors.toSet()));
         var endpoints = EnumSet.noneOf(PlayerTradePointReadiness.class);
@@ -31,6 +31,7 @@ class PlayerTradePointComponentTypeTest {
         }
         assertTrue(java.util.Arrays.stream(PlayerTradePointReadiness.values()).noneMatch(type -> type.id().endsWith("_area")));
         assertFalse(endpoints.contains(PlayerTradePointReadiness.SETTLEMENT_UNIT));
+        assertFalse(endpoints.contains(PlayerTradePointReadiness.STORAGE));
         assertEquals(java.util.Set.of("LOADING", "UNLOADING", "MANAGEMENT", "BIOLOGICAL"),
             java.util.Arrays.stream(PlayerTradeAreaType.values()).map(Enum::name).collect(java.util.stream.Collectors.toSet()));
     }

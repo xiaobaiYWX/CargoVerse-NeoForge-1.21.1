@@ -1,6 +1,6 @@
 package cn.or15.cargoverse.trade;
 
-import cn.or15.cargoverse.blockentity.PlayerTradePointBlockEntity;
+import cn.or15.cargoverse.blockentity.PlayerCargoTerminalBlockEntity;
 import cn.or15.cargoverse.cargo.content.CargoKind;
 import cn.or15.cargoverse.cargo.content.CargoMeasure;
 import cn.or15.cargoverse.cargo.content.CargoSelectors;
@@ -16,12 +16,12 @@ public final class PlayerCargoSalesCatalogue {
     public record Offer(String key, String name, int stock, int operationStep, int price, double unitMass) {
         public CargoMeasure measure() { return new CargoMeasure(CargoSelectors.kind(key).unit(), operationStep); }
     }
-    public static List<Offer> offers(PlayerTradePointBlockEntity core) {
-        if (core == null || !core.isAvailable()) return List.of();
+    public static List<Offer> offers(PlayerCargoTerminalBlockEntity core) {
+        if (core == null || core.isRemoved()) return List.of();
         var rows = new ArrayList<PlayerWarehouseRow>();
-        core.listingSnapshot().stream().map(PlayerWarehouseRow::fromListing).forEach(rows::add);
-        rows.addAll(core.fluidWarehouseRows());
-        rows.addAll(core.livingWarehouseRows());
+        core.inventory().listingSnapshot().stream().map(PlayerWarehouseRow::fromListing).forEach(rows::add);
+        rows.addAll(core.inventory().fluidWarehouseRows());
+        rows.addAll(core.inventory().livingWarehouseRows());
         var data = CargoDataReloadListener.INSTANCE.get();
         var result = new ArrayList<Offer>();
         for (var row : rows) {

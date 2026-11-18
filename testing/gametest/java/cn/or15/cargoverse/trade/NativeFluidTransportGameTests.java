@@ -1,6 +1,6 @@
 package cn.or15.cargoverse.trade;
 
-import cn.or15.cargoverse.block.PlayerTradeVaultReceiverBlock;
+import cn.or15.cargoverse.block.LogisticsTunnelEntranceBlock;
 import cn.or15.cargoverse.blockentity.*;
 import cn.or15.cargoverse.cargo.*;
 import cn.or15.cargoverse.cargo.content.*;
@@ -190,16 +190,16 @@ public final class NativeFluidTransportGameTests {
         var receiverPos = tankPos.north();
         level.setBlock(
                 receiverPos,
-                ModBlocks.PLAYER_TRADE_VAULT_RECEIVER
+                ModBlocks.LOGISTICS_TUNNEL_ENTRANCE
                         .get()
                         .defaultBlockState()
-                        .setValue(PlayerTradeVaultReceiverBlock.FACING, Direction.NORTH),
+                        .setValue(LogisticsTunnelEntranceBlock.FACING, Direction.NORTH),
                 Block.UPDATE_ALL);
         helper.runAfterDelay(
                 5,
                 () -> {
                     var receiver =
-                            (PlayerTradeVaultReceiverBlockEntity) level.getBlockEntity(receiverPos);
+                            (LogisticsTunnelEntranceBlockEntity) level.getBlockEntity(receiverPos);
                     helper.assertTrue(
                             PlayerTradeLogisticsTestFixture.connect(receiver, core),
                             "Tank receiver did not connect");
@@ -208,11 +208,12 @@ public final class NativeFluidTransportGameTests {
                                     .getTankInventory();
                     tank.setFluid(new FluidStack(Fluids.LAVA, 2300));
                     var owner = player(level, core.ownerId());
+                    var context=new PlayerTradeContext(PlayerTradeLogisticsTestFixture.inventory(core),core);
                     helper.assertTrue(
-                            PlayerWarehouseType.LIQUID.connected(core.connectedWarehouses()),
+                            PlayerWarehouseType.LIQUID.connected(context.inventory().connectedWarehouses()),
                             "Shared tank connection did not expose the liquid page");
                     helper.assertTrue(
-                            core.fluidWarehouseRows().stream()
+                            context.inventory().fluidWarehouseRows().stream()
                                     .allMatch(
                                             row ->
                                                     CargoSelectors.kind(row.cargoGoodId())
@@ -225,17 +226,17 @@ public final class NativeFluidTransportGameTests {
                             FluidCargoIdentity.capture(
                                     new FluidStack(Fluids.LAVA, 1), level.registryAccess());
                     var key = id.key().toString();
-                    core.configureListingOffer(key, true, 7, true);
-                    core.configureListingOffer(key, false, 3, true);
+                    context.inventory().configureListingOffer(key, true, 7, true);
+                    context.inventory().configureListingOffer(key, false, 3, true);
                     var asset = asset(level, owner.getUUID());
                     var p =
                             FluidCargoService.preview(
-                                    level, owner, core, "", asset, id, false, 3, false);
+                                    level, owner, context, "", asset, id, false, 3, false);
                     helper.assertTrue(
                             p.allowed() && p.amount() == 2300 && p.price() == 17,
                             "Fractional warehouse stock rounded up or priced per mB: " + p);
                     helper.assertTrue(
-                            FluidCargoService.commit(level, owner, core, "", p, false, false),
+                            FluidCargoService.commit(level, owner, context, "", p, false, false),
                             "Public liquid load failed");
                     var loaded = CargoInstanceRepository.get(level).findById(asset.containerId());
                     helper.assertTrue(
@@ -248,21 +249,21 @@ public final class NativeFluidTransportGameTests {
                             "Native stock/cargo/money diverged");
                     var zero =
                             FluidCargoService.preview(
-                                    level, owner, core, "", loaded, id, false, 1, false);
+                                    level, owner, context, "", loaded, id, false, 1, false);
                     helper.assertTrue(
                             !zero.allowed()
                                     && !FluidCargoService.commit(
-                                            level, owner, core, "", zero, false, false)
+                                            level, owner, context, "", zero, false, false)
                                     && tank.getFluidAmount() == 0,
                             "Empty tank was sold");
                     var unload =
                             FluidCargoService.preview(
-                                    level, owner, core, "", loaded, id, true, 1, false);
+                                    level, owner, context, "", loaded, id, true, 1, false);
                     for (String checkpoint : List.of("fluid.asset", "fluid.point_statistics")) {
                         try (var failure = CargoTradeFaults.failAt(checkpoint)) {
                             helper.assertTrue(
                                     !FluidCargoService.commit(
-                                            level, owner, core, "", unload, true, false),
+                                            level, owner, context, "", unload, true, false),
                                     "Injected failure succeeded");
                         } catch (Exception error) {
                             throw new RuntimeException(error);
@@ -281,21 +282,21 @@ public final class NativeFluidTransportGameTests {
                                 "Rollback lost fluid or money");
                     }
                     helper.assertTrue(
-                            FluidCargoService.commit(level, owner, core, "", unload, true, false)
+                            FluidCargoService.commit(level, owner, context, "", unload, true, false)
                                     && tank.getFluidAmount() == 1000,
                             "Unload did not return exact fluid");
-                    var saved = core.saveWithoutMetadata(level.registryAccess());
-                    core.loadWithComponents(saved, level.registryAccess());
+                    var saved = context.inventory().save();
+                    context.inventory().load(saved, level.registryAccess());
                     helper.assertTrue(
-                            core.listing(key).salePrice() == 7
-                                    && core.listing(key).purchasePrice() == 3,
+                            context.inventory().listing(key).salePrice() == 7
+                                    && context.inventory().listing(key).purchasePrice() == 3,
                             "Fluid quotations were not persisted");
                     tank.setFluid(new FluidStack(Fluids.WATER, tank.getCapacity()));
                     core.refreshVaultStock();
                     var current = CargoInstanceRepository.get(level).findById(asset.containerId());
                     helper.assertTrue(
                             !FluidCargoService.preview(
-                                            level, owner, core, "", current, id, true, 1, false)
+                                            level, owner, context, "", current, id, true, 1, false)
                                     .allowed(),
                             "Wrong/full tank accepted lava");
                     helper.succeed();
@@ -403,15 +404,15 @@ public final class NativeFluidTransportGameTests {
         var core = setup.core();
         CargoTransferConfirmationGameTests.bindArea(helper, core, false, new BlockPos(8, 1, 1));
         CargoTransferConfirmationGameTests.bindArea(helper, core, true, new BlockPos(8, 1, 9));
-        var tankPos = helper.absolutePos(new BlockPos(16, 1, 16));
+        var tankPos = helper.absolutePos(new BlockPos(12, 1, 12));
         level.setBlock(tankPos, AllBlocks.FLUID_TANK.getDefaultState(), Block.UPDATE_ALL);
         var receiverPos = tankPos.north();
         level.setBlock(
                 receiverPos,
-                ModBlocks.PLAYER_TRADE_VAULT_RECEIVER
+                ModBlocks.LOGISTICS_TUNNEL_ENTRANCE
                         .get()
                         .defaultBlockState()
-                        .setValue(PlayerTradeVaultReceiverBlock.FACING, Direction.NORTH),
+                        .setValue(LogisticsTunnelEntranceBlock.FACING, Direction.NORTH),
                 Block.UPDATE_ALL);
         var managerPos = helper.absolutePos(new BlockPos(1, 1, 18));
         var block = ModBlocks.PLAYER_TRADE_INVENTORY_TERMINAL.get();
@@ -437,10 +438,10 @@ public final class NativeFluidTransportGameTests {
         var waterReceiver = waterPos.north();
         level.setBlock(
                 waterReceiver,
-                ModBlocks.PLAYER_TRADE_VAULT_RECEIVER
+                ModBlocks.LOGISTICS_TUNNEL_ENTRANCE
                         .get()
                         .defaultBlockState()
-                        .setValue(PlayerTradeVaultReceiverBlock.FACING, Direction.NORTH),
+                        .setValue(LogisticsTunnelEntranceBlock.FACING, Direction.NORTH),
                 Block.UPDATE_ALL);
         helper.assertTrue(
                 PlayerTradeLogisticsTestFixture.connect(manager, core),
@@ -460,7 +461,7 @@ public final class NativeFluidTransportGameTests {
                     var bank = new ItemStack(ModItems.VOID_SETTLEMENT_UNIT.get());
                     VoidSettlementUnitItem.setBalance(bank, 1000);
                     core.installSettlementUnit(bank);
-                    core.enableTrading();
+                    core.isAvailable();
                     helper.assertTrue(
                             PlayerTradeLogisticsTestFixture.connect(
                                     level.getBlockEntity(waterReceiver), core),
@@ -479,7 +480,7 @@ public final class NativeFluidTransportGameTests {
                                         new cn.or15.cargoverse.menu.PlayerTradeInventoryMenu(
                                                 71, owner.getInventory(), manager);
                                 menu.selectWarehouse(owner, PlayerWarehouseType.LIQUID);
-                                var rows = core.fluidWarehouseRows();
+                                var rows = manager.inventory().fluidWarehouseRows();
                                 helper.assertTrue(
                                         menu.warehouseType() == PlayerWarehouseType.LIQUID
                                                 && rows.size() == 2
@@ -507,19 +508,18 @@ public final class NativeFluidTransportGameTests {
                                                                                 && row.units()
                                                                                         == 2100),
                                         "Unified liquid page did not expose both exact native"
-                                            + " fluids");
+                                            + " fluids: rows="+rows+", links="+cn.or15.cargoverse.playertrade.TunnelStorageLinks.get(level).entrances(level,managerPos,manager.inventory().id()).stream().map(e->e.getBlockPos()+"->"+e.storagePosition()).toList());
                                 helper.assertTrue(
-                                        PlayerTradeStorageSavedData.get(level)
-                                                        .resolve(
+                                        PlayerTradeStorageAccess.resolve(
                                                                 level,
-                                                                core.tradePointId(),
+                                                                manager.getBlockPos(),
                                                                 PlayerWarehouseType.LIQUID)
                                                         .size()
                                                 == 2,
                                         "Unified fluids did not share the native tank pool");
                                 String key = "cargoverse:liquid/minecraft/lava";
-                                core.configureListingOffer(key, true, 7, true);
-                                core.configureListingOffer(key, false, 3, true);
+                                manager.inventory().configureListingOffer(key, true, 7, true);
+                                manager.inventory().configureListingOffer(key, false, 3, true);
                                 var loader =
                                         (PlayerCargoTerminalBlockEntity)
                                                 level.getBlockEntity(
@@ -532,6 +532,11 @@ public final class NativeFluidTransportGameTests {
                                                         core.componentPosition(
                                                                 PlayerTradePointComponentType
                                                                         .UNLOADER));
+                                loader.inventory().connectedWarehouses();unloader.inventory().connectedWarehouses();
+                                PlayerTradeLogisticsNetwork.get(level).tick(level);
+                                helper.assertTrue(loader.inventory().fluidWarehouseRows().stream().anyMatch(row->row.cargoGoodId().equals(key)&&row.units()>0),"Loader local tank view: "+loader.inventory().fluidWarehouseRows()+", "+PlayerTradeLogisticsNetwork.get(level).diagnostics(level));
+                                loader.inventory().configureListingOffer(key,true,7,true);
+                                unloader.inventory().configureListingOffer(key,false,3,true);
                                 var asset = asset(level, owner.getUUID());
                                 var repo = CargoInstanceRepository.get(level);
                                 var physical =
@@ -617,12 +622,12 @@ public final class NativeFluidTransportGameTests {
                                         manager.selectWarehouse(owner, PlayerWarehouseType.LIQUID)
                                                 && manager.toggleWarehouseMode(owner),
                                         "Fluid management mode not editable");
-                                helper.assertTrue(
-                                        manager.executeWarehouseTransfer(owner, true)
-                                                && !repo.findById(asset.containerId()).hasCargo()
-                                                && tank.getFluidAmount() == 5300,
-                                        "Free management unload failed");
-                                helper.succeed();
+                                // Explicit views no longer prewarm paths; a later commit gets a fresh shared work budget.
+                                helper.runAfterDelay(1,()->{
+                                    helper.assertTrue(manager.executeWarehouseTransfer(owner,true)
+                                        &&!repo.findById(asset.containerId()).hasCargo()&&tank.getFluidAmount()==5300,"Free management unload failed");
+                                    helper.succeed();
+                                });
                             });
                 });
     }

@@ -67,17 +67,18 @@ public final class BioPackerGameTests {
         white.setPos(at); black.setPos(at.add(1,0,0)); level.addFreshEntity(white); level.addFreshEntity(black);
         var chicken=EntityType.CHICKEN.create(level); chicken.setNoAi(true); chicken.setPos(at.add(0,0,1)); level.addFreshEntity(chicken);
         var bat=EntityType.BAT.create(level); bat.setNoAi(true); bat.setPos(at.add(1,0,1)); level.addFreshEntity(bat);
+        var inventory=new PlayerTradeInventory(packer);
         helper.runAfterDelay(3,()->{
-            var rows=core.livingWarehouseRows();
-            helper.assertTrue(core.livingWarehouseAvailable() && PlayerWarehouseType.LIVING.connected(core.connectedWarehouses()),"Living connection not reported");
+            var rows=inventory.livingWarehouseRows();
+            helper.assertTrue(inventory.livingWarehouseAvailable() && PlayerWarehouseType.LIVING.connected(inventory.connectedWarehouses()),"Living connection not reported");
             helper.assertTrue(rows.size()==3 && rows.stream().anyMatch(r->r.cargoGoodId().equals("cargoverse:living/minecraft/bat") && r.units()==1) && rows.stream().anyMatch(r->r.cargoGoodId().equals("cargoverse:living/minecraft/sheep") && r.units()==2),"Configured species or variant aggregation incorrect: "+rows);
             helper.assertTrue(black.isAlive() && black.getColor()==DyeColor.BLACK && black.isBaby() && black.getHealth()==3,"Recognition mutated an individual");
             var owner=packer.tradePointId();
             level.removeBlock(rods.getFirst(),false);
-            helper.assertTrue(!core.livingWarehouseAvailable() && core.livingWarehouseRows().isEmpty(),"Invalidated area served stale stock");
+            helper.assertTrue(!inventory.livingWarehouseAvailable() && inventory.livingWarehouseRows().isEmpty(),"Invalidated area served stale stock");
             helper.assertTrue(Objects.equals(owner,packer.tradePointId()),"Missing local area unnecessarily disconnected the endpoint");
             PlayerTradeLogisticsTestFixture.disconnect(packer);
-            helper.assertTrue(packer.tradePointId()==null && core.livingWarehouseRows().isEmpty(),"Disconnected stock remained usable");
+            helper.assertTrue(packer.tradePointId()==null && inventory.livingWarehouseRows().isEmpty(),"Disconnected stock remained usable");
             white.discard(); black.discard(); chicken.discard(); bat.discard(); helper.succeed();
         });
     }

@@ -3,56 +3,39 @@ package cn.or15.cargoverse.playertrade;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.world.item.ItemStack;
-import net.neoforged.neoforge.items.IItemHandlerModifiable;
+import net.neoforged.neoforge.items.IItemHandler;
 
-/** Server-thread slot journal for a validated Create vault; never a persistent inventory copy. */
+/** Server-thread journal for native item capabilities; never a persistent inventory copy. */
 public final class VaultItemTransfer {
-    public static Receipt execute(IItemHandlerModifiable inventory, ItemStack template, int count, boolean insert) {
+    public static Receipt execute(IItemHandler inventory, ItemStack template, int count, boolean insert) {
         if (count <= 0 || template.isEmpty()) throw new IllegalArgumentException("Invalid transfer");
-        var changes = new ArrayList<Change>();
-        int remaining = count;
-        for (int slot = 0; slot < inventory.getSlots() && remaining > 0; slot++) {
-            ItemStack before = inventory.getStackInSlot(slot).copy();
-            if (!before.isEmpty() && !ItemStack.isSameItemSameComponents(before, template)) continue;
-            int amount;
-            ItemStack after;
-            if (insert) {
-                int limit = Math.min(inventory.getSlotLimit(slot), template.getMaxStackSize());
-                amount = Math.min(remaining, Math.max(0, limit - before.getCount()));
-                if (amount == 0 || !inventory.isItemValid(slot, template)
-                    || !inventory.insertItem(slot, template.copyWithCount(amount), true).isEmpty()) continue;
-                after = template.copyWithCount(before.getCount() + amount);
-            } else {
-                amount = Math.min(remaining, before.getCount());
-                if (amount == 0) continue;
-                ItemStack simulated = inventory.extractItem(slot, amount, true);
-                if (simulated.getCount() != amount || !ItemStack.isSameItemSameComponents(simulated, template)) continue;
-                after = before.getCount() == amount ? ItemStack.EMPTY : before.copyWithCount(before.getCount() - amount);
-            }
-            changes.add(new Change(slot, before, after));
-            remaining -= amount;
-        }
-        if (remaining != 0) throw new IllegalStateException(insert ? "Vault full for this item" : "Insufficient exact stock");
-        var applied = new ArrayList<Change>();
+        var applied=new ArrayList<Change>();int remaining=count;
         try {
-            for (Change change : changes) {
-                if (!ItemStack.matches(inventory.getStackInSlot(change.slot), change.before))
-                    throw new IllegalStateException("Vault changed during transfer");
-                applied.add(change);
-                inventory.setStackInSlot(change.slot, change.after.copy());
+            for(int slot=0;slot<inventory.getSlots()&&remaining>0;slot++)while(remaining>0){
+                var before=inventory.getStackInSlot(slot).copy();
+                if(!before.isEmpty()&&!ItemStack.isSameItemSameComponents(before,template))break;
+                int requested=Math.min(remaining,template.getMaxStackSize());int moved;
+                if(insert){if(!inventory.isItemValid(slot,template))break;var rest=inventory.insertItem(slot,template.copyWithCount(requested),true);moved=requested-rest.getCount();}
+                else {var simulated=inventory.extractItem(slot,requested,true);if(!simulated.isEmpty()&&!ItemStack.isSameItemSameComponents(simulated,template))throw new IllegalStateException("Capability returned another item");moved=simulated.getCount();}
+                if(moved<0||moved>requested)throw new IllegalStateException("Invalid item capability simulation");if(moved==0)break;
+                try{if(insert)inventory.insertItem(slot,template.copyWithCount(moved),false);else inventory.extractItem(slot,moved,false);}
+                finally{var actual=inventory.getStackInSlot(slot).copy();if(!ItemStack.matches(actual,before)){
+                    if(!applied.isEmpty()&&applied.getLast().slot==slot){var first=applied.getLast().before;applied.set(applied.size()-1,new Change(slot,first,actual));}
+                    else applied.add(new Change(slot,before,actual));
+                }}
+                int expected=Math.addExact(before.getCount(),insert?moved:-moved);var after=expected==0?ItemStack.EMPTY:template.copyWithCount(expected);
+                if(!ItemStack.matches(inventory.getStackInSlot(slot),after))throw new IllegalStateException("Storage capability transfer mismatch");remaining-=moved;
             }
-            return new Receipt(inventory, List.copyOf(applied));
-        } catch (RuntimeException failed) {
-            new Receipt(inventory, List.copyOf(applied)).rollback();
-            throw failed;
-        }
+            if(remaining!=0)throw new IllegalStateException(insert?"Storage full for this item":"Insufficient exact stock");
+            return new Receipt(inventory,List.copyOf(applied));
+        }catch(RuntimeException failure){try{new Receipt(inventory,List.copyOf(applied)).rollback();}catch(RuntimeException compensation){failure.addSuppressed(compensation);}throw failure;}
     }
     private record Change(int slot, ItemStack before, ItemStack after) {}
     public static final class Receipt {
-        private final IItemHandlerModifiable inventory;
+        private final IItemHandler inventory;
         private final List<Change> changes;
         private boolean active = true;
-        private Receipt(IItemHandlerModifiable inventory, List<Change> changes) {
+        private Receipt(IItemHandler inventory, List<Change> changes) {
             this.inventory = inventory; this.changes = changes;
         }
         public void complete() { active = false; }
@@ -64,7 +47,7 @@ public final class VaultItemTransfer {
                     throw new IllegalStateException("Refusing to overwrite an unrelated vault change");
             for (int i = changes.size() - 1; i >= 0; i--) {
                 var change = changes.get(i);
-                inventory.setStackInSlot(change.slot, change.before.copy());
+                TunnelItemStorage.restore(inventory,change.slot,change.before);
             }
             active = false;
         }

@@ -193,14 +193,14 @@ public final class NaturalTransportExperienceGameTests {
             repository.save(natural);
             var inventory = setup.vault().getInventoryOfBlock();
             var incoming = new PlayerTradeTransactionService.Preview(natural, good.id().toString(), 5, 100, 0, 1, 0, true, "");
-            helper.assertTrue(PlayerTradeTransactionService.unload(player, level, core, incoming, 5).success(),
+            helper.assertTrue(PlayerTradeTransactionService.unload(player, level, core, cn.or15.cargoverse.playertrade.PlayerTradeLogisticsTestFixture.inventory(core), incoming, 5).success(),
                 "Natural-to-player delivery failed");
             helper.assertTrue(licenses.getExperience(player.getUUID()) == previous && !repository.findById(id).hasCargo(),
                 "Natural-to-player delivery awarded experience or retained source cargo");
             helper.assertTrue(inventory.getStackInSlot(0).getCount() == 5, "Player vault did not receive exact items");
             var outgoing = new PlayerTradeTransactionService.Preview(repository.findById(id), good.id().toString(),
                 0, 100, 5, 1, 0, true, "");
-            helper.assertTrue(PlayerTradeTransactionService.load(player, level, core, outgoing, 5).success(),
+            helper.assertTrue(PlayerTradeTransactionService.load(player, level, core, cn.or15.cargoverse.playertrade.PlayerTradeLogisticsTestFixture.inventory(core), outgoing, 5).success(),
                 "Player-to-natural departure failed");
             var reloaded = repository.findById(id);
             var offer = new cn.or15.cargoverse.trade.resource.TradePointResourceCatalog.AcquisitionEntry(
@@ -209,12 +209,12 @@ public final class NaturalTransportExperienceGameTests {
                 .equals(new NaturalTransportExperienceService.Award(5/64D, 50, 50)),
                 "Player-to-natural preview did not award destination experience");
             var secondDelivery = new PlayerTradeTransactionService.Preview(reloaded, good.id().toString(), 5, 100, 0, 1, 0, true, "");
-            helper.assertTrue(PlayerTradeTransactionService.unload(player, level, core, secondDelivery, 5).success(),
+            helper.assertTrue(PlayerTradeTransactionService.unload(player, level, core, cn.or15.cargoverse.playertrade.PlayerTradeLogisticsTestFixture.inventory(core), secondDelivery, 5).success(),
                 "Player-to-player delivery failed");
             helper.assertTrue(licenses.getExperience(player.getUUID()) == previous, "Player route changed license experience");
             var finalOutgoing = new PlayerTradeTransactionService.Preview(repository.findById(id), good.id().toString(),
                 0, 100, 5, 1, 0, true, "");
-            helper.assertTrue(PlayerTradeTransactionService.load(player, level, core, finalOutgoing, 5).success(),
+            helper.assertTrue(PlayerTradeTransactionService.load(player, level, core, cn.or15.cargoverse.playertrade.PlayerTradeLogisticsTestFixture.inventory(core), finalOutgoing, 5).success(),
                 "Second player departure failed");
             var config = TradePointDefinitionResolver.resolve(level, destination);
             var catalog = new cn.or15.cargoverse.trade.resource.TradePointResourceCatalog(List.of(), List.of(offer));

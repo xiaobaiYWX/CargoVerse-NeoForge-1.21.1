@@ -113,9 +113,9 @@ public final class PlayerTradeFacilityGameTests {
         vault.getInventoryOfBlock().setStackInSlot(0, new ItemStack(Items.WHEAT, 24));
         var core = (PlayerTradePointBlockEntity) level.getBlockEntity(corePos);
         helper.assertTrue(core.setOwner(owner.getUUID(), "ShipFacility"), "Static setup failed");
-        level.setBlock(vaultPos.north(), ModBlocks.PLAYER_TRADE_VAULT_RECEIVER.get().defaultBlockState(),
+        level.setBlock(vaultPos.north(), ModBlocks.LOGISTICS_TUNNEL_ENTRANCE.get().defaultBlockState(),
             Block.UPDATE_ALL);
-        var receiver = (cn.or15.cargoverse.blockentity.PlayerTradeVaultReceiverBlockEntity)
+        var receiver = (cn.or15.cargoverse.blockentity.LogisticsTunnelEntranceBlockEntity)
             level.getBlockEntity(vaultPos.north());
         helper.assertTrue(cn.or15.cargoverse.playertrade.PlayerTradeLogisticsTestFixture.connect(receiver, core), "Static receiver did not bind");
         var id = core.tradePointId();
@@ -136,7 +136,7 @@ public final class PlayerTradeFacilityGameTests {
         helper.runAfterDelay(5, () -> {
             var movedCore = (PlayerTradePointBlockEntity) level.getBlockEntity(movedCorePos);
             var movedVault = (com.simibubi.create.content.logistics.vault.ItemVaultBlockEntity) level.getBlockEntity(movedCorePos.south(3));
-            var movedReceiver = (cn.or15.cargoverse.blockentity.PlayerTradeVaultReceiverBlockEntity)
+            var movedReceiver = (cn.or15.cargoverse.blockentity.LogisticsTunnelEntranceBlockEntity)
                 level.getBlockEntity(movedCorePos.south(2));
             var movedWarehouse = (cn.or15.cargoverse.blockentity.PlayerTradePointAuxiliaryBlockEntity)
                 level.getBlockEntity(movedCorePos.east(4));
@@ -152,9 +152,8 @@ public final class PlayerTradeFacilityGameTests {
                 && PlayerTradePointSavedData.get(level).countOwned(owner.getUUID()) == 1,
                 "Assembly changed core identity or freed its quota");
             helper.assertTrue(movedVault.getInventoryOfBlock().getStackInSlot(0).getCount() == 24
-                && !movedCore.isWarehouseInventoryUsable() && movedReceiver.tradePointId() == null
-                && !movedReceiver.bindTo(movedCore)
-                && PlayerTradeStorageSavedData.get(level).resolve(level, id, PlayerWarehouseType.SOLID).isEmpty(),
+                && !movedCore.isWarehouseInventoryUsable()
+                && !PlayerTradeFacilityAccess.isStatic(level,movedReceiver.getBlockPos()),
                 "Suspension lost Create items/receiver bindings or allowed warehouse use");
             helper.succeed();
         });

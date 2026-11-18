@@ -20,6 +20,8 @@ public final class PlayerTradePointSavedData extends SavedData {
     private static final String DATA_NAME = "cargoverse_player_trade_points";
     private static final int DATA_VERSION = 1;
     private final Map<UUID, Entry> entries = new LinkedHashMap<>();
+    private final Map<Cell,java.util.Set<UUID>> cells=new java.util.HashMap<>();
+    private record Cell(String dimension,int x,int y,int z) {}
     private final Map<UUID, Integer> ownerCounts = new java.util.HashMap<>();
 
     public static PlayerTradePointSavedData get(ServerLevel level) {
@@ -37,6 +39,7 @@ public final class PlayerTradePointSavedData extends SavedData {
             Entry entry = Entry.read(rows.getCompound(i));
             if (entry != null && !data.entries.containsKey(entry.id())) {
                 data.entries.put(entry.id(), entry);
+                data.index(entry);
                 data.ownerCounts.merge(entry.ownerId(), 1, Integer::sum);
             }
         }
@@ -57,6 +60,8 @@ public final class PlayerTradePointSavedData extends SavedData {
         Entry next = new Entry(id, owner, dimension, pos.immutable());
         Entry previous = entries.put(id, next);
         if (next.equals(previous)) return true;
+        if(previous!=null)unindex(previous);
+        index(next);
         if (previous == null || !owner.equals(previous.ownerId())) {
             if (previous != null) decrementOwner(previous.ownerId());
             ownerCounts.merge(owner, 1, Integer::sum);
@@ -91,6 +96,7 @@ public final class PlayerTradePointSavedData extends SavedData {
     public synchronized void remove(UUID id) {
         Entry removed = id == null ? null : entries.remove(id);
         if (removed != null) {
+            unindex(removed);
             decrementOwner(removed.ownerId());
             setDirty();
         }
@@ -124,6 +130,21 @@ public final class PlayerTradePointSavedData extends SavedData {
             && core.isAvailable()
             && core.isWorldUiStructureValid()) return core;
         return null;
+    }
+
+    private static Cell cell(Entry e) {return new Cell(e.dimensionId(),Math.floorDiv(e.pos().getX(),64),Math.floorDiv(e.pos().getY(),64),Math.floorDiv(e.pos().getZ(),64));}
+    private void index(Entry e) {cells.computeIfAbsent(cell(e),k->new java.util.HashSet<>()).add(e.id());}
+    private void unindex(Entry e) {var key=cell(e);var set=cells.get(key);if(set!=null){set.remove(e.id());if(set.isEmpty())cells.remove(key);}}
+    public synchronized List<Entry> nearby(String dimension,BlockPos pos,int radius) {
+        var result=new java.util.ArrayList<Entry>();
+        for(int x=Math.floorDiv(pos.getX()-radius,64);x<=Math.floorDiv(pos.getX()+radius,64);x++)
+            for(int y=Math.floorDiv(pos.getY()-radius,64);y<=Math.floorDiv(pos.getY()+radius,64);y++)
+                for(int z=Math.floorDiv(pos.getZ()-radius,64);z<=Math.floorDiv(pos.getZ()+radius,64);z++)
+                    for(var id:cells.getOrDefault(new Cell(dimension,x,y,z),java.util.Set.of())) {
+                        var entry=entries.get(id);if(entry!=null&&entry.pos().distSqr(pos)<=(double)radius*radius)result.add(entry);
+                    }
+        result.sort(java.util.Comparator.comparingDouble(e->e.pos().distSqr(pos)));
+        return List.copyOf(result);
     }
 
     public synchronized List<Entry> entries() {

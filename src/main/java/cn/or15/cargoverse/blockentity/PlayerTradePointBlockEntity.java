@@ -1,16 +1,8 @@
 package cn.or15.cargoverse.blockentity;
 
 import cn.or15.cargoverse.item.VoidSettlementUnitItem;
-import cn.or15.cargoverse.cargo.item.ItemCargoIdentity;
-import cn.or15.cargoverse.cargo.data.CargoDataReloadListener;
-import net.minecraft.resources.ResourceLocation;
-import cn.or15.cargoverse.playertrade.PlayerTradeVaultInventory;
-import cn.or15.cargoverse.playertrade.PlayerTradeStorageSavedData;
-import cn.or15.cargoverse.playertrade.PlayerTradeFluidInventory;
 import cn.or15.cargoverse.playertrade.PlayerWarehouseType;
 import cn.or15.cargoverse.playertrade.PlayerWarehouseRow;
-import cn.or15.cargoverse.playertrade.VaultItemTransfer;
-import cn.or15.cargoverse.playertrade.item.ItemTradeOffer;
 import cn.or15.cargoverse.playertrade.PlayerTradeListing;
 import cn.or15.cargoverse.playertrade.PlayerTradeManager;
 import cn.or15.cargoverse.playertrade.PlayerTradePermissionService;
@@ -48,14 +40,10 @@ import net.minecraft.world.level.block.state.BlockState;
 /** Runtime authority for one player-operated trade point. */
 public final class PlayerTradePointBlockEntity extends PlayerTradePointSurfaceController
 {
-    private final PlayerTradeVaultInventory warehouseInventory = new PlayerTradeVaultInventory();
-    private final PlayerTradeFluidInventory fluidInventory = new PlayerTradeFluidInventory();
-    private List<PlayerWarehouseRow> warehouseRows = List.of();
     private UUID tradePointId = UUID.randomUUID();
     private UUID ownerId = new UUID(0L, 0L);
     private String ownerDisplayName = "";
     private String tradePointDisplayName = "";
-    private boolean open;
     private boolean cachedVaultAvailable;
     private boolean cachedFluidAvailable;
     private boolean cachedLivingAvailable;
@@ -67,7 +55,6 @@ public final class PlayerTradePointBlockEntity extends PlayerTradePointSurfaceCo
     private ItemStack settlementUnit = ItemStack.EMPTY;
     private final Map<PlayerTradePointComponentType, java.util.Set<BlockPos>> components =
         new EnumMap<>(PlayerTradePointComponentType.class);
-    private final java.util.Set<BlockPos> storageReceivers = new java.util.LinkedHashSet<>();
     private final Map<UUID, PlayerTradeManager> managers =
         new LinkedHashMap<>();
 
@@ -119,7 +106,9 @@ public final class PlayerTradePointBlockEntity extends PlayerTradePointSurfaceCo
         markUpdated();
         return true;
     }
-    public boolean isOpen() { return open; }
+    public boolean isOpen() {
+        return hasOwner();
+    }
     public boolean isAvailable() {
         return !isRemoved() && level instanceof ServerLevel serverLevel
             && PlayerTradeFacilityAccess.isStatic(level, worldPosition)
@@ -137,10 +126,7 @@ public final class PlayerTradePointBlockEntity extends PlayerTradePointSurfaceCo
     }
 
     public boolean isOperational() {
-        if (level == null || !PlayerTradeFacilityAccess.isStatic(level, worldPosition)
-            || !level.isClientSide && !isAvailable()
-            || !open || !hasSettlementUnit()) return false;
-        return level instanceof ServerLevel ? isWarehouseInventoryUsable() || fluidWarehouseAvailable() || livingWarehouseAvailable() : cachedVaultAvailable || cachedFluidAvailable || cachedLivingAvailable;
+        return isAvailable() && hasSettlementUnit();
     }
     public boolean hasStock() {
         return listingSnapshot().stream().anyMatch(row -> row.units() > 0) || fluidWarehouseRows().stream().anyMatch(row -> row.units() > 0) || livingWarehouseRows().stream().anyMatch(row -> row.units() > 0);
@@ -176,43 +162,9 @@ public final class PlayerTradePointBlockEntity extends PlayerTradePointSurfaceCo
             ? normalizeName(ownerDisplayName + "的贸易点") : normalized;
         markUpdated();
     }
-    public boolean enableTrading() {
-        return isAvailable() && PlayerTradeLogisticsNetwork.get((ServerLevel)level).activate(this).isEmpty();
-    }
-
-    public boolean pauseTrading() {
-        if (level instanceof ServerLevel server) PlayerTradeLogisticsNetwork.get(server).deactivate(this);
-        return true;
-    }
-    public void setLogisticsActive(boolean active) {
-        if (open == active) return;
-        open = active; markUpdated();
-    }
-    public void logisticsChanged() { refreshVaultStock(); markUpdated(); }
-
-    @Override public boolean enableFromWorldUi(ServerPlayer player) {
-        if (!requireAvailable(player)) return false;
-        if (!isOwner(player)) {
-            player.displayClientMessage(Component.translatable(
-                "message.cargoverse.player_trade_point.owner_only"), true);
-            return false;
-        }
-        String reason = PlayerTradeLogisticsNetwork.get(player.serverLevel()).activate(this);
-        if (!reason.isEmpty()) player.displayClientMessage(Component.translatable(
-            "message.cargoverse.player_trade_point." + reason), true);
-        return reason.isEmpty();
-    }
-
-    @Override public boolean pauseFromWorldUi(ServerPlayer player) {
-        if (!requireAvailable(player)) return false;
-        if (!isOwner(player)) {
-            player.displayClientMessage(Component.translatable(
-                "message.cargoverse.player_trade_point.owner_only"), true);
-            return false;
-        }
-        return pauseTrading();
-    }
-
+    /** Reserved physical controls; station registration alone determines availability. */
+    @Override public boolean enableFromWorldUi(ServerPlayer player) { return false; }
+    @Override public boolean pauseFromWorldUi(ServerPlayer player) { return false; }
     @Override public boolean openPermissionsFromWorldUi(ServerPlayer player) {
         return PlayerTradePermissionService.open(player, this);
     }
@@ -230,19 +182,17 @@ public final class PlayerTradePointBlockEntity extends PlayerTradePointSurfaceCo
         return () -> { totalCargoThroughput=throughput; totalTradeValue=value; netProfit=profit; markUpdated(); };
     }
 
+    public boolean acceptsComponent(PlayerTradePointComponentType type,BlockPos pos) {
+        if(!isAvailable()||type==null||pos==null
+            ||!PlayerTradeFacilityAccess.isStatic(level,pos)||!cn.or15.cargoverse.playertrade.PlayerTradeStationBinding.inRange(this,pos))return false;
+        var addresses=components.getOrDefault(type,java.util.Set.of());
+        return addresses.contains(pos)||connectionTargets().size()<PlayerTradeLogisticsNetwork.MAX_ENDPOINTS
+            &&(type!=PlayerTradePointComponentType.BEACON||addresses.isEmpty());
+    }
+
     public boolean bindComponent(PlayerTradePointComponentType type,
                                  BlockPos pos) {
-        if (!isAvailable() || type == null || pos == null
-            || !PlayerTradeFacilityAccess.isStatic(level, pos)
-            || !(level instanceof ServerLevel server)
-            || !PlayerTradeLogisticsNetwork.get(server).attaching(tradePointId, pos)) return false;
-        if (type == PlayerTradePointComponentType.VAULT_RECEIVER) {
-            if (storageReceivers.contains(pos)) return true;
-            if (connectionTargets().size() >= PlayerTradeLogisticsNetwork.MAX_ENDPOINTS) return false;
-            storageReceivers.add(pos.immutable());
-            markUpdated();
-            return true;
-        }
+        if (!acceptsComponent(type,pos)) return false;
         var addresses = components.computeIfAbsent(type, ignored -> new java.util.LinkedHashSet<>());
         if (addresses.contains(pos)) return true;
         if (type == PlayerTradePointComponentType.BEACON && !addresses.isEmpty()) return false;
@@ -254,15 +204,6 @@ public final class PlayerTradePointBlockEntity extends PlayerTradePointSurfaceCo
 
     public void unbindComponent(PlayerTradePointComponentType type,
                                 BlockPos pos) {
-        if (level instanceof ServerLevel server && pos != null) PlayerTradeLogisticsNetwork.get(server).changed(server, pos);
-        if (type == PlayerTradePointComponentType.VAULT_RECEIVER && pos != null) {
-            if (!storageReceivers.remove(pos)) return;
-            if (level instanceof ServerLevel server)
-                PlayerTradeStorageSavedData.get(server).unbind(tradePointId, pos);
-            warehouseInventory.invalidate();
-            markUpdated();
-            return;
-        }
         var addresses = type == null ? null : components.get(type);
         if (pos == null || addresses == null || !addresses.remove(pos)) {
             return;
@@ -273,16 +214,13 @@ public final class PlayerTradePointBlockEntity extends PlayerTradePointSurfaceCo
 
     public boolean isBoundComponent(PlayerTradePointComponentType type,
                                     BlockPos pos) {
-        return hasComponentAddress(type, pos) && level instanceof ServerLevel server && open
-            && PlayerTradeLogisticsNetwork.get(server).connected(server, tradePointId, pos);
+        return isAvailable() && hasComponentAddress(type,pos)
+            && cn.or15.cargoverse.playertrade.PlayerTradeStationBinding.inRange(this,pos);
     }
     public boolean hasComponentAddress(PlayerTradePointComponentType type, BlockPos pos) {
-        return type != null && pos != null && (type == PlayerTradePointComponentType.VAULT_RECEIVER
-            ? storageReceivers.contains(pos) : components.getOrDefault(type, java.util.Set.of()).contains(pos));
+        return type!=null && pos!=null && components.getOrDefault(type,java.util.Set.of()).contains(pos);
     }
-    public void detachLogisticsComponent(PlayerTradePointComponentType type, BlockPos pos) {
-        unbindComponent(type, pos); clearComponentBinding(type, pos);
-    }
+
 
     /** Unique-address lookup only. Never silently choose a terminal from a multi-endpoint set. */
     public BlockPos componentPosition(PlayerTradePointComponentType type) {
@@ -291,33 +229,27 @@ public final class PlayerTradePointBlockEntity extends PlayerTradePointSurfaceCo
     }
     public List<BlockPos> componentPositions(PlayerTradePointComponentType type) {
         if (type == null) return List.of();
-        return List.copyOf(type == PlayerTradePointComponentType.VAULT_RECEIVER ? storageReceivers
-            : components.getOrDefault(type, java.util.Set.of()));
+        return List.copyOf(components.getOrDefault(type, java.util.Set.of()));
     }
 
     public List<BlockPos> connectionTargets() {
         var targets = new java.util.ArrayList<BlockPos>();
         components.values().forEach(targets::addAll);
-        targets.addAll(storageReceivers);
         return List.copyOf(targets);
     }
 
     public void unbindAllComponents() {
-        if (level instanceof ServerLevel server) PlayerTradeLogisticsNetwork.get(server).deactivate(this);
-        else clearAllLogisticsComponents();
+        clearAllBoundComponents();
     }
-    public void clearAllLogisticsComponents() {
-        boolean changed = open || !components.isEmpty() || !storageReceivers.isEmpty();
+    public void clearAllBoundComponents() {
+        boolean changed = !components.isEmpty();
         if (level instanceof ServerLevel serverLevel) {
             // Area membership is persistent even when one or more marker
             // chunks are not currently loaded.
             PlayerTradeAreaSavedData.get(serverLevel).unbindByCore(tradePointId);
-            PlayerTradeStorageSavedData.get(serverLevel).unbind(tradePointId);
         }
         Map.copyOf(components).forEach((type, positions) -> List.copyOf(positions).forEach(pos -> clearComponentBinding(type, pos)));
-        List.copyOf(storageReceivers).forEach(pos -> clearComponentBinding(PlayerTradePointComponentType.VAULT_RECEIVER, pos));
         components.clear();
-        storageReceivers.clear();
         if (changed) markUpdated();
     }
 
@@ -328,13 +260,7 @@ public final class PlayerTradePointBlockEntity extends PlayerTradePointSurfaceCo
             return cachedReadinessMask;
         }
         if (!isAvailable()) return 0;
-        for (var pos : List.copyOf(storageReceivers)) {
-            if (isBoundComponent(PlayerTradePointComponentType.VAULT_RECEIVER, pos)
-                && hasComponentController(serverLevel, PlayerTradePointComponentType.VAULT_RECEIVER, pos)) {
-                mask |= PlayerTradePointReadiness.VAULT_RECEIVER.bit();
-                break;
-            }
-        }
+        if(isWarehouseInventoryUsable()||fluidWarehouseAvailable())mask|=PlayerTradePointReadiness.STORAGE.bit();
         for (PlayerTradePointComponentType type
             : PlayerTradePointComponentType.values()) {
             if (componentPositions(type).stream().anyMatch(pos -> isComponentLoaded(serverLevel, pos)
@@ -360,7 +286,6 @@ public final class PlayerTradePointBlockEntity extends PlayerTradePointSurfaceCo
         core.cachedVaultAvailable = core.isWarehouseInventoryUsable();
         core.cachedFluidAvailable = core.fluidWarehouseAvailable();
         core.cachedLivingAvailable = core.livingWarehouseAvailable();
-        core.refreshWarehouseSnapshot();
         if (previousMask != currentMask || previousVault != core.cachedVaultAvailable || previousFluid != core.cachedFluidAvailable || previousLiving != core.cachedLivingAvailable) {
             core.markUpdated();
         }
@@ -381,11 +306,6 @@ public final class PlayerTradePointBlockEntity extends PlayerTradePointSurfaceCo
 
     /** Repairs stale bindings after external edits that skipped removal callbacks. */
     private void removeMissingComponentControllers(ServerLevel level) {
-        for (var pos : List.copyOf(storageReceivers)) {
-            if (level.getChunkSource().hasChunk(pos.getX() >> 4, pos.getZ() >> 4)
-                && !hasComponentController(level, PlayerTradePointComponentType.VAULT_RECEIVER, pos))
-                unbindComponent(PlayerTradePointComponentType.VAULT_RECEIVER, pos);
-        }
         for (var entry : Map.copyOf(components).entrySet()) {
             for (BlockPos pos : List.copyOf(entry.getValue())) {
                 if (!isComponentLoaded(level, pos) || hasComponentController(level, entry.getKey(), pos)) continue;
@@ -394,112 +314,26 @@ public final class PlayerTradePointBlockEntity extends PlayerTradePointSurfaceCo
         }
     }
 
-    public PlayerTradeListing listing(String goodId) {
-        if(cn.or15.cargoverse.cargo.content.CargoSelectors.kind(goodId)==cn.or15.cargoverse.cargo.content.CargoKind.LIVING) return livingWarehouseRows().stream()
-            .filter(row->row.cargoGoodId().equals(goodId)).map(row->new PlayerTradeListing(row.cargoGoodId(),row.units(),row.capacity(),row.purchasePrice(),row.salePrice(),row.purchasesEnabled(),row.salesEnabled())).findFirst().orElse(null);
-        if(cn.or15.cargoverse.cargo.content.CargoSelectors.kind(goodId).isFluid()) return fluidWarehouseRows().stream()
-            .filter(row -> row.cargoGoodId().equals(goodId)).map(row -> new PlayerTradeListing(row.cargoGoodId(),row.units(),row.capacity(),row.purchasePrice(),row.salePrice(),row.purchasesEnabled(),row.salesEnabled())).findFirst().orElse(null);
-        return listingSnapshot().stream().filter(row -> row.cargoGoodId().equals(goodId)).findFirst().orElse(null);
+    /** Public station directory aggregates terminal quotations, never creates station-owned storage. */
+    private List<cn.or15.cargoverse.playertrade.PlayerTradeInventory> terminalInventories() {
+        if(!(level instanceof ServerLevel server)||!isAvailable())return List.of();
+        var result=new java.util.ArrayList<cn.or15.cargoverse.playertrade.PlayerTradeInventory>();
+        for(var type:List.of(PlayerTradePointComponentType.LOADER,PlayerTradePointComponentType.UNLOADER))
+            for(var pos:componentPositions(type)) if(isBoundComponent(type,pos)&&isComponentLoaded(server,pos)
+                && server.getBlockEntity(pos) instanceof PlayerCargoTerminalBlockEntity terminal
+                && tradePointId.equals(terminal.tradePointId()))result.add(terminal.inventory());
+        return result;
     }
-    public List<PlayerTradeListing> listingSnapshot() {
-        return isAvailable() && level instanceof ServerLevel server
-            ? warehouseInventory.snapshot(server, tradePointId) : List.of();
-    }
-    private final cn.or15.cargoverse.playertrade.PlayerTradeLivingInventory livingInventory=new cn.or15.cargoverse.playertrade.PlayerTradeLivingInventory();
-    public List<net.minecraft.world.entity.Mob> livingCandidates(ResourceLocation species) { return livingInventory.candidates(this,species); }
-    public List<net.minecraft.world.phys.AABB> livingAreas() { return livingInventory.bounds(this); }
-    public boolean livingWarehouseAvailable() { return livingInventory.available(this); }
-    public List<PlayerWarehouseRow> livingWarehouseRows() { return livingInventory.snapshot(this); }
-    public List<PlayerWarehouseRow> warehouseRows() { return warehouseRows; }
-    public boolean vaultAvailable() {
-        return level instanceof ServerLevel ? isWarehouseInventoryUsable() : cachedVaultAvailable;
-    }
-    public boolean fluidWarehouseAvailable() {
-        return isAvailable() && level instanceof ServerLevel server
-            && !fluidInventory.resolve(server, tradePointId).isEmpty();
-    }
-    public List<PlayerWarehouseRow> fluidWarehouseRows() {
-        return isAvailable() && level instanceof ServerLevel server
-            ? fluidInventory.snapshot(server, tradePointId) : List.of();
-    }
-    /** Native fluids share the same Create tank connections. */
-    public int connectedWarehouses() {
-        return (vaultAvailable() ? PlayerWarehouseType.SOLID.bit() : 0)
-            | (fluidWarehouseAvailable() ? PlayerWarehouseType.LIQUID.bit() : 0)
-            | (livingWarehouseAvailable() ? PlayerWarehouseType.LIVING.bit() : 0);
-    }
-    public boolean isWarehouseInventoryUsable() {
-        return isAvailable() && level instanceof ServerLevel server
-            && warehouseInventory.error().isEmpty() && warehouseInventory.resolve(server, tradePointId) != null;
-    }
-    public void refreshVaultStock() { warehouseInventory.invalidate(); fluidInventory.invalidate(); livingInventory.invalidate(); }
-    public int insertableWarehouseFluid(cn.or15.cargoverse.cargo.fluid.FluidCargoIdentity id,int amount) {
-        return fluidWarehouseAvailable() ? fluidInventory.insertable((ServerLevel)level,tradePointId,id,amount) : 0;
-    }
-    public cn.or15.cargoverse.playertrade.TankFluidTransfer.Receipt transferTankFluid(cn.or15.cargoverse.cargo.fluid.FluidCargoIdentity id,int amount,boolean insert) {
-        if(!fluidWarehouseAvailable()) throw new IllegalStateException("Fluid storage unavailable");
-        return fluidInventory.transfer((ServerLevel)level,tradePointId,id,amount,insert);
-    }
-    public int insertableWarehouseItems(ItemCargoIdentity identity, int requested) {
-        return isWarehouseInventoryUsable() && level instanceof ServerLevel server
-            ? warehouseInventory.insertable(server, tradePointId, identity, requested) : 0;
-    }
-    public VaultItemTransfer.Receipt transferVaultItems(ItemCargoIdentity identity, int count, boolean insert) {
-        if (!isWarehouseInventoryUsable()) throw new IllegalStateException("Vault unavailable");
-        return warehouseInventory.transfer((ServerLevel)level, tradePointId, identity, count, insert);
-    }
-    public void configureWarehouseItemOffer(ItemCargoIdentity identity, ItemTradeOffer offer) {
-        if (!isAvailable()) throw new IllegalStateException("No available static core");
-        identity.restore(level.registryAccess());
-        warehouseInventory.configure(identity, offer);
-        refreshWarehouseSnapshot();
-        markUpdated();
-        syncBeaconMarker();
-    }
-    public void configureListingOffer(String goodId, boolean saleMode, int unitPrice, boolean enabled) {
-        if (!isAvailable()) throw new IllegalStateException("No available static core");
-        refreshVaultStock();
-        PlayerTradeListing current = listing(goodId);
-        if (enabled && (current == null || current.units() <= 0))
-            throw new IllegalArgumentException("Stock a sample before listing this variant");
-        if (current == null) return;
-        putListing(saleMode ? current.withSaleOffer(unitPrice, enabled)
-            : current.withPurchaseOffer(unitPrice, enabled));
-    }
-    /** Configures quotations only; all physical items remain owned by Create. */
-    public void putListing(PlayerTradeListing listing) {
-        if (listing == null || listing.cargoGoodId().isBlank()) return;
-        if(cn.or15.cargoverse.cargo.content.CargoSelectors.kind(listing.cargoGoodId())==cn.or15.cargoverse.cargo.content.CargoKind.LIVING) {
-            var species=cn.or15.cargoverse.cargo.content.CargoSelectors.entityId(listing.cargoGoodId());
-            CargoDataReloadListener.INSTANCE.get().entityProperties(species).orElseThrow();
-            livingInventory.configure(species,new ItemTradeOffer(listing.purchasePrice(),listing.salePrice(),listing.purchasesEnabled(),listing.salesEnabled()));markUpdated();return;
-        }
-        if (cn.or15.cargoverse.cargo.content.CargoSelectors.kind(listing.cargoGoodId()).isFluid()) {
-            var identity = CargoDataReloadListener.INSTANCE.get().fluid(ResourceLocation.parse(listing.cargoGoodId())).orElseThrow();
-            fluidInventory.configure(identity, new ItemTradeOffer(listing.purchasePrice(), listing.salePrice(), listing.purchasesEnabled(), listing.salesEnabled()));
-            markUpdated(); syncBeaconMarker(); return;
-        }
-        var option = cn.or15.cargoverse.cargo.data.CargoDataReloadListener.INSTANCE.get()
-            .good(net.minecraft.resources.ResourceLocation.parse(listing.cargoGoodId())).orElseThrow();
-        configureWarehouseItemOffer(option.identity(), new ItemTradeOffer(listing.purchasePrice(), listing.salePrice(),
-            listing.purchasesEnabled(), listing.salesEnabled()));
-    }
-    public void refreshWarehouseSnapshot() {
-        if (!(level instanceof ServerLevel)) return;
-        var next = listingSnapshot().stream().map(PlayerWarehouseRow::fromListing).toList();
-        if (next.equals(warehouseRows)) return;
-        warehouseRows = next;
-    }
-    private void syncBeaconMarker() {
-        if (!(level instanceof ServerLevel serverLevel)) return;
-        BlockPos beaconPos = componentPosition(PlayerTradePointComponentType.BEACON);
-        if (beaconPos == null || !serverLevel.getChunkSource().hasChunk(
-            beaconPos.getX() >> 4, beaconPos.getZ() >> 4)) return;
-        if (serverLevel.getBlockEntity(beaconPos)
-            instanceof PlayerTradePointAuxiliaryBlockEntity beacon) {
-            PlayerTradePointBeaconSync.update(serverLevel, beacon);
-        }
-    }
+    public List<PlayerTradeListing> listingSnapshot() {return terminalInventories().stream().flatMap(inv->inv.listingSnapshot().stream()).filter(row->row.salesEnabled()||row.purchasesEnabled()).toList();}
+    public List<PlayerWarehouseRow> fluidWarehouseRows() {return terminalInventories().stream().flatMap(inv->inv.fluidWarehouseRows().stream()).filter(row->row.salesEnabled()||row.purchasesEnabled()).toList();}
+    public List<PlayerWarehouseRow> livingWarehouseRows() {return terminalInventories().stream().flatMap(inv->inv.livingWarehouseRows().stream()).filter(row->row.salesEnabled()||row.purchasesEnabled()).toList();}
+    public boolean isWarehouseInventoryUsable() {return terminalInventories().stream().anyMatch(inv->inv.isWarehouseInventoryUsable());}
+    public boolean vaultAvailable() {return level instanceof ServerLevel?isWarehouseInventoryUsable():cachedVaultAvailable;}
+    public boolean fluidWarehouseAvailable() {return terminalInventories().stream().anyMatch(inv->inv.fluidWarehouseAvailable());}
+    public boolean livingWarehouseAvailable() {return terminalInventories().stream().anyMatch(inv->inv.livingWarehouseAvailable());}
+    public int connectedWarehouses() {return (vaultAvailable()?PlayerWarehouseType.SOLID.bit():0)|(fluidWarehouseAvailable()?PlayerWarehouseType.LIQUID.bit():0)|(livingWarehouseAvailable()?PlayerWarehouseType.LIVING.bit():0);}
+    public void refreshVaultStock() {terminalInventories().forEach(inv->inv.refreshVaultStock());}
+
 
     public long walletBalance() {
         return settlementUnit.is(ModItems.VOID_SETTLEMENT_UNIT.get())
@@ -526,7 +360,7 @@ public final class PlayerTradePointBlockEntity extends PlayerTradePointSurfaceCo
 
     /** The wallet is physically locked in place while trading is active. */
     public ItemStack removeSettlementUnit() {
-        if (!isAvailable() || open || !hasSettlementUnit()) return ItemStack.EMPTY;
+        if (!isAvailable() || !hasSettlementUnit()) return ItemStack.EMPTY;
         ItemStack removed = settlementUnit;
         settlementUnit = ItemStack.EMPTY;
         markUpdated();
@@ -557,7 +391,6 @@ public final class PlayerTradePointBlockEntity extends PlayerTradePointSurfaceCo
 
     @Override public void onLoad() {
         super.onLoad(); register();
-        if (level instanceof ServerLevel server) PlayerTradeLogisticsNetwork.get(server).resume(this);
     }
     /** Destruction is not a player interaction: return the installed wallet even for a suspended core. */
     public ItemStack unregister() {
@@ -578,7 +411,6 @@ public final class PlayerTradePointBlockEntity extends PlayerTradePointSurfaceCo
         ownerDisplayName = "";
         tradePointDisplayName = "";
         managers.clear();
-        open = false;
         cachedReadinessMask = 0;
         cachedVaultAvailable = false;
         cachedFluidAvailable = false;
@@ -586,10 +418,6 @@ public final class PlayerTradePointBlockEntity extends PlayerTradePointSurfaceCo
         totalCargoThroughput = 0;
         totalTradeValue = 0;
         netProfit = 0;
-        warehouseRows = List.of();
-        if (level != null) fluidInventory.readOffers(new CompoundTag(),level.registryAccess());
-        livingInventory.readOffers(new CompoundTag());
-        if (level != null) warehouseInventory.readOffers(new CompoundTag(), level.registryAccess());
         markUpdated();
         return wallet;
     }
@@ -617,15 +445,11 @@ public final class PlayerTradePointBlockEntity extends PlayerTradePointSurfaceCo
     @Override protected void saveAdditional(CompoundTag tag,
                                              HolderLookup.Provider registries) {
         super.saveAdditional(tag, registries);
-        tag.put("TradeOffers", warehouseInventory.writeOffers());
-        tag.put("FluidOffers",fluidInventory.writeOffers());
-        tag.put("LivingOffers",livingInventory.writeOffers());
         saveCoreState(tag, registries);
         CompoundTag componentTag = new CompoundTag();
         components.forEach((type, positions) ->
             componentTag.putLongArray(type.serializedName(), positions.stream().mapToLong(BlockPos::asLong).toArray()));
         tag.put("Components", componentTag);
-        tag.putLongArray("StorageReceivers", storageReceivers.stream().mapToLong(BlockPos::asLong).toArray());
     }
 
     private void saveCoreState(CompoundTag tag, HolderLookup.Provider registries) {
@@ -633,7 +457,6 @@ public final class PlayerTradePointBlockEntity extends PlayerTradePointSurfaceCo
         tag.putUUID("OwnerId", ownerId);
         tag.putString("OwnerDisplayName", ownerDisplayName);
         tag.putString("TradePointDisplayName", tradePointDisplayName);
-        tag.putBoolean("Open", open);
         // Serialization must not resolve neighboring chunks while the chunk unload queue is draining.
         tag.putInt("ReadinessMask", cachedReadinessMask);
         tag.putLong("TotalCargoThroughput", totalCargoThroughput);
@@ -659,9 +482,6 @@ public final class PlayerTradePointBlockEntity extends PlayerTradePointSurfaceCo
     @Override protected void loadAdditional(CompoundTag tag,
                                              HolderLookup.Provider registries) {
         super.loadAdditional(tag, registries);
-        fluidInventory.readOffers(tag.getCompound("FluidOffers"),registries);
-        livingInventory.readOffers(tag.getCompound("LivingOffers"));
-        if (tag.contains("TradeOffers", Tag.TAG_COMPOUND)) warehouseInventory.readOffers(tag.getCompound("TradeOffers"), registries);
         tradePointId = tag.hasUUID("TradePointId")
             ? tag.getUUID("TradePointId") : UUID.randomUUID();
         ownerId = tag.hasUUID("OwnerId") ? tag.getUUID("OwnerId")
@@ -669,7 +489,6 @@ public final class PlayerTradePointBlockEntity extends PlayerTradePointSurfaceCo
         ownerDisplayName = normalizeName(tag.getString("OwnerDisplayName"));
         tradePointDisplayName = normalizeName(
             tag.getString("TradePointDisplayName"));
-        open = tag.getBoolean("Open");
         cachedReadinessMask = Math.max(0, tag.getInt("ReadinessMask"));
         totalCargoThroughput = Math.max(0L,
             tag.getLong("TotalCargoThroughput"));
@@ -680,16 +499,10 @@ public final class PlayerTradePointBlockEntity extends PlayerTradePointSurfaceCo
         cachedFluidAvailable = tag.getBoolean("FluidAvailable");
         cachedLivingAvailable = tag.getBoolean("LivingAvailable");
         components.clear();
-        storageReceivers.clear();
-        for (long address : tag.getLongArray("StorageReceivers")) {
-            if (storageReceivers.size() >= PlayerTradeLogisticsNetwork.MAX_ENDPOINTS) break;
-            storageReceivers.add(BlockPos.of(address));
-        }
         CompoundTag componentTag = tag.getCompound("Components");
         for (PlayerTradePointComponentType type
             : PlayerTradePointComponentType.values()) {
-            if (type != PlayerTradePointComponentType.VAULT_RECEIVER
-                && componentTag.contains(type.serializedName(), Tag.TAG_LONG_ARRAY)) {
+            if (componentTag.contains(type.serializedName(), Tag.TAG_LONG_ARRAY)) {
                 var addresses = new java.util.LinkedHashSet<BlockPos>();
                 for (long address : componentTag.getLongArray(type.serializedName())) {
                     if (addresses.size() >= (type == PlayerTradePointComponentType.BEACON ? 1 : PlayerTradeLogisticsNetwork.MAX_ENDPOINTS)) break;

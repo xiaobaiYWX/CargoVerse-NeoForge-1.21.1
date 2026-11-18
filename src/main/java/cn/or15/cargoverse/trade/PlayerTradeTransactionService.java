@@ -13,7 +13,6 @@ import cn.or15.cargoverse.cargo.data.CargoDataReloadListener;
 import cn.or15.cargoverse.cargo.data.ItemCargoOption;
 import cn.or15.cargoverse.currency.CurrencyService;
 import cn.or15.cargoverse.locator.CargoLocatorType;
-import cn.or15.cargoverse.playertrade.PlayerTradeListing;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
@@ -43,7 +42,8 @@ public final class PlayerTradeTransactionService {
         boolean unloading=terminal.locatorType()==CargoLocatorType.UNLOADING;
         if(asset.hasCargo() && !asset.load().isInvalid()) ItemCargoLoads.option(asset.load());
         String goodId=unloading && asset.hasCargo()?asset.load().goodId():ItemCargoKey.normalize(requestedGood);
-        var listing=core.listing(goodId);
+        terminal.inventory().refreshVaultStock();
+        var listing=terminal.inventory().listing(goodId);
         var good=CargoDataReloadListener.INSTANCE.get().good(ResourceLocation.tryParse(goodId)).orElse(null);
         var measure=asset.hasCargo() && !asset.load().isInvalid()?asset.load().content().measure()
             :good==null?cn.or15.cargoverse.cargo.content.CargoMeasure.ITEMS:good.measure();
@@ -57,7 +57,7 @@ public final class PlayerTradeTransactionService {
         if(reason==null && unloading && !asset.hasCargo()) reason="empty";
         if(reason==null && !unloading) reason=CargoLoadingRules.loadingReason(asset,goodId);
         int available=unloading?current:listing==null?0:listing.sellableUnits();
-        int space=unloading?good==null?0:core.insertableWarehouseItems(good.identity(),Integer.MAX_VALUE):Math.max(0,capacity-current);
+        int space=unloading?good==null?0:terminal.inventory().insertableWarehouseItems(good.identity(),Integer.MAX_VALUE):Math.max(0,capacity-current);
         int amount=0;
         if(reason==null) {
             try { amount=measure.transferableAmount(requested,available,space); }
@@ -92,14 +92,14 @@ public final class PlayerTradeTransactionService {
             Preview preview = preview(player, core, terminal, goodId, units);
             if (!preview.allowed()) return failure(preview.reason());
             return locatorType == CargoLocatorType.LOADING
-                ? load(player, level, core, preview, preview.amount())
-                : unload(player, level, core, preview, preview.amount());
+                ? load(player, level, core, terminal.inventory(), preview, preview.amount())
+                : unload(player, level, core, terminal.inventory(), preview, preview.amount());
         });
     }
 
     static Result load(ServerPlayer player, ServerLevel level,
                                PlayerTradePointBlockEntity core,
-                               Preview preview, int units) {
+                               cn.or15.cargoverse.playertrade.PlayerTradeInventory inventory, Preview preview, int units) {
         CargoContainerInstance asset = preview.container();
         ResourceLocation goodId = ResourceLocation.tryParse(preview.goodId());
         var data = CargoDataReloadListener.INSTANCE.get();
@@ -122,7 +122,7 @@ public final class PlayerTradeTransactionService {
             CargoContainerInstance updated = CargoLoadAssembler.append(
                 level, asset, container, good, units,
                 CurrencyService.DEFAULT_CURRENCY_ID, price, level.getGameTime());
-            transfer = core.transferVaultItems(good.identity(), units, false);
+            transfer = inventory.transferVaultItems(good.identity(), units, false);
             CargoInstanceRepository.get(level).save(updated);
             CargoPhysicalRefreshService.scheduleAfterTransaction(level, updated);
             core.recordTrade(price, price, units);
@@ -130,18 +130,19 @@ public final class PlayerTradeTransactionService {
             transfer.complete();
             return success("loaded", units, price);
         } catch (RuntimeException exception) {
+            if(!(exception instanceof cn.or15.cargoverse.playertrade.TunnelPathUnavailableException))cn.or15.cargoverse.CargoVerseMod.LOGGER.error("Player cargo transfer failed at {}",inventory.getBlockPos(),exception);
             core.debitWallet(core.walletBalance() - previousBalance);
             if (payment != null) payment.receipt().refund();
             if (transfer != null) transfer.rollback();
             core.refreshVaultStock();
             CargoInstanceRepository.get(level).save(asset);
-            return failure("transaction_failed");
+            return failure(exception instanceof cn.or15.cargoverse.playertrade.TunnelPathUnavailableException?"logistics_unavailable":"transaction_failed");
         }
     }
 
     static Result unload(ServerPlayer player, ServerLevel level,
                                  PlayerTradePointBlockEntity core,
-                                 Preview preview, int units) {
+                                 cn.or15.cargoverse.playertrade.PlayerTradeInventory inventory, Preview preview, int units) {
         CargoContainerInstance asset = preview.container();
         CargoLoad loaded = asset.load();
         int price = preview.price();
@@ -157,7 +158,7 @@ public final class PlayerTradeTransactionService {
             }
             CargoContainerInstance updated = asset.withLoad(
                 CargoLoadMutation.remove(loaded, units));
-            transfer = core.transferVaultItems(ItemCargoLoads.identity(loaded), units, true);
+            transfer = inventory.transferVaultItems(ItemCargoLoads.identity(loaded), units, true);
             CargoInstanceRepository.get(level).save(updated);
             CargoPhysicalRefreshService.scheduleAfterTransaction(level, updated);
             core.recordTrade(price, -price, units);
@@ -165,12 +166,13 @@ public final class PlayerTradeTransactionService {
             transfer.complete();
             return success("unloaded", units, price);
         } catch (RuntimeException exception) {
+            if(!(exception instanceof cn.or15.cargoverse.playertrade.TunnelPathUnavailableException))cn.or15.cargoverse.CargoVerseMod.LOGGER.error("Player cargo transfer failed at {}",inventory.getBlockPos(),exception);
             core.creditWallet(previousBalance - core.walletBalance());
             if (credit != null) credit.receipt().refund();
             if (transfer != null) transfer.rollback();
             core.refreshVaultStock();
             CargoInstanceRepository.get(level).save(asset);
-            return failure("transaction_failed");
+            return failure(exception instanceof cn.or15.cargoverse.playertrade.TunnelPathUnavailableException?"logistics_unavailable":"transaction_failed");
         }
     }
 

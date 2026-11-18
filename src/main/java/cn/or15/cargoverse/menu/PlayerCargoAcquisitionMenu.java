@@ -56,7 +56,7 @@ public final class PlayerCargoAcquisitionMenu extends AbstractContainerMenu {
         long now = player.level().getGameTime();
         if (previous != null && now - refreshed < 10) return;
         refreshed = now;
-        rows = PlayerCargoAcquisitionRow.project(terminal.core()).stream().limit(PlayerCargoAcquisitionSnapshotPacket.MAX_ROWS).toList();
+        rows = PlayerCargoAcquisitionRow.project(terminal).stream().limit(PlayerCargoAcquisitionSnapshotPacket.MAX_ROWS).toList();
         manager = terminal.core().canManage(player);
         alignment = terminal.areaAlignment();
         var packet = new PlayerCargoAcquisitionSnapshotPacket(containerId, rows, manager, alignment);

@@ -177,16 +177,7 @@ public final class CargoVerseCommands {
     private static int logisticsDiagnostics(CommandSourceStack source) {
         for (var level : source.getServer().getAllLevels()) {
             var data = cn.or15.cargoverse.playertrade.PlayerTradeLogisticsNetwork.get(level).diagnostics(level);
-            source.sendSuccess(() -> Component.literal(String.format(java.util.Locale.ROOT,
-                "%s | networks=%d checking=%d drafts=%d visualQueue=%d | events=%d merged=%d ignored=%d | rebuilds=%d/%d stale=%d failed=%d | visited=%d work=%.3fms peakSlice=%.3fms | indexUpdates=%d claimDeltas=%d | serverTick=%d/%d peak=%d time=%.3fms peakTime=%.3fms lastTick=%d/%.3fms | local=%d/%d fallback=%d localVisits=%d full=%d",
-                level.dimension().location(), data.networks(), data.paused(), data.rebuilding(), data.pendingVisuals(),
-                data.changeEvents(), data.mergedEvents(), data.ignoredEvents(), data.rebuildsCompleted(), data.rebuildsStarted(),
-                data.staleDrafts(), data.failedRebuilds(), data.visitedCandidates(), data.workNanos() / 1_000_000.0,
-                data.maxSliceNanos() / 1_000_000.0, data.networkIndexUpdates(), data.changedClaimEntries(),
-                data.serverTickWork(), data.serverTickBudget(), data.peakTickWork(),
-                data.serverTickNanos() / 1_000_000.0, data.serverPeakNanos() / 1_000_000.0,
-                data.previousTickWork(), data.previousTickNanos() / 1_000_000.0,
-                data.localCompletions(), data.localAttempts(), data.localFallbacks(), data.localVisitedCandidates(), data.fullSearches())), false);
+            source.sendSuccess(() -> Component.literal(level.dimension().location()+" | "+data),false);
         }
         return 1;
     }

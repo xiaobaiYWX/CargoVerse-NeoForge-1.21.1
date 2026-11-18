@@ -129,8 +129,9 @@ public final class ModItems {
             "player_warehouse_information_cabinet",
             ModBlocks.PLAYER_WAREHOUSE_INFORMATION_CABINET);
 
-    public static final DeferredHolder<Item, Item> PLAYER_TRADE_VAULT_RECEIVER =
-        registerBlockItem("player_trade_vault_receiver", ModBlocks.PLAYER_TRADE_VAULT_RECEIVER);
+    public static final DeferredHolder<Item, Item> TUNNEL_LINKER = ITEMS.register("tunnel_linker", ()->new cn.or15.cargoverse.item.TunnelLinkerItem(ModBlocks.TUNNEL_LINKER.get()));
+    public static final DeferredHolder<Item, Item> LOGISTICS_TUNNEL_ENTRANCE =
+        registerBlockItem("logistics_tunnel_entrance", ModBlocks.LOGISTICS_TUNNEL_ENTRANCE);
 
     public static final DeferredHolder<Item, Item> PLAYER_BIO_PACKER = registerBlockItem("player_bio_packer", ModBlocks.PLAYER_BIO_PACKER);
     public static final DeferredHolder<Item, Item> PLAYER_BIOLOGICAL_AREA_MARKER = registerBlockItem("player_biological_area_marker", ModBlocks.PLAYER_BIOLOGICAL_AREA_MARKER);

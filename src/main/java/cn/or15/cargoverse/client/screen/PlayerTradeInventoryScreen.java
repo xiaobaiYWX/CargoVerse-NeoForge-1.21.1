@@ -31,7 +31,9 @@ public final class PlayerTradeInventoryScreen extends AbstractContainerScreen<Pl
     private static final String LANG = "screen.cargoverse.player_trade_inventory.";
     static final int INPUT_TEXT_COLOR = 0xFFFFFF;
     private EditBox searchBox, priceBox;
-    private AtlasButton saveButton, removeButton, saleButton, purchaseButton;
+    private final List<StationButton> stationButtons = new ArrayList<>();
+    private int stationScroll;
+    private AtlasButton saveButton, removeButton;
     private final List<AtlasButton> sortButtons = new ArrayList<>();
     private final List<AtlasButton> warehouseButtons = new ArrayList<>();
     private PlayerWarehouseType displayedWarehouse;
@@ -54,6 +56,12 @@ public final class PlayerTradeInventoryScreen extends AbstractContainerScreen<Pl
 
     @Override protected void init() {
         super.init();
+        leftPos = (width - TOTAL_WIDTH) / 2;
+        saleMode=menu.saleMode();
+        stationButtons.clear();
+        for (int i = 0; i < VISIBLE_STATIONS; i++)
+            stationButtons.add(addRenderableWidget(new StationButton(i)));
+        if(menu.cargoTerminal()!=null)for(int i=0;i<3;i++)addRenderableWidget(PlayerCargoAreaAlignmentButtons.create(leftPos+4+i*21,topPos+PANEL_HEIGHT,menu.containerId,i,()->true,()->menu.cargoTerminal().areaAlignment().ordinal()));
         sortButtons.clear();
         warehouseButtons.clear();
         searchBox = addRenderableWidget(new EditBox(font, leftPos + SEARCH_X, topPos + SEARCH_Y, SEARCH_W, 12, text("search")));
@@ -83,11 +91,9 @@ public final class PlayerTradeInventoryScreen extends AbstractContainerScreen<Pl
         priceBox.setResponder(value -> dirty = true);
         saveButton = spriteButton(202, 172, 18, 18, -1, 0, 18, 18, "list_selected", () -> submit(true));
         removeButton = spriteButton(224, 172, 18, 18, -1, 0, 18, 18, "delist_selected", () -> submit(false));
-        saleButton = spriteButton(0, PANEL_HEIGHT, TAB_W, TAB_H, SALE_TAB_U, TAB_V, TAB_W, TAB_H, "sale", () -> setMode(true));
-        purchaseButton = spriteButton(32, PANEL_HEIGHT, TAB_W, TAB_H, PURCHASE_TAB_U, TAB_V, TAB_W, TAB_H, "purchase", () -> setMode(false));
         for (var type : PlayerWarehouseType.values()) {
             var button = spriteButton(typeButtonX(type.ordinal()), TYPE_BUTTON_Y, TYPE_BUTTON_SIZE, TYPE_BUTTON_SIZE,
-                TYPE_ICON_U + type.ordinal() * TYPE_ICON_STEP, TYPE_ICON_V, TYPE_BUTTON_SIZE, TYPE_BUTTON_SIZE,
+                -1, 0, TYPE_BUTTON_SIZE, TYPE_BUTTON_SIZE,
                 "warehouse_" + type.id(), () -> {
                     clearSelection();
                     PacketDistributor.sendToServer(new SelectPlayerWarehousePacket(menu.containerId, menu.blockPos(), type));
@@ -112,9 +118,7 @@ public final class PlayerTradeInventoryScreen extends AbstractContainerScreen<Pl
     @Override protected void renderBg(GuiGraphics graphics, float partialTick, int mouseX, int mouseY) {
         graphics.blit(ATLAS, leftPos, topPos, 0, 0, WIDTH, PANEL_HEIGHT, 256, 256);
         graphics.blit(ATLAS, leftPos + TYPE_PANEL_X, topPos + PANEL_HEIGHT,
-            TYPE_PANEL_U, TYPE_PANEL_V, TYPE_PANEL_W - 4, TYPE_PANEL_H, 256, 256);
-        graphics.blit(ATLAS, leftPos + WIDTH - 4, topPos + PANEL_HEIGHT,
-            TYPE_PANEL_U + 104, TYPE_PANEL_V, 4, TYPE_PANEL_H, 256, 256);
+            TYPE_PANEL_U, TYPE_PANEL_V, TYPE_PANEL_W, TYPE_PANEL_H, 256, 256);
         graphics.drawString(font, text(saleMode ? "sale" : "purchase"), leftPos + 8, topPos + 4, 0x333333, false);
         var rows = visibleRows();
         String count = rows.isEmpty() ? "0/0" : (scrollRow * COLUMNS + 1) + "-"
@@ -122,9 +126,9 @@ public final class PlayerTradeInventoryScreen extends AbstractContainerScreen<Pl
         graphics.drawString(font, count, leftPos + WIDTH - 9 - font.width(count), topPos + 4, 0x333333, false);
         for (int cell = 0; cell < COLUMNS * VISIBLE_ROWS; cell++) {
             int x = leftPos + x(cell), y = topPos + y(cell);
-            graphics.blit(ATLAS, x, y, CELL_W, CELL_H, 0, 208, 40, 48, 256, 256);
             int index = scrollRow * COLUMNS + cell;
             if (index >= rows.size()) continue;
+            graphics.blit(ATLAS, x, y, CELL_W, CELL_H, 0, 208, 40, 48, 256, 256);
             var row = rows.get(index);
             if (row.cargoGoodId().equals(selectedId)) graphics.renderOutline(x, y, CELL_W, CELL_H, 0xFFE1C574);
             else if (hitCell(mouseX - leftPos, mouseY - topPos) == cell)
@@ -139,7 +143,7 @@ public final class PlayerTradeInventoryScreen extends AbstractContainerScreen<Pl
             graphics.pose().popPose();
             boolean enabled = enabled(row);
             if (enabled) {
-                graphics.blit(ATLAS, x + 3, y + 42, saleMode ? SALE_ARROW_U : PURCHASE_ARROW_U, 208, 7, 9, 256, 256);
+                graphics.blit(ATLAS, x + 3, y + 42, saleMode ? SALE_ARROW_U : PURCHASE_ARROW_U, STATUS_V, 7, 10, 256, 256);
                 graphics.drawString(font, compact(price(row)), x + 12, y + 43, 0xFFFFFF, false);
             } else graphics.drawString(font, menu.warehouseType().cargoKind().unit(),
                 x + 12, y + 43, 0x777777, false);
@@ -163,6 +167,7 @@ public final class PlayerTradeInventoryScreen extends AbstractContainerScreen<Pl
     @Override public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
         reconcileSelection();
         updateControls();
+        updateStationButtons();
         super.render(graphics, mouseX, mouseY, partialTick);
         int cell = hitCell(mouseX - leftPos, mouseY - topPos);
         int index = scrollRow * COLUMNS + cell;
@@ -227,6 +232,11 @@ public final class PlayerTradeInventoryScreen extends AbstractContainerScreen<Pl
         return super.mouseReleased(mouseX, mouseY, button);
     }
     @Override public boolean mouseScrolled(double mouseX, double mouseY, double dx, double dy) {
+        if (overStations(mouseX - leftPos, mouseY - topPos) && dy != 0) {
+            stationScroll = Math.clamp(stationScroll + (dy > 0 ? -1 : 1), 0, maxStationScroll(menu.stations().size()));
+            updateStationButtons();
+            return true;
+        }
         if (mouseX >= leftPos + 8 && mouseX < leftPos + 248 && mouseY >= topPos + 42
             && mouseY < topPos + 168 && dy != 0) {
             setScroll(scrollRow + (dy > 0 ? -1 : 1));
@@ -250,9 +260,6 @@ public final class PlayerTradeInventoryScreen extends AbstractContainerScreen<Pl
     private void setScroll(int row) {
         int next = Math.clamp(row, 0, maxScrollRow(visibleRows().size()));
         if (next != scrollRow) { scrollRow = next; clearSelection(); }
-    }
-    private void setMode(boolean sale) {
-        if (saleMode != sale) { saleMode = sale; scrollRow = 0; clearSelection(); }
     }
     private void setSort(WarehouseGoodsView.Sort next) {
         descending = next == sort ? !descending : next != WarehouseGoodsView.Sort.NAME;
@@ -306,7 +313,8 @@ public final class PlayerTradeInventoryScreen extends AbstractContainerScreen<Pl
         if (!selected && priceBox.isFocused()) priceBox.setFocused(false);
         saveButton.active = selected && !priceBox.getValue().isBlank();
         removeButton.active = selected && enabled(selectedSnapshot);
-        saleButton.selected = saleMode; purchaseButton.selected = !saleMode;
+        saleMode=menu.saleMode();
+        saveButton.active=saveButton.active&&menu.canEditOffers();removeButton.active=removeButton.active&&menu.canEditOffers();priceBox.setEditable(selected&&menu.canEditOffers());
         for (int i = 0; i < sortButtons.size(); i++) sortButtons.get(i).selected = sort.ordinal() == i;
         for (var button : warehouseButtons) {
             button.active = menu.snapshotReceived();
@@ -356,6 +364,56 @@ public final class PlayerTradeInventoryScreen extends AbstractContainerScreen<Pl
         return Integer.toString(value);
     }
     private static net.minecraft.network.chat.MutableComponent text(String key) { return Component.translatable(LANG + key); }
+
+    private void updateStationButtons() {
+        stationScroll = Math.clamp(stationScroll, 0, maxStationScroll(menu.stations().size()));
+        for (int i = 0; i < stationButtons.size(); i++) {
+            var button = stationButtons.get(i);
+            int index = stationScroll + i;
+            var station = index < menu.stations().size() ? menu.stations().get(index) : null;
+            if (!java.util.Objects.equals(button.station, station)) {
+                button.station = station;
+                button.visible = station != null;
+                button.setMessage(station == null ? Component.empty() : Component.literal(station.name()));
+                button.setTooltip(station == null ? null : Tooltip.create(Component.literal(station.name() + "\n"
+                    + station.owner() + " · " + station.distance() + "m\n")
+                    .append(Component.translatable("screen.cargoverse.terminal_binding.select_hint"))));
+            }
+            button.visible = station != null;
+        }
+    }
+
+    private final class StationButton extends Button {
+        private PlayerTradeInventoryMenu.Station station;
+        StationButton(int row) {
+            super(leftPos + STATIONS_X, topPos + STATIONS_Y + row * STATION_STEP, STATION_W, STATION_H,
+                Component.empty(), button -> {}, DEFAULT_NARRATION);
+            visible = false;
+        }
+        @Override public void onPress() {
+            if (station != null) PacketDistributor.sendToServer(new cn.or15.cargoverse.network.BindPlayerTerminalPacket(
+                menu.containerId, station.id().equals(menu.boundStation()) ? null : station.id()));
+        }
+        @Override protected void renderWidget(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+            // Keep the end cap and selection socket at native resolution while extending the label body.
+            int cap = 16, body = STATION_W - cap;
+            graphics.blit(ATLAS, getX(), getY(), body, STATION_H, STATION_U, STATION_V,
+                STATION_SOURCE_W - cap, STATION_H, 256, 256);
+            graphics.blit(ATLAS, getX() + body, getY(), STATION_U + STATION_SOURCE_W - cap,
+                STATION_V, cap, STATION_H, 256, 256);
+            if (station != null) {
+                String name = station.name();
+                int available = STATION_W - 24;
+                if (font.width(name) > available)
+                    name = font.plainSubstrByWidth(name, available - font.width("...")) + "...";
+                graphics.drawString(font, name, getX() + 4, getY() + 5, 0x6B4B32, false);
+                if (station.id().equals(menu.boundStation()))
+                    graphics.blit(ATLAS, getX() + STATION_W - 13, getY() + 4,
+                        CONNECTED_U, STATUS_V, CONNECTED_W, STATUS_H, 256, 256);
+            }
+            if (isHoveredOrFocused()) graphics.renderOutline(getX(), getY(), width, height, 0xFFE1C574);
+        }
+    }
 
     private final class AtlasButton extends Button {
         private final int u, v, sw, sh;

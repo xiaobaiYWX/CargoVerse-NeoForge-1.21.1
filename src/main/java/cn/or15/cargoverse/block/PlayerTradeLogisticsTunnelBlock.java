@@ -44,16 +44,19 @@ public final class PlayerTradeLogisticsTunnelBlock extends Block {
         if (level instanceof ServerLevel server) for (var neighbor : PlayerTradeTunnelConnections.affected(pos))
             if (PlayerTradeTunnelConnections.loaded(server, neighbor) && server.getBlockState(neighbor).is(this)) server.scheduleTick(neighbor, this, 1);
     }
-    /** Recheck loaded palette sections containing tunnels, including inactive routes; no persistent block entity index. */
-    public static void chunkLoaded(ServerLevel level, net.minecraft.world.level.chunk.LevelChunk chunk) {
+    /** Tick-only recheck of ready palette sections. Never call from ChunkEvent.Load. */
+    public static void refreshLoadedChunk(ServerLevel level, net.minecraft.world.level.chunk.LevelChunk chunk) {
         var sections = chunk.getSections();
         for (int sectionIndex = 0; sectionIndex < sections.length; sectionIndex++) {
             var section = sections[sectionIndex];
             if (!section.maybeHas(state -> state.getBlock() instanceof PlayerTradeLogisticsTunnelBlock)) continue;
             int bottom = level.getMinBuildHeight() + sectionIndex * 16;
             for (int y = 0; y < 16; y++) for (int z = 0; z < 16; z++) for (int x = 0; x < 16; x++)
-                if (section.getBlockState(x, y, z).getBlock() instanceof PlayerTradeLogisticsTunnelBlock block)
-                    block.schedule(level, new BlockPos(chunk.getPos().getMinBlockX() + x, bottom + y, chunk.getPos().getMinBlockZ() + z));
+                if (section.getBlockState(x, y, z).getBlock() instanceof PlayerTradeLogisticsTunnelBlock block) {
+                    var pos=new BlockPos(chunk.getPos().getMinBlockX()+x,bottom+y,chunk.getPos().getMinBlockZ()+z);
+                    block.schedule(level,pos);
+                    if(section.getBlockState(x,y,z).getValue(ACTIVE))PlayerTradeLogisticsNetwork.get(level).refreshVisual(pos);
+                }
         }
     }
     @Override protected BlockState updateShape(BlockState state, Direction direction, BlockState neighbor,
@@ -63,7 +66,7 @@ public final class PlayerTradeLogisticsTunnelBlock extends Block {
             var network = PlayerTradeLogisticsNetwork.get(server);
             if (direction == Direction.UP && state.getValue(SHAPE).kind() == PlayerTradeTunnelShape.Kind.RAMP
                 || PlayerTradeTunnelConnections.calculate(server, pos, state.getValue(SHAPE)) != state.getValue(SHAPE)
-                || cn.or15.cargoverse.playertrade.PlayerTradeLogisticsEndpoints.connects(neighbor, direction.getOpposite()) && network.ownerAt(neighborPos) == null)
+)
                 network.changed(server, pos);
         }
         return state;
@@ -79,14 +82,12 @@ public final class PlayerTradeLogisticsTunnelBlock extends Block {
         super.onPlace(state, level, pos, old, moving);
         if (!old.is(this) && level instanceof ServerLevel server) {
             var network = PlayerTradeLogisticsNetwork.get(server);
-            network.rejectTunnelPlacement(server, pos, null);
             schedule(server, pos); network.changed(server, pos);
         }
     }
     @Override protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState replacement, boolean moving) {
         if (!replacement.is(this) && level instanceof ServerLevel server) {
             var network = PlayerTradeLogisticsNetwork.get(server);
-            network.tunnelRemoved(pos);
             schedule(server, pos); network.changed(server, pos);
         }
         super.onRemove(state, level, pos, replacement, moving);

@@ -1,0 +1,50 @@
+{
+  "variants": {
+    "facing=north,bound=false": {
+      "model": "cargoverse:block/logistics_tunnel_entrance_off"
+    },
+    "facing=north,bound=true": {
+      "model": "cargoverse:block/logistics_tunnel_entrance_on"
+    },
+    "facing=south,bound=false": {
+      "model": "cargoverse:block/logistics_tunnel_entrance_off",
+      "y": 180
+    },
+    "facing=south,bound=true": {
+      "model": "cargoverse:block/logistics_tunnel_entrance_on",
+      "y": 180
+    },
+    "facing=east,bound=false": {
+      "model": "cargoverse:block/logistics_tunnel_entrance_off",
+      "y": 90
+    },
+    "facing=east,bound=true": {
+      "model": "cargoverse:block/logistics_tunnel_entrance_on",
+      "y": 90
+    },
+    "facing=west,bound=false": {
+      "model": "cargoverse:block/logistics_tunnel_entrance_off",
+      "y": 270
+    },
+    "facing=west,bound=true": {
+      "model": "cargoverse:block/logistics_tunnel_entrance_on",
+      "y": 270
+    },
+    "facing=up,bound=false": {
+      "model": "cargoverse:block/logistics_tunnel_entrance_off",
+      "x": 270
+    },
+    "facing=up,bound=true": {
+      "model": "cargoverse:block/logistics_tunnel_entrance_on",
+      "x": 270
+    },
+    "facing=down,bound=false": {
+      "model": "cargoverse:block/logistics_tunnel_entrance_off",
+      "x": 90
+    },
+    "facing=down,bound=true": {
+      "model": "cargoverse:block/logistics_tunnel_entrance_on",
+      "x": 90
+    }
+  }
+}

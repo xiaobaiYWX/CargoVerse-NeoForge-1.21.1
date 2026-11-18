@@ -1,0 +1,6 @@
+{
+  "selector": "cargoverse:logistics_tunnel_entrance",
+  "properties": {
+    "sable:mass": 1000
+  }
+}
