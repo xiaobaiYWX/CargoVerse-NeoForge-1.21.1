@@ -1,5 +1,6 @@
 package cn.or15.cargoverse.blockentity;
 
+import cn.or15.cargoverse.block.PlayerTradePointBlock;
 import cn.or15.cargoverse.item.VoidSettlementUnitItem;
 import cn.or15.cargoverse.playertrade.PlayerWarehouseType;
 import cn.or15.cargoverse.playertrade.PlayerWarehouseRow;
@@ -17,11 +18,16 @@ import cn.or15.cargoverse.registry.ModBlockEntities;
 import cn.or15.cargoverse.registry.ModItems;
 import cn.or15.cargoverse.trademap.marker.PlayerTradePointBeaconSync;
 import cn.or15.cargoverse.worldui.WorldUiController;
+import cn.or15.cargoverse.worldui.terminal.PlayerTradePointSurfaces;
 import java.util.List;
 import java.util.LinkedHashMap;
 import java.util.EnumMap;
 import java.util.Map;
 import java.util.UUID;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.phys.Vec3;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
@@ -105,9 +111,6 @@ public final class PlayerTradePointBlockEntity extends PlayerTradePointSurfaceCo
         if (playerId == null || managers.remove(playerId) == null) return false;
         markUpdated();
         return true;
-    }
-    public boolean isOpen() {
-        return hasOwner();
     }
     public boolean isAvailable() {
         return !isRemoved() && level instanceof ServerLevel serverLevel
@@ -358,13 +361,52 @@ public final class PlayerTradePointBlockEntity extends PlayerTradePointSurfaceCo
         return true;
     }
 
-    /** The wallet is physically locked in place while trading is active. */
-    public ItemStack removeSettlementUnit() {
-        if (!isAvailable() || !hasSettlementUnit()) return ItemStack.EMPTY;
-        ItemStack removed = settlementUnit;
-        settlementUnit = ItemStack.EMPTY;
+    /** Inserting the actual value-bearing item claims an unowned core, including in creative. */
+    public boolean claimWithSettlementUnit(ServerPlayer player, ItemStack source) {
+        if (player == null || player.isSpectator() || level != player.level()
+            || isRemoved() || !isWorldUiStructureValid()
+            || !PlayerTradeFacilityAccess.requireStatic(player, worldPosition)
+            || player.distanceToSqr(worldPosition.getCenter()) > 64
+            || source == null || !source.is(ModItems.VOID_SETTLEMENT_UNIT.get())) return false;
+        if (hasSettlementUnit()) {
+            player.displayClientMessage(Component.translatable(
+                "message.cargoverse.player_trade_point.wallet_occupied"), true);
+            return false;
+        }
+        if (hasOwner() && !isOwner(player)) {
+            player.displayClientMessage(Component.translatable(
+                "message.cargoverse.player_trade_point.owner_only"), true);
+            return false;
+        }
+        if (!setOwner(player.getUUID(), player.getGameProfile().getName())) return false;
+        settlementUnit = source.copyWithCount(1);
+        source.shrink(1);
         markUpdated();
-        return removed;
+        player.displayClientMessage(Component.translatable(
+            "message.cargoverse.player_trade_point.wallet_installed"), true);
+        return true;
+    }
+
+    /** The physical lever is unrestricted; authorization is checked after its pull animation. */
+    @Override public boolean ejectSettlementFromWorldUi(ServerPlayer player) {
+        if (!requireAvailable(player) || !hasSettlementUnit()) return false;
+        if (!isOwner(player)) {
+            player.displayClientMessage(Component.translatable(
+                "message.cargoverse.player_trade_point.owner_only"), true);
+            return false;
+        }
+        var facing = getBlockState().getValue(PlayerTradePointBlock.FACING);
+        Vec3 origin = PlayerTradePointSurfaces.settlementEjectionPosition(worldPosition, facing);
+        var wallet = deregister();
+        var item = new ItemEntity(level, origin.x, origin.y, origin.z, wallet);
+        item.setDeltaMovement(facing.getStepX() * .2, .25, facing.getStepZ() * .2);
+        item.setDefaultPickUpDelay();
+        level.addFreshEntity(item);
+        level.playSound(null, worldPosition, SoundEvents.DISPENSER_DISPENSE,
+            SoundSource.BLOCKS, 1, 1);
+        player.displayClientMessage(Component.translatable(
+            "message.cargoverse.player_trade_point.wallet_removed"), true);
+        return true;
     }
 
     public boolean canCreditWallet(long amount) {
@@ -392,7 +434,7 @@ public final class PlayerTradePointBlockEntity extends PlayerTradePointSurfaceCo
     @Override public void onLoad() {
         super.onLoad(); register();
     }
-    /** Destruction is not a player interaction: return the installed wallet even for a suspended core. */
+    /** Destruction returns the installed wallet even for a suspended core. */
     public ItemStack unregister() {
         ItemStack removedWallet = settlementUnit;
         settlementUnit = ItemStack.EMPTY;
@@ -403,7 +445,7 @@ public final class PlayerTradePointBlockEntity extends PlayerTradePointSurfaceCo
         return removedWallet;
     }
 
-    /** Explicit deregistration keeps the physical block and all Create-owned items. */
+    /** Releasing ownership keeps the physical block and all external inventory contents. */
     public ItemStack deregister() {
         ItemStack wallet = unregister();
         tradePointId = UUID.randomUUID(); // Invalidate unloaded links and outstanding sessions.

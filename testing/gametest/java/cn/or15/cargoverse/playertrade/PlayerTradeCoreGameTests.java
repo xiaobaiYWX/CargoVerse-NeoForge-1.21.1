@@ -16,7 +16,7 @@ import net.neoforged.neoforge.common.util.FakePlayerFactory;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
-@GameTestHolder("cargoverse")
+@GameTestHolder("cargoverse_station")
 @PrefixGameTestTemplate(false)
 public final class PlayerTradeCoreGameTests {
     @GameTest(template="rail_empty", timeoutTicks=40, batch="core_deregistration")
@@ -48,11 +48,11 @@ public final class PlayerTradeCoreGameTests {
             var returned = core.deregister();
             helper.assertTrue(VoidSettlementUnitItem.balance(returned)==1234 && !core.hasSettlementUnit(),
                 "Deregistration lost or duplicated the value-bearing wallet");
-            helper.assertTrue(!core.hasOwner() && !core.isAvailable() && !core.isOpen()
+            helper.assertTrue(!core.hasOwner() && !core.isAvailable()
                 && core.managerSnapshot().isEmpty() && core.connectionTargets().isEmpty()
                 && !oldId.equals(core.tradePointId()) && !PlayerTradePointSavedData.get(level).contains(oldId)
                 && PlayerTradePointSavedData.get(level).countOwned(oldOwner)==0,
-                "Deregistration left identity, permissions, bindings, quota or trading active");
+                "Deregistration left identity, permissions, bindings or trading active");
             helper.assertTrue(setup.vault().getInventoryOfBlock().getStackInSlot(0).getCount()==32,
                 "Vault items were deleted or receiver was still bound");
             helper.assertTrue(!staleMenu.stillValid(owner)
@@ -89,53 +89,39 @@ public final class PlayerTradeCoreGameTests {
         helper.succeed();
     }
 
-    @GameTest(template="rail_empty", timeoutTicks=30, batch="core_hold_quota")
-    public static void quotaRejectsHoldAtStartAndCancelsAnAlreadyAcknowledgedHold(GameTestHelper helper) {
-        // Exercise a one-slot boundary independently of the server's configured/default quota.
-        var quota = cn.or15.cargoverse.config.CargoVerseConfig.playerTradePointMaxPerOwner;
-        int previous = quota.get();
-        quota.set(1);
-        try {
-            var setup = PlayerTradeVaultGameTests.setup(helper);
-            var level = helper.getLevel();
-            var owner = FakePlayerFactory.get(level,new GameProfile(setup.core().ownerId(),"CoreQuota"));
-            var block = cn.or15.cargoverse.registry.ModBlocks.PLAYER_TRADE_POINT.get();
-            var pos = setup.core().getBlockPos().east(4);
-            var state = block.defaultBlockState();
-            level.setBlock(pos,state,net.minecraft.world.level.block.Block.UPDATE_ALL);
-            block.setPlacedBy(level,pos,state,null,ItemStack.EMPTY);
-            var unclaimed = (cn.or15.cargoverse.blockentity.PlayerTradePointBlockEntity)level.getBlockEntity(pos);
-            owner.setPos(Vec3.atCenterOf(pos));
-            var menu = new PlayerTradeCoreMenu(25,owner.getInventory(),unclaimed);
-            menu.begin(CoreRegistrationHold.Operation.REGISTER);
-            helper.assertTrue(!menu.snapshot().registrationAllowed()
-                && menu.snapshot().holdOperation()==CoreRegistrationHold.Operation.NONE
-                && menu.snapshot().holdToken().equals(CoreRegistrationHold.NO_TOKEN),
-                "Quota-full core acknowledged a hold or retained progress");
-            var claimed = setup.core();
-            claimed.deregister();
-            menu.begin(CoreRegistrationHold.Operation.REGISTER);
-            var token = menu.snapshot().holdToken();
-            helper.assertTrue(menu.snapshot().registrationAllowed()
-                && menu.snapshot().holdOperation()==CoreRegistrationHold.Operation.REGISTER,
-                "Freeing a slot did not permit a fresh hold");
-            helper.assertTrue(claimed.setOwner(owner.getUUID(),"CoreQuota"),"Competing registration failed");
-            menu.refresh();
-            helper.assertTrue(!menu.snapshot().registrationAllowed()
-                && menu.snapshot().holdOperation()==CoreRegistrationHold.Operation.NONE
-                && menu.snapshot().holdToken().equals(CoreRegistrationHold.NO_TOKEN),
-                "An in-flight hold survived the quota becoming full");
-            menu.confirm(CoreRegistrationHold.Operation.REGISTER,token);
-            helper.assertTrue(!unclaimed.hasOwner(),"A cancelled confirmation registered a core");
-            claimed.deregister();
-            menu.begin(CoreRegistrationHold.Operation.REGISTER);
-            helper.assertTrue(menu.snapshot().registrationAllowed()
-                && !menu.snapshot().holdToken().equals(token),"Cancelled hold was reused after freeing quota");
-            menu.cancel();
-            helper.succeed();
-        } finally {
-            quota.set(previous);
-        }
+    @GameTest(template="rail_empty", timeoutTicks=30, batch="core_ejection")
+    public static void onlyOwnerCanEjectWalletAndEjectionUnclaimsCore(GameTestHelper helper) {
+        var setup=PlayerTradeVaultGameTests.setup(helper); var core=setup.core(); var level=helper.getLevel();
+        core.deregister();
+        var owner=FakePlayerFactory.get(level,new GameProfile(UUID.randomUUID(),"WalletOwner"));
+        var other=FakePlayerFactory.get(level,new GameProfile(UUID.randomUUID(),"WalletOther"));
+        owner.setPos(core.getBlockPos().getCenter());other.setPos(owner.position());
+        owner.setGameMode(net.minecraft.world.level.GameType.CREATIVE);
+        var wallet=new ItemStack(ModItems.VOID_SETTLEMENT_UNIT.get());VoidSettlementUnitItem.setBalance(wallet,4321);
+        var state=core.getBlockState();
+        var slot=cn.or15.cargoverse.block.PlayerTradePointBlock.Part.TOP_RIGHT.position(core.getBlockPos(),
+            state.getValue(cn.or15.cargoverse.block.PlayerTradePointBlock.FACING));
+        level.getBlockState(slot).useItemOn(wallet,level,owner,net.minecraft.world.InteractionHand.MAIN_HAND,
+            new net.minecraft.world.phys.BlockHitResult(slot.getCenter(),net.minecraft.core.Direction.NORTH,slot,false));
+        helper.assertTrue(wallet.isEmpty() && core.isOwner(owner) && core.walletBalance()==4321,
+            "Slot interaction failed to consume the actual wallet in creative");
+        core.addManager(other.getUUID(),"WalletOther");
+        helper.assertTrue(core.isWorldUiInteractionAllowed(other) && !core.ejectSettlementFromWorldUi(other)
+            && core.walletBalance()==4321 && core.isOperational(),"A non-owner ejected the wallet");
+        var oldId=core.tradePointId();var stale=new PlayerTradeCoreMenu(51,owner.getInventory(),core);
+        helper.assertTrue(core.ejectSettlementFromWorldUi(owner),"Owner could not eject wallet");
+        helper.assertTrue(!core.hasOwner() && !core.isOperational() && !core.hasSettlementUnit()
+            && core.managerSnapshot().isEmpty() && !stale.stillValid(owner)
+            && !PlayerTradePointSavedData.get(level).contains(oldId),"Ejection retained ownership or trading");
+        var drops=level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class,
+            new net.minecraft.world.phys.AABB(core.getBlockPos()).inflate(3),
+            entity->entity.getItem().is(ModItems.VOID_SETTLEMENT_UNIT.get()));
+        helper.assertTrue(drops.size()==1 && VoidSettlementUnitItem.balance(drops.getFirst().getItem())==4321
+            && drops.getFirst().getDeltaMovement().lengthSqr()>0,"Ejection lost, duplicated or failed to propel the wallet");
+        helper.assertTrue(!core.ejectSettlementFromWorldUi(owner),"Repeated ejection duplicated wallet");
+        var next=new ItemStack(ModItems.VOID_SETTLEMENT_UNIT.get());
+        helper.assertTrue(core.claimWithSettlementUnit(other,next) && core.isOwner(other),"Core could not be reclaimed");
+        helper.succeed();
     }
 
     @GameTest(template="rail_empty", timeoutTicks=25, batch="core_unclaimed_button")
@@ -172,6 +158,47 @@ public final class PlayerTradeCoreGameTests {
             "Unclaimed core AUTH button did not open through normal World UI dispatch");
         helper.assertTrue(!core.hasOwner(),"Opening the AUTH menu assigned ownership");
         helper.succeed();
+    }
+    @GameTest(template="rail_empty", timeoutTicks=65, batch="core_lever_authority")
+    public static void leverPullFinishesBeforeCheckingCurrentOwner(GameTestHelper helper) {
+        var core=PlayerTradeVaultGameTests.setup(helper).core();var level=helper.getLevel();
+        var owner=FakePlayerFactory.get(level,new GameProfile(core.ownerId(),"LeverOwner"));
+        var other=FakePlayerFactory.get(level,new GameProfile(UUID.randomUUID(),"LeverOther"));
+        var wallet=new ItemStack(ModItems.VOID_SETTLEMENT_UNIT.get());
+        helper.assertTrue(core.installSettlementUnit(wallet),"Wallet not installed");
+        pullEjectionLever(helper,core,other);
+        helper.assertTrue(core.hasSettlementUnit(),"Lever acted before its animation");
+        helper.runAfterDelay(16,()-> {
+            helper.assertTrue(core.hasSettlementUnit() && core.isOwner(owner),"Non-owner pull ejected wallet");
+            pullEjectionLever(helper,core,owner);
+            helper.assertTrue(core.hasSettlementUnit(),"Owner pull skipped the animation delay");
+        });
+        helper.runAfterDelay(32,()-> {
+            helper.assertTrue(!core.hasSettlementUnit() && !core.hasOwner(),"Owner pull did not unclaim core");
+            helper.succeed();
+        });
+    }
+    private static void pullEjectionLever(GameTestHelper helper,
+        cn.or15.cargoverse.blockentity.PlayerTradePointBlockEntity core,
+        net.minecraft.server.level.ServerPlayer player) {
+        var surface=core.worldUiTargetSnapshot().requireSurface("eject_settlement");
+        var point=surface.point(surface.canvasWidth()/2.0,surface.canvasHeight()/2.0,0);
+        var eye=point.add(surface.normal().scale(2));
+        player.setPos(eye.x,eye.y-player.getEyeHeight(),eye.z);
+        var look=point.subtract(eye);
+        player.setYRot((float)Math.toDegrees(Math.atan2(-look.x,look.z)));
+        player.setXRot((float)-Math.toDegrees(Math.atan2(look.y,Math.sqrt(look.x*look.x+look.z*look.z))));
+        var pos=core.getBlockPos();
+        var part=cn.or15.cargoverse.block.PlayerTradePointBlock.Part.TOP_RIGHT.position(pos,
+            core.getBlockState().getValue(cn.or15.cargoverse.block.PlayerTradePointBlock.FACING));
+        var hit=new net.minecraft.world.phys.BlockHitResult(point,net.minecraft.core.Direction.UP,part,false);
+        // Both hand paths dispatch the lever; holding another wallet must not intercept it.
+        var held=new ItemStack(ModItems.VOID_SETTLEMENT_UNIT.get());
+        helper.assertTrue(helper.getLevel().getBlockState(part).useItemOn(held,helper.getLevel(),player,
+            net.minecraft.world.InteractionHand.MAIN_HAND,hit)==net.minecraft.world.ItemInteractionResult.sidedSuccess(false)
+            && held.getCount()==1,"A held wallet intercepted the lever or was consumed");
+        helper.assertTrue(helper.getLevel().getBlockState(part).useWithoutItem(helper.getLevel(),player,hit)
+            ==net.minecraft.world.InteractionResult.SUCCESS,"Lever interaction was intercepted or rejected");
     }
     private PlayerTradeCoreGameTests() {}
 }

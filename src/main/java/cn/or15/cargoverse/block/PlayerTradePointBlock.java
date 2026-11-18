@@ -10,7 +10,6 @@ import com.mojang.serialization.MapCodec;
 import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.StringRepresentable;
@@ -93,7 +92,7 @@ public final class PlayerTradePointBlock extends BaseEntityBlock
     }
 
     @Override public BlockState getStateForPlacement(BlockPlaceContext context) {
-        // Ownership quota is checked when the unclaimed core is registered, not placed.
+        // Ownership is assigned only when a settlement unit is inserted.
         Direction facing = context.getHorizontalDirection().getOpposite();
         BlockPos controller = context.getClickedPos();
         for (Part part : Part.values()) {
@@ -134,32 +133,21 @@ public final class PlayerTradePointBlock extends BaseEntityBlock
         if (!(player instanceof ServerPlayer serverPlayer)) {
             return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
         }
+        // Physical controls take priority even when the player holds another wallet.
+        WorldUiDispatchResult result = WorldUiInteractionService.GLOBAL.dispatch(
+            serverPlayer, pos, hit);
+        if (result.kind() != WorldUiDispatchResult.Kind.PASS) {
+            return ItemInteractionResult.sidedSuccess(false);
+        }
         BlockPos controller = controllerPosition(pos, state);
         if (stack.is(ModItems.VOID_SETTLEMENT_UNIT.get())
             && isSettlementSlotPart(state)
             && level.getBlockEntity(controller)
                 instanceof PlayerTradePointBlockEntity core) {
-            if (!core.requireAvailable(serverPlayer)) return ItemInteractionResult.sidedSuccess(false);
-            if (!core.isOwner(player)) {
-                player.displayClientMessage(Component.translatable(
-                    "message.cargoverse.player_trade_point.owner_only"), true);
-            } else if (core.hasSettlementUnit()) {
-                player.displayClientMessage(Component.translatable(
-                    "message.cargoverse.player_trade_point.wallet_occupied"), true);
-            } else if (core.installSettlementUnit(stack)) {
-                // The installed wallet is the exact value-bearing item, so even
-                // creative players must relinquish the held stack here.
-                stack.shrink(1);
-                player.displayClientMessage(Component.translatable(
-                    "message.cargoverse.player_trade_point.wallet_installed"), true);
-            }
+            core.claimWithSettlementUnit(serverPlayer, stack);
             return ItemInteractionResult.sidedSuccess(false);
         }
-        WorldUiDispatchResult result = WorldUiInteractionService.GLOBAL.dispatch(
-            serverPlayer, pos, hit);
-        return result.kind() == WorldUiDispatchResult.Kind.PASS
-            ? ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION
-            : ItemInteractionResult.sidedSuccess(false);
+        return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
     }
 
     @Override protected InteractionResult useWithoutItem(BlockState state,
@@ -172,25 +160,6 @@ public final class PlayerTradePointBlock extends BaseEntityBlock
         if (player instanceof ServerPlayer serverPlayer
             && level.getBlockEntity(controller)
                 instanceof PlayerTradePointBlockEntity core) {
-            if (isSettlementSlotPart(state) && core.hasSettlementUnit()) {
-                if (!core.requireAvailable(serverPlayer)) return InteractionResult.SUCCESS;
-                if (!core.isOwner(player)) {
-                    player.displayClientMessage(Component.translatable(
-                        "message.cargoverse.player_trade_point.owner_only"), true);
-                } else if (core.isOpen()) {
-                    player.displayClientMessage(Component.translatable(
-                        "message.cargoverse.player_trade_point.pause_before_wallet_removal"),
-                        true);
-                } else {
-                    ItemStack removed = core.removeSettlementUnit();
-                    if (!removed.isEmpty()) {
-                        player.getInventory().placeItemBackInInventory(removed);
-                    }
-                    player.displayClientMessage(Component.translatable(
-                        "message.cargoverse.player_trade_point.wallet_removed"), true);
-                }
-                return InteractionResult.CONSUME;
-            }
             WorldUiDispatchResult result = WorldUiInteractionService.GLOBAL
                 .dispatch(serverPlayer, pos, hit);
             if (result.kind() != WorldUiDispatchResult.Kind.PASS) {

@@ -84,7 +84,7 @@ public final class PlayerTradeMultiTerminalGameTests {
             helper.assertTrue(core.componentPositions(type).size() == 2 && core.componentPosition(type) == null
                 && type.readiness().present(core.readinessMask()), "Core retained singleton routing: " + type);
         }
-        helper.assertTrue(core.connectionTargets().size() == 8 && core.isOpen(), "Missing local areas prevented network activation");
+        helper.assertTrue(core.connectionTargets().size() == 8 && core.hasOwner(), "Missing local areas invalidated core ownership");
         var saved = core.saveWithoutMetadata(level.registryAccess());
         helper.assertTrue(saved.getCompound("Components").getLongArray("loader").length == 2
             && !core.getUpdateTag(level.registryAccess()).contains("Components"), "Endpoint sets not persisted or leaked into live summaries");

@@ -11,7 +11,7 @@ const entries = [
   // into the vertices pushes the mast to Y=47 and invalidates the whole JSON model.
   { folder: '玩家货柜装载机', source: 'player_container_loader', id: 'player_container_loader', offset: [0, 0, 16], parts: ['complete'] },
   { folder: '玩家货物卸载机', source: 'player_container_unloader', id: 'player_cargo_unloader', parts: ['complete'] },
-  { folder: '玩家贸易点终端', source: 'player_trade_point', id: 'player_trade_point', parts: ['complete'] },
+  { folder: '玩家贸易点终端', source: 'player_trade_point', id: 'player_trade_point', parts: ['complete', 'display'], authoredDisplay: true },
   { folder: '玩家仓库终端', source: 'player_warehouse_terminal', id: 'player_trade_inventory_terminal', texture: 'player_warehouse_terminal', parts: ['body'], authoredDisplay: true },
   { folder: '玩家仓库信息柜', source: 'player_warehouse_information_cabinet', id: 'player_warehouse_information_cabinet', parts: ['body', 'complete'] },
   { folder: '玩家贸易点航标塔', source: 'player_navigation_mark', id: 'player_trade_beacon', parts: ['body', 'rotor', 'complete'] }
@@ -28,7 +28,8 @@ function groupIndices(groups, name) {
 if (selected && !entries.some(entry => entry.id === selected)) throw new Error('Unknown terminal id: ' + selected);
 for (const entry of entries.filter(entry => !selected || entry.id === selected)) {
   const folder = path.join(source, entry.folder);
-  const raw = JSON.parse(fs.readFileSync(path.join(folder, entry.source + '.json'), 'utf8'));
+  const exports = fs.existsSync(path.join(folder, entry.source + '.json')) ? folder : path.join(folder, '二进制模型');
+  const raw = JSON.parse(fs.readFileSync(path.join(exports, entry.source + '.json'), 'utf8'));
   const texture = entry.texture || entry.id;
   for (const original of new Set(Object.values(raw.textures))) {
     fs.copyFileSync(path.join(folder, original + '.png'), path.join(assets, 'textures/block', texture + '.png'));
@@ -37,12 +38,14 @@ for (const entry of entries.filter(entry => !selected || entry.id === selected))
   for (const part of entry.parts) {
     const target = path.join(assets, 'models/block', entry.id, part + '.json');
     const previous = JSON.parse(fs.readFileSync(target, 'utf8'));
-    const model = { ...raw, render_type: 'minecraft:cutout' };
+    const partSource = part === 'display'
+      ? JSON.parse(fs.readFileSync(path.join(exports, entry.source + '_display.json'), 'utf8')) : raw;
+    const model = { ...partSource, render_type: 'minecraft:cutout' };
     delete model.format_version;
     delete model.groups;
     model.textures = Object.fromEntries(Object.keys(raw.textures).map(key => [key, 'cargoverse:block/' + texture]));
     model.textures.particle = 'cargoverse:block/' + texture;
-    model.elements = raw.elements.filter((element, index) => {
+    model.elements = partSource.elements.filter((element, index) => {
       if (part === 'rotor') return rotor.has(index);
       if (part === 'body') return !rotor.has(index) && !/^(WorldUiButtonComponents|WorldUiSliderComponents)/.test(element.name || '');
       return true;

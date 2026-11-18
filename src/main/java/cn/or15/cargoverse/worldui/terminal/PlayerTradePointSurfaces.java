@@ -21,6 +21,16 @@ public final class PlayerTradePointSurfaces {
     private static final double FINANCE_ANGLE = -22.5D;
     private static final Vec3 BUTTON_PIVOT = new Vec3(0.0D, 16.0D, 0.0D);
     private static final double BUTTON_ANGLE = -22.5D;
+    private static final Vec3 SETTLEMENT_ITEM_CENTER = new Vec3(24, 23, 12);
+
+    /** ItemRenderer.NONE centers the item's native model around this socket anchor. */
+    public static Vec3 settlementItemCenter() {
+        return SETTLEMENT_ITEM_CENTER;
+    }
+
+    public static Vec3 settlementEjectionPosition(BlockPos controller, Direction facing) {
+        return modelPointToWorld(controller, facing, SETTLEMENT_ITEM_CENTER.add(0, 1, 0));
+    }
 
     public static List<SurfaceAnchor> create(BlockPos controller,
                                              Direction facing) {
@@ -30,7 +40,7 @@ public final class PlayerTradePointSurfaces {
         for (int index = 0; index < PlayerTradePointWorldUi.READINESS.size(); index++) {
             out.add(main(controller, facing,
                 PlayerTradePointWorldUi.READINESS.get(index).surfaceId(),
-                -3.9D, 28.5D - index * 2.0D, 10.0D, 1.5D, 80, 12));
+                -3.9D, 22.5D - index * 2.0D, 10.0D, 1.5D, 80, 12));
         }
         out.add(main(controller, facing, PlayerTradePointWorldUi.THROUGHPUT,
             14.1D, 25.0D, 14.0D, 2.0D, 112, 16));
@@ -40,18 +50,20 @@ public final class PlayerTradePointSurfaces {
             14.1D, 19.0D, 14.0D, 2.0D, 112, 16));
 
         out.add(finance(controller, facing, PlayerTradePointWorldUi.BALANCE,
-            30.9D, 1.5D, 13.9D, 2.0D, 112, 16));
-        out.add(finance(controller, facing, PlayerTradePointWorldUi.BALANCE_PERCENT,
-            26.9D, -1.5D, 9.9D, 2.0D, 80, 16));
-        out.add(finance(controller, facing, PlayerTradePointWorldUi.NET_PROFIT,
-            26.9D, -4.5D, 9.9D, 2.0D, 80, 16));
-
+            30.9D, -4.5D, 13.9D, 2.0D, 112, 16));
         out.add(button(controller, facing, PlayerTradePointWorldUi.ENABLE,
             new Vec3(-11.5D, 16.01D, -1.5D)));
         out.add(button(controller, facing, PlayerTradePointWorldUi.PERMISSIONS,
             new Vec3(-4.5D, 16.01D, -1.5D)));
         out.add(button(controller, facing, PlayerTradePointWorldUi.PAUSE,
             new Vec3(10.5D, 16.01D, -1.5D)));
+        // Authored lever placeholder: [21,16,-3]..[27,17,6], pivot [0,16,0].
+        out.add(PlayerTradePointWorldUi.EJECT.place(controller,
+            modelPointToWorld(controller, facing, rotateAroundX(new Vec3(24, 16.001, 1.5),
+                BUTTON_PIVOT, BUTTON_ANGLE)),
+            rotateVectorForFacing(new Vec3(-1, 0, 0), facing),
+            rotateVectorForFacing(rotateVectorAroundX(new Vec3(0, 0, -1), FINANCE_ANGLE), facing),
+            rotateVectorForFacing(rotateVectorAroundX(new Vec3(0, 1, 0), FINANCE_ANGLE), facing), facing));
         return List.copyOf(out);
     }
 

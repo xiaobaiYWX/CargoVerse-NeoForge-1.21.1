@@ -27,8 +27,8 @@ class PlayerTradeTerminalWorldUiConsistencyTest {
         assertControls(cn.or15.cargoverse.worldui.terminal.PlayerWarehouseTerminalWorldUi.DEFINITION_ID, warehouseControls);
 
         assertControls(PlayerTradePointWorldUi.DEFINITION_ID,
-            PlayerTradePointWorldUi.LARGE_BUTTONS.stream()
-                .map(button -> button.buttonId()).collect(Collectors.toSet()));
+            Stream.concat(PlayerTradePointWorldUi.LARGE_BUTTONS.stream()
+                .map(button -> button.buttonId()), Stream.of(PlayerTradePointWorldUi.EJECT.buttonId())).collect(Collectors.toSet()));
         assertControls(PlayerTradeBeaconWorldUi.DEFINITION_ID,
             Stream.concat(PlayerTradeBeaconWorldUi.TOGGLE_BUTTONS.stream()
                     .map(button -> button.buttonId()),

@@ -5,7 +5,7 @@ import java.util.UUID;
 
 /** Small owner-only menu projection, independent of warehouse and world-surface data. */
 public record PlayerTradeCoreSnapshot(UUID pointId, UUID ownerId, String ownerName, String name,
-    boolean registrationAllowed, List<PlayerTradeManager> managers, CoreRegistrationHold.Operation holdOperation, UUID holdToken) {
+    List<PlayerTradeManager> managers) {
     public static final int MAX_NAME_LENGTH = 64, MAX_MANAGERS = 64;
     public PlayerTradeCoreSnapshot {
         ownerName = normalize(ownerName);

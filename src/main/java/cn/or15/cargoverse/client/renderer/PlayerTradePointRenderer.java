@@ -7,9 +7,11 @@ import cn.or15.cargoverse.client.worldui.WorldUiRenderContext;
 import cn.or15.cargoverse.client.worldui.WorldUiRendererRegistry;
 import cn.or15.cargoverse.client.worldui.WorldUiWorldRenderer;
 import cn.or15.cargoverse.client.worldui.button.WorldUiLargeButtonComponentRenderer;
+import cn.or15.cargoverse.client.worldui.button.WorldUiButtonComponentRenderer;
 import cn.or15.cargoverse.client.worldui.terminal.PlayerTradePointViewState;
 import cn.or15.cargoverse.worldui.WorldUiTargetSnapshot;
 import cn.or15.cargoverse.worldui.terminal.PlayerTradePointWorldUi;
+import cn.or15.cargoverse.worldui.terminal.PlayerTradePointSurfaces;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import net.minecraft.client.Minecraft;
@@ -49,6 +51,10 @@ public final class PlayerTradePointRenderer
             renderSettlementUnit(core, state, poseStack, buffers, packedLight, packedOverlay);
         }
         if (core.getLevel() instanceof ClientLevel level) {
+            WorldUiButtonComponentRenderer.renderPlaced(
+                PlayerTradePointWorldUi.EJECT, target.requireSurface(PlayerTradePointWorldUi.EJECT.buttonId()),
+                origin, level, PlayerTradePointWorldUi.DEFINITION_ID, core.getBlockPos(), state,
+                poseStack, buffers, packedLight);
             for (var button : PlayerTradePointWorldUi.LARGE_BUTTONS) {
                 renderButton(button, core, level, state, target, origin,
                     poseStack, buffers, packedLight);
@@ -57,8 +63,7 @@ public final class PlayerTradePointRenderer
         WorldUiWorldRenderer.render(target, new PlayerTradePointViewState(
             core.uiRevision(), core.ownerDisplayName(), core.walletBalance(),
             core.totalCargoThroughput(), core.totalTradeValue(),
-            core.netProfit(), core.readinessMask(), core.isOpen(),
-            core.isOperational(), core.getBlockPos().asLong()),
+            core.readinessMask(), core.hasOwner(), core.getBlockPos().asLong()),
             partialTick, poseStack, buffers, font, origin, packedLight,
             packedOverlay);
     }
@@ -77,7 +82,8 @@ public final class PlayerTradePointRenderer
         // ItemRenderer centers models around (8,8,8). This anchor preserves the
         // socket's authored position, with the item's bottom at Y=15px.
         // NONE avoids applying the item-frame/hand display offsets to the dock.
-        poseStack.translate(24.0D / 16.0D, 23.0D / 16.0D, 12.0D / 16.0D);
+        Vec3 center = PlayerTradePointSurfaces.settlementItemCenter().scale(1.0D / 16.0D);
+        poseStack.translate(center.x, center.y, center.z);
         Minecraft.getInstance().getItemRenderer().renderStatic(
             core.settlementUnitForDisplay(), ItemDisplayContext.NONE,
             packedLight, packedOverlay, poseStack, buffers, core.getLevel(),

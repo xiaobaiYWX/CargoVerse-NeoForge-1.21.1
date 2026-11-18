@@ -3,12 +3,9 @@ package cn.or15.cargoverse.client.screen;
 import cn.or15.cargoverse.menu.PlayerTradeCoreMenu;
 import cn.or15.cargoverse.network.UpdatePlayerTradeCorePacket;
 import cn.or15.cargoverse.network.UpdatePlayerTradePermissionPacket;
-import cn.or15.cargoverse.playertrade.CoreRegistrationHold;
-import cn.or15.cargoverse.playertrade.PlayerTradeCoreSnapshot;
 import cn.or15.cargoverse.playertrade.PlayerTradeManager;
 import java.util.List;
 import java.util.UUID;
-import net.minecraft.Util;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
@@ -19,7 +16,7 @@ import net.neoforged.neoforge.network.PacketDistributor;
 import org.lwjgl.glfw.GLFW;
 import static cn.or15.cargoverse.client.screen.PlayerTradeCoreLayout.*;
 
-/** Explicit registration and delegated management; no item or quotation editing. */
+/** Name and delegated management editor; settlement insertion owns the lifecycle. */
 public final class PlayerTradeCoreScreen extends AbstractContainerScreen<PlayerTradeCoreMenu> {
     private static final ResourceLocation ATLAS = ResourceLocation.fromNamespaceAndPath("cargoverse",
         "textures/gui/player_trade_core.png");
@@ -29,10 +26,6 @@ public final class PlayerTradeCoreScreen extends AbstractContainerScreen<PlayerT
     private UUID syncedPoint;
     private int scroll;
     private boolean draggingScroll, editingName;
-    private CoreRegistrationHold.Operation holding = CoreRegistrationHold.Operation.NONE;
-    private UUID holdToken = CoreRegistrationHold.NO_TOKEN;
-    private long acknowledgedAt;
-    private boolean submitted;
 
     public PlayerTradeCoreScreen(PlayerTradeCoreMenu menu, Inventory inventory, Component title) {
         super(menu, inventory, title);
@@ -41,7 +34,6 @@ public final class PlayerTradeCoreScreen extends AbstractContainerScreen<PlayerT
     private static net.minecraft.network.chat.MutableComponent text(String key) { return Component.translatable(LANG + key); }
     @Override protected void init() {
         saveName();
-        cancelHold();
         super.init();
         playerBox = addRenderableWidget(new EditBox(font, leftPos + 32, topPos + PLAYER_TEXT_Y, 112, 10, text("player_hint")));
         playerBox.setBordered(false);
@@ -65,8 +57,6 @@ public final class PlayerTradeCoreScreen extends AbstractContainerScreen<PlayerT
         var state = menu.snapshot();
         if (state == null) return;
         if (!state.pointId().equals(syncedPoint)) {
-            holding = CoreRegistrationHold.Operation.NONE;
-            holdToken = CoreRegistrationHold.NO_TOKEN;
             syncedPoint = state.pointId(); editingName = false;
             nameBox.visible = false; nameBox.setFocused(false);
             if (getFocused() == nameBox) setFocused(null);
@@ -79,7 +69,7 @@ public final class PlayerTradeCoreScreen extends AbstractContainerScreen<PlayerT
     }
     @Override protected void renderLabels(GuiGraphics graphics, int x, int y) {}
     @Override protected void renderBg(GuiGraphics g, float partialTick, int mouseX, int mouseY) {
-        g.blit(ATLAS, leftPos, topPos, 0, 0, WIDTH, PANEL_HEIGHT, WIDTH, HEIGHT);
+        g.blit(ATLAS, leftPos, topPos, 0, 0, WIDTH, PANEL_HEIGHT, WIDTH, ATLAS_HEIGHT);
         var state = menu.snapshot();
         if (!editingName) {
             String name = state == null ? text("loading").getString()
@@ -93,50 +83,29 @@ public final class PlayerTradeCoreScreen extends AbstractContainerScreen<PlayerT
             var entry = rows.get(row + scroll);
             int x = leftPos + LIST_X, y = topPos + LIST_Y + row * ROW_H;
             int middle = labelMiddleWidth(font.width(entry.playerName()));
-            g.blit(ATLAS, x, y, 80, 206, 15, 18, WIDTH, HEIGHT);
-            g.blit(ATLAS, x + 15, y, middle, 18, 96, 206, 1, 18, WIDTH, HEIGHT);
-            g.blit(ATLAS, x + 15 + middle, y, 98, 206, 16, 18, WIDTH, HEIGHT);
+            g.blit(ATLAS, x, y, 19, 238, 15, 18, WIDTH, ATLAS_HEIGHT);
+            g.blit(ATLAS, x + 15, y, middle, 18, 35, 238, 1, 18, WIDTH, ATLAS_HEIGHT);
+            g.blit(ATLAS, x + 15 + middle, y, 37, 238, 16, 18, WIDTH, ATLAS_HEIGHT);
             g.drawString(font, font.plainSubstrByWidth(entry.playerName(), middle - 3), x + 17, y + 5, MANAGER_TEXT_COLOR);
         }
         if (state != null && rows.isEmpty()) {
-            boolean atLimit = !state.hasOwner() && !state.registrationAllowed();
-            g.drawCenteredString(font, text(state.hasOwner() ? "empty_managers"
-                    : atLimit ? "limit_reached" : "register_hint"),
-                leftPos + WIDTH / 2, topPos + 85, atLimit ? 0xFF9999 : 0xCCCCCC);
+            g.drawCenteredString(font, text(state.hasOwner() ? "empty_managers" : "insert_hint"),
+                leftPos + WIDTH / 2, topPos + 85, 0xCCCCCC);
         }
         if (maxScroll(rows.size()) > 0) {
             g.fill(leftPos + SCROLL_X, topPos + SCROLL_Y, leftPos + SCROLL_X + SCROLL_W,
                 topPos + SCROLL_Y + SCROLL_H, 0xFF151515);
             g.blit(ATLAS, leftPos + SCROLL_X, topPos + SCROLL_Y + thumbOffset(scroll, rows.size()),
-                115, 206, 5, 18, WIDTH, HEIGHT);
+                54, 238, 5, 18, WIDTH, ATLAS_HEIGHT);
         }
-        g.blit(ATLAS, leftPos + 203, topPos + 171, 61, 206, 18, 18, WIDTH, HEIGHT);
+        g.blit(ATLAS, leftPos + 203, topPos + 171, 0, 238, 18, 18, WIDTH, ATLAS_HEIGHT);
         if (!owns()) g.fill(leftPos + 203, topPos + 171, leftPos + 221, topPos + 189, 0x88000000);
-        drawTab(g, DEREGISTER_X, 8, owns());
-        drawTab(g, REGISTER_X, 35, state != null && !state.hasOwner());
-        if (holding != CoreRegistrationHold.Operation.NONE) {
-            int x = leftPos + (holding == CoreRegistrationHold.Operation.REGISTER ? REGISTER_X : DEREGISTER_X);
-            float fraction = acknowledgedAt == 0 ? 0 : Math.clamp((Util.getMillis() - acknowledgedAt)
-                / (float)CoreRegistrationHold.HOLD_MILLIS, 0, 1);
-            g.fill(x, topPos + TAB_Y, x + TAB_W,
-                topPos + TAB_Y + holdMaskHeight(fraction), HOLD_MASK_COLOR);
-        }
-    }
-    private void drawTab(GuiGraphics g, int x, int u, boolean active) {
-        g.blit(ATLAS, leftPos + x, topPos + TAB_Y, u, 206, TAB_W, TAB_H, WIDTH, HEIGHT);
-        if (!active) g.fill(leftPos + x, topPos + TAB_Y, leftPos + x + TAB_W,
-            topPos + TAB_Y + TAB_H, 0x88000000);
     }
     @Override public void render(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
         syncState();
-        advanceHold(mouseX - leftPos, mouseY - topPos);
         super.render(g, mouseX, mouseY, partialTick);
         double x = mouseX - leftPos, y = mouseY - topPos;
-        if (inside(x, y, DEREGISTER_X, TAB_Y, TAB_W, TAB_H))
-            g.renderTooltip(font, text("deregister_hold"), mouseX, mouseY);
-        else if (inside(x, y, REGISTER_X, TAB_Y, TAB_W, TAB_H))
-            g.renderTooltip(font, text("register_hold"), mouseX, mouseY);
-        else if (inside(x, y, 14, 4, 212, 16) && owns())
+        if (inside(x, y, 14, 4, 212, 16) && owns())
             g.renderTooltip(font, text("rename"), mouseX, mouseY);
         else {
             int row = (int)((y - LIST_Y) / ROW_H);
@@ -153,27 +122,7 @@ public final class PlayerTradeCoreScreen extends AbstractContainerScreen<PlayerT
             }
         }
     }
-    private void advanceHold(double x, double y) {
-        if (holding == CoreRegistrationHold.Operation.NONE) return;
-        int tab = holding == CoreRegistrationHold.Operation.REGISTER ? REGISTER_X : DEREGISTER_X;
-        if (!minecraft.isWindowActive() || !inside(x, y, tab, TAB_Y, TAB_W, TAB_H)) { cancelHold(); return; }
-        var state = menu.snapshot();
-        if (state == null) return;
-        if (holding == CoreRegistrationHold.Operation.REGISTER && !state.registrationAllowed()
-            || acknowledgedAt != 0 && state.holdOperation() == CoreRegistrationHold.Operation.NONE) {
-            cancelHold();
-            return;
-        }
-        if (state.holdOperation() != holding) return;
-        if (!state.holdToken().equals(holdToken)) {
-            holdToken = state.holdToken(); acknowledgedAt = Util.getMillis();
-        }
-        if (!submitted && acknowledgedAt != 0 && Util.getMillis() - acknowledgedAt >= CoreRegistrationHold.HOLD_MILLIS) {
-            submitted = true;
-            send(holding == CoreRegistrationHold.Operation.REGISTER
-                ? UpdatePlayerTradeCorePacket.Action.CONFIRM_REGISTER : UpdatePlayerTradeCorePacket.Action.CONFIRM_DEREGISTER);
-        }
-    }
+
     @Override public boolean mouseClicked(double mouseX, double mouseY, int button) {
         double x = mouseX - leftPos, y = mouseY - topPos;
         if (button == 0) {
@@ -185,13 +134,6 @@ public final class PlayerTradeCoreScreen extends AbstractContainerScreen<PlayerT
                     return true;
                 }
                 return super.mouseClicked(mouseX, mouseY, button);
-            }
-            var state = menu.snapshot();
-            if (inside(x, y, REGISTER_X, TAB_Y, TAB_W, TAB_H) && state != null && !state.hasOwner()) {
-                startHold(CoreRegistrationHold.Operation.REGISTER); return true;
-            }
-            if (inside(x, y, DEREGISTER_X, TAB_Y, TAB_W, TAB_H) && owns()) {
-                startHold(CoreRegistrationHold.Operation.DEREGISTER); return true;
             }
             if (inside(x, y, 203, 171, 18, 18) && owns()) { addManager(); return true; }
             if (inside(x, y, SCROLL_X, SCROLL_Y, SCROLL_W, SCROLL_H) && maxScroll(managers().size()) > 0) {
@@ -215,7 +157,7 @@ public final class PlayerTradeCoreScreen extends AbstractContainerScreen<PlayerT
         return super.mouseDragged(x, y, button, dx, dy);
     }
     @Override public boolean mouseReleased(double x, double y, int button) {
-        if (button == 0) { draggingScroll = false; cancelHold(); }
+        if (button == 0) { draggingScroll = false; }
         return super.mouseReleased(x, y, button);
     }
     @Override public boolean mouseScrolled(double x, double y, double horizontal, double vertical) {
@@ -238,7 +180,7 @@ public final class PlayerTradeCoreScreen extends AbstractContainerScreen<PlayerT
     }
     private void saveName() {
         if (!editingName) return;
-        if (owns() && !nameBox.getValue().equals(syncedName)) send(UpdatePlayerTradeCorePacket.Action.RENAME);
+        if (owns() && !nameBox.getValue().equals(syncedName)) sendName();
         editingName = false; nameBox.visible = false; nameBox.setFocused(false);
         if (getFocused() == nameBox) setFocused(null);
     }
@@ -252,20 +194,11 @@ public final class PlayerTradeCoreScreen extends AbstractContainerScreen<PlayerT
         if (state != null) PacketDistributor.sendToServer(new UpdatePlayerTradePermissionPacket(
             menu.containerId, state.pointId(), op, value));
     }
-    private void startHold(CoreRegistrationHold.Operation op) {
-        cancelHold(); holding = op; submitted = false; acknowledgedAt = 0;
-        send(op == CoreRegistrationHold.Operation.REGISTER
-            ? UpdatePlayerTradeCorePacket.Action.BEGIN_REGISTER : UpdatePlayerTradeCorePacket.Action.BEGIN_DEREGISTER);
-    }
-    private void cancelHold() {
-        if (holding != CoreRegistrationHold.Operation.NONE && !submitted) send(UpdatePlayerTradeCorePacket.Action.CANCEL);
-        holding = CoreRegistrationHold.Operation.NONE; holdToken = CoreRegistrationHold.NO_TOKEN;
-        acknowledgedAt = 0; submitted = false;
-    }
-    private void send(UpdatePlayerTradeCorePacket.Action action) {
+
+    private void sendName() {
         var state = menu.snapshot();
         if (state != null) PacketDistributor.sendToServer(new UpdatePlayerTradeCorePacket(menu.containerId,
-            state.pointId(), action, holdToken, nameBox == null ? "" : nameBox.getValue()));
+            state.pointId(), nameBox.getValue()));
     }
     private List<PlayerTradeManager> managers() {
         return menu.snapshot() == null ? List.of() : menu.snapshot().managers();
@@ -273,6 +206,5 @@ public final class PlayerTradeCoreScreen extends AbstractContainerScreen<PlayerT
     private static boolean inside(double x, double y, int bx, int by, int width, int height) {
         return x >= bx && x < bx + width && y >= by && y < by + height;
     }
-    @Override public void onClose() { saveName(); cancelHold(); super.onClose(); }
-    @Override public void removed() { cancelHold(); super.removed(); }
+    @Override public void onClose() { saveName(); super.onClose(); }
 }

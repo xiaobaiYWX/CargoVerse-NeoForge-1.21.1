@@ -11,7 +11,7 @@ class PlayerTradeCoreLayoutTest {
             assertTrue(LIST_X+31+labelMiddleWidth(width)<SCROLL_X);
         }
         assertTrue(LIST_Y+VISIBLE_ROWS*ROW_H<=170);
-        assertTrue(DEREGISTER_X+TAB_W<=REGISTER_X);
+        assertEquals(PANEL_HEIGHT, HEIGHT);
     }
     @Test void scrollbarCanReachEveryManagerIncludingTheLastOne() {
         for(int count:new int[]{0,1,6,7,64}) {

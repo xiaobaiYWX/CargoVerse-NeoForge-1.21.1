@@ -6,8 +6,7 @@ import cn.or15.cargoverse.client.worldui.WorldUiViewState;
 public record PlayerTradePointViewState(
     long revision, String ownerName,
     long walletBalance, long totalCargoThroughput, long totalTradeValue,
-    long netProfit,
-    int readinessMask, boolean open, boolean operational,
+    int readinessMask, boolean claimed,
     long animationKey
 ) implements WorldUiViewState {
     public PlayerTradePointViewState {

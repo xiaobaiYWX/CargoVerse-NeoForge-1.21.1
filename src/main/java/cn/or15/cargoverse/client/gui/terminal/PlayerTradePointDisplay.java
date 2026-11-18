@@ -1,7 +1,5 @@
 package cn.or15.cargoverse.client.gui.terminal;
 
-import cn.or15.cargoverse.client.gui.instrument.CompactPercentageBar;
-import cn.or15.cargoverse.client.gui.instrument.DeltaIndicator;
 import cn.or15.cargoverse.client.gui.instrument.InstrumentInfo;
 import cn.or15.cargoverse.client.gui.instrument.InstrumentStateCache;
 import cn.or15.cargoverse.client.gui.instrument.SplitFlapDisplay;
@@ -9,7 +7,6 @@ import cn.or15.cargoverse.client.gui.instrument.StatusLight;
 import cn.or15.cargoverse.client.worldui.WorldUiRenderContext;
 import cn.or15.cargoverse.client.worldui.WorldUiRenderLayers;
 import cn.or15.cargoverse.client.worldui.terminal.PlayerTradePointViewState;
-import cn.or15.cargoverse.item.VoidSettlementUnitItem;
 import cn.or15.cargoverse.playertrade.PlayerTradePointReadiness;
 import cn.or15.cargoverse.worldui.terminal.PlayerTradePointWorldUi;
 import net.minecraft.network.chat.Component;
@@ -30,11 +27,6 @@ public final class PlayerTradePointDisplay {
         "player_trade_point_balance");
     private static final StatusLight COMPONENT = new StatusLight(
         InstrumentInfo.localized("player_trade_point_component"));
-    private static final CompactPercentageBar BALANCE_PERCENT =
-        new CompactPercentageBar(InstrumentInfo.localized(
-            "player_trade_point_balance_percent"));
-    private static final DeltaIndicator PROFIT = new DeltaIndicator(7, 2,
-        InstrumentInfo.localized("player_trade_point_net_profit"));
     private final InstrumentStateCache<AnimationState> animations =
         new InstrumentStateCache<>(ignored -> new AnimationState());
 
@@ -84,19 +76,6 @@ public final class PlayerTradePointDisplay {
                 animation.balance);
             return;
         }
-        if (PlayerTradePointWorldUi.BALANCE_PERCENT.equals(surface)) {
-            BALANCE_PERCENT.render(context,
-                state.walletBalance() / (double)VoidSettlementUnitItem.MAX_BALANCE,
-                context.canvasBounds(), WorldUiRenderLayers.CONTENT);
-            return;
-        }
-        if (PlayerTradePointWorldUi.NET_PROFIT.equals(surface)) {
-            double normalized = Math.clamp(state.netProfit()
-                / (double)VoidSettlementUnitItem.MAX_BALANCE, -1.0D, 1.0D);
-            PROFIT.renderAnimated(context, normalized, state.netProfit(), "VB",
-                context.canvasBounds(), WorldUiRenderLayers.CONTENT,
-                animation.profit);
-        }
     }
 
     private static SplitFlapDisplay flap(int slots, String purpose) {
@@ -120,7 +99,7 @@ public final class PlayerTradePointDisplay {
     }
 
     private static String tradePointStatus(PlayerTradePointViewState state) {
-        String key = state.open() ? "trading" : "paused";
+        String key = state.claimed() ? "claimed" : "unclaimed";
         return Component.translatable(
             "instrument.cargoverse.player_trade_point.status." + key).getString();
     }
@@ -133,6 +112,5 @@ public final class PlayerTradePointDisplay {
             TOTAL_TRADE.createAnimationState();
         final SplitFlapDisplay.AnimationState owner = OWNER.createAnimationState();
         final SplitFlapDisplay.AnimationState balance = BALANCE.createAnimationState();
-        final DeltaIndicator.AnimationState profit = PROFIT.createAnimationState();
     }
 }

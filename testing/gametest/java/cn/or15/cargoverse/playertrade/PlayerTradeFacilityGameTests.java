@@ -27,49 +27,27 @@ import net.neoforged.neoforge.common.util.FakePlayerFactory;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
-@GameTestHolder("cargoverse")
+@GameTestHolder("cargoverse_station")
 @PrefixGameTestTemplate(false)
 public final class PlayerTradeFacilityGameTests {
-    @GameTest(template = "rail_empty", timeoutTicks = 30, batch = "player_facility_quota")
-    public static void unclaimedPlacementDoesNotConsumeQuotaButRegistrationDoes(GameTestHelper helper) {
-        // Exercise a one-slot boundary independently of the server's configured/default quota.
-        var quota = cn.or15.cargoverse.config.CargoVerseConfig.playerTradePointMaxPerOwner;
-        int previous = quota.get();
-        quota.set(1);
-        try {
-            var level = helper.getLevel();
-            var owner = FakePlayerFactory.get(level, new GameProfile(UUID.randomUUID(), "QuotaOwner"));
-            BlockPos first = helper.absolutePos(new BlockPos(2, 1, 5));
-            BlockPos second = helper.absolutePos(new BlockPos(6, 1, 5));
-            var block = ModBlocks.PLAYER_TRADE_POINT.get();
-            place(level, first, block);
-            var core = (PlayerTradePointBlockEntity) level.getBlockEntity(first);
-            helper.assertTrue(core.setOwner(owner.getUUID(), "QuotaOwner"), "First core was rejected");
-            var stack = new ItemStack(block);
-            var context = new BlockPlaceContext(level, owner, InteractionHand.MAIN_HAND, stack,
-                new BlockHitResult(Vec3.atCenterOf(second), Direction.UP, second, false));
-            helper.assertTrue(block.getStateForPlacement(context) != null && stack.getCount() == 1,
-                "An unclaimed placement was rejected by ownership quota");
-            var secondState = block.defaultBlockState();
-            level.setBlock(second, secondState, Block.UPDATE_ALL);
-            block.setPlacedBy(level, second, secondState, owner, stack);
-            var unclaimed = (PlayerTradePointBlockEntity)level.getBlockEntity(second);
-            helper.assertTrue(!unclaimed.hasOwner() && !unclaimed.isAvailable()
-                && PlayerTradePointSavedData.get(level).countOwned(owner.getUUID()) == 1,
-                "Placement automatically registered an owner");
-            helper.assertTrue(!unclaimed.setOwner(owner.getUUID(), "QuotaOwner") && !unclaimed.hasOwner(),
-                "Registration bypassed the configured ownership quota");
-            level.removeBlock(first, false);
-            helper.assertTrue(PlayerTradePointSavedData.get(level).countOwned(owner.getUUID()) == 0,
-                "Removing the core retained its quota");
-            helper.assertTrue(unclaimed.setOwner(owner.getUUID(), "QuotaOwner"),
-                "Registration remained unavailable after freeing quota");
-            helper.assertTrue(unclaimed.tradePointDisplayName().equals("QuotaOwner的贸易点"),
-                "Registered core did not use the owner's default trade-point name");
-            helper.succeed();
-        } finally {
-            quota.set(previous);
+    @GameTest(template="rail_empty", timeoutTicks=30, batch="core_insertion")
+    public static void placementIsUnclaimedAndOnePlayerCanInsertWalletsIntoMultipleCores(GameTestHelper helper) {
+        var level=helper.getLevel();
+        var owner=FakePlayerFactory.get(level,new GameProfile(UUID.randomUUID(),"CoreOwner"));
+        for(int i=0;i<4;i++) {
+            var pos=helper.absolutePos(new BlockPos(2+i*4,1,5));
+            place(level,pos,ModBlocks.PLAYER_TRADE_POINT.get());
+            var core=(PlayerTradePointBlockEntity)level.getBlockEntity(pos);
+            helper.assertTrue(!core.hasOwner() && !core.isOperational(),"Placement assigned ownership");
+            owner.setPos(pos.getCenter());
+            var wallet=new ItemStack(cn.or15.cargoverse.registry.ModItems.VOID_SETTLEMENT_UNIT.get());
+            helper.assertTrue(core.claimWithSettlementUnit(owner,wallet) && wallet.isEmpty()
+                && core.isOwner(owner) && core.isOperational(),"Wallet insertion did not claim a core");
+            helper.assertTrue(core.tradePointDisplayName().equals("CoreOwner的贸易点"),"Default name lost");
         }
+        helper.assertTrue(PlayerTradePointSavedData.get(level).countOwned(owner.getUUID())==4,
+            "The removed per-owner quota still applies");
+        helper.succeed();
     }
 
     @GameTest(template = "rail_empty", timeoutTicks = 30, batch = "player_facility_mass")
@@ -101,7 +79,7 @@ public final class PlayerTradeFacilityGameTests {
     }
 
     @GameTest(template = "rail_empty", timeoutTicks = 60, batch = "player_facilities_sable")
-    public static void assembledFacilitiesRetainStockAndQuotaButCannotOperate(GameTestHelper helper) {
+    public static void assembledFacilitiesRetainStockAndIdentityButCannotOperate(GameTestHelper helper) {
         var level = helper.getLevel();
         var owner = FakePlayerFactory.get(level, new GameProfile(UUID.randomUUID(), "ShipFacility"));
         BlockPos corePos = helper.absolutePos(new BlockPos(2, 1, 5));
@@ -150,7 +128,7 @@ public final class PlayerTradeFacilityGameTests {
                 "Warehouse terminal operated on a Sable structure");
             helper.assertTrue(movedCore.tradePointId().equals(id)
                 && PlayerTradePointSavedData.get(level).countOwned(owner.getUUID()) == 1,
-                "Assembly changed core identity or freed its quota");
+                "Assembly changed core identity or removed its registry entry");
             helper.assertTrue(movedVault.getInventoryOfBlock().getStackInSlot(0).getCount() == 24
                 && !movedCore.isWarehouseInventoryUsable()
                 && !PlayerTradeFacilityAccess.isStatic(level,movedReceiver.getBlockPos()),
