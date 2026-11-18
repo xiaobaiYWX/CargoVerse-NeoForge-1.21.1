@@ -21,7 +21,7 @@ import net.neoforged.neoforge.common.util.FakePlayerFactory;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
-@GameTestHolder("cargoverse")
+@GameTestHolder("cargoverse_beacon")
 @PrefixGameTestTemplate(false)
 public final class BeaconCompassGameTests {
     private static PlayerTradePointAuxiliaryBlockEntity place(GameTestHelper helper, BlockPos pos) {
@@ -153,6 +153,57 @@ public final class BeaconCompassGameTests {
             && drops.stream().mapToInt(item -> item.getItem().getCount()).sum()==1,
             "Full-inventory return deleted or duplicated a compass");
         helper.succeed();
+    }
+    @GameTest(template="rail_empty",timeoutTicks=40,batch="beacon_station_binding")
+    public static void namingMenuListsAllNearbyStationsAndBindingKeepsItsCompass(GameTestHelper h) {
+        var level=h.getLevel();var tower=place(h,h.absolutePos(new BlockPos(12,1,12)));var viewer=player(h,tower.getBlockPos());
+        var cores=new java.util.ArrayList<cn.or15.cargoverse.blockentity.PlayerTradePointBlockEntity>();
+        for(int i=0;i<5;i++) {
+            var pos=h.absolutePos(new BlockPos(3,1,3+i*6));var block=ModBlocks.PLAYER_TRADE_POINT.get();var state=block.defaultBlockState();
+            level.setBlock(pos,state,Block.UPDATE_ALL);block.setPlacedBy(level,pos,state,null,ItemStack.EMPTY);
+            var core=(cn.or15.cargoverse.blockentity.PlayerTradePointBlockEntity)level.getBlockEntity(pos);
+            h.assertTrue(core.setOwner(UUID.randomUUID(),"BeaconStation"+i),"Could not register nearby core");
+            cores.add(core);
+        }
+        cores.getFirst().addManager(viewer.getUUID(),"CompassTester");cores.getLast().addManager(viewer.getUUID(),"CompassTester");
+        var menu=new PlayerTradeBeaconMenu(38,viewer.getInventory(),tower);menu.getSlot(0).set(new ItemStack(Items.COMPASS));menu.broadcastChanges();
+        h.assertTrue(menu.stations().size()==5 && menu.boundStation()==null,"Station discovery omitted nearby foreign cores or was truncated to visible rows");
+        menu.bind(viewer,cores.getFirst().tradePointId());
+        h.assertTrue(menu.stillValid(viewer) && menu.boundStation().equals(cores.getFirst().tradePointId()) && menu.getSlot(0).hasItem(),"Binding invalidated the live naming menu or discarded compass");
+        menu.bind(viewer,cores.get(1).tradePointId());
+        h.assertTrue(tower.tradePointId().equals(cores.getFirst().tradePointId()) && menu.stillValid(viewer),"Foreign station bypassed permission or cleared current binding");
+        menu.bind(viewer,cores.getLast().tradePointId());
+        h.assertTrue(menu.boundStation().equals(cores.getLast().tradePointId()) && menu.bindCompass(viewer),"Rebinding prevented compass calibration");
+        var range=cn.or15.cargoverse.config.CargoVerseConfig.playerTradeBindingRange;int old=range.get();
+        try {range.set(1);menu.bind(viewer,cores.getFirst().tradePointId());h.assertTrue(tower.tradePointId().equals(cores.getLast().tradePointId()),"Out-of-range rebind changed station");}
+        finally {range.set(old);}
+        menu.bind(viewer,null);
+        h.assertTrue(tower.tradePointId()==null && menu.boundStation()==null && menu.stillValid(viewer) && menu.saveName(viewer,"Independent beacon"),"Explicit unbind broke naming session");
+        menu.removed(viewer);h.assertTrue(compasses(viewer)==1,"Station changes lost or duplicated compass");h.succeed();
+    }
+    @GameTest(template="rail_empty",timeoutTicks=40,batch="beacon_settings_entry")
+    public static void bodyClickDoesNotOpenPlaceholderAndSetStillOpensNamingMenu(GameTestHelper h) {
+        var level=h.getLevel();var tower=place(h,h.absolutePos(new BlockPos(4,1,4)));
+        // NeoForge FakePlayer suppresses menu opening; capture the real provider for this click test.
+        var viewer=new net.neoforged.neoforge.common.util.FakePlayer(level,new GameProfile(UUID.randomUUID(),"BeaconClick")) {
+            @Override public java.util.OptionalInt openMenu(net.minecraft.world.MenuProvider provider,
+                java.util.function.Consumer<net.minecraft.network.RegistryFriendlyByteBuf> writer) {
+                containerMenu=provider.createMenu(39,getInventory(),this);
+                return java.util.OptionalInt.of(39);
+            }
+        };
+        var pos=tower.getBlockPos();var body=pos.getCenter().add(0,-0.25,0.5);
+        viewer.setPos(body.add(0,0,2).subtract(0,viewer.getEyeHeight(),0));viewer.setYRot(180);viewer.setXRot(0);
+        tower.getBlockState().useWithoutItem(level,viewer,new net.minecraft.world.phys.BlockHitResult(body,net.minecraft.core.Direction.SOUTH,pos,false));
+        h.assertTrue(viewer.containerMenu==viewer.inventoryMenu,"Body click still opened placeholder administrator GUI");
+        var anchor=tower.worldUiTargetSnapshot().requireSurface("settings");var point=anchor.point(anchor.canvasWidth()/2.0,anchor.canvasHeight()/2.0,0);
+        viewer.setPos(point.add(anchor.normal().scale(2)).subtract(0,viewer.getEyeHeight(),0));
+        var look=point.subtract(viewer.getEyePosition()).normalize();viewer.setYRot((float)Math.toDegrees(Math.atan2(-look.x,look.z)));viewer.setXRot((float)-Math.toDegrees(Math.asin(look.y)));
+        var resolved=cn.or15.cargoverse.worldui.WorldUiHitResolver.resolveRay(cn.or15.cargoverse.worldui.WorldUiDefinitionRegistry.GLOBAL,tower.worldUiTargetSnapshot(),viewer.getEyePosition(),viewer.getLookAngle(),8);
+        h.assertTrue(resolved.isPresent() && resolved.get().surface().id().equals("settings"),"Test eye ray missed SET: "+resolved+", point="+point+", eye="+viewer.getEyePosition());
+        var clicked=tower.getBlockState().useWithoutItem(level,viewer,new net.minecraft.world.phys.BlockHitResult(point,net.minecraft.core.Direction.NORTH,pos,false));
+        h.assertTrue(clicked.consumesAction(),"SET interaction was not handled");
+        h.runAfterDelay(6,()->{h.assertTrue(viewer.containerMenu instanceof PlayerTradeBeaconMenu,"SET failed to open real naming/binding menu; valid="+tower.isWorldUiStructureValid()+", removed="+viewer.isRemoved()+", distance="+viewer.distanceToSqr(pos.getCenter()));viewer.closeContainer();h.succeed();});
     }
     private BeaconCompassGameTests() {}
 }

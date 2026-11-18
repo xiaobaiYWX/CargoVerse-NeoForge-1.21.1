@@ -4,6 +4,7 @@ import cn.or15.cargoverse.client.CargoClassColors;
 import cn.or15.cargoverse.client.ClientItemCargoClassifications;
 import cn.or15.cargoverse.client.gui.ItemCargoIcon;
 import cn.or15.cargoverse.menu.PlayerTradeInventoryMenu;
+import cn.or15.cargoverse.menu.PlayerTerminalBindingMenu;
 import cn.or15.cargoverse.network.UpdatePlayerTradeListingPacket;
 import cn.or15.cargoverse.network.SelectPlayerWarehousePacket;
 import cn.or15.cargoverse.playertrade.PlayerWarehouseRow;
@@ -384,7 +385,7 @@ public final class PlayerTradeInventoryScreen extends AbstractContainerScreen<Pl
     }
 
     private final class StationButton extends Button {
-        private PlayerTradeInventoryMenu.Station station;
+        private PlayerTerminalBindingMenu.Station station;
         StationButton(int row) {
             super(leftPos + STATIONS_X, topPos + STATIONS_Y + row * STATION_STEP, STATION_W, STATION_H,
                 Component.empty(), button -> {}, DEFAULT_NARRATION);

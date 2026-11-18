@@ -15,7 +15,7 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.neoforged.neoforge.network.PacketDistributor;
 
 /** Live-authorized local quotation editor and explicit nearby station selector; no item slots. */
-public final class PlayerTradeInventoryMenu extends AbstractContainerMenu {
+public final class PlayerTradeInventoryMenu extends AbstractContainerMenu implements PlayerTerminalBindingMenu {
     private final BlockPos pos;
     private final BlockEntity device;
     private final Player viewer;
@@ -25,7 +25,6 @@ public final class PlayerTradeInventoryMenu extends AbstractContainerMenu {
     private boolean received;
     private List<Station> stations=List.of(),lastStations;
     private UUID bound,lastBound;
-    public record Station(UUID id,String name,String owner,int distance) {}
     public PlayerTradeInventoryMenu(int id,Inventory inventory,FriendlyByteBuf buffer){this(id,inventory,buffer.readBlockPos());}
     private PlayerTradeInventoryMenu(int id,Inventory inventory,BlockPos pos){this(id,inventory,inventory.player.level().getBlockEntity(pos),pos);}
     public PlayerTradeInventoryMenu(int id,Inventory inventory,BlockEntity device){this(id,inventory,device,device.getBlockPos());}

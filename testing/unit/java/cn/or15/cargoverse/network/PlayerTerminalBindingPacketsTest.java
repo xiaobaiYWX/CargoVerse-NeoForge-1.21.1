@@ -1,5 +1,5 @@
 package cn.or15.cargoverse.network;
-import cn.or15.cargoverse.menu.PlayerTradeInventoryMenu;
+import cn.or15.cargoverse.menu.PlayerTerminalBindingMenu;
 import io.netty.buffer.Unpooled;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.network.RegistryFriendlyByteBuf;
@@ -8,7 +8,7 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 class PlayerTerminalBindingPacketsTest {
     @Test void boundedPrivateStationListsAndNullableBindingRoundTrip() {
-        var uuid=UUID.randomUUID();var packet=new PlayerTerminalStationsPacket(11,List.of(new PlayerTradeInventoryMenu.Station(uuid,"Station","Owner",15)),uuid);
+        var uuid=UUID.randomUUID();var packet=new PlayerTerminalStationsPacket(11,List.of(new PlayerTerminalBindingMenu.Station(uuid,"Station","Owner",15)),uuid);
         var buffer=new RegistryFriendlyByteBuf(Unpooled.buffer(),RegistryAccess.EMPTY);
         try {
             PlayerTerminalStationsPacket.STREAM_CODEC.encode(buffer,packet);assertEquals(packet,PlayerTerminalStationsPacket.STREAM_CODEC.decode(buffer));

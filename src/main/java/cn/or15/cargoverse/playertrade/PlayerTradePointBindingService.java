@@ -16,6 +16,11 @@ public final class PlayerTradePointBindingService {
     public static void use(ServerPlayer player, BlockPos pos, BlockState state) {
         if(!PlayerTradeFacilityAccess.requireStatic(player,pos))return;
         var entity=PlayerTradeLogisticsEndpoints.resolve(player.serverLevel(),pos);
+        if (entity instanceof cn.or15.cargoverse.blockentity.PlayerTradePointAuxiliaryBlockEntity auxiliary
+            && auxiliary.componentType() == PlayerTradePointComponentType.BEACON) {
+            auxiliary.openBeaconSettings(player);
+            return;
+        }
         if(entity instanceof PlayerTradePointBoundComponent && PlayerTradeStationBinding.canManage(player,entity))
             cn.or15.cargoverse.menu.PlayerTradeInventoryMenu.open(player,entity);
     }

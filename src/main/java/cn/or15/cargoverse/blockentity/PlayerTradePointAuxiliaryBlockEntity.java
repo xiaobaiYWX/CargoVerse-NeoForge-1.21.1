@@ -256,6 +256,7 @@ public final class PlayerTradePointAuxiliaryBlockEntity
             Component.translatable("screen.cargoverse.player_trade_beacon.title")), buffer ->
                 buffer.writeBlockPos(worldPosition).writeUtf(markerName(),
                     cn.or15.cargoverse.trademap.TradeMapMarkerNames.MAX_NAME_LENGTH));
+        if (player.containerMenu instanceof PlayerTradeBeaconMenu menu) menu.broadcastChanges();
         return true;
     }
 
