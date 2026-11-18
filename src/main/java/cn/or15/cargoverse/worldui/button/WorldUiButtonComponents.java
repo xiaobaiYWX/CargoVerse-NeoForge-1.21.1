@@ -49,7 +49,8 @@ public final class WorldUiButtonComponents {
             ResourceLocation.withDefaultNamespace("block.iron_trapdoor.open"), false),
         new WorldUiButtonModelFrame(new Vec3(8, 0, 7.5),
             new Vec3(-1, 0, 0), new Vec3(0, 0, -1), new Vec3(0, 1, 0),
-            3.5D, 0.05D), model("pull_lever/base"));
+            // Hit the rail tops; the moving handle remains above this fixed plane.
+            0.5D, 0.05D), model("pull_lever/base"));
 
     public static final WorldUiButtonComponent WAREHOUSE_PAGE_PREVIOUS =
         embeddedComponent("warehouse_information_cabinet/page_previous", 16, 16,

@@ -288,20 +288,26 @@ public final class CargoBuilderGameTests {
                                     new GameProfile(UUID.randomUUID(), "BuilderOutsider"));
                     aimAt(outsider, open);
                     h.assertTrue(!be.openMenu(outsider), "Outsider opened builder inventory");
-                    var start = ui.requireSurface("start");
-                    aimAt(s.owner(), start);
-                    var startHit =
-                            new net.minecraft.world.phys.BlockHitResult(
-                                    start.point(2, 1.5, 0),
-                                    Direction.UP,
-                                    be.getBlockPos().above(),
-                                    false);
-                    cn.or15.cargoverse.worldui.action.WorldUiInteractionService.GLOBAL.dispatch(
-                            s.owner(), be.getBlockPos().above(), startHit);
-                    h.assertTrue(
-                            !be.busy() && "materials".equals(be.status),
-                            "Green button bypassed material checks");
-                    h.succeed();
+                    h.runAfterDelay(2, () -> {
+                        // FakePlayer does not open client menus; allow the open press to complete first.
+                        s.owner().closeContainer();
+                        var start = ui.requireSurface("start");
+                        aimAt(s.owner(), start);
+                        var startHit =
+                                new net.minecraft.world.phys.BlockHitResult(
+                                        start.point(2, 1.5, 0),
+                                        Direction.UP,
+                                        be.getBlockPos().above(),
+                                        false);
+                        cn.or15.cargoverse.worldui.action.WorldUiInteractionService.GLOBAL.dispatch(
+                                s.owner(), be.getBlockPos().above(), startHit);
+                        h.runAfterDelay(2, () -> {
+                            h.assertTrue(
+                                    !be.busy() && "materials".equals(be.status),
+                                    "Green button bypassed material checks");
+                            h.succeed();
+                        });
+                    });
                 });
     }
 

@@ -54,6 +54,7 @@ public class CargoVerseMod {
         CargoVerseSystems.tick(event.getServer());
         SavedDataCleanupManager.tick(event.getServer());
         WorldUiSliderSessionService.tick(event.getServer());
+        cn.or15.cargoverse.worldui.action.WorldUiInteractionService.tick(event.getServer());
     }
 }
 

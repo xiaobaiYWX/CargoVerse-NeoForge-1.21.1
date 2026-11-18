@@ -18,6 +18,9 @@ class WorldUiPullLeverTest {
         assertTrue(animation.cooldownTicks() >= Math.ceil(animation.totalSeconds() * 20));
         assertEquals(ResourceLocation.withDefaultNamespace("block.iron_trapdoor.open"), animation.pressSound());
         assertNotNull(lever.baseModel());
+        assertEquals(4, animation.actionDelayTicks());
+        assertEquals(1, WorldUiButtonComponents.NORMAL.component().animation().actionDelayTicks());
+        assertEquals(0, new WorldUiButtonAnimationSpec(0.04, 0.08, 0).actionDelayTicks());
         assertEquals(1, lever.localPressDirection().dot(lever.modelFrame().localDown()));
     }
 

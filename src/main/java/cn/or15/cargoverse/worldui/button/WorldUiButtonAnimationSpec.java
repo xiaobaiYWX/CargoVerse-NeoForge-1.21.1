@@ -30,6 +30,11 @@ public record WorldUiButtonAnimationSpec(double pressSeconds,
         return this.pressSeconds + this.releaseSeconds;
     }
 
+    /** Physical momentary buttons act at full depression; state-driven switches stay immediate. */
+    public int actionDelayTicks() {
+        return modelTravelMcpx > 0 ? (int) Math.ceil(pressSeconds * 20.0D) : 0;
+    }
+
     private static void requireRange(String name, double value,
                                      double minimum, double maximum) {
         if (!Double.isFinite(value) || value < minimum || value > maximum) {

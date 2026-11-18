@@ -10,11 +10,12 @@ public final class WorldUiButtonCooldowns {
     private final Map<WorldUiController, Map<WorldUiButtonRegistry.Key, Press>> presses = new WeakHashMap<>();
 
     public boolean tryPress(WorldUiController controller, WorldUiButtonSpec spec, long tick) {
-        if (spec.animation().cooldownTicks() == 0) return true;
+        int duration = Math.max(spec.animation().cooldownTicks(), spec.animation().actionDelayTicks());
+        if (duration == 0) return true;
         var buttons = presses.computeIfAbsent(controller, ignored -> new HashMap<>());
         var previous = buttons.get(spec.registryKey());
         if (previous != null && tick >= previous.tick() && tick - previous.tick() < previous.duration()) return false;
-        buttons.put(spec.registryKey(), new Press(tick, spec.animation().cooldownTicks()));
+        buttons.put(spec.registryKey(), new Press(tick, duration));
         return true;
     }
 
