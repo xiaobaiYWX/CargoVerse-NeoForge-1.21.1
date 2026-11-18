@@ -17,6 +17,8 @@ import java.math.BigDecimal;
 public final class CargoBlueprintScreen extends Screen {
     private static final ResourceLocation BACKGROUND =
             ResourceLocation.parse("cargoverse:textures/gui/cargo_blueprint.png");
+    private static final int PAGE_WIDTH = 448;
+    private static final int PAGE_HEIGHT = 380;
     private final CargoBlueprintDetails details;
     private float scale;
     private int left, top;
@@ -34,9 +36,9 @@ public final class CargoBlueprintScreen extends Screen {
 
     @Override
     protected void init() {
-        scale = Math.min(1f, Math.min((width - 12) / 438f, (height - 12) / 372f));
-        left = Math.round((width - 438 * scale) / 2);
-        top = Math.round((height - 372 * scale) / 2);
+        scale = Math.min(1f, Math.min((width - 12) / (float) PAGE_WIDTH, (height - 12) / (float) PAGE_HEIGHT));
+        left = Math.round((width - PAGE_WIDTH * scale) / 2);
+        top = Math.round((height - PAGE_HEIGHT * scale) / 2);
     }
 
     @Override
@@ -57,7 +59,7 @@ public final class CargoBlueprintScreen extends Screen {
         g.pose().pushPose();
         g.pose().translate(left, top, 0);
         g.pose().scale(scale, scale, 1);
-        g.blit(BACKGROUND, 0, 0, 0, 0, 438, 372, 438, 372);
+        atlas(g, 0, 0, 0, 0, 224, 190);
         g.pose().popPose();
         CargoStructurePreview.draw(
                 g,
@@ -78,6 +80,12 @@ public final class CargoBlueprintScreen extends Screen {
         g.pose().pushPose();
         g.pose().translate(left, top, 0);
         g.pose().scale(scale, scale, 1);
+        // Callouts are atlas sprites, layered above the 3D preview rather than baked into the paper.
+        g.pose().pushPose();
+        g.pose().translate(0, 0, 400);
+        atlas(g, 16, 86, 0, 224, 91, 21);
+        atlas(g, 164, 200, 0, 246, 81, 10);
+        g.pose().popPose();
         for (int i = 0; i < details.materials().size(); i++) {
             var material = details.materials().get(i);
             int rowY = 33 + i * 14;
@@ -98,28 +106,28 @@ public final class CargoBlueprintScreen extends Screen {
                 });
                 String ellipsis = "…";
                 String shortened = font.plainSubstrByWidth(last.toString(), 200 - font.width(ellipsis));
-                g.drawString(font, shortened + ellipsis, 16, 276 + i * 9, 0xffffffff, false);
+                g.drawString(font, shortened + ellipsis, 22, 280 + i * 9, 0xffffffff, false);
             } else {
-                g.drawString(font, lines.get(i), 16, 276 + i * 9, 0xffffffff, false);
+                g.drawString(font, lines.get(i), 22, 280 + i * 9, 0xffffffff, false);
             }
         }
-        fit(g, details.name(), 250, 270, 176, 16);
-        if (inside(x, y, 246, 268, 184, 20)) tooltip = Component.literal(details.name());
+        fit(g, details.name(), 256, 274, 176, 16);
+        if (inside(x, y, 252, 272, 184, 20)) tooltip = Component.literal(details.name());
         fit(
                 g,
                 Component.translatable("screen.cargoverse.blueprint.dispatch").getString(),
-                249,
-                303,
+                255,
+                307,
                 22,
                 20);
-        fit(g, Integer.toString(details.dispatch()), 248, 330, 22, 16);
+        fit(g, Integer.toString(details.dispatch()), 254, 334, 22, 16);
         row(
                 g,
                 "medium",
                 Component.translatable("instrument.cargoverse.blueprint_medium." + details.medium())
                         .getString(),
-                291);
-        row(g, "capacity", details.capacity() + " U", 307);
+                295);
+        row(g, "capacity", details.capacity() + " U", 311);
         row(
                 g,
                 "mass",
@@ -128,16 +136,16 @@ public final class CargoBlueprintScreen extends Screen {
                                 .stripTrailingZeros()
                                 .toPlainString()
                         + " Kpg",
-                323);
+                327);
         fit(
                 g,
                 Component.translatable("screen.cargoverse.blueprint.abilities").getString(),
-                276,
-                342,
+                282,
+                346,
                 46,
                 16);
         int size = Math.min(16, Math.max(1, 100 / Math.max(1, details.abilities().size())));
-        TransportLabelIcon.renderGrid(g, details.abilities(), 331, 340, 97, size, 0);
+        TransportLabelIcon.renderGrid(g, details.abilities(), 337, 344, 97, size, 0);
         g.pose().popPose();
         if (tooltip != null) g.renderTooltip(font, font.split(tooltip, 260), mx, my);
     }
@@ -146,11 +154,16 @@ public final class CargoBlueprintScreen extends Screen {
         fit(
                 g,
                 Component.translatable("screen.cargoverse.blueprint." + label).getString(),
-                276,
+                282,
                 y,
                 92,
                 12);
-        fit(g, value, 374, y, 52, 12);
+        fit(g, value, 380, y, 52, 12);
+    }
+
+    /** Source pixels are displayed at the blueprint's existing two-times UI scale. */
+    private static void atlas(GuiGraphics g, int x, int y, int u, int v, int width, int height) {
+        g.blit(BACKGROUND, x, y, width * 2, height * 2, u, v, width, height, 224, 256);
     }
 
     private void fit(GuiGraphics g, String text, int x, int y, int width, int height) {
