@@ -36,9 +36,6 @@ class EnclosureTopologyTest {
         var region = new EnclosureRegion(boundary,8);
         assertEquals(16,region.columnCount());
         assertEquals(4,region.capacity());
-        var floors = java.util.stream.StreamSupport.stream(region.floorPositions().spliterator(),false).toList();
-        assertEquals(16,new HashSet<>(floors).size());
-        assertTrue(floors.stream().allMatch(pos -> region.contains(Vec3.atBottomCenterOf(pos))));
         assertTrue(region.contains(new Vec3(-3.5,10,-3.5)));
         assertFalse(region.contains(new Vec3(-4.5,10,-4.5)),"Fence columns are not storage");
         assertFalse(region.contains(new Vec3(-3.5,18,-3.5)));

@@ -115,6 +115,7 @@ public final class CargoVerseClient {
 
     @SubscribeEvent
     public static void onRegisterScreens(RegisterMenuScreensEvent event) {
+        event.register(ModMenus.AUTOMATIC_CARGO_UNLOADER.get(), cn.or15.cargoverse.client.screen.AutomaticCargoUnloaderScreen::new);
         event.register(ModMenus.PLAYER_CARGO_ACQUISITION.get(),cn.or15.cargoverse.client.screen.PlayerCargoAcquisitionScreen::new);
         event.register(ModMenus.PLAYER_CARGO_SALES.get(), cn.or15.cargoverse.client.screen.PlayerCargoSalesScreen::new);
         event.register(ModMenus.NATURAL_CARGO_ACQUISITION.get(),cn.or15.cargoverse.client.screen.NaturalCargoAcquisitionScreen::new);
@@ -183,6 +184,8 @@ public final class CargoVerseClient {
         event.registerBlockEntityRenderer(ModBlockEntities.TRADE_MAP_TABLE.get(),
             cn.or15.cargoverse.client.renderer.TradeMapTableRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.CARGO_DOCKING_PORT.get(), CargoDockingConnectorRenderer::new);
+        event.registerBlockEntityRenderer(ModBlockEntities.AUTOMATIC_CARGO_UNLOADER.get(),
+            cn.or15.cargoverse.client.renderer.AutomaticCargoUnloaderRenderer::new);
         cn.or15.cargoverse.client.renderer.EnclosureCoreRenderer.registerWorldUiRenderer();
         event.registerBlockEntityRenderer(ModBlockEntities.ENCLOSURE_CORE.get(),cn.or15.cargoverse.client.renderer.EnclosureCoreRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.NAVIGATION_GUIDE.get(),

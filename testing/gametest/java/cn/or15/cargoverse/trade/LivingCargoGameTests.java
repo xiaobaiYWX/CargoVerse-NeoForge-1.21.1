@@ -56,7 +56,7 @@ public final class LivingCargoGameTests {
         });
     }
     @GameTest(template="rail_empty",timeoutTicks=120,batch="living_transfer")
-    public static void fishUseCommonChamberAndReleasePrefersSourceWaterWithDryFallback(GameTestHelper h) {
+    public static void fishReleaseBehindCoreWithoutSearchingForWater(GameTestHelper h) {
         var setup=setup(h);var level=h.getLevel();
         var player=FakePlayerFactory.get(level,new GameProfile(setup.core().ownerId(),"UnifiedLiving"));
         var asset=asset(h,player.getUUID());var fish=EntityType.COD.create(level);fish.setNoAi(true);
@@ -67,17 +67,94 @@ public final class LivingCargoGameTests {
             var capture=LivingCargoService.preview(level,player,context(setup),asset,id,false,1,true);
             h.assertTrue(capture.allowed()&&LivingCargoService.commit(level,player,context(setup),capture,true),"Common BioPod refused fish: "+capture.reason());
             var loaded=CargoInstanceRepository.get(level).findById(asset.containerId());
-            var wet=setup.packer().getBlockPos().east(3).south(3);
-            level.setBlock(wet,Blocks.WATER.defaultBlockState(),Block.UPDATE_ALL);
+            var root=setup.packer().getBlockPos();var firstDrop=root.south(2);
+            level.setBlock(root.east(3).south(3),Blocks.WATER.defaultBlockState(),Block.UPDATE_ALL);
             var release=LivingCargoService.preview(level,player,context(setup),loaded,id,true,1,true);
-            h.assertTrue(release.allowed()&&release.amount()==1&&BlockPos.containing(release.releases().getFirst().position()).equals(wet),"Source water was not preferred");
-            level.setBlock(wet,Blocks.STONE.defaultBlockState(),Block.UPDATE_ALL);
+            h.assertTrue(release.allowed()&&release.amount()==1&&BlockPos.containing(release.releases().getFirst().position()).equals(firstDrop),"Fish did not use the dry drop-off pad behind the core");
+            for(int depth=2;depth<=4;depth++)for(int side=-1;side<=1;side++)
+                level.setBlock(root.south(depth).east(side),Blocks.STONE.defaultBlockState(),Block.UPDATE_ALL);
+            var blocked=LivingCargoService.preview(level,player,context(setup),loaded,id,true,1,true);
+            h.assertTrue(!blocked.allowed()&&"living_release_blocked".equals(blocked.reason()),"Blocked pad searched the rest of the enclosure for water or free space");
+            level.removeBlock(firstDrop,false);
             var dry=LivingCargoService.preview(level,player,context(setup),loaded,id,true,1,true);
-            h.assertTrue(dry.allowed()&&dry.amount()==1,"Fish required water to release");
-            h.assertTrue(LivingCargoService.commit(level,player,context(setup),dry,true),"Dry fallback did not commit");
+            h.assertTrue(dry.allowed()&&dry.amount()==1&&BlockPos.containing(dry.releases().getFirst().position()).equals(firstDrop),"Clearing the pad did not restore dry unloading");
+            h.assertTrue(LivingCargoService.commit(level,player,context(setup),dry,true),"Dry release did not commit");
             h.assertTrue(level.getEntity(fish.getUUID())!=null,"Released fish lost its identity");h.succeed();
         });
     }
+    @GameTest(template = "rail_empty", timeoutTicks = 220, batch = "automatic_living_release")
+    public static void automaticUnloaderReleasesIntoIndependentReachableEnclosure(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var root = helper.absolutePos(new BlockPos(10, 1, 9));
+        var unloaderBlock = ModBlocks.AUTOMATIC_CARGO_UNLOADER.get();
+        var unloaderState = unloaderBlock.defaultBlockState();
+        level.setBlock(root, unloaderState, Block.UPDATE_ALL);
+        unloaderBlock.setPlacedBy(level, root, unloaderState, null, ItemStack.EMPTY);
+        var machine = (AutomaticCargoUnloaderBlockEntity) level.getBlockEntity(root);
+
+        var penPos = helper.absolutePos(new BlockPos(15, 1, 5));
+        var penBlock = ModBlocks.ENCLOSURE_CORE.get();
+        var penState = penBlock.defaultBlockState().setValue(EnclosureCoreBlock.FACING, Direction.NORTH);
+        level.setBlock(penPos, penState, Block.UPDATE_ALL);
+        penBlock.setPlacedBy(level, penPos, penState, null, ItemStack.EMPTY);
+        var pen = (EnclosureCoreBlockEntity) level.getBlockEntity(penPos);
+        EnclosureTestFixture.fenceRectangle(level, penPos, 5, 5);
+        helper.assertTrue(pen.isAreaUsable() && pen.tradePointId() == null, "Unbound enclosure was not usable");
+
+        var target = root.south(5);
+        level.setBlock(target, Blocks.IRON_BLOCK.defaultBlockState(), Block.UPDATE_ALL);
+        var asset = asset(helper, UUID.randomUUID()).withPhysical(new CargoPhysicalState(
+            level.dimension().location().toString(), "", "", -1, "", target, 1, 1, 1, 1));
+        var sheep = EntityType.SHEEP.create(level);
+        sheep.setNoAi(true);
+        sheep.setColor(DyeColor.BLACK);
+        sheep.setHealth(4);
+        var individual = LivingCargoEntity.capture(sheep);
+        var id = new LivingCargoIdentity(ResourceLocation.parse("minecraft:sheep"));
+        var data = CargoDataReloadListener.INSTANCE.get();
+        var entity = data.entityProperties(id.entityType()).orElseThrow();
+        var definition = data.container(ResourceLocation.parse(asset.containerDefinitionId())).orElseThrow();
+        var chamber = data.livingChamber(definition.id()).orElseThrow();
+        var draft = new LivingCargoLoad(id, List.of(individual), entity.spaceUnits(), entity.transport(), chamber,
+            TransportSession.draft(entity.transport().properties()));
+        var content = cn.or15.cargoverse.cargo.transport.CargoTransportService.prepare(level, asset, draft, definition);
+        var repository = CargoInstanceRepository.get(level);
+        repository.save(asset.withLoad(new CargoLoad(content, new CompoundTag(), 0, "active", "", 0)));
+
+        helper.assertTrue(PlayerTradeLogisticsTestFixture.address(machine, pen) != null, "Could not match tunnel frequency");
+        helper.runAfterDelay(6, () -> {
+            machine.configure(false, true, 1);
+            helper.assertTrue(!AutomaticCargoUnloading.canUnload(level, machine, asset.containerId()),
+                "A shared frequency bypassed the physical route");
+            helper.assertTrue(PlayerTradeLogisticsTestFixture.link(machine, pen), "Could not link the enclosure");
+            machine.configure(true, true, 1);
+            helper.assertTrue(!AutomaticCargoUnloading.canUnload(level, machine, asset.containerId()),
+                "Existing-stock mode accepted a species missing from the enclosure");
+            machine.configure(false, true, 1);
+            helper.assertTrue(AutomaticCargoUnloading.canUnload(level, machine, asset.containerId())
+                && repository.peekById(asset.containerId()).load().units() == 1 && level.getEntity(individual.uuid()) == null,
+                "The physical plan mutated stock or failed to accept living cargo");
+            try (var failure = CargoTradeFaults.failAt("living.spawn")) {
+                helper.assertTrue(!AutomaticCargoUnloading.unload(level, machine, asset.containerId()),
+                    "A failed spawn was reported as committed");
+            } catch (Exception failure) {
+                throw new IllegalStateException(failure);
+            }
+            helper.assertTrue(repository.peekById(asset.containerId()).load().units() == 1
+                && level.getEntity(individual.uuid()) == null && repository.livingReleases(4).isEmpty(),
+                "Failed automated release lost or duplicated the individual");
+            level.setBlock(root.east(), Blocks.REDSTONE_BLOCK.defaultBlockState(), Block.UPDATE_ALL);
+            helper.assertTrue(machine.flight().active(level.getGameTime()), "Redstone did not dispatch living cargo");
+            helper.runAfterDelay(cn.or15.cargoverse.trade.visual.CargoDroneFlight.DURATION + 2, () -> {
+                var restored = level.getEntity(individual.uuid());
+                helper.assertTrue(restored instanceof Sheep result && result.getColor() == DyeColor.BLACK && result.getHealth() == 4
+                    && pen.region().contains(result.position()) && !repository.peekById(asset.containerId()).hasCargo(),
+                    "Landing did not restore the same individual inside the enclosure");
+                helper.succeed();
+            });
+        });
+    }
+
     private static PlayerTradeContext context(Setup setup) {
         return setup.inventory()!=null ? new PlayerTradeContext(setup.inventory(),setup.core())
             : PlayerTradeContext.of(setup.core().getLevel().getBlockEntity(setup.core().componentPosition(PlayerTradePointComponentType.LOADER)));
@@ -96,8 +173,7 @@ public final class LivingCargoGameTests {
         var pos=helper.absolutePos(new BlockPos(3,1,3));var coreBlock=ModBlocks.PLAYER_TRADE_POINT.get();var coreState=coreBlock.defaultBlockState();
         level.setBlock(pos,coreState,Block.UPDATE_ALL);coreBlock.setPlacedBy(level,pos,coreState,null,ItemStack.EMPTY);
         var core=(PlayerTradePointBlockEntity)level.getBlockEntity(pos);core.setOwner(UUID.randomUUID(),"LivingOwner");
-        helper.assertTrue(PlayerTradeLogisticsTestFixture.connect(packer,core),"Packer network failed");// The public scenario shares one inlet between three addressed terminals; reserve a bottom mounting face.
-        if(!dedicatedInventory)level.removeBlock(root.west(2).below(),false);
+        helper.assertTrue(PlayerTradeLogisticsTestFixture.connect(packer,core),"Packer network failed");
         return new Setup(core,packer,dedicatedInventory?EnclosureTestFixture.inventory(level,packer):null);
     }
     private static CargoContainerInstance asset(GameTestHelper helper,UUID owner) {
@@ -223,7 +299,7 @@ public final class LivingCargoGameTests {
             h.assertTrue(repo.findById(asset.containerId()).load().units()==1&&level.getEntity(last.getUUID())!=null&&core.walletBalance()==1011,"Public LIFO unload failed");
             repo.save(repo.findById(asset.containerId()).withPhysical(new CargoPhysicalState(level.dimension().location().toString(),"","",-1,"",corner.west(2).north(2),1,1,1,1)));
             player.setPos(managerPos.getCenter());h.assertTrue(manager.selectWarehouse(player,PlayerWarehouseType.LIVING)&&manager.toggleWarehouseMode(player),"Living management disabled");
-            h.assertTrue(manager.executeWarehouseTransfer(player,true)&&!repo.findById(asset.containerId()).hasCargo()&&level.getEntity(first.getUUID())!=null,"Free management living unload failed: "+PlayerTradeLogisticsNetwork.get(level).diagnostics(level)+", entries="+TunnelStorageLinks.get(level).entrances(level,manager.getBlockPos(),manager.inventory().id()).stream().map(e->e.getBlockPos()+"->"+e.storagePosition()).toList());
+            h.assertTrue(manager.executeWarehouseTransfer(player,true)&&!repo.findById(asset.containerId()).hasCargo()&&level.getEntity(first.getUUID())!=null,"Free management living unload failed: "+PlayerTradeLogisticsNetwork.get(level).diagnostics(level)+", entries="+TunnelNetworks.entrances(level,manager.getBlockPos()).stream().map(e->e.getBlockPos()+"->"+e.attachedPosition()).toList());
             h.assertTrue(core.walletBalance()==1011,"Management charged money");h.succeed();
         });
     }

@@ -89,8 +89,9 @@ public final class CargoLocatorRangeRenderer {
             if (point.blockEntity() instanceof cn.or15.cargoverse.playertrade.PlayerTradeOperationController terminal
                 && !terminal.isAreaUsable()) continue;
             AABB bounds = point.area().areaBounds();
-            boolean targetVisible = isVisible(point.area().locatorType(), bounds,
-                viewer);
+            boolean showArea = !(point.blockEntity() instanceof PlayerCargoTerminalBlockEntity terminal)
+                || terminal.areaVisible();
+            boolean targetVisible = showArea && isVisible(point.area().locatorType(), bounds, viewer);
             BlockPos key = point.blockEntity().getBlockPos().immutable();
             VisibilityAnimation animation = animations.get(key);
             if (animation == null) {

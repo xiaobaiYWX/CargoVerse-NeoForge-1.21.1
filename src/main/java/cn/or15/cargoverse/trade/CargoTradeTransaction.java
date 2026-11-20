@@ -9,25 +9,40 @@ import java.util.Deque;
  * Small synchronous compensation scope for cargo trades. Every persistent
  * mutation registers its inverse before the next mutation is allowed to run.
  */
-final class CargoTradeTransaction implements AutoCloseable {
+final class CargoTradeTransaction implements AutoCloseable, PhysicalTransfer.Journal {
     private final Deque<Compensation> compensations = new ArrayDeque<>();
+    private Deque<Runnable> cleanups;
     private boolean committed;
 
-    void apply(String checkpoint, Runnable mutation, Runnable compensation) {
+    @Override public void apply(String checkpoint, Runnable mutation, Runnable compensation) {
         if (this.committed) throw new IllegalStateException("Transaction already committed");
         Compensation undo = new Compensation(checkpoint, compensation);
         this.compensations.addFirst(undo);
         mutation.run();
     }
 
-    void addCompensation(String checkpoint, Runnable compensation) {
+    @Override public void addCompensation(String checkpoint, Runnable compensation) {
         if (this.committed) throw new IllegalStateException("Transaction already committed");
         this.compensations.addFirst(new Compensation(checkpoint, compensation));
+    }
+
+    @Override public void afterCommit(Runnable cleanup) {
+        if (this.committed) throw new IllegalStateException("Transaction already committed");
+        if (this.cleanups == null) this.cleanups = new ArrayDeque<>();
+        this.cleanups.addLast(cleanup);
     }
 
     void commit() {
         this.committed = true;
         this.compensations.clear();
+        if (this.cleanups == null) return;
+        while (!this.cleanups.isEmpty()) {
+            try {
+                this.cleanups.removeFirst().run();
+            } catch (RuntimeException failure) {
+                CargoVerseMod.LOGGER.error("Committed transfer cleanup failed", failure);
+            }
+        }
     }
 
     @Override

@@ -15,8 +15,6 @@ import java.util.List;
 /** Local quotations and native storage access rooted at a device, independent of any trade point. */
 public final class PlayerTradeInventory {
     private final BlockEntity origin;
-    private java.util.UUID id=java.util.UUID.randomUUID();
-    public java.util.UUID id(){return id;}
     public static PlayerTradeInventory at(BlockEntity entity) {
         return entity instanceof cn.or15.cargoverse.blockentity.PlayerCargoTerminalBlockEntity t?t.inventory()
             :entity instanceof cn.or15.cargoverse.blockentity.PlayerTradePointAuxiliaryBlockEntity t?t.inventory():null;
@@ -29,10 +27,9 @@ public final class PlayerTradeInventory {
     public boolean isAvailable() { return !origin.isRemoved() && getLevel() instanceof ServerLevel && PlayerTradeFacilityAccess.isStatic(getLevel(),getBlockPos()); }
     private void changed() { origin.setChanged(); if(getLevel()!=null) getLevel().sendBlockUpdated(getBlockPos(),origin.getBlockState(),origin.getBlockState(),2); }
     public CompoundTag save() {
-        var tag=new CompoundTag();tag.putUUID("DeviceId",id);tag.put("Items",warehouseInventory.writeOffers());tag.put("Fluids",fluidInventory.writeOffers());tag.put("Living",livingInventory.writeOffers());return tag;
+        var tag=new CompoundTag();tag.put("Items",warehouseInventory.writeOffers());tag.put("Fluids",fluidInventory.writeOffers());tag.put("Living",livingInventory.writeOffers());return tag;
     }
     public void load(CompoundTag tag, HolderLookup.Provider registries) {
-        if(tag.hasUUID("DeviceId"))id=tag.getUUID("DeviceId");
         warehouseInventory.readOffers(tag.getCompound("Items"),registries);fluidInventory.readOffers(tag.getCompound("Fluids"),registries);livingInventory.readOffers(tag.getCompound("Living"));
     }
     public PlayerTradeListing listing(String goodId) {

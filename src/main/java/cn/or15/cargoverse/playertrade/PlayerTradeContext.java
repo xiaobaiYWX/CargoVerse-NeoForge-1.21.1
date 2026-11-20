@@ -1,6 +1,7 @@
 package cn.or15.cargoverse.playertrade;
 
-import cn.or15.cargoverse.playertrade.enclosure.EnclosureRegion;import cn.or15.cargoverse.blockentity.*;
+import cn.or15.cargoverse.playertrade.enclosure.EnclosureRegion;
+import cn.or15.cargoverse.blockentity.*;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import java.util.*;
 /** A transfer's explicit local inventory plus optional commercial account. Never chooses a station warehouse. */

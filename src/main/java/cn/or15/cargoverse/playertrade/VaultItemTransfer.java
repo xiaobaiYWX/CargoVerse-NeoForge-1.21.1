@@ -7,6 +7,16 @@ import net.neoforged.neoforge.items.IItemHandler;
 
 /** Server-thread journal for native item capabilities; never a persistent inventory copy. */
 public final class VaultItemTransfer {
+    public static int insertable(IItemHandler handler, ItemStack sample, int count) {
+        int remaining = count;
+        for (int slot = 0; slot < handler.getSlots() && remaining > 0; slot++) {
+            if (!handler.isItemValid(slot, sample)) continue;
+            int proposed = Math.min(remaining, Math.min(sample.getMaxStackSize(), handler.getSlotLimit(slot)));
+            if (proposed > 0) remaining -= proposed - handler.insertItem(slot, sample.copyWithCount(proposed), true).getCount();
+        }
+        return count - remaining;
+    }
+
     public static Receipt execute(IItemHandler inventory, ItemStack template, int count, boolean insert) {
         if (count <= 0 || template.isEmpty()) throw new IllegalArgumentException("Invalid transfer");
         var applied=new ArrayList<Change>();int remaining=count;

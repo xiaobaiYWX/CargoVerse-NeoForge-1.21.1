@@ -17,6 +17,7 @@ public final class PlayerTradePointSystem {
         output.accept(ModItems.PLAYER_TRADE_LOGISTICS_TUNNEL.get());
         output.accept(ModItems.PLAYER_TRADE_INVENTORY_TERMINAL.get());
         output.accept(ModItems.PLAYER_CONTAINER_LOADER.get());
+        output.accept(ModItems.AUTOMATIC_CARGO_UNLOADER.get());
         output.accept(ModItems.PLAYER_CARGO_UNLOADER.get());
         output.accept(ModItems.PLAYER_WAREHOUSE_INFORMATION_CABINET.get());
         output.accept(ModItems.LOGISTICS_TUNNEL_ENTRANCE.get());

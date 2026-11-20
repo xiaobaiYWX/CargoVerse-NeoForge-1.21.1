@@ -312,7 +312,7 @@ public final class PlayerTradeInventoryScreen extends AbstractContainerScreen<Pl
             ;
         priceBox.setEditable(selected);
         if (!selected && priceBox.isFocused()) priceBox.setFocused(false);
-        saveButton.active = selected && !priceBox.getValue().isBlank();
+        saveButton.active = selected && selectedSnapshot.units() > 0 && !priceBox.getValue().isBlank();
         removeButton.active = selected && enabled(selectedSnapshot);
         saleMode=menu.saleMode();
         saveButton.active=saveButton.active&&menu.canEditOffers();removeButton.active=removeButton.active&&menu.canEditOffers();priceBox.setEditable(selected&&menu.canEditOffers());

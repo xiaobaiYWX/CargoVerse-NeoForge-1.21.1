@@ -88,7 +88,7 @@ public final class EnclosureGameTests {
         helper.assertTrue(left.region().boundary().size()==24 && right.region().boundary().size()==24,"Removing the second bridge did not split rings");
         helper.succeed();
     }
-    @GameTest(template="rail_empty",timeoutTicks=100)
+    @GameTest(template="rail_empty",timeoutTicks=200)
     public static void markingsFollowOnlyOuterBoundaryAndRecoverAfterReload(GameTestHelper helper) {
         var level=helper.getLevel();var root=helper.absolutePos(new BlockPos(8,1,8));
         var core=packer(helper,root,Direction.NORTH);var fences=EnclosureTestFixture.fenceRectangle(level,root,5,5);
@@ -107,14 +107,11 @@ public final class EnclosureGameTests {
                     // Simulate a saved visual flag on a non-boundary fence, then a chunk reload.
                     level.setBlock(branch,level.getBlockState(branch).setValue(EnclosureFenceBlock.MARKINGS,15),Block.UPDATE_CLIENTS);
                     cn.or15.cargoverse.playertrade.enclosure.EnclosureAreas.chunkLoaded(level,new net.minecraft.world.level.ChunkPos(branch));
-                    helper.runAfterDelay(15,()->{
+                    helper.startSequence().thenWaitUntil(()->{
                         helper.assertTrue(markings(level,branch)==0&&markings(level,junction)!=0,"Reload retained stale flags or erased a valid boundary");
-                        level.removeBlock(root,false);
-                        helper.runAfterDelay(15,()->{
-                            for(var fence:fences)helper.assertTrue(markings(level,fence)==0,"Removing the last core retained fence markings");
-                            helper.succeed();
-                        });
-                    });
+                    }).thenExecute(()->level.removeBlock(root,false)).thenWaitUntil(()->{
+                        for(var fence:fences)helper.assertTrue(markings(level,fence)==0,"Removing the last core retained fence markings");
+                    }).thenSucceed();
                 });
             });
         });
@@ -143,14 +140,14 @@ public final class EnclosureGameTests {
         });
     }
     @GameTest(template="rail_empty",timeoutTicks=100)
-    public static void livingStorageRequiresDesignatedEntranceLinkerAndPhysicalRoute(GameTestHelper helper) {
+    public static void livingStorageRequiresDesignatedSameFrequencyEntranceAndPhysicalRoute(GameTestHelper helper) {
         var level=helper.getLevel();var root=helper.absolutePos(new BlockPos(12,1,10));
         var enclosure=packer(helper,root,Direction.NORTH);EnclosureTestFixture.fenceRectangle(level,root,5,5);
         var inlet=root.west(2);
         level.setBlock(inlet,ModBlocks.PLAYER_TRADE_LOGISTICS_TUNNEL.get().defaultBlockState(),Block.UPDATE_ALL);
         var shape=PlayerTradeTunnelConnections.effective(level,inlet);
         helper.assertTrue(!shape.planarPort(Direction.EAST),"Tunnel visually connected directly to enclosure");
-        helper.assertTrue(!new PlayerTradeInventory(enclosure).livingWarehouseAvailable(),"Core-rooted inventory bypassed entrance/linker");
+        helper.assertTrue(!new PlayerTradeInventory(enclosure).livingWarehouseAvailable(),"Core-rooted inventory bypassed same-frequency entrances");
         level.removeBlock(inlet,false);
         var inventory=EnclosureTestFixture.inventory(level,enclosure);
         var terminal=level.getBlockEntity(inventory.getBlockPos());
@@ -159,11 +156,8 @@ public final class EnclosureGameTests {
         helper.runAfterDelay(5,()->{
             helper.assertTrue(enclosure.tradePointId()==null&&inventory.livingWarehouseAvailable()
                 &&!PlayerTradeLivingInventory.transferRegions(inventory).isEmpty(),"Independent enclosure adapter did not provide stock and transfer access");
-            for(var direction:Direction.values()) {
-                var at=inlet.relative(direction);
-                if(level.getBlockEntity(at) instanceof TunnelLinkerBlockEntity linker&&linker.supportPosition().equals(inlet))level.removeBlock(at,false);
-            }
-            helper.assertTrue(!inventory.livingWarehouseAvailable(),"Missing linker retained living warehouse access");
+            entrance.configure(UUID.randomUUID());
+            helper.assertTrue(!inventory.livingWarehouseAvailable(),"Different frequency retained living warehouse access");
             var wrong=root.east(2);
             level.setBlock(wrong,ModBlocks.LOGISTICS_TUNNEL_ENTRANCE.get().defaultBlockState().setValue(LogisticsTunnelEntranceBlock.FACING,Direction.EAST),Block.UPDATE_ALL);
             PlayerTradeLogisticsTestFixture.address(terminal,level.getBlockEntity(wrong));

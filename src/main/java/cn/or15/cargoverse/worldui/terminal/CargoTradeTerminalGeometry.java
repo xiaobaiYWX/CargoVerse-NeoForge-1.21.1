@@ -59,6 +59,15 @@ public final class CargoTradeTerminalGeometry {
         }).toList();
     }
 
+    /** The space between SET and the readouts on the player's sloped panel. */
+    static SurfaceAnchor areaVisibilityToggle(BlockPos pos, Direction facing, double z) {
+        return PlayerCargoTerminalWorldUi.AREA_VISIBILITY_TOGGLE.place(pos,
+            world(new Vec3(24.75, 12.001, z), pos, facing),
+            facingVector(new Vec3(-1, 0, 0), facing),
+            facingVector(vector(new Vec3(0, 0, -1), PANEL_ANGLE), facing),
+            facingVector(vector(new Vec3(0, 1, 0), PANEL_ANGLE), facing), facing);
+    }
+
     /** Mirror the fixed track footprint before deriving the value-dependent thumb hit plane. */
     static SurfaceAnchor amountSlider(BlockPos pos, Direction facing, WorldUiSliderInstance slider,
                                       double value, boolean mirrored) {

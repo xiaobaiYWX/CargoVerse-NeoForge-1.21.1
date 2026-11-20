@@ -1,0 +1,7 @@
+{
+  "parent": "cargoverse:block/automatic_cargo_unloader",
+  "textures": {
+    "4": "cargoverse:block/automatic_cargo_unloader/automatic_loader_power"
+  },
+  "render_type": "minecraft:cutout"
+}

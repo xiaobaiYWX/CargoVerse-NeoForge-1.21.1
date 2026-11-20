@@ -116,6 +116,8 @@ public final class PlayerCargoTerminalBlock extends BaseEntityBlock
                                                          Player player,
                                                          InteractionHand hand,
                                                          BlockHitResult hit) {
+        if (stack.is(cn.or15.cargoverse.registry.ModItems.LOGISTICS_TUNNEL_ENTRANCE.get()))
+            return ItemInteractionResult.SKIP_DEFAULT_BLOCK_INTERACTION;
         if (level.isClientSide) return ItemInteractionResult.sidedSuccess(true);
         if (!(player instanceof ServerPlayer serverPlayer)) {
             return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;

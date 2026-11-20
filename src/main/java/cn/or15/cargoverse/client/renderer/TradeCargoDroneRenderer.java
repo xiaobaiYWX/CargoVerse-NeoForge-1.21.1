@@ -2,6 +2,7 @@ package cn.or15.cargoverse.client.renderer;
 
 import cn.or15.cargoverse.client.effect.animation.ModPartialModels;
 import cn.or15.cargoverse.trade.visual.CargoDroneFlight;
+import cn.or15.cargoverse.worldui.WorldUiSurfaceTransforms;
 import cn.or15.cargoverse.worldui.terminal.CargoTradeTerminalGeometry;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
@@ -52,17 +53,24 @@ public final class TradeCargoDroneRenderer {
                 leg=new CargoDroneFlight(flight.startedTick(),flight.target().add(side.getStepX()*lane,0,side.getStepZ()*lane),collecting)
                     .delayed(drone*CargoDroneFlight.COLLECTION_STAGGER_TICKS);
             }
-            renderDrone(origin,dock,facing,collecting,leg,now,state,poses,buffers,light,carton);
+            renderDrone(origin,dock,facing.toYRot(),collecting,leg,now,state,poses,buffers,light,carton);
         }
     }
 
-    private static void renderDrone(Vec3 origin,Vec3 dock,Direction facing,boolean collecting,CargoDroneFlight flight,
+    public static void renderAutomatic(BlockPos pos, Direction facing, CargoDroneFlight flight, double now,
+                                       BlockState state, PoseStack poses, MultiBufferSource buffers, int light) {
+        var origin = Vec3.atLowerCornerOf(pos);
+        var dock = WorldUiSurfaceTransforms.modelPointToWorld(pos, facing, new Vec3(-8, 2, 8));
+        renderDrone(origin, dock, 180 - facing.toYRot(), flight.active(now), flight, now, state, poses, buffers, light, BOX);
+    }
+
+    private static void renderDrone(Vec3 origin,Vec3 dock,float parkedYaw,boolean collecting,CargoDroneFlight flight,
                                     double now,BlockState state,PoseStack poses,MultiBufferSource buffers,int light,PartialModel carton) {
         if (!flight.active(now)) flight = collecting ? COLLECTING_IDLE : CargoDroneFlight.IDLE;
         var sample=flight.sample(dock,now);
         var next=flight.sample(dock,now+.05);
         var direction=next.drone().subtract(sample.drone());
-        double yaw=direction.horizontalDistanceSqr()>1e-8?Math.toDegrees(Math.atan2(direction.x,direction.z)):facing.toYRot();
+        double yaw=direction.horizontalDistanceSqr()>1e-8?Math.toDegrees(Math.atan2(direction.x,direction.z)):parkedYaw;
         poses.pushPose();
         var offset=sample.drone().subtract(origin);
         poses.translate(offset.x,offset.y,offset.z);

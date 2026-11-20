@@ -53,15 +53,7 @@ public final class PlayerTradeVaultInventory {
     public int insertable(ServerLevel level, net.minecraft.core.BlockPos core, ItemCargoIdentity identity, int requested) {
         var handler = resolve(level, core);
         if (handler == null || requested <= 0) return 0;
-        ItemStack sample = identity.restore(level.registryAccess());
-        int accepted = 0;
-        for (int slot = 0; slot < handler.getSlots() && accepted < requested; slot++) {
-            int amount = Math.min(requested - accepted, Math.min(sample.getMaxStackSize(), handler.getSlotLimit(slot)));
-            if (amount <= 0) continue;
-            ItemStack remainder = handler.insertItem(slot, sample.copyWithCount(amount), true);
-            accepted += amount - remainder.getCount();
-        }
-        return accepted;
+        return VaultItemTransfer.insertable(handler, identity.restore(level.registryAccess()), requested);
     }
     public VaultItemTransfer.Receipt transfer(ServerLevel level, net.minecraft.core.BlockPos core, ItemCargoIdentity identity, int count, boolean insert) {
         var handlers = PlayerTradeStorageAccess.items(level,core,true);
@@ -89,21 +81,20 @@ public final class PlayerTradeVaultInventory {
             space.merge(key, Math.max(0, Math.min(limit, item.getMaxStackSize()) - item.getCount()), (a,b)->(int)Math.min(Integer.MAX_VALUE,(long)a+b));
         }
         var rows = new LinkedHashMap<ItemCargoIdentity, PlayerTradeListing>();
+        // Keep configured offers editable even when sold out and the projection reaches its row limit.
+        for (var identity : offers.keySet()) {
+            if (rows.size() >= MAX_OFFERS) break;
+            var key = new StackKey(identity.restore(level.registryAccess()));
+            rows.put(identity, row(identity, stock.getOrDefault(key, 0), capacity(key, stock, space, emptyLimits)));
+        }
         for (var entry : stock.entrySet()) {
             if (rows.size() >= MAX_OFFERS) break;
             try {
                 var identity = ItemCargoIdentity.capture(entry.getKey().stack, level.registryAccess());
-                rows.putIfAbsent(identity, row(identity, entry.getValue(), capacity(entry.getKey(), stock, space, emptyLimits)));
+                if (!rows.containsKey(identity)) rows.put(identity, row(identity, entry.getValue(), capacity(entry.getKey(), stock, space, emptyLimits)));
             } catch (RuntimeException notTransportable) {
                 // Other valid vault items stay untouched, but cannot become cargo (e.g. occupied nested containers).
             }
-        }
-        // Stocked variants must remain editable; zero-stock purchase offers use any remaining projection space.
-        for (var identity : offers.keySet()) {
-            if (rows.size() >= MAX_OFFERS) break;
-            if (rows.containsKey(identity)) continue;
-            var key = new StackKey(identity.restore(level.registryAccess()));
-            rows.put(identity, row(identity, stock.getOrDefault(key, 0), capacity(key, stock, space, emptyLimits)));
         }
         sampledRows = List.copyOf(rows.values()); sampledAt = now; sampledHandler = handler;
         return sampledRows;

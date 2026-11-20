@@ -38,7 +38,10 @@ public final class ContainerLoaderSurfaces {
             facingVector(new Vec3(-1,0,0),facing),
             facingVector(vector(new Vec3(0,-1,0),22.5),facing),
             facingVector(vector(new Vec3(0,0,-1),22.5),facing),facing));
-        if (player) result = new ArrayList<>(mirrorX(result,pos,facing));
+        if (player) {
+            result.add(areaVisibilityToggle(pos, facing, 15.5));
+            result = new ArrayList<>(mirrorX(result,pos,facing));
+        }
         result.add(amountSlider(pos, facing, player ? PlayerCargoTerminalWorldUi.AMOUNT_SLIDER : ContainerLoaderWorldUi.AMOUNT_SLIDER, amount, player));
         return List.copyOf(result);
     }

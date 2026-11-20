@@ -31,7 +31,8 @@ public final class CargoUnloaderSurfaces {
         result.add((player ? PlayerCargoTerminalWorldUi.UNLOAD_START_BUTTON : CargoUnloaderWorldUi.START_BUTTON).place(pos,
             facingPoint(leverCenter.scale(1d/16),facing).add(Vec3.atLowerCornerOf(pos)),right,
             facingVector(vector(new Vec3(0,-1,0),22.5),facing),facingVector(vector(new Vec3(0,0,-1),22.5),facing),facing));
-        if (!player) result = new ArrayList<>(mirrorX(result,pos,facing));
+        if (player) result.add(areaVisibilityToggle(pos, facing, 11.5));
+        else result = new ArrayList<>(mirrorX(result,pos,facing));
         result.add(amountSlider(pos, facing, player ? PlayerCargoTerminalWorldUi.UNLOAD_AMOUNT_SLIDER : CargoUnloaderWorldUi.AMOUNT_SLIDER, amount, !player));
         return List.copyOf(result);
     }

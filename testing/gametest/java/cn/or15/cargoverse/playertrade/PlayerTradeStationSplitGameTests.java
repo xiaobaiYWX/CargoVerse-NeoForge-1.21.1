@@ -36,7 +36,7 @@ public final class PlayerTradeStationSplitGameTests {
         var b=place(h,ModBlocks.PLAYER_TRADE_POINT.get(),new BlockPos(2,1,14),PlayerTradePointBlockEntity.class);
         a.setOwner(UUID.randomUUID(),"StationA");b.setOwner(UUID.randomUUID(),"StationB");
         var first=place(h,ModBlocks.PLAYER_CONTAINER_LOADER.get(),new BlockPos(10,1,4),PlayerCargoTerminalBlockEntity.class);
-        var second=place(h,ModBlocks.PLAYER_CONTAINER_LOADER.get(),new BlockPos(14,1,4),PlayerCargoTerminalBlockEntity.class);
+        var second=place(h,ModBlocks.PLAYER_CONTAINER_LOADER.get(),new BlockPos(14,1,8),PlayerCargoTerminalBlockEntity.class);
         var vault=place(h,AllBlocks.ITEM_VAULT.get(),new BlockPos(8,1,10),ItemVaultBlockEntity.class);
         var receiver=place(h,ModBlocks.LOGISTICS_TUNNEL_ENTRANCE.get(),new BlockPos(8,1,9),LogisticsTunnelEntranceBlockEntity.class);
         h.assertTrue(first.bindTo(a)&&second.bindTo(b),"Explicit nearby binding required a tunnel or active core");

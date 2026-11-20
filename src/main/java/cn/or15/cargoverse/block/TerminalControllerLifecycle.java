@@ -3,6 +3,7 @@ package cn.or15.cargoverse.block;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.Set;
+import java.util.function.BiPredicate;
 import java.util.function.Function;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.BlockGetter;
@@ -37,6 +38,13 @@ public final class TerminalControllerLifecycle {
         BlockPos changedPos, BlockState previous, BlockState replacement,
         Property<T> part, T controller, Iterable<T> parts,
         Function<T, BlockPos> position, Runnable onRemoved) {
+        removeTerminal(level, changedPos, previous, replacement, part, controller, parts, position, onRemoved, BlockState::equals);
+    }
+
+    public static <T extends Comparable<T>> void removeTerminal(Level level,
+        BlockPos changedPos, BlockState previous, BlockState replacement,
+        Property<T> part, T controller, Iterable<T> parts,
+        Function<T, BlockPos> position, Runnable onRemoved, BiPredicate<BlockState, BlockState> matchesMember) {
         boolean sameBlock = previous.is(replacement.getBlock());
         if (level.isClientSide || sameBlock
             && (!previous.getValue(part).equals(controller)
@@ -48,21 +56,22 @@ public final class TerminalControllerLifecycle {
         for (T member : parts) {
             members.add(new Member(position.apply(member), previous.setValue(part, member)));
         }
-        removeMembers(level, controllerPos, changedPos, members, onRemoved);
+        removeMembers(level, controllerPos, changedPos, members, onRemoved, matchesMember);
         // BaseEntityBlock only removes the old entity when the block type changes.
         if (sameBlock) level.removeBlockEntity(changedPos);
     }
 
     /** Removes matching terminal members under the controller-scoped recursion guard. */
     private static void removeMembers(Level level, BlockPos controllerPos, BlockPos changedPos,
-                                     Iterable<Member> members, Runnable onRemoved) {
+                                     Iterable<Member> members, Runnable onRemoved,
+                                     BiPredicate<BlockState, BlockState> matchesMember) {
         mutateAssembly(level, controllerPos, () -> {
             onRemoved.run();
             for (Member member : members) {
                 BlockPos target = member.pos();
                 if (target.equals(changedPos) || !level.getChunkSource().hasChunk(
                     target.getX() >> 4, target.getZ() >> 4)) continue;
-                if (level.getBlockState(target).equals(member.expected())) {
+                if (matchesMember.test(member.expected(), level.getBlockState(target))) {
                     level.removeBlock(target, false);
                 }
             }

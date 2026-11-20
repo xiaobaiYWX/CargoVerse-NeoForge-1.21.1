@@ -1,6 +1,7 @@
 package cn.or15.cargoverse.trade;
 
 import cn.or15.cargoverse.playertrade.enclosure.EnclosureAdmission;
+import cn.or15.cargoverse.trade.EnclosureCargoRelease.Release;
 import cn.or15.cargoverse.blockentity.*;
 import cn.or15.cargoverse.cargo.*;
 import cn.or15.cargoverse.cargo.content.*;
@@ -10,11 +11,9 @@ import cn.or15.cargoverse.currency.CurrencyService;
 import cn.or15.cargoverse.playertrade.*;
 import cn.or15.cargoverse.worldui.terminal.*;
 import java.util.*;
-import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.*;
 import net.minecraft.world.entity.*;
-import net.minecraft.world.phys.*;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 
@@ -31,7 +30,6 @@ public final class LivingCargoService {
             .filter(id->asset==null||!asset.hasCargo()||id.equals(asset.load().identity())).toList();
         int index=choices.isEmpty()?0:Math.floorMod(preferred,choices.size());return new Selection(choices.isEmpty()?null:choices.get(index),index,choices.size());
     }
-    public record Release(LivingCargoEntity individual,Vec3 position,AABB bounds) {}
     public record Preview(CargoContainerInstance asset,LivingCargoIdentity identity,EntityPropertyDefinition definition,LivingChamber chamber,
                           List<Mob> sources,List<LivingCargoEntity> individuals,List<Release> releases,
                           int current,int capacity,int stock,int price,boolean unloading,String reason) {
@@ -82,7 +80,6 @@ public final class LivingCargoService {
             else if(player!=null&&!cn.or15.cargoverse.player.PlayerShippingProfileSavedData.get(level).isRegistered(player.getUUID())) reason="license_required";
         }
         var sources=new ArrayList<Mob>();var individuals=new ArrayList<LivingCargoEntity>();var releases=new ArrayList<Release>();
-        int[] placementBudget={4096};
         if(reason==null && !unloading) {
             var equipment=data.container(ResourceLocation.parse(asset.containerDefinitionId())).orElse(null);
             if(equipment==null || living!=null && (!living.transport().equals(definition.transport()) || living.spacePerEntity()!=definition.spaceUnits()
@@ -105,16 +102,13 @@ public final class LivingCargoService {
                 if(individuals.isEmpty()) {if(reason==null) reason=limit==0?"overload":"living_no_eligible_entity";} else reason=null;
             }
         } else if(reason==null) {
-            var admission=new EnclosureAdmission(level,core.livingAreas());
-            var positions=admission.hasSpace()?releasePositions(level,core):List.<BlockPos>of();
-            if(living==null) reason="empty";
-            else if(!admission.hasSpace()) reason="living_enclosure_full";
-            else for(var individual:living.last(Math.min(requested,current))) {
-                if(!admission.hasSpace())break;
-                if(!authorized(individual,player,management)) { if(releases.isEmpty()) reason="living_not_authorized";break; }
-                var position=findRelease(level,admission,positions,individual,releases,placementBudget);
-                if(position==null) {if(releases.isEmpty()) reason="living_release_blocked";break;}
-                releases.add(position);
+            if (living == null) reason = "empty";
+            else {
+                var enclosures = PlayerTradeStorageAccess.enclosures(level, core.inventory().getBlockPos(), false);
+                var plan = EnclosureCargoRelease.plan(level, enclosures, living.last(Math.min(requested, current)),
+                    individual -> authorized(individual, player, management));
+                releases.addAll(plan.releases());
+                reason = plan.reason();
             }
         }
         int amount=unloading?releases.size():individuals.size();int price=0;
@@ -141,34 +135,6 @@ public final class LivingCargoService {
         if(!management && (tag.contains("CustomName")||tag.hasUUID("Owner"))) return false;
         return !tag.hasUUID("Owner")||player==null||tag.getUUID("Owner").equals(player.getUUID());
     }
-    /** Bounded shared candidate scan; source-water positions come first for every species. */
-    static List<BlockPos> releasePositions(ServerLevel level,cn.or15.cargoverse.playertrade.PlayerTradeContext core) {
-        var wet=new ArrayList<BlockPos>();var other=new ArrayList<BlockPos>();int scanned=0;
-        scan: for(var region:core.livingAreas()) {
-            var bounds=region.bounds();
-            for(int y=(int)bounds.minY;y<bounds.maxY;y++) for(var floor:region.floorPositions()) {
-                if(scanned++>=4096) break scan;
-                var pos=floor.above(y-(int)bounds.minY);
-                if(!level.areEntitiesLoaded(net.minecraft.world.level.ChunkPos.asLong(pos))) continue;
-                var fluid=level.getFluidState(pos);
-                (fluid.is(net.minecraft.tags.FluidTags.WATER)&&fluid.isSource()?wet:other).add(pos);
-            }
-        }
-        wet.addAll(other);return wet;
-    }
-    private static Release findRelease(ServerLevel level,EnclosureAdmission admission,List<BlockPos> positions,LivingCargoEntity individual,List<Release> planned,int[] budget) {
-        for(var world:level.getServer().getAllLevels()) if(world.getEntity(individual.uuid())!=null) return null;
-        var probe=LivingTransferDurability.restore(level,individual,Vec3.ZERO,UUID.randomUUID());
-        var boxes=planned.stream().map(Release::bounds).toList();
-        for(var pos:positions) {
-            if(budget[0]--<=0) return null;
-            var position=new Vec3(pos.getX()+.5,pos.getY(),pos.getZ()+.5);probe.setPos(position);var box=probe.getBoundingBox();
-            if(!level.getWorldBorder().isWithinBounds(box)||boxes.stream().anyMatch(box::intersects)||!level.noCollision(probe,box)) continue;
-            if(admission.reserve(position,box)) return new Release(individual,position,box);
-        }
-        return null;
-    }
-
     public static boolean commit(ServerLevel level,ServerPlayer player,cn.or15.cargoverse.playertrade.PlayerTradeContext core,Preview preview,boolean management) {
         if(!preview.allowed()||preview.amount()==0) return false;
         var reachable=cn.or15.cargoverse.playertrade.PlayerTradeLivingInventory.transferRegions(core.inventory());
@@ -189,7 +155,7 @@ public final class LivingCargoService {
                 || !authorized(mob,player,management) || repository.livingOwner(mob.getUUID())!=null
                 || !LivingCargoEntity.capture(mob).equals(preview.individuals().get(i))) return false;
         }
-        var spawned=new ArrayList<Mob>();var tokens=new ArrayList<UUID>();boolean persisted=false,committed=false;
+        boolean committed=false;
         try(var tx=new CargoTradeTransaction()) {
             CurrencyService.PaymentResult payment=null;CurrencyService.CreditResult credit=null;
             if(!management) {
@@ -200,9 +166,11 @@ public final class LivingCargoService {
             }
             CargoContainerInstance updated;
             if(preview.unloading()) {
-                LivingTransferDurability.requireReady(level,preview.releases().stream().map(release->BlockPos.containing(release.position())).toList());
-                for(var release:preview.releases()) tokens.add(LivingTransferDurability.intent(level,release.individual(),release.position()));
+                var placement = EnclosureCargoRelease.placement(level, preview.releases());
+                placement.stage(tx);
                 updated=asset.withLoad(CargoLoadMutation.remove(asset.load(),preview.amount()));
+                tx.apply("living.asset", () -> repository.save(updated), () -> repository.save(asset));
+                placement.receive(tx);
             } else {
                 LivingTransferDurability.requireReady(level,preview.sources().stream().map(Mob::blockPosition).toList());
                 var content=asset.load().content() instanceof LivingCargoLoad living?living.append(preview.individuals(),preview.definition(),asset.container()):
@@ -212,17 +180,13 @@ public final class LivingCargoService {
                     CargoDataReloadListener.INSTANCE.get().container(ResourceLocation.parse(asset.containerDefinitionId())).orElseThrow());
                 updated=asset.withLoad(new CargoLoad(content,asset.hasCargo()?asset.load().affixState():new CompoundTag(),
                     Math.addExact(asset.load().acquisitionCost(),preview.price()),"active","",0));
-            }
-            repository.save(updated);repository.persistLivingTransfer();persisted=true;
-            tx.apply("living.asset",()->{},()->{});
-            if(preview.unloading()) {
-                for(int i=0;i<preview.releases().size();i++) {
-                    var release=preview.releases().get(i);var mob=LivingTransferDurability.restore(level,release.individual(),release.position(),tokens.get(i));
-                    if(!level.noCollision(mob,mob.getBoundingBox())||!level.addFreshEntity(mob)) throw new IllegalStateException("Native entity release rejected");
-                    spawned.add(mob);
-                    tx.apply("living.spawn",()->{},()->{});
-                }
-                LivingTransferDurability.flush(level,spawned.stream().map(Mob::blockPosition).toList());
+                tx.apply("living.asset", () -> {
+                    repository.save(updated);
+                    repository.persistLivingTransfer();
+                }, () -> {
+                    repository.save(asset);
+                    repository.persistLivingTransfer();
+                });
             }
             if(!management)tx.apply("living.point_statistics",()->core.recordTrade(preview.price(),preview.unloading()?-preview.price():preview.price(),preview.amount()),core.tradeStatisticsCompensation());
             if(payment!=null)payment.receipt().complete();if(credit!=null)credit.receipt().complete();
@@ -232,17 +196,12 @@ public final class LivingCargoService {
                 for(var mob:preview.sources()) mob.discard();
                 LivingTransferDurability.flush(level,sourceChunks);
             }
-            for(var token:tokens)repository.completeLivingRelease(token);
-            try {if(!tokens.isEmpty())repository.persistLivingTransfer();}catch(RuntimeException pending){cn.or15.cargoverse.CargoVerseMod.LOGGER.warn("Living release completion retained for recovery",pending);}
             core.refreshVaultStock();CargoPhysicalRefreshService.scheduleAfterTransaction(level,updated);return true;
         } catch(RuntimeException failure) {
             if(committed) {
                 cn.or15.cargoverse.CargoVerseMod.LOGGER.error("Living transfer committed; derived cleanup will reconcile",failure);
                 core.refreshVaultStock();return true;
             }
-            repository.save(asset);for(var token:tokens)repository.completeLivingRelease(token);
-            try {if(persisted)repository.persistLivingTransfer();}catch(RuntimeException persistenceFailure){failure.addSuppressed(persistenceFailure);}
-            for(var mob:spawned)mob.discard();
             core.refreshVaultStock();cn.or15.cargoverse.CargoVerseMod.LOGGER.error("Living transfer failed for {}",asset.containerId(),failure);return false;
         }
     }

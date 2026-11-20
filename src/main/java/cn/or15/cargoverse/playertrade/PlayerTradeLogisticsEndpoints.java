@@ -1,5 +1,6 @@
 package cn.or15.cargoverse.playertrade;
 
+import cn.or15.cargoverse.block.AutomaticCargoUnloaderBlock;
 import cn.or15.cargoverse.block.PlayerCargoTerminalBlock;
 import cn.or15.cargoverse.block.EnclosureCoreBlock;
 import cn.or15.cargoverse.block.PlayerTradeBeaconBlock;
@@ -22,8 +23,12 @@ public final class PlayerTradeLogisticsEndpoints {
             || block instanceof PlayerWarehouseInformationCabinetBlock || block instanceof PlayerWarehouseTerminalBlock
             || block instanceof PlayerTradeBeaconBlock || block instanceof LogisticsTunnelEntranceBlock;
     }
-    /** Outward normal of the painted inlet, measured at its actual multiblock member. */
-    public static boolean connects(BlockState state, Direction outward) {
+    public static boolean connects(BlockState state,Direction outward) {
+        return outward.getAxis().isHorizontal()&&state.getBlock() instanceof LogisticsTunnelEntranceBlock
+            &&outward==state.getValue(LogisticsTunnelEntranceBlock.FACING);
+    }
+    /** Outward normal of the painted adapter socket; terminals do not connect to pipes directly. */
+    public static boolean mountsEntrance(BlockState state, Direction outward) {
         if (!outward.getAxis().isHorizontal()) return false;
         var block = state.getBlock();
         if (block instanceof PlayerCargoTerminalBlock terminal) {
@@ -36,8 +41,10 @@ public final class PlayerTradeLogisticsEndpoints {
         if (block instanceof PlayerWarehouseTerminalBlock)
             return state.getValue(PlayerWarehouseTerminalBlock.PART) == PlayerWarehouseTerminalBlock.Part.BOTTOM_BACK_CENTER
                 && outward == state.getValue(PlayerWarehouseTerminalBlock.FACING).getOpposite();
-        if (block instanceof LogisticsTunnelEntranceBlock)
-            return outward == state.getValue(LogisticsTunnelEntranceBlock.FACING);
+        if (block instanceof AutomaticCargoUnloaderBlock)
+            return !state.getValue(AutomaticCargoUnloaderBlock.AUXILIARY)
+                && outward == state.getValue(AutomaticCargoUnloaderBlock.FACING);
+        if (block instanceof EnclosureCoreBlock) return EnclosureCoreBlock.storageSocket(state,outward);
         return false;
     }
     /** Bounded footprint, used for approvals even when the connector hits another member. */

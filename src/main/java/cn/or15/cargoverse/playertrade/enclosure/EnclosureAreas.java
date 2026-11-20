@@ -53,11 +53,13 @@ public final class EnclosureAreas {
     }
 
     private static void refreshLoadedChunks(ServerLevel level,Cache cache) {
-        for(int count=0;count<2&&!cache.loadedChunks.isEmpty();count++) {
-            var pos=cache.loadedChunks.iterator().next();
+        int attempts=Math.min(8,cache.loadedChunks.size());
+        for(int checked=0,processed=0;checked<attempts&&processed<2;checked++) {
+            var pos=cache.loadedChunks.iterator().next();cache.loadedChunks.remove(pos);
             var chunk=level.getChunkSource().getChunkNow(pos.x,pos.z);
-            if(chunk==null)break;
-            cache.loadedChunks.remove(pos);
+            // An unfinished FULL load must not starve ready chunks queued behind it.
+            if(chunk==null) { cache.loadedChunks.add(pos);continue; }
+            processed++;
             var sections=chunk.getSections();boolean reset=false;
             for(int index=0;index<sections.length;index++) {
                 var section=sections[index];

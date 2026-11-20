@@ -49,18 +49,6 @@ public final class EnclosureRegion {
     public AABB bounds() { return bounds; }
     public int columnCount() { return area; }
     public int capacity() { return columnCount()/AREA_PER_CREATURE; }
-    public Iterable<BlockPos> floorPositions() {
-        return () -> new Iterator<>() {
-            private int index = columns.nextSetBit(0);
-            @Override public boolean hasNext() { return index >= 0; }
-            @Override public BlockPos next() {
-                if (index < 0) throw new NoSuchElementException();
-                var pos = new BlockPos(minX + index % width, (int)bounds.minY, minZ + index / width);
-                index = columns.nextSetBit(index + 1);
-                return pos;
-            }
-        };
-    }
     public boolean contains(Vec3 position) {
         return bounds.contains(position) && column((int)Math.floor(position.x), (int)Math.floor(position.z));
     }

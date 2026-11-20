@@ -14,6 +14,7 @@ import cn.or15.cargoverse.worldui.button.WorldUiButtonDirection;
 import cn.or15.cargoverse.worldui.button.WorldUiButtonInstance;
 import cn.or15.cargoverse.worldui.button.WorldUiLargeButtonColor;
 import cn.or15.cargoverse.worldui.button.WorldUiLargeButtonInstance;
+import cn.or15.cargoverse.worldui.button.WorldUiToggleInstance;
 import cn.or15.cargoverse.worldui.slider.WorldUiSliderComponents;
 import cn.or15.cargoverse.worldui.slider.WorldUiSliderInstance;
 import net.minecraft.network.chat.Component;
@@ -36,6 +37,8 @@ public final class PlayerCargoTerminalWorldUi {
         List.of(PREVIOUS_CARGO_BUTTON, NEXT_CARGO_BUTTON, START_BUTTON);
     public static final WorldUiLargeButtonInstance SELECT_BUTTON =
         WorldUiButtonComponents.LARGE_BUTTON.instance("select", WorldUiLargeButtonColor.YELLOW, Component.literal("SET"));
+    public static final WorldUiToggleInstance AREA_VISIBILITY_TOGGLE =
+        WorldUiButtonComponents.TOGGLE_SWITCH.instance("area_visibility");
     public static final WorldUiSliderInstance AMOUNT_SLIDER =
         WorldUiSliderComponents.HORIZONTAL.instance("amount", 16.0D, 1.0D, 256.0D, 1.0D);
     public static final WorldUiButtonInstance UNLOAD_START_BUTTON = WorldUiButtonComponents.PULL_LEVER.instance("start");
@@ -97,6 +100,8 @@ public final class PlayerCargoTerminalWorldUi {
             (context, terminal) -> result(terminal.changeSelectedCargo(1)));
         SELECT_BUTTON.install(builder, id("player_container_loader/select"),
             (context, terminal) -> result(terminal.openSalesMenu(context.player())));
+        AREA_VISIBILITY_TOGGLE.install(builder, id("player_container_loader/area_visibility"),
+            (context, terminal) -> result(terminal.toggleAreaVisibility()));
         START_BUTTON.install(builder,
             id("player_container_loader/start"),
             (context, terminal) -> result(terminal.executeTransaction(
@@ -121,6 +126,8 @@ public final class PlayerCargoTerminalWorldUi {
             PlayerCargoTerminalBlockEntity.class);
         ACQUISITION_PREVIEW_BUTTON.install(builder,id("player_cargo_unloader/preview"),
             (context,terminal) -> result(terminal.openAcquisitionMenu(context.player())));
+        AREA_VISIBILITY_TOGGLE.install(builder, id("player_cargo_unloader/area_visibility"),
+            (context, terminal) -> result(terminal.toggleAreaVisibility()));
         UNLOAD_START_BUTTON.install(builder,
             id("player_cargo_unloader/start"),
             (context, terminal) -> result(terminal.executeTransaction(

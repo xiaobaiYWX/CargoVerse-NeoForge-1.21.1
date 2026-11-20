@@ -45,6 +45,7 @@ public final class PlayerCargoTerminalBlockEntity
     public cn.or15.cargoverse.playertrade.PlayerTradeInventory inventory() {return inventory;}
     private static final int REFRESH_INTERVAL = 10;
     private PlayerCargoArea.Alignment areaAlignment = PlayerCargoArea.Alignment.CENTER;
+    private boolean areaVisible = true;
     private String selectedSaleKey = "";
     private CargoStructurePreviewSnapshot preview = CargoStructurePreviewSnapshot.EMPTY;
     private double unloadingMass;
@@ -171,6 +172,15 @@ public final class PlayerCargoTerminalBlockEntity
         transferFlight = flight;
         markUpdated();
     }
+    public boolean areaVisible() { return areaVisible; }
+
+    public boolean toggleAreaVisibility() {
+        if (!(level instanceof ServerLevel) || !isAreaUsable()) return false;
+        areaVisible = !areaVisible;
+        markUpdated();
+        return true;
+    }
+
     public PlayerCargoArea.Alignment areaAlignment() { return areaAlignment; }
     public boolean setAreaAlignment(ServerPlayer player, PlayerCargoArea.Alignment alignment) {
         if (alignment == null || !isWorldUiStructureValid() || !cn.or15.cargoverse.playertrade.PlayerTradeStationBinding.canManage(player,this)) return false;
@@ -258,6 +268,7 @@ public final class PlayerCargoTerminalBlockEntity
         tag.putLong("UiRevision", uiRevision);
         tag.putString("SelectedSaleKey", selectedSaleKey);
         tag.putString("LoadingAlignment", areaAlignment.name());
+        tag.putBoolean("AreaVisible", areaVisible);
         tag.putDouble("RequestedUnits", requestedUnits);
     }
 
@@ -270,6 +281,7 @@ public final class PlayerCargoTerminalBlockEntity
         uiRevision = Math.max(0L, tag.getLong("UiRevision"));
         selectedSaleKey = tag.getString("SelectedSaleKey");
         areaAlignment = PlayerCargoArea.Alignment.read(tag.getString("LoadingAlignment"));
+        areaVisible = !tag.contains("AreaVisible", Tag.TAG_BYTE) || tag.getBoolean("AreaVisible");
         preview = CargoStructurePreviewSnapshot.readFromTag(tag.getCompound("ContainerPreview"));
         transferFlight = CargoDroneFlight.read(tag.getCompound("TransferFlight"));
         double mass = tag.getDouble("UnloadingMass");

@@ -508,7 +508,7 @@ public final class NativeFluidTransportGameTests {
                                                                                 && row.units()
                                                                                         == 2100),
                                         "Unified liquid page did not expose both exact native"
-                                            + " fluids: rows="+rows+", links="+cn.or15.cargoverse.playertrade.TunnelStorageLinks.get(level).entrances(level,managerPos,manager.inventory().id()).stream().map(e->e.getBlockPos()+"->"+e.storagePosition()).toList());
+                                            + " fluids: rows="+rows+", links="+cn.or15.cargoverse.playertrade.TunnelNetworks.entrances(level,managerPos).stream().map(e->e.getBlockPos()+"->"+e.attachedPosition()).toList());
                                 helper.assertTrue(
                                         PlayerTradeStorageAccess.resolve(
                                                                 level,

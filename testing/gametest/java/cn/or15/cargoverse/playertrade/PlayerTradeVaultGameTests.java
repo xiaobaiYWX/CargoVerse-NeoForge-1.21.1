@@ -74,7 +74,7 @@ public final class PlayerTradeVaultGameTests {
             helper.assertTrue(placed != null && placed.getValue(LogisticsTunnelEntranceBlock.FACING) == facing,
                 "Receiver placement ignored clicked face");
             var receiver = receiver(level, pos, facing);
-            helper.assertTrue(receiver.storagePosition().equals(support)
+            helper.assertTrue(receiver.attachedPosition().equals(support)
                 && !receiver.getBlockState().getValue(LogisticsTunnelEntranceBlock.BOUND), "Receiver anchor or default texture state is wrong");
             level.removeBlock(pos, false);
             level.removeBlock(support, false);

@@ -41,7 +41,8 @@ public final class PlayerCargoSalesGameTests {
                 if (!shape.isEmpty()) h.assertTrue(shape.bounds().minX>=-1e-8 && shape.bounds().minY>=-1e-8
                     && shape.bounds().minZ>=-1e-8 && shape.bounds().maxX<=1+1e-8 && shape.bounds().maxY<=1+1e-8
                     && shape.bounds().maxZ<=1+1e-8,"Collision escaped its local cell");
-                for (var direction : Direction.values()) if (PlayerTradeLogisticsEndpoints.connects(member,direction)) {
+                for (var direction : Direction.values()) if (PlayerTradeLogisticsEndpoints.mountsEntrance(member,direction)) {
+                    h.assertTrue(!PlayerTradeLogisticsEndpoints.connects(member,direction),"Terminal still connects directly to a tunnel");
                     ports++;
                     boolean mirrored = block.terminalType() == PlayerCargoTerminalType.LOADER;
                     h.assertTrue(part == (mirrored ? PlayerCargoTerminalBlock.Part.BOTTOM_BACK_RIGHT : PlayerCargoTerminalBlock.Part.BOTTOM_BACK_LEFT)
@@ -97,6 +98,16 @@ public final class PlayerCargoSalesGameTests {
             terminal.loadWithComponents(saved,level.registryAccess());
             h.assertTrue(terminal.areaAlignment()==PlayerCargoArea.Alignment.RIGHT && terminal.isAreaUsable(),"Alignment did not survive reload");
             h.assertTrue(setup.vault().getInventoryOfBlock().getStackInSlot(0).getCount()==65,"GUI selection moved warehouse goods");
+            var storage=setup.vault().getInventoryOfBlock();storage.setStackInSlot(0,ItemStack.EMPTY);terminal.inventory().refreshVaultStock();
+            var editor=new cn.or15.cargoverse.menu.PlayerTradeInventoryMenu(43,owner.getInventory(),terminal);owner.containerMenu=editor;editor.broadcastChanges();
+            h.assertTrue(editor.rows().stream().anyMatch(row->row.cargoGoodId().equals(good.id().toString())&&row.units()==0&&row.salesEnabled()&&row.salePrice()==7),"Sold-out offer disappeared from the administrator editor");
+            storage.setStackInSlot(0,new ItemStack(Items.BREAD,16));terminal.inventory().refreshVaultStock();editor.selectWarehouse(owner,PlayerWarehouseType.SOLID);
+            h.assertTrue(editor.rows().stream().anyMatch(row->row.cargoGoodId().equals(good.id().toString())&&row.units()==16&&row.salesEnabled()&&row.salePrice()==7),"Restocking lost the existing sale offer");
+            storage.setStackInSlot(0,ItemStack.EMPTY);terminal.inventory().refreshVaultStock();editor.selectWarehouse(owner,PlayerWarehouseType.SOLID);
+            editor.configure(owner,good.id().toString(),true,0,false);
+            h.assertTrue(editor.rows().stream().noneMatch(row->row.cargoGoodId().equals(good.id().toString())),"Sold-out offer could not be delisted");
+            storage.setStackInSlot(0,new ItemStack(Items.BREAD,5));terminal.inventory().refreshVaultStock();editor.selectWarehouse(owner,PlayerWarehouseType.SOLID);
+            h.assertTrue(editor.rows().stream().anyMatch(row->row.cargoGoodId().equals(good.id().toString())&&row.units()==5&&!row.salesEnabled()),"Restocking revived a delisted offer");
             h.succeed();
         });
     }

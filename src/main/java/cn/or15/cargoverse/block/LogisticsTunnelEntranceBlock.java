@@ -22,7 +22,7 @@ import net.minecraft.world.level.block.state.properties.DirectionProperty;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
-/** Freestanding inlet: storage behind the SOUTH model face, tunnel through NORTH, independent linkers on its outside faces. */
+/** Freestanding network endpoint: terminal/storage behind SOUTH, tunnel through NORTH. */
 public final class LogisticsTunnelEntranceBlock extends BaseEntityBlock {
     public static final DirectionProperty FACING = BlockStateProperties.FACING;
     public static final BooleanProperty BOUND = BooleanProperty.create("bound");
@@ -39,6 +39,11 @@ public final class LogisticsTunnelEntranceBlock extends BaseEntityBlock {
     @Override public BlockState getStateForPlacement(BlockPlaceContext context) {
         var face=context.getClickedFace();
         return defaultBlockState().setValue(FACING,face.getAxis().isHorizontal()?face:context.getHorizontalDirection().getOpposite());
+    }
+    @Override public void setPlacedBy(Level level,BlockPos pos,BlockState state,net.minecraft.world.entity.LivingEntity placer,net.minecraft.world.item.ItemStack stack) {
+        super.setPlacedBy(level,pos,state,placer,stack);
+        var frequency=cn.or15.cargoverse.item.LogisticsTunnelEntranceItem.frequency(stack);
+        if(!level.isClientSide&&frequency!=null&&level.getBlockEntity(pos) instanceof LogisticsTunnelEntranceBlockEntity entrance)entrance.configure(frequency);
     }
     @Override protected net.minecraft.world.ItemInteractionResult useItemOn(net.minecraft.world.item.ItemStack stack,BlockState state,Level level,BlockPos pos,
         net.minecraft.world.entity.player.Player player,net.minecraft.world.InteractionHand hand,net.minecraft.world.phys.BlockHitResult hit) {
@@ -74,6 +79,11 @@ public final class LogisticsTunnelEntranceBlock extends BaseEntityBlock {
     @Override protected RenderShape getRenderShape(BlockState state) { return RenderShape.MODEL; }
     @Override public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
         return new LogisticsTunnelEntranceBlockEntity(pos, state);
+    }
+    @Override protected void onPlace(BlockState state,Level level,BlockPos pos,BlockState old,boolean moving) {
+        super.onPlace(state,level,pos,old,moving);
+        if(old.is(this)&&old.getValue(FACING)!=state.getValue(FACING)&&level instanceof net.minecraft.server.level.ServerLevel server)
+            cn.or15.cargoverse.playertrade.PlayerTradeLogisticsNetwork.get(server).changed(server,pos);
     }
     @Override protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState replacement, boolean moving) {
         if (!state.is(replacement.getBlock()) && level.getBlockEntity(pos) instanceof LogisticsTunnelEntranceBlockEntity receiver) receiver.removed();

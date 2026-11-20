@@ -134,6 +134,8 @@ public final class ModBlocks {
     public static final DeferredHolder<Block, Block> CONTAINER_LOADER =
         BLOCKS.register("container_loader", ContainerLoaderBlock::new);
 
+    public static final DeferredHolder<Block, Block> AUTOMATIC_CARGO_UNLOADER = BLOCKS.register(
+        "automatic_cargo_unloader", cn.or15.cargoverse.block.AutomaticCargoUnloaderBlock::new);
     public static final DeferredHolder<Block, Block> CARGO_UNLOADER =
         BLOCKS.register("cargo_unloader", CargoUnloaderBlock::new);
 

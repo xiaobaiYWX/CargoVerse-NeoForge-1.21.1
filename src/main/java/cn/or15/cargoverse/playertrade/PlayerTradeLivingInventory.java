@@ -1,10 +1,8 @@
 package cn.or15.cargoverse.playertrade;
 
-import cn.or15.cargoverse.blockentity.EnclosureCoreBlockEntity;
 import cn.or15.cargoverse.cargo.content.CargoSelectors;
 import cn.or15.cargoverse.cargo.data.CargoDataReloadListener;
 import java.util.*;
-import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
@@ -52,19 +50,8 @@ public final class PlayerTradeLivingInventory {
     private static List<EnclosureRegion> areas(PlayerTradeInventory core) { return areas(core,false); }
     private static List<EnclosureRegion> areas(PlayerTradeInventory core,boolean transfer) {
         if (!(core.getLevel() instanceof ServerLevel level) || !core.isAvailable()) return List.of();
-        var result = new LinkedHashSet<EnclosureRegion>();
-        for (var entity : PlayerTradeStorageAccess.resolve(level,core.getBlockPos(),PlayerWarehouseType.LIVING,transfer)) {
-            if (!(entity instanceof EnclosureCoreBlockEntity enclosure)) continue;
-            var region = enclosure.region();
-            if (region == null) continue;
-            var bounds = region.bounds();
-            boolean loaded = true;
-            for (int x = ((int)Math.floor(bounds.minX)) >> 4; x <= (((int)Math.ceil(bounds.maxX)-1) >> 4); x++)
-                for (int z = ((int)Math.floor(bounds.minZ)) >> 4; z <= (((int)Math.ceil(bounds.maxZ)-1) >> 4); z++)
-                    loaded &= level.getChunkSource().getChunkNow(x,z) != null;
-            if (loaded) result.add(region);
-        }
-        return List.copyOf(result);
+        return PlayerTradeStorageAccess.enclosures(level, core.getBlockPos(), transfer).stream()
+            .map(PlayerTradeStorageAccess.EnclosureStorage::region).distinct().toList();
     }
     public boolean available(PlayerTradeInventory core) { return !areas(core).isEmpty(); }
     public List<PlayerWarehouseRow> snapshot(PlayerTradeInventory core) {

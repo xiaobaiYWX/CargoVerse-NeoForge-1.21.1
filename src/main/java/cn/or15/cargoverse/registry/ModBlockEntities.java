@@ -29,8 +29,10 @@ public final class ModBlockEntities {
     public static final DeferredRegister<BlockEntityType<?>> BLOCK_ENTITY_TYPES =
         DeferredRegister.create(Registries.BLOCK_ENTITY_TYPE, CargoVerseMod.MOD_ID);
 
-    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<cn.or15.cargoverse.blockentity.TunnelLinkerBlockEntity>> TUNNEL_LINKER =
-        BLOCK_ENTITY_TYPES.register("tunnel_linker", () -> BlockEntityType.Builder.of(cn.or15.cargoverse.blockentity.TunnelLinkerBlockEntity::new, ModBlocks.TUNNEL_LINKER.get()).build(null));
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<cn.or15.cargoverse.blockentity.AutomaticCargoUnloaderBlockEntity>>
+        AUTOMATIC_CARGO_UNLOADER = BLOCK_ENTITY_TYPES.register("automatic_cargo_unloader", () -> BlockEntityType.Builder.of(
+            cn.or15.cargoverse.blockentity.AutomaticCargoUnloaderBlockEntity::new, ModBlocks.AUTOMATIC_CARGO_UNLOADER.get()).build(null));
 
     public static final DeferredHolder<BlockEntityType<?>,BlockEntityType<cn.or15.cargoverse.blockentity.CargoBuilderBlockEntity>> CARGO_BUILDER=BLOCK_ENTITY_TYPES.register("cargo_builder",()->BlockEntityType.Builder.of(cn.or15.cargoverse.blockentity.CargoBuilderBlockEntity::new,ModBlocks.CARGO_BUILDER.get()).build(null));
 

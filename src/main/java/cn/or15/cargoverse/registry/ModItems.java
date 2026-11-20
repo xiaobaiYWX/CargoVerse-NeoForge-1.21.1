@@ -92,6 +92,8 @@ public final class ModItems {
     public static final DeferredHolder<Item, Item> CONTAINER_LOADER =
         registerBlockItem("container_loader", ModBlocks.CONTAINER_LOADER);
 
+    public static final DeferredHolder<Item, Item> AUTOMATIC_CARGO_UNLOADER =
+        registerBlockItem("automatic_cargo_unloader", ModBlocks.AUTOMATIC_CARGO_UNLOADER);
     public static final DeferredHolder<Item, Item> CARGO_UNLOADER =
         registerBlockItem("cargo_unloader", ModBlocks.CARGO_UNLOADER);
 
@@ -129,9 +131,9 @@ public final class ModItems {
             "player_warehouse_information_cabinet",
             ModBlocks.PLAYER_WAREHOUSE_INFORMATION_CABINET);
 
-    public static final DeferredHolder<Item, Item> TUNNEL_LINKER = ITEMS.register("tunnel_linker", ()->new cn.or15.cargoverse.item.TunnelLinkerItem(ModBlocks.TUNNEL_LINKER.get()));
+    public static final DeferredHolder<Item, Item> TUNNEL_LINKER = registerBlockItem("tunnel_linker",ModBlocks.TUNNEL_LINKER);
     public static final DeferredHolder<Item, Item> LOGISTICS_TUNNEL_ENTRANCE =
-        registerBlockItem("logistics_tunnel_entrance", ModBlocks.LOGISTICS_TUNNEL_ENTRANCE);
+        ITEMS.register("logistics_tunnel_entrance",()->new cn.or15.cargoverse.item.LogisticsTunnelEntranceItem(ModBlocks.LOGISTICS_TUNNEL_ENTRANCE.get()));
 
     public static final DeferredHolder<Item, Item> ENCLOSURE_CORE = registerBlockItem("enclosure_core", ModBlocks.ENCLOSURE_CORE);
     public static final DeferredHolder<Item, Item> ENCLOSURE_FENCE = registerBlockItem("enclosure_fence", ModBlocks.ENCLOSURE_FENCE);

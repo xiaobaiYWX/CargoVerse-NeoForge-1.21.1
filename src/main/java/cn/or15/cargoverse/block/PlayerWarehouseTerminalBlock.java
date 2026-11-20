@@ -148,6 +148,8 @@ public final class PlayerWarehouseTerminalBlock extends BaseEntityBlock
                                                          Player player,
                                                          InteractionHand hand,
                                                          BlockHitResult hit) {
+        if (stack.is(cn.or15.cargoverse.registry.ModItems.LOGISTICS_TUNNEL_ENTRANCE.get()))
+            return ItemInteractionResult.SKIP_DEFAULT_BLOCK_INTERACTION;
         if (stack.is(com.simibubi.create.AllItems.WRENCH.get())) {
             if (level.isClientSide) return ItemInteractionResult.sidedSuccess(true);
             if (player instanceof ServerPlayer serverPlayer) {

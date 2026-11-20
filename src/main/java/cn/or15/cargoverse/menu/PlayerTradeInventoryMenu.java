@@ -82,9 +82,10 @@ public final class PlayerTradeInventoryMenu extends AbstractContainerMenu implem
     @Override public void broadcastChanges(){
         super.broadcastChanges();if(!(viewer instanceof ServerPlayer player)||!stillValid(player)||lastRows!=null&&player.level().getGameTime()%10!=0)return;
         var inv=inventory();int nextConnections=inv==null?0:inv.connectedWarehouses();
-        var next=inv==null?List.<PlayerWarehouseRow>of():warehouseType==PlayerWarehouseType.SOLID?inv.listingSnapshot().stream().map(PlayerWarehouseRow::fromListing).filter(row->row.units()>0).toList()
-            :warehouseType==PlayerWarehouseType.LIQUID?inv.fluidWarehouseRows().stream().filter(row->row.units()>0).toList():inv.livingWarehouseRows().stream().filter(row->row.units()>0).toList();
-        if(lastRows==null||!lastRows.equals(next)||connections!=nextConnections){lastRows=next;connections=nextConnections;PacketDistributor.sendToPlayer(player,new cn.or15.cargoverse.network.PlayerTradeGoodsSnapshotPacket(containerId,next,warehouseType,connections));}
+        var stock=inv==null?List.<PlayerWarehouseRow>of():warehouseType==PlayerWarehouseType.SOLID?inv.listingSnapshot().stream().map(PlayerWarehouseRow::fromListing).toList()
+            :warehouseType==PlayerWarehouseType.LIQUID?inv.fluidWarehouseRows():inv.livingWarehouseRows();
+        var next=stock.stream().filter(row->row.units()>0||saleMode()&&row.salesEnabled()).toList();
+        if(lastRows==null||!lastRows.equals(next)||connections!=nextConnections){rows=next;lastRows=next;connections=nextConnections;PacketDistributor.sendToPlayer(player,new cn.or15.cargoverse.network.PlayerTradeGoodsSnapshotPacket(containerId,next,warehouseType,connections));}
         var nearby=PlayerTradeStationBinding.nearby(player,pos).stream().map(core->new Station(core.tradePointId(),core.tradePointDisplayName(),core.ownerDisplayName(),(int)Math.sqrt(core.getBlockPos().distSqr(pos)))).toList();
         UUID id=device instanceof PlayerTradePointBoundComponent c?c.tradePointId():null;
         if(lastStations==null||!lastStations.equals(nearby)||!Objects.equals(lastBound,id)){lastStations=nearby;lastBound=id;PacketDistributor.sendToPlayer(player,new cn.or15.cargoverse.network.PlayerTerminalStationsPacket(containerId,nearby,id));}

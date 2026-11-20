@@ -16,8 +16,12 @@ class WarehouseGoodsViewTest {
         return WarehouseGoodsView.rows(List.of(WHEAT, BREAD, CARROT), text, sort, desc, sale,
             PlayerWarehouseRow::displayName, id -> id.endsWith("wheat") ? "agriculture 农业物资" : "food 食品与食材");
     }
-    @Test void bothModesOnlyShowPositiveStockEvenIfZeroStockItemHasAnOffer() {
-        assertEquals(2, query("", WarehouseGoodsView.Sort.NAME, false, true).size());
+    @Test void saleEditorKeepsSoldOutOffersUntilDelisted() {
+        assertEquals(3, query("", WarehouseGoodsView.Sort.NAME, false, true).size());
+        assertEquals(List.of(CARROT), query("carrot", WarehouseGoodsView.Sort.NAME, false, true));
+        var delisted = new PlayerWarehouseRow(CARROT.cargoGoodId(), 0, 128, 1, 0, true, false, CARROT.displayName());
+        assertTrue(WarehouseGoodsView.rows(List.of(delisted), "", WarehouseGoodsView.Sort.NAME, false, true,
+            PlayerWarehouseRow::displayName, id -> "").isEmpty());
         assertEquals(2, query("", WarehouseGoodsView.Sort.NAME, false, false).size());
         assertTrue(query("carrot", WarehouseGoodsView.Sort.NAME, false, false).isEmpty());
     }
@@ -28,8 +32,8 @@ class WarehouseGoodsViewTest {
         assertTrue(query("面包 wheat", WarehouseGoodsView.Sort.NAME, false, true).isEmpty());
     }
     @Test void sortsByQuantityOrThePriceOfTheActiveMode() {
-        assertEquals(List.of(BREAD, WHEAT), query("", WarehouseGoodsView.Sort.QUANTITY, true, true));
-        assertEquals(List.of(WHEAT, BREAD), query("", WarehouseGoodsView.Sort.PRICE, false, true));
+        assertEquals(List.of(BREAD, WHEAT, CARROT), query("", WarehouseGoodsView.Sort.QUANTITY, true, true));
+        assertEquals(List.of(CARROT, WHEAT, BREAD), query("", WarehouseGoodsView.Sort.PRICE, false, true));
         assertEquals(List.of(BREAD, WHEAT), query("", WarehouseGoodsView.Sort.PRICE, false, false));
     }
     @Test void equalSortValuesUseStableIdentityTieBreakAndResultsAreImmutable() {

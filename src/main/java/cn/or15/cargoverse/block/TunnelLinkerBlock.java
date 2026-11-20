@@ -1,9 +1,5 @@
 package cn.or15.cargoverse.block;
 
-import cn.or15.cargoverse.blockentity.TunnelLinkerBlockEntity;
-import cn.or15.cargoverse.item.TunnelLinkerItem;
-import cn.or15.cargoverse.playertrade.PlayerTradeFacilityAccess;
-import cn.or15.cargoverse.registry.ModBlockEntities;
 import com.mojang.serialization.MapCodec;
 import com.simibubi.create.content.equipment.wrench.IWrenchable;
 import net.minecraft.core.*;
@@ -17,8 +13,8 @@ import net.minecraft.world.level.block.state.*;
 import net.minecraft.world.level.block.state.properties.*;
 import net.minecraft.world.phys.shapes.*;
 
-/** An independent address marker. Its mounting face may touch an entrance, but need not. */
-public final class TunnelLinkerBlock extends BaseEntityBlock implements IWrenchable {
+/** Reserved decorative component; frequency binding is performed by tunnel entrances. */
+public final class TunnelLinkerBlock extends Block implements IWrenchable {
     public static final DirectionProperty FACING = BlockStateProperties.FACING;
     private static final java.util.Map<Direction, VoxelShape> SHAPES = shapes();
 
@@ -27,29 +23,10 @@ public final class TunnelLinkerBlock extends BaseEntityBlock implements IWrencha
         registerDefaultState(stateDefinition.any().setValue(FACING, Direction.UP));
     }
 
-    @Override protected MapCodec<? extends BaseEntityBlock> codec() { return simpleCodec(p -> new TunnelLinkerBlock()); }
+    @Override protected MapCodec<? extends Block> codec() { return simpleCodec(p -> new TunnelLinkerBlock()); }
     @Override protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) { builder.add(FACING); }
     @Override public BlockState getStateForPlacement(BlockPlaceContext context) { return defaultBlockState().setValue(FACING, context.getClickedFace()); }
     @Override protected RenderShape getRenderShape(BlockState state) { return RenderShape.MODEL; }
-    @Override public BlockEntity newBlockEntity(BlockPos pos, BlockState state) { return new TunnelLinkerBlockEntity(pos, state); }
-
-    @Override public void setPlacedBy(Level level, BlockPos pos, BlockState state, LivingEntity placer, ItemStack stack) {
-        if (!(level.getBlockEntity(pos) instanceof TunnelLinkerBlockEntity linker) || level.isClientSide) return;
-        var target = TunnelLinkerItem.target(stack);
-        // Carry the server-configured frequency without loading the distant terminal.
-        // The index compares the live device UUID whenever its inventory is accessed.
-        if (target != null && target.dimension().equals(level.dimension().location().toString())
-            && PlayerTradeFacilityAccess.isStatic(level, pos)) linker.configure(target);
-    }
-
-    @Override public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level, BlockState state, BlockEntityType<T> type) {
-        return level.isClientSide ? null : createTickerHelper(type, ModBlockEntities.TUNNEL_LINKER.get(), (l, p, s, be) -> be.refreshEntrance());
-    }
-
-    @Override protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState next, boolean moving) {
-        if (!state.is(next.getBlock()) && level.getBlockEntity(pos) instanceof TunnelLinkerBlockEntity linker) linker.unlink();
-        super.onRemove(state, level, pos, next, moving);
-    }
     @Override protected BlockState rotate(BlockState state, Rotation rotation) { return state.setValue(FACING, rotation.rotate(state.getValue(FACING))); }
     @Override protected BlockState mirror(BlockState state, Mirror mirror) { return rotate(state, mirror.getRotation(state.getValue(FACING))); }
     @Override protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) { return SHAPES.get(state.getValue(FACING)); }

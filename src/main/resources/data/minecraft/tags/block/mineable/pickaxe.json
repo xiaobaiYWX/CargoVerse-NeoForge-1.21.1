@@ -13,6 +13,7 @@
     "cargoverse:vehicle_load_meter",
     "cargoverse:vehicle_barometer",
     "cargoverse:vehicle_instrument_base",
-    "cargoverse:enclosure_core"
+    "cargoverse:enclosure_core",
+    "cargoverse:automatic_cargo_unloader"
   ]
 }

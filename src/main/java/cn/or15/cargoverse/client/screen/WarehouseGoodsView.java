@@ -7,7 +7,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.function.Function;
 
-/** Pure grid query: only actual stocked variants; local search never changes any server quotation. */
+/** Pure grid query: stocked variants plus sold-out sale offers; local search never changes any server quotation. */
 public final class WarehouseGoodsView {
     public enum Sort { NAME, QUANTITY, PRICE }
     private WarehouseGoodsView() {}
@@ -22,7 +22,7 @@ public final class WarehouseGoodsView {
             case PRICE -> Comparator.comparingInt(row -> saleMode ? row.salePrice() : row.purchasePrice());
         };
         if (descending) order = order.reversed();
-        return source.stream().filter(row -> row.units() > 0)
+        return source.stream().filter(row -> row.units() > 0 || saleMode && row.salesEnabled())
             .filter(row -> {
                 if (words.length == 0) return true;
                 String searchable = (name.apply(row) + " " + row.cargoGoodId() + " "

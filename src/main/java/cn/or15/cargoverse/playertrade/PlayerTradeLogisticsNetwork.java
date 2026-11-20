@@ -33,21 +33,34 @@ public final class PlayerTradeLogisticsNetwork extends SavedData {
         if(route!=null && route.range!=range) {invalidate(origin);route=null;}
         if(route==null) {
             route=new Route(origin.immutable(),range,level.getGameTime());routes.put(route.origin,route);
-            if(level.getBlockEntity(origin) instanceof LogisticsTunnelEntranceBlockEntity)route.found.add(origin.immutable());
             var state=level.getBlockState(origin);
+            // Watch even empty mounting positions so installing/removing an adapter invalidates this view.
             for(var member:PlayerTradeLogisticsEndpoints.members(origin,state)) {
                 watch(route,member);if(!PlayerTradeLogisticsEndpoints.loaded(level,member))continue;
-                for(var d:Direction.Plane.HORIZONTAL) if(PlayerTradeLogisticsEndpoints.connects(level.getBlockState(member),d)) {
-                    var pos=member.relative(d);watch(route,pos);
-                    var shape=PlayerTradeTunnelConnections.effective(level,pos);
-                    if(shape!=null && shape.planarPort(d.getOpposite()))route.frontier.add(new Node(pos,1));
-                }
+                for(var d:Direction.Plane.HORIZONTAL)if(PlayerTradeLogisticsEndpoints.mountsEntrance(level.getBlockState(member),d))watch(route,member.relative(d));
+            }
+            var entrances=level.getBlockEntity(origin) instanceof LogisticsTunnelEntranceBlockEntity entrance?List.of(entrance):TunnelNetworks.terminalEntrances(level,origin);
+            for(var entrance:entrances) {
+                route.frequencies.add(entrance.networkId());watch(route,entrance.getBlockPos());
+                var direction=entrance.getBlockState().getValue(cn.or15.cargoverse.block.LogisticsTunnelEntranceBlock.FACING);
+                var pos=entrance.getBlockPos().relative(direction);watch(route,pos);
+                var shape=PlayerTradeTunnelConnections.effective(level,pos);
+                if(shape!=null&&shape.planarPort(direction.getOpposite()))route.frontier.add(new Node(pos,1));
             }
             queue.add(route.origin);started++;
         }
         route.used=level.getGameTime();
         return route.done&&!route.invalid?route.endpoints:List.of();
     }
+    /** Use a ready route directly. A pending route can spend the server's remaining work budget. */
+    List<BlockPos> reachableForTransfer(ServerLevel level, BlockPos origin) {
+        var endpoints = reachable(level, origin);
+        var route = routes.get(origin);
+        if (route == null || route.done) return endpoints;
+        tick(level);
+        return reachable(level, origin);
+    }
+
     private void watch(Route r,BlockPos pos) {
         pos=pos.immutable();if(r.observed.add(pos))interests.computeIfAbsent(pos,k->new HashSet<>()).add(r.origin);
     }
@@ -93,6 +106,7 @@ public final class PlayerTradeLogisticsNetwork extends SavedData {
             var pos=loadedChunks.iterator().next();loadedChunks.remove(pos);
             var chunk=level.getChunkSource().getChunkNow(pos.x,pos.z);
             if(chunk!=null)PlayerTradeLogisticsTunnelBlock.refreshLoadedChunk(level,chunk);
+            else loadedChunks.add(pos);
         }
         while(!queue.isEmpty()&&budget.remaining()>0) {
             var root=queue.removeFirst();var r=routes.get(root);if(r==null||r.done)continue;
@@ -113,7 +127,7 @@ public final class PlayerTradeLogisticsNetwork extends SavedData {
                         var outward=Direction.getNearest(-delta.getX(),0,-delta.getZ());
                         if(!shape.planarPort(outward.getOpposite())||!PlayerTradeLogisticsEndpoints.connects(level.getBlockState(next),outward))continue;
                         var target=PlayerTradeLogisticsEndpoints.resolve(level,next);
-                        if(target instanceof LogisticsTunnelEntranceBlockEntity)r.found.add(target.getBlockPos());
+                        if(target instanceof LogisticsTunnelEntranceBlockEntity entrance&&r.frequencies.contains(entrance.networkId()))r.found.add(target.getBlockPos());
                         if(r.found.size()>MAX_ENDPOINTS){r.invalid=true;r.frontier.clear();break;}
                     }
                 }
@@ -138,6 +152,7 @@ public final class PlayerTradeLogisticsNetwork extends SavedData {
     private record Node(BlockPos pos,int distance) {}
     private static final class Route {
         final BlockPos origin;final int range;long used;boolean done,invalid;
+        final Set<UUID> frequencies=new HashSet<>();
         final ArrayDeque<Node> frontier=new ArrayDeque<>();
         final Set<BlockPos> seen=new HashSet<>(),observed=new HashSet<>(),pendingNodes=new HashSet<>(),found=new LinkedHashSet<>();
         List<BlockPos> endpoints=List.of();Set<BlockPos> nodes=Set.of();

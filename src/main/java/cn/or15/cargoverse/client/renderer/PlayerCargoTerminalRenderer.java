@@ -10,6 +10,7 @@ import cn.or15.cargoverse.client.worldui.WorldUiRendererRegistry;
 import cn.or15.cargoverse.client.worldui.WorldUiWorldRenderer;
 import cn.or15.cargoverse.client.worldui.button.WorldUiButtonComponentRenderer;
 import cn.or15.cargoverse.client.worldui.button.WorldUiLargeButtonComponentRenderer;
+import cn.or15.cargoverse.client.worldui.button.WorldUiToggleComponentRenderer;
 import cn.or15.cargoverse.client.worldui.slider.WorldUiSliderComponentRenderer;
 import cn.or15.cargoverse.client.worldui.terminal.CargoAcquisitionViewState;
 import cn.or15.cargoverse.client.worldui.terminal.ContainerLoaderViewState;
@@ -66,6 +67,10 @@ public final class PlayerCargoTerminalRenderer
             state,poseStack,buffers,packedLight);
         WorldUiTargetSnapshot target = terminal.worldUiTargetSnapshot();
         if (terminal.getLevel() instanceof ClientLevel clientLevel) {
+            var toggle = PlayerCargoTerminalWorldUi.AREA_VISIBILITY_TOGGLE;
+            WorldUiToggleComponentRenderer.renderPlaced(toggle, terminal.areaVisible(),
+                target.requireSurface(toggle.buttonId()), Vec3.atLowerCornerOf(terminal.getBlockPos()),
+                clientLevel, target.definitionId(), terminal.getBlockPos(), state, poseStack, buffers, packedLight);
             if (terminal.terminalType() == PlayerCargoTerminalType.LOADER) {
                 renderLoaderControls(terminal, clientLevel, state, target,
                     poseStack, buffers, packedLight);
