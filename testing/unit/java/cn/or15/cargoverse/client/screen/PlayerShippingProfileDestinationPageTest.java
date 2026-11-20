@@ -13,9 +13,8 @@ class PlayerShippingProfileDestinationPageTest {
         var page = PlayerShippingProfileLayout.RIGHT_PAGE;
         for (int x = 0; x < page.width(); x++) {
             for (int y = 0; y < page.height(); y++) {
-                var expected = y >= 184 && y < 198
-                    ? x >= 96 && x < 110 ? CLEAR : x >= 114 && x < 128 ? SHOW_ON_MAP : NONE
-                    : NONE;
+                var expected = x >= 97 && x < 108 && y >= 185 && y < 198 ? CLEAR
+                    : x >= 114 && x < 128 && y >= 186 && y < 198 ? SHOW_ON_MAP : NONE;
                 assertEquals(expected, PlayerShippingProfileDestinationPage.actionAt(
                     page.screenX(bookLeft, x), page.screenY(bookTop, y), bookLeft, bookTop));
             }
@@ -30,7 +29,8 @@ class PlayerShippingProfileDestinationPageTest {
         assertEquals(NONE, PlayerShippingProfileDestinationPage.actionAt(297, 218, 0, 0));
         assertEquals(NONE, PlayerShippingProfileDestinationPage.actionAt(311, 204, 0, 0));
         assertEquals(NONE, PlayerShippingProfileDestinationPage.actionAt(132, 204, 0, 0));
-        assertEquals(CLEAR, PlayerShippingProfileDestinationPage.actionAt(279.5, 204.5, 0, 0));
+        assertEquals(NONE, PlayerShippingProfileDestinationPage.actionAt(279.5, 205.5, 0, 0));
+        assertEquals(CLEAR, PlayerShippingProfileDestinationPage.actionAt(280.5, 205.5, 0, 0));
         assertEquals(SHOW_ON_MAP, PlayerShippingProfileDestinationPage.actionAt(310.9, 217.9, 0, 0));
     }
 }

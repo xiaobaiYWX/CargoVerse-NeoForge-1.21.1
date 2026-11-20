@@ -30,7 +30,6 @@ public final class PlayerTradeInventoryMenu extends AbstractContainerMenu implem
     public PlayerTradeInventoryMenu(int id,Inventory inventory,BlockEntity device){this(id,inventory,device,device.getBlockPos());}
     private PlayerTradeInventoryMenu(int id,Inventory inventory,BlockEntity device,BlockPos pos){
         super(ModMenus.PLAYER_TRADE_INVENTORY.get(),id);this.viewer=inventory.player;this.device=device;this.pos=pos.immutable();
-        if(device instanceof PlayerTradePointAuxiliaryBlockEntity aux)warehouseType=aux.warehouseType();
     }
     public static boolean open(ServerPlayer player,BlockEntity device){
         if(player==null||device==null||player.isSpectator()||!player.isAlive()||player.level()!=device.getLevel()||!PlayerTradeStationBinding.canManage(player,device)
@@ -42,8 +41,7 @@ public final class PlayerTradeInventoryMenu extends AbstractContainerMenu implem
     public BlockPos blockPos(){return pos;}
     public BlockEntity device(){return device;}
     public PlayerCargoTerminalBlockEntity cargoTerminal(){return device instanceof PlayerCargoTerminalBlockEntity t?t:null;}
-    public PlayerTradePointAuxiliaryBlockEntity terminal(){return device instanceof PlayerTradePointAuxiliaryBlockEntity t?t:null;}
-    public PlayerTradeInventory inventory(){return device instanceof PlayerCargoTerminalBlockEntity t?t.inventory():device instanceof PlayerTradePointAuxiliaryBlockEntity t?t.inventory():null;}
+    public PlayerTradeInventory inventory(){return PlayerTradeInventory.at(device);}
     public PlayerTradePointBlockEntity core(){return device instanceof PlayerTradePointBoundComponent c&&viewer.level() instanceof net.minecraft.server.level.ServerLevel level?PlayerTradePointSavedData.get(level).resolve(level,c.tradePointId()):null;}
     public boolean saleMode(){return cargoTerminal()!=null&&cargoTerminal().terminalType()==PlayerCargoTerminalType.LOADER;}
     public boolean canEditOffers(){return cargoTerminal()!=null;}
@@ -52,8 +50,6 @@ public final class PlayerTradeInventoryMenu extends AbstractContainerMenu implem
     public PlayerWarehouseType warehouseType(){return warehouseType;}
     public boolean snapshotReceived(){return received;}
     public boolean warehouseConnected(PlayerWarehouseType type){return type.connected(connections);}
-    public boolean editingSolidWarehouse(){return inventory()!=null&&warehouseType==PlayerWarehouseType.SOLID;}
-    public boolean editingImplementedWarehouse(){return inventory()!=null;}
     public List<Station> stations(){return stations;}
     public UUID boundStation(){return bound;}
     public void acceptStations(List<Station> stations,UUID bound){if(viewer.level().isClientSide){this.stations=List.copyOf(stations);this.bound=bound;}}
@@ -77,7 +73,7 @@ public final class PlayerTradeInventoryMenu extends AbstractContainerMenu implem
         inventory().configureListingOffer(key,sale,price,enabled);lastRows=null;broadcastChanges();
     }
     public void selectWarehouse(ServerPlayer player,PlayerWarehouseType type){if(player!=viewer||!stillValid(player)||type==null)return;
-        warehouseType=type;if(terminal()!=null)terminal().selectWarehouse(player,type);lastRows=null;broadcastChanges();}
+        warehouseType=type;lastRows=null;broadcastChanges();}
     public void acceptSnapshot(List<PlayerWarehouseRow> rows,PlayerWarehouseType type,int connections){if(!viewer.level().isClientSide)return;this.rows=List.copyOf(rows);warehouseType=type;this.connections=connections;received=true;}
     @Override public void broadcastChanges(){
         super.broadcastChanges();if(!(viewer instanceof ServerPlayer player)||!stillValid(player)||lastRows!=null&&player.level().getGameTime()%10!=0)return;

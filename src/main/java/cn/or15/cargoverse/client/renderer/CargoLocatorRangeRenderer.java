@@ -104,9 +104,7 @@ public final class CargoLocatorRangeRenderer {
                 if (!targetVisible) animations.remove(key);
                 continue;
             }
-            Color color = point.area() instanceof cn.or15.cargoverse.playertrade.PlayerTradeOperationController terminal
-                && terminal.areaType() == cn.or15.cargoverse.playertrade.PlayerTradeAreaType.MANAGEMENT
-                ? new Color(0.25F, 0.9F, 0.35F) : colorFor(point.area().locatorType());
+            Color color = colorFor(point.area().locatorType());
             AABB relative = scaleFromCenter(bounds, scale)
                 .move(-camera.x, -camera.y, -camera.z)
                 .inflate(SURFACE_OFFSET);

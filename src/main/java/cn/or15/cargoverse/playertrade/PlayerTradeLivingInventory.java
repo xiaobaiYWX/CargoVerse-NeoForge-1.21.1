@@ -41,8 +41,11 @@ public final class PlayerTradeLivingInventory {
     /** Fresh candidates for commits; observation caches never authorize a capture. */
     public List<Mob> candidates(PlayerTradeInventory core,ResourceLocation species) {
         if(!(core.getLevel() instanceof ServerLevel level)) return List.of();
+        return candidates(level, areas(core), species);
+    }
+    public static List<Mob> candidates(ServerLevel level, List<EnclosureRegion> areas, ResourceLocation species) {
         var data=CargoDataReloadListener.INSTANCE.get();var seen=new LinkedHashMap<UUID,Mob>();
-        for(var area:areas(core)) for(var mob:recognized(level,area,data))
+        for(var area:areas) for(var mob:recognized(level,area,data))
             if(BuiltInRegistries.ENTITY_TYPE.getKey(mob.getType()).equals(species))seen.putIfAbsent(mob.getUUID(),mob);
         return seen.values().stream().sorted(Comparator.comparing(mob->mob.getUUID().toString())).toList();
     }
@@ -55,8 +58,10 @@ public final class PlayerTradeLivingInventory {
     }
     public boolean available(PlayerTradeInventory core) { return !areas(core).isEmpty(); }
     public List<PlayerWarehouseRow> snapshot(PlayerTradeInventory core) {
-        var areas=areas(core);
-        if(!(core.getLevel() instanceof ServerLevel level) || areas.isEmpty()) { sampledAreas=List.of(); rows=List.of(); return rows; }
+        return core.getLevel() instanceof ServerLevel level ? snapshot(level, areas(core)) : List.of();
+    }
+    public List<PlayerWarehouseRow> snapshot(ServerLevel level, List<EnclosureRegion> areas) {
+        if(areas.isEmpty()) { sampledAreas=List.of(); rows=List.of(); return rows; }
         long now=level.getGameTime(), nextRevision=CargoDataReloadListener.INSTANCE.revision();
         if(sampledAt!=Long.MIN_VALUE && areas.equals(sampledAreas) && revision==nextRevision && now>=sampledAt && now-sampledAt<20) return rows;
         var data=CargoDataReloadListener.INSTANCE.get();

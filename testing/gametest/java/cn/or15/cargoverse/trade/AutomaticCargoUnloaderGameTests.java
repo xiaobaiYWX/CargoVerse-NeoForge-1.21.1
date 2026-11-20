@@ -1,7 +1,7 @@
 package cn.or15.cargoverse.trade;
 
-import cn.or15.cargoverse.block.AutomaticCargoUnloaderBlock;
-import cn.or15.cargoverse.blockentity.AutomaticCargoUnloaderBlockEntity;
+import cn.or15.cargoverse.block.AutomaticCargoMachineBlock;
+import cn.or15.cargoverse.blockentity.AutomaticCargoMachineBlockEntity;
 import cn.or15.cargoverse.trade.visual.CargoDroneFlight;
 import dev.ryanhcode.sable.api.sublevel.SubLevelContainer;
 import dev.ryanhcode.sable.sublevel.ServerSubLevel;
@@ -10,6 +10,7 @@ import cn.or15.cargoverse.cargo.*;
 import cn.or15.cargoverse.cargo.data.CargoDataReloadListener;
 import cn.or15.cargoverse.physics.CargoPhysicsAdapters;
 import cn.or15.cargoverse.playertrade.PlayerTradeLogisticsTestFixture;
+import cn.or15.cargoverse.registry.ModBlockEntities;
 import cn.or15.cargoverse.registry.ModBlocks;
 import java.util.List;
 import java.util.UUID;
@@ -80,11 +81,11 @@ public final class AutomaticCargoUnloaderGameTests {
         var context = new BlockPlaceContext(level, player, InteractionHand.MAIN_HAND, new ItemStack(block),
             new BlockHitResult(root.getCenter(), Direction.UP, root, false));
         var state = block.getStateForPlacement(context);
-        helper.assertTrue(state != null && state.getValue(AutomaticCargoUnloaderBlock.FACING) == Direction.NORTH,
+        helper.assertTrue(state != null && state.getValue(AutomaticCargoMachineBlock.FACING) == Direction.NORTH,
             "Unloader placed the detector towards the player");
         level.setBlock(root, state, Block.UPDATE_ALL);
         block.setPlacedBy(level, root, state, null, ItemStack.EMPTY);
-        var machine = (AutomaticCargoUnloaderBlockEntity) level.getBlockEntity(root);
+        var machine = (AutomaticCargoMachineBlockEntity) level.getBlockEntity(root);
         var barrelPos = root.north(6);
         level.setBlock(barrelPos, Blocks.BARREL.defaultBlockState(), Block.UPDATE_ALL);
         var barrel = (BarrelBlockEntity) level.getBlockEntity(barrelPos);
@@ -97,9 +98,7 @@ public final class AutomaticCargoUnloaderGameTests {
         level.setBlock(point, Blocks.IRON_BLOCK.defaultBlockState(), Block.UPDATE_ALL);
         var data = CargoDataReloadListener.INSTANCE.get();
         var definition = data.container(ResourceLocation.parse("cargoverse:aui/atlas_sd_l")).orElseThrow();
-        var snapshot = new CargoContainerSnapshot(definition.displayName(), "", definition.template().toString(),
-            definition.manufacturer().toString(), "S", 1, definition.capacity(), definition.emptyMass(),
-            definition.allowedCargoClasses().stream().map(CargoClass::id).toList(), List.of(), "", 0);
+        var snapshot = snapshot(definition);
         var repository = CargoInstanceRepository.get(level);
         long id = repository.allocateId();
         var physical = new CargoPhysicalState(level.dimension().location().toString(), "", "", -1, "", point, 1, 1, 1, 1);
@@ -122,7 +121,7 @@ public final class AutomaticCargoUnloaderGameTests {
         var firstFlight = new AtomicReference<CargoDroneFlight>();
         helper.runAtTickTime(5, () -> {
             level.setBlock(power, Blocks.REDSTONE_BLOCK.defaultBlockState(), Block.UPDATE_ALL);
-            helper.assertTrue(level.getBlockState(root).getValue(AutomaticCargoUnloaderBlock.POWERED)
+            helper.assertTrue(level.getBlockState(root).getValue(AutomaticCargoMachineBlock.POWERED)
                 && machine.isStructureValid(), "Powered state invalidated the two-block machine");
             helper.assertTrue(machine.flight().startedTick() < 0, "Existing-only allowed a new item");
             level.removeBlock(power, false);
@@ -160,7 +159,7 @@ public final class AutomaticCargoUnloaderGameTests {
             helper.assertTrue(machine.beamLength() > 4.5 && machine.beamLength() < 5.4 && machine.flight().equals(firstFlight.get()),
                 "Moving cargo did not update the beam independently of the frozen flight target");
             level.removeBlock(power, false);
-            helper.assertTrue(!level.getBlockState(root).getValue(AutomaticCargoUnloaderBlock.POWERED)
+            helper.assertTrue(!level.getBlockState(root).getValue(AutomaticCargoMachineBlock.POWERED)
                 && machine.flight().active(level.getGameTime()), "Cutting power did not switch the model during the final flight");
         });
         helper.runAtTickTime(duration, () -> helper.assertTrue(barrel.isEmpty(), "Cargo transferred before the flight ended"));
@@ -205,9 +204,73 @@ public final class AutomaticCargoUnloaderGameTests {
                 "Final short group failed or the empty near cargo stopped occluding the far cargo");
             CargoPhysicsAdapters.current().removeContainer(level, id, repository.peekById(id).physical());
             level.removeBlock(farther, false);
-            level.removeBlock(AutomaticCargoUnloaderBlock.cradle(root, state), false);
+            level.removeBlock(AutomaticCargoMachineBlock.cradle(root, state), false);
             helper.assertTrue(level.getBlockState(root).isAir(), "Breaking the cradle left a powered controller behind");
             helper.succeed();
         });
+    }
+
+    @GameTest(template = "rail_empty", timeoutTicks = 200, batch = "automatic_loading")
+    public static void loaderMovesOnlyTheSelectedStackAfterTheFlight(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var root = helper.absolutePos(new BlockPos(10, 1, 9));
+        var block = ModBlocks.AUTOMATIC_CARGO_LOADER.get();
+        var state = block.defaultBlockState();
+        level.setBlock(root, state, Block.UPDATE_ALL);
+        block.setPlacedBy(level, root, state, null, ItemStack.EMPTY);
+        var machine = (AutomaticCargoMachineBlockEntity) level.getBlockEntity(root);
+        helper.assertTrue(machine.getType() == ModBlockEntities.AUTOMATIC_CARGO_LOADER.get()
+            && machine.isStructureValid(), "Loader did not create its own controller and cradle");
+        var barrelPos = root.north(6);
+        level.setBlock(barrelPos, Blocks.BARREL.defaultBlockState(), Block.UPDATE_ALL);
+        var barrel = (BarrelBlockEntity) level.getBlockEntity(barrelPos);
+        helper.assertTrue(PlayerTradeLogisticsTestFixture.link(machine, barrel), "Could not wire loader storage");
+        barrel.setItem(0, new ItemStack(Items.STONE, 12));
+        barrel.setItem(1, new ItemStack(Items.BREAD, 64));
+        barrel.setItem(2, new ItemStack(Items.BREAD, 20));
+
+        var point = root.south(5);
+        level.setBlock(point, Blocks.IRON_BLOCK.defaultBlockState(), Block.UPDATE_ALL);
+        var definition = CargoDataReloadListener.INSTANCE.get()
+            .container(ResourceLocation.parse("cargoverse:aui/atlas_sd_l")).orElseThrow();
+        var repository = CargoInstanceRepository.get(level);
+        long id = repository.allocateId();
+        var physical = new CargoPhysicalState(level.dimension().location().toString(), "", "", -1, "", point, 1, 1, 1, 1);
+        repository.save(new CargoContainerInstance(id, UUID.randomUUID(), "loader-test", definition.id().toString(),
+            snapshot(definition), CargoLoad.EMPTY, physical, "active", "", 0, 0, root));
+
+        var power = root.east();
+        helper.runAtTickTime(5, () -> {
+            var bread = CargoDataReloadListener.INSTANCE.get().good(ResourceLocation.parse("minecraft:bread")).orElseThrow().identity();
+            var settings = new AutomaticCargoLoading.Settings(bread, true, 1);
+            helper.assertTrue(AutomaticCargoLoading.Settings.read(settings.write()).equals(settings), "Loader settings did not round-trip");
+            machine.configureLoading(settings);
+            level.setBlock(power, Blocks.REDSTONE_BLOCK.defaultBlockState(), Block.UPDATE_ALL);
+            var flight = machine.flight();
+            long now = level.getGameTime();
+            helper.assertTrue(flight.active(now) && !flight.collecting() && flight.sample(root.getCenter(), now).boxVisible()
+                && machine.beamLength() > 3, "Powered loader did not send a carton towards the optical target");
+            level.removeBlock(power, false);
+            helper.assertTrue(machine.flight().equals(flight), "Cutting power stopped the flight before landing");
+        });
+        helper.runAtTickTime(CargoDroneFlight.DURATION, () ->
+            helper.assertTrue(!repository.peekById(id).hasCargo() && barrel.getItem(1).getCount() == 64,
+                "Loader moved stock before the flight ended"));
+        helper.runAtTickTime(CargoDroneFlight.DURATION + 8, () -> {
+            helper.assertTrue(machine.flight().startedTick() < 0 && machine.beamLength() == 0
+                && repository.peekById(id).load().goodId().equals("minecraft:bread")
+                && repository.peekById(id).load().units() == 64
+                && barrel.getItem(0).getCount() == 12 && barrel.getItem(1).isEmpty() && barrel.getItem(2).getCount() == 20,
+                "Loader did not transfer exactly one stack of the selected variant");
+            helper.assertTrue(!AutomaticCargoLoading.transfer(level, root, id, machine.loadingSettings(), false),
+                "Fixed-amount mode accepted a short stack");
+            helper.succeed();
+        });
+    }
+
+    private static CargoContainerSnapshot snapshot(cn.or15.cargoverse.cargo.data.CargoContainerDefinition definition) {
+        return new CargoContainerSnapshot(definition.displayName(), "", definition.template().toString(),
+            definition.manufacturer().toString(), "S", 1, definition.capacity(), definition.emptyMass(),
+            definition.allowedCargoClasses().stream().map(CargoClass::id).toList(), List.of(), "", 0);
     }
 }

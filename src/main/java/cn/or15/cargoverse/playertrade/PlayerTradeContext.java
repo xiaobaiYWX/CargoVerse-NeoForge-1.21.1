@@ -3,17 +3,15 @@ package cn.or15.cargoverse.playertrade;
 import cn.or15.cargoverse.playertrade.enclosure.EnclosureRegion;
 import cn.or15.cargoverse.blockentity.*;
 import net.minecraft.world.level.block.entity.BlockEntity;
-import java.util.*;
+import java.util.List;
 /** A transfer's explicit local inventory plus optional commercial account. Never chooses a station warehouse. */
 public record PlayerTradeContext(PlayerTradeInventory inventory,PlayerTradePointBlockEntity station) {
     public static PlayerTradeContext of(BlockEntity device) {
         if(device instanceof PlayerCargoTerminalBlockEntity terminal)return new PlayerTradeContext(terminal.inventory(),terminal.core());
-        if(device instanceof PlayerTradePointAuxiliaryBlockEntity terminal)return new PlayerTradeContext(terminal.inventory(),terminal.core());
         throw new IllegalArgumentException("Not an inventory device");
     }
     public boolean isAvailable(){return inventory.isAvailable();}
     public boolean isOperational(){return station!=null&&station.isOperational();}
-    public UUID ownerId(){return station==null?null:station.ownerId();}
     public boolean fluidWarehouseAvailable(){return inventory.fluidWarehouseAvailable();}
     public boolean livingWarehouseAvailable(){return inventory.livingWarehouseAvailable();}
     public boolean vaultAvailable(){return inventory.vaultAvailable();}

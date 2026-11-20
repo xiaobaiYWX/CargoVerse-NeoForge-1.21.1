@@ -1,0 +1,8 @@
+{
+  "parent": "cargoverse:block/trade_cargo_drone/box",
+  "textures": {
+    "0": "cargoverse:block/automatic_cargo_unloader/box",
+    "particle": "cargoverse:block/automatic_cargo_unloader/box"
+  },
+  "render_type": "minecraft:cutout"
+}

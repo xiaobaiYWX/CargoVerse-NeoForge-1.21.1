@@ -1,0 +1,37 @@
+{
+  "variants": {
+    "facing=north,auxiliary=false,powered=false": {
+      "model": "cargoverse:block/automatic_cargo_loader"
+    },
+    "facing=north,auxiliary=false,powered=true": {
+      "model": "cargoverse:block/automatic_cargo_loader_powered"
+    },
+    "facing=east,auxiliary=false,powered=false": {
+      "model": "cargoverse:block/automatic_cargo_loader",
+      "y": 90
+    },
+    "facing=east,auxiliary=false,powered=true": {
+      "model": "cargoverse:block/automatic_cargo_loader_powered",
+      "y": 90
+    },
+    "facing=south,auxiliary=false,powered=false": {
+      "model": "cargoverse:block/automatic_cargo_loader",
+      "y": 180
+    },
+    "facing=south,auxiliary=false,powered=true": {
+      "model": "cargoverse:block/automatic_cargo_loader_powered",
+      "y": 180
+    },
+    "facing=west,auxiliary=false,powered=false": {
+      "model": "cargoverse:block/automatic_cargo_loader",
+      "y": 270
+    },
+    "facing=west,auxiliary=false,powered=true": {
+      "model": "cargoverse:block/automatic_cargo_loader_powered",
+      "y": 270
+    },
+    "auxiliary=true": {
+      "model": "cargoverse:block/empty/automatic_cargo_loader"
+    }
+  }
+}

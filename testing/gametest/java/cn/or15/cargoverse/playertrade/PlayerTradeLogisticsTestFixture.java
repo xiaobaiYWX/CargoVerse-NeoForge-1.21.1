@@ -17,10 +17,10 @@ public final class PlayerTradeLogisticsTestFixture {
         if(!devices.contains(entity))devices.add(entity);
         record Pair(BlockEntity source,BlockEntity target){}
         var pairs=new ArrayList<Pair>();
-        for(var source:devices) if(source instanceof PlayerCargoTerminalBlockEntity || source instanceof PlayerTradePointAuxiliaryBlockEntity aux&&aux.isWarehouseTerminal())
+        for(var source:devices) if(source instanceof PlayerCargoTerminalBlockEntity)
             for(var target:devices)if(target instanceof LogisticsTunnelEntranceBlockEntity||target instanceof EnclosureCoreBlockEntity){var inlet=address(source,target);if(inlet!=null)pairs.add(new Pair(source,inlet));}
         for(var pair:pairs)link(pair.source,pair.target);
-        for(var device:devices)if(device instanceof PlayerCargoTerminalBlockEntity terminal)terminal.inventory().connectedWarehouses();else if(device instanceof PlayerTradePointAuxiliaryBlockEntity aux&&aux.isWarehouseTerminal())aux.inventory().connectedWarehouses();
+        for(var device:devices)if(device instanceof PlayerCargoTerminalBlockEntity terminal)terminal.inventory().connectedWarehouses();
         PlayerTradeLogisticsNetwork.get(level).tick(level);
         return true;
     }
@@ -85,9 +85,9 @@ public final class PlayerTradeLogisticsTestFixture {
         var level=(ServerLevel)core.getLevel();
         var list=SETUPS.computeIfAbsent(level.getServer(),k->new HashMap<>()).computeIfAbsent(core.tradePointId(),k->new ArrayList<>());
         for(var device:list){var inventory=PlayerTradeInventory.at(device);if(inventory!=null)return inventory;}
-        var pos=core.getBlockPos().offset(8,0,14);var block=ModBlocks.PLAYER_TRADE_INVENTORY_TERMINAL.get();var state=block.defaultBlockState();
+        var pos=core.getBlockPos().offset(8,0,14);var block=ModBlocks.PLAYER_CONTAINER_LOADER.get();var state=block.defaultBlockState();
         level.setBlock(pos,state,Block.UPDATE_ALL);block.setPlacedBy(level,pos,state,null,net.minecraft.world.item.ItemStack.EMPTY);
-        var device=(PlayerTradePointAuxiliaryBlockEntity)level.getBlockEntity(pos);connect(device,core);return device.inventory();
+        var device=(PlayerCargoTerminalBlockEntity)level.getBlockEntity(pos);connect(device,core);return device.inventory();
     }
     public static void disconnect(BlockEntity entity) {if(entity instanceof PlayerTradePointBoundComponent c&&entity.getLevel() instanceof ServerLevel level){var core=PlayerTradePointSavedData.get(level).resolve(level,c.tradePointId());if(core!=null)disconnect(entity,core);}}
     public static void disconnect(BlockEntity entity,PlayerTradePointBlockEntity core) {if(entity instanceof PlayerTradePointBoundComponent c){core.unbindComponent(c.componentType(),entity.getBlockPos());c.clearBindingFromCore(core.tradePointId());}}

@@ -54,8 +54,8 @@ public final class CargoLoadingService {
             return CargoTradeSerialExecutor.execute(level,()-> {
                 var asset=cn.or15.cargoverse.cargo.CargoInstanceRepository.get(level).findById(containerId);
                 var id=cn.or15.cargoverse.cargo.data.CargoDataReloadListener.INSTANCE.get().fluid(net.minecraft.resources.ResourceLocation.tryParse(requestedCargoGood)).orElse(null);
-                var preview=FluidCargoService.preview(level,player,null,tradePointId,asset,id,false,requestedUnits,false);
-                boolean success=preview.allowed() && FluidCargoService.commit(level,player,null,tradePointId,preview,false,false);
+                var preview=FluidCargoService.preview(level,player,null,tradePointId,asset,id,false,requestedUnits);
+                boolean success=preview.allowed() && FluidCargoService.commit(level,player,null,tradePointId,preview,false);
                 return success?Result.success(Component.literal("+"+preview.amount()+" mB"),preview.amount()):Result.failure(Component.translatable(REASON+(preview.reason()==null?"transaction_failed":preview.reason())));
             });
         }

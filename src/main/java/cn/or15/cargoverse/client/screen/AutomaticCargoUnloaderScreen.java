@@ -1,17 +1,19 @@
 package cn.or15.cargoverse.client.screen;
 
-import cn.or15.cargoverse.blockentity.AutomaticCargoUnloaderBlockEntity;
+import cn.or15.cargoverse.client.gui.CargoGuiButton;
+import cn.or15.cargoverse.client.gui.GuiButtonFeedback;
+import cn.or15.cargoverse.blockentity.AutomaticCargoMachineBlockEntity;
 import cn.or15.cargoverse.menu.AutomaticCargoUnloaderMenu;
 import com.simibubi.create.foundation.gui.AllIcons;
 import com.simibubi.create.foundation.gui.widget.ScrollInput;
 import java.util.Optional;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
+import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Inventory;
 
-public final class AutomaticCargoUnloaderScreen extends AbstractContainerScreen<AutomaticCargoUnloaderMenu> {
+public final class AutomaticCargoUnloaderScreen extends CargoMenuScreen<AutomaticCargoUnloaderMenu> {
     private static final ResourceLocation ATLAS = ResourceLocation.parse("cargoverse:textures/gui/automatic_cargo_unloader.png");
     private static final String LANG = "screen.cargoverse.automatic_cargo_unloader.";
     private static final int BUTTON_Y = 25, BUTTON_SIZE = 18;
@@ -36,12 +38,28 @@ public final class AutomaticCargoUnloaderScreen extends AbstractContainerScreen<
             amount = menu.amount();
         }
         amountInput = addRenderableWidget(new ScrollInput(leftPos + AMOUNT, topPos + BUTTON_Y, 43, BUTTON_SIZE)
-            .withRange(1, AutomaticCargoUnloaderBlockEntity.MAX_AMOUNT + 1)
+            .withRange(1, AutomaticCargoMachineBlockEntity.MAX_AMOUNT + 1)
             .withShiftStep(10)
             .titled(Component.translatable(LANG + "amount"))
             .setState(amount).calling(value -> amount = value));
         amountInput.onChanged();
         setFixedAmount(fixedAmount);
+        atlasButton(EXISTING, BUTTON_Y, "existing", () -> existingOnly = true);
+        atlasButton(ANY, BUTTON_Y, "any", () -> existingOnly = false);
+        atlasButton(ALL, BUTTON_Y, "all", () -> setFixedAmount(false));
+        atlasButton(FIXED, BUTTON_Y, "fixed", () -> setFixedAmount(true));
+        atlasButton(CONFIRM_X, CONFIRM_Y, "apply", this::saveAndExit);
+    }
+
+    private void atlasButton(int x, int y, String key, Runnable action) {
+        var label = Component.translatable(LANG + key);
+        var button = addRenderableWidget(CargoGuiButton.atlas(leftPos + x, topPos + y, BUTTON_SIZE, BUTTON_SIZE, label, action));
+        button.setTooltip(Tooltip.create(label));
+    }
+
+    @Override protected void saveAndExit() {
+        if (minecraft.gameMode != null) minecraft.gameMode.handleInventoryButtonClick(menu.containerId,
+            AutomaticCargoUnloaderMenu.encode(existingOnly, fixedAmount, amount));
     }
 
     @Override protected void renderBg(GuiGraphics graphics, float partial, int mouseX, int mouseY) {
@@ -49,8 +67,8 @@ public final class AutomaticCargoUnloaderScreen extends AbstractContainerScreen<
         drawSelection(graphics, existingOnly ? EXISTING : ANY);
         drawSelection(graphics, fixedAmount ? FIXED : ALL);
         if (fixedAmount) {
-            if (amountInput.isMouseOver(mouseX, mouseY))
-                graphics.renderOutline(leftPos + AMOUNT, topPos + BUTTON_Y, 43, BUTTON_SIZE, 0x99FFFFFF);
+            GuiButtonFeedback.draw(graphics, leftPos + AMOUNT, topPos + BUTTON_Y, 43, BUTTON_SIZE,
+                amountInput.isMouseOver(mouseX, mouseY));
             AllIcons.I_SCROLL.render(graphics, leftPos + 141, topPos + BUTTON_Y + 1);
             graphics.drawCenteredString(font, Integer.toString(amount), leftPos + 130, topPos + 30, 0xFFFFFF);
         }
@@ -70,27 +88,6 @@ public final class AutomaticCargoUnloaderScreen extends AbstractContainerScreen<
             graphics.renderTooltip(font, amountInput.getToolTip(), Optional.empty(), mouseX, mouseY);
             return;
         }
-        String tooltip = over(EXISTING, BUTTON_Y, BUTTON_SIZE, mouseX, mouseY) ? "existing"
-            : over(ANY, BUTTON_Y, BUTTON_SIZE, mouseX, mouseY) ? "any"
-            : over(ALL, BUTTON_Y, BUTTON_SIZE, mouseX, mouseY) ? "all"
-            : over(FIXED, BUTTON_Y, BUTTON_SIZE, mouseX, mouseY) ? "fixed"
-            : over(CONFIRM_X, CONFIRM_Y, BUTTON_SIZE, mouseX, mouseY) ? "apply" : null;
-        if (tooltip != null) graphics.renderTooltip(font, Component.translatable(LANG + tooltip), mouseX, mouseY);
-    }
-
-    @Override public boolean mouseClicked(double x, double y, int button) {
-        if (button == 0) {
-            if (over(EXISTING, BUTTON_Y, BUTTON_SIZE, x, y)) { existingOnly = true; return true; }
-            if (over(ANY, BUTTON_Y, BUTTON_SIZE, x, y)) { existingOnly = false; return true; }
-            if (over(ALL, BUTTON_Y, BUTTON_SIZE, x, y)) { setFixedAmount(false); return true; }
-            if (over(FIXED, BUTTON_Y, BUTTON_SIZE, x, y)) { setFixedAmount(true); return true; }
-            if (over(CONFIRM_X, CONFIRM_Y, BUTTON_SIZE, x, y) && minecraft != null && minecraft.gameMode != null) {
-                minecraft.gameMode.handleInventoryButtonClick(menu.containerId,
-                    AutomaticCargoUnloaderMenu.encode(existingOnly, fixedAmount, amount));
-                return true;
-            }
-        }
-        return super.mouseClicked(x, y, button);
     }
 
     @Override public boolean mouseScrolled(double x, double y, double horizontal, double vertical) {
@@ -109,8 +106,4 @@ public final class AutomaticCargoUnloaderScreen extends AbstractContainerScreen<
         amountInput.visible = enabled;
     }
 
-    private boolean over(int x, int y, int width, double mouseX, double mouseY) {
-        return mouseX >= leftPos + x && mouseX < leftPos + x + width
-            && mouseY >= topPos + y && mouseY < topPos + y + BUTTON_SIZE;
-    }
 }

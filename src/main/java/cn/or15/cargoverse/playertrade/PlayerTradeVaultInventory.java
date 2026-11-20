@@ -30,8 +30,11 @@ public final class PlayerTradeVaultInventory {
     public String error() { return error; }
     public void invalidate() { sampledAt = Long.MIN_VALUE; sampledHandler = null; }
     public IItemHandler resolve(ServerLevel level, net.minecraft.core.BlockPos core) {
+        return resolve(level, core, false);
+    }
+    private IItemHandler resolve(ServerLevel level, net.minecraft.core.BlockPos core, boolean transfer) {
         if (level == null || core == null) return null;
-        var handlers = PlayerTradeStorageAccess.items(level,core,false);
+        var handlers = PlayerTradeStorageAccess.items(level,core,transfer);
         if (handlers.isEmpty()) return null;
         if (!handlers.equals(delegates)) {
             delegates = List.copyOf(handlers);
@@ -65,7 +68,10 @@ public final class PlayerTradeVaultInventory {
         return receipt;
     }
     public List<PlayerTradeListing> snapshot(ServerLevel level, net.minecraft.core.BlockPos core) {
-        var handler = resolve(level, core);
+        return snapshot(level, core, false);
+    }
+    public List<PlayerTradeListing> snapshot(ServerLevel level, net.minecraft.core.BlockPos core, boolean transfer) {
+        var handler = resolve(level, core, transfer);
         long now = level == null ? 0 : level.getGameTime();
         if (handler == sampledHandler && sampledAt != Long.MIN_VALUE && now - sampledAt < 10) return sampledRows;
         // Group native stacks before serializing exact identities: repeated stacks need one codec round-trip.

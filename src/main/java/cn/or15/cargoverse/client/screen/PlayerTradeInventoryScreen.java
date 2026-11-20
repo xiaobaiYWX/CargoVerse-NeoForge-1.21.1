@@ -12,13 +12,12 @@ import cn.or15.cargoverse.playertrade.PlayerWarehouseType;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.ChatFormatting;
-import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.world.item.ItemStack;
+import cn.or15.cargoverse.client.gui.CargoGuiButton;
+import cn.or15.cargoverse.client.gui.GuiButtonFeedback;
+import cn.or15.cargoverse.client.gui.GuiExitKey;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.components.Tooltip;
-import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Inventory;
@@ -26,11 +25,12 @@ import net.neoforged.neoforge.network.PacketDistributor;
 import static cn.or15.cargoverse.client.screen.WarehouseInventoryLayout.*;
 
 /** Explicit single-variant editor: choosing, searching, scrolling and closing never save implicitly. */
-public final class PlayerTradeInventoryScreen extends AbstractContainerScreen<PlayerTradeInventoryMenu> {
+public final class PlayerTradeInventoryScreen extends CargoMenuScreen<PlayerTradeInventoryMenu> {
     private static final ResourceLocation ATLAS = ResourceLocation.fromNamespaceAndPath("cargoverse",
         "textures/gui/player_trade_inventory.png");
     private static final String LANG = "screen.cargoverse.player_trade_inventory.";
     static final int INPUT_TEXT_COLOR = 0xFFFFFF;
+    private static final int CELL_ICON_Y = 2, CELL_ICON_SIZE = 30, CELL_QUANTITY_Y = 23;
     private EditBox searchBox, priceBox;
     private final List<StationButton> stationButtons = new ArrayList<>();
     private int stationScroll;
@@ -78,7 +78,7 @@ public final class PlayerTradeInventoryScreen extends AbstractContainerScreen<Pl
         });
         for (var value : WarehouseGoodsView.Sort.values()) {
             int i = value.ordinal();
-            var button = spriteButton(178 + i * 22, 20, 18, 18, -1, 0, 18, 18,
+            var button = spriteButton(178 + i * 22, 19, 18, 18, -1, 0, 18, 18,
                 "sort_" + value.name().toLowerCase(java.util.Locale.ROOT), () -> setSort(value));
             sortButtons.add(button);
         }
@@ -90,8 +90,8 @@ public final class PlayerTradeInventoryScreen extends AbstractContainerScreen<Pl
         priceBox.setFilter(PlayerTradeInventoryScreen::validPrice);
         priceBox.setHint(text("price_hint").withStyle(style -> style.withColor(INPUT_TEXT_COLOR)));
         priceBox.setResponder(value -> dirty = true);
-        saveButton = spriteButton(202, 172, 18, 18, -1, 0, 18, 18, "list_selected", () -> submit(true));
-        removeButton = spriteButton(224, 172, 18, 18, -1, 0, 18, 18, "delist_selected", () -> submit(false));
+        saveButton = spriteButton(203, 171, 18, 18, -1, 0, 18, 18, "list_selected", () -> { if (submit(true)) onClose(); });
+        removeButton = spriteButton(224, 171, 18, 18, -1, 0, 18, 18, "delist_selected", () -> submit(false));
         for (var type : PlayerWarehouseType.values()) {
             var button = spriteButton(typeButtonX(type.ordinal()), TYPE_BUTTON_Y, TYPE_BUTTON_SIZE, TYPE_BUTTON_SIZE,
                 -1, 0, TYPE_BUTTON_SIZE, TYPE_BUTTON_SIZE,
@@ -129,25 +129,25 @@ public final class PlayerTradeInventoryScreen extends AbstractContainerScreen<Pl
             int x = leftPos + x(cell), y = topPos + y(cell);
             int index = scrollRow * COLUMNS + cell;
             if (index >= rows.size()) continue;
-            graphics.blit(ATLAS, x, y, CELL_W, CELL_H, 0, 208, 40, 48, 256, 256);
+            graphics.blit(ATLAS, x, y, CELL_W, CELL_H, 0, 208, CELL_W, CELL_H, 256, 256);
             var row = rows.get(index);
             if (row.cargoGoodId().equals(selectedId)) graphics.renderOutline(x, y, CELL_W, CELL_H, 0xFFE1C574);
-            else if (hitCell(mouseX - leftPos, mouseY - topPos) == cell)
-                graphics.renderOutline(x, y, CELL_W, CELL_H, 0xFFAAAAAA);
-            if (menu.warehouseType().cargoKind().isFluid())
-                cn.or15.cargoverse.client.gui.FluidWarehouseIcon.render(graphics, row.cargoGoodId(), x + 4, y + 4, 32);
-            else ItemCargoIcon.render(graphics, row.cargoGoodId(), x + 4, y + 4, 32);
+            ItemCargoIcon.render(graphics, row.cargoGoodId(),
+                x + (CELL_W - CELL_ICON_SIZE) / 2, y + CELL_ICON_Y, CELL_ICON_SIZE);
             String units = compact(row.units());
             graphics.pose().pushPose();
             graphics.pose().translate(0, 0, 200);
-            graphics.drawString(font, units, x + CELL_W - 3 - font.width(units), y + 29, 0xFFFFFF, true);
+            graphics.drawString(font, units, x + CELL_W - 3 - font.width(units), y + CELL_QUANTITY_Y, 0xFFFFFF, true);
             graphics.pose().popPose();
-            boolean enabled = enabled(row);
-            if (enabled) {
-                graphics.blit(ATLAS, x + 3, y + 42, saleMode ? SALE_ARROW_U : PURCHASE_ARROW_U, STATUS_V, 7, 10, 256, 256);
-                graphics.drawString(font, compact(price(row)), x + 12, y + 43, 0xFFFFFF, false);
-            } else graphics.drawString(font, menu.warehouseType().cargoKind().unit(),
-                x + 12, y + 43, 0x777777, false);
+            int statusY = y + CELL_H - STATUS_H - 3;
+            if (enabled(row)) {
+                graphics.blit(ATLAS, x + 3, statusY, saleMode ? SALE_ARROW_U : PURCHASE_ARROW_U, STATUS_V, 7, STATUS_H, 256, 256);
+                graphics.drawString(font, compact(price(row)), x + 12, statusY + 1, 0xFFFFFF, false);
+            } else {
+                String unit = menu.warehouseType().cargoKind().unit();
+                graphics.drawString(font, unit, x + (CELL_W - font.width(unit)) / 2, statusY + 1, 0x777777, false);
+            }
+            GuiButtonFeedback.draw(graphics, x, y, CELL_W, CELL_H, hitCell(mouseX - leftPos, mouseY - topPos) == cell);
         }
         if (rows.isEmpty()) {
             graphics.drawCenteredString(font, text(!menu.vaultAvailable() ? "warehouse_disconnected"
@@ -201,6 +201,7 @@ public final class PlayerTradeInventoryScreen extends AbstractContainerScreen<Pl
     }
 
     @Override public boolean mouseClicked(double mouseX, double mouseY, int button) {
+        GuiExitKey.blurInputOutside(this, mouseX, mouseY, button);
         if (button == 0) {
             if (maxScrollRow(visibleRows().size()) > 0 && mouseX >= leftPos + SCROLL_X - 2
                 && mouseX < leftPos + SCROLL_X + SCROLL_W + 2 && mouseY >= topPos + SCROLL_Y
@@ -246,11 +247,9 @@ public final class PlayerTradeInventoryScreen extends AbstractContainerScreen<Pl
         return super.mouseScrolled(mouseX, mouseY, dx, dy);
     }
     @Override public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
-        if ((searchBox.isFocused() || priceBox.isFocused()) && keyCode != 256) {
-            if ((keyCode == 257 || keyCode == 335) && priceBox.isFocused()) { submit(true); return true; }
-            if (keyCode == 258) return super.keyPressed(keyCode, scanCode, modifiers);
-            (priceBox.isFocused() ? priceBox : searchBox).keyPressed(keyCode, scanCode, modifiers);
-            return true; // Typing the inventory key must not close this editor.
+        if ((keyCode == 257 || keyCode == 335) && priceBox.isFocused()) {
+            saveAndExit();
+            return true;
         }
         return super.keyPressed(keyCode, scanCode, modifiers);
     }
@@ -279,7 +278,7 @@ public final class PlayerTradeInventoryScreen extends AbstractContainerScreen<Pl
             cachedVisible = WarehouseGoodsView.rows(source, search, sort, descending, saleMode,
                 this::name, key -> menu.warehouseType().cargoKind().isFluid()
                     ? menu.warehouseType().id() + " " + Component.translatable(menu.warehouseType().translationKey()).getString()
-                    : classification(key));
+                    : WarehouseGoodsView.classification(key));
         }
         return cachedVisible;
     }
@@ -328,29 +327,24 @@ public final class PlayerTradeInventoryScreen extends AbstractContainerScreen<Pl
                 + WarehouseGoodsView.Sort.values()[i].name().toLowerCase(java.util.Locale.ROOT))
                 .append(text(descending && sort.ordinal() == i ? "descending" : "ascending"))));
     }
-    private void submit(boolean enable) {
+    @Override protected void saveAndExit() {
+        if (!dirty || submit(true)) onClose();
+    }
+
+    private boolean submit(boolean enable) {
         reconcileSelection();
         updateControls();
-        if (selectedSnapshot == null || (enable ? !saveButton.active : !removeButton.active)) return;
+        if (selectedSnapshot == null || (enable ? !saveButton.active : !removeButton.active)) return false;
         int price = enable ? Integer.parseInt(priceBox.getValue()) : 0;
         PacketDistributor.sendToServer(new UpdatePlayerTradeListingPacket(menu.blockPos(), selectedId, saleMode, price, enable));
         if (!enable) priceBox.setValue("");
         dirty = false;
+        return true;
     }
     private boolean enabled(PlayerWarehouseRow row) { return saleMode ? row.salesEnabled() : row.purchasesEnabled(); }
     private int price(PlayerWarehouseRow row) { return saleMode ? row.salePrice() : row.purchasePrice(); }
     private String name(PlayerWarehouseRow row) {
-        if(menu.warehouseType()==PlayerWarehouseType.LIVING) return cn.or15.cargoverse.client.gui.LivingWarehouseIcon.name(row.cargoGoodId()).getString();
-        if (menu.warehouseType().cargoKind().isFluid()) {
-            if (row.cargoGoodId().contains("/variant/") && !row.displayName().isBlank()) return row.displayName();
-            return cn.or15.cargoverse.client.gui.FluidWarehouseIcon.sample(row.cargoGoodId()).getHoverName().getString();
-        }
-        if (row.cargoGoodId().contains("/variant/") && !row.displayName().isBlank()) return row.displayName();
-        return new ItemStack(BuiltInRegistries.ITEM.get(ItemCargoIcon.itemId(row.cargoGoodId()))).getHoverName().getString();
-    }
-    private static String classification(String key) {
-        var type = ClientItemCargoClassifications.resolve(ItemCargoIcon.itemId(key));
-        return type == null ? "" : type.id() + " " + Component.translatable(type.translationKey()).getString();
+        return WarehouseGoodsView.name(menu.warehouseType(), row);
     }
     static boolean validPrice(String value) {
         if (value.isEmpty()) return true;
@@ -384,18 +378,18 @@ public final class PlayerTradeInventoryScreen extends AbstractContainerScreen<Pl
         }
     }
 
-    private final class StationButton extends Button {
+    private final class StationButton extends CargoGuiButton {
         private PlayerTerminalBindingMenu.Station station;
         StationButton(int row) {
             super(leftPos + STATIONS_X, topPos + STATIONS_Y + row * STATION_STEP, STATION_W, STATION_H,
-                Component.empty(), button -> {}, DEFAULT_NARRATION);
+                Component.empty(), button -> {});
             visible = false;
         }
         @Override public void onPress() {
             if (station != null) PacketDistributor.sendToServer(new cn.or15.cargoverse.network.BindPlayerTerminalPacket(
                 menu.containerId, station.id().equals(menu.boundStation()) ? null : station.id()));
         }
-        @Override protected void renderWidget(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+        @Override protected void renderFace(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
             // Keep the end cap and selection socket at native resolution while extending the label body.
             int cap = 16, body = STATION_W - cap;
             graphics.blit(ATLAS, getX(), getY(), body, STATION_H, STATION_U, STATION_V,
@@ -412,19 +406,18 @@ public final class PlayerTradeInventoryScreen extends AbstractContainerScreen<Pl
                     graphics.blit(ATLAS, getX() + STATION_W - 13, getY() + 4,
                         CONNECTED_U, STATUS_V, CONNECTED_W, STATUS_H, 256, 256);
             }
-            if (isHoveredOrFocused()) graphics.renderOutline(getX(), getY(), width, height, 0xFFE1C574);
         }
     }
 
-    private final class AtlasButton extends Button {
+    private final class AtlasButton extends CargoGuiButton {
         private final int u, v, sw, sh;
         private boolean selected;
         private PlayerWarehouseType warehouseType;
         AtlasButton(int x, int y, int w, int h, int u, int v, int sw, int sh, Component name, Runnable action) {
-            super(x, y, w, h, name, button -> action.run(), DEFAULT_NARRATION);
+            super(x, y, w, h, name, button -> action.run());
             this.u = u; this.v = v; this.sw = sw; this.sh = sh;
         }
-        @Override protected void renderWidget(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+        @Override protected void renderFace(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
             // Sorting and editing buttons are already painted into the panel background.
             if (u >= 0) graphics.blit(ATLAS, getX(), getY(), width, height, u, v, sw, sh, 256, 256);
             if (warehouseType != null && menu.snapshotReceived()) {
@@ -434,8 +427,7 @@ public final class PlayerTradeInventoryScreen extends AbstractContainerScreen<Pl
                     connected ? CONNECTED_W : DISCONNECTED_W, STATUS_H, 256, 256);
             }
             if (!active) graphics.fill(getX(), getY(), getX() + width, getY() + height, 0x88000000);
-            if (selected || isHoveredOrFocused())
-                graphics.renderOutline(getX(), getY(), width, height, selected ? 0xFFE1C574 : 0xFFFFFFFF);
+            if (selected) graphics.renderOutline(getX(), getY(), width, height, 0xFFE1C574);
         }
     }
 }

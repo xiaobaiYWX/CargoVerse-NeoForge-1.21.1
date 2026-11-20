@@ -1,7 +1,7 @@
 package cn.or15.cargoverse.playertrade;
 
 import cn.or15.cargoverse.block.LogisticsTunnelEntranceBlock;
-import cn.or15.cargoverse.blockentity.AutomaticCargoUnloaderBlockEntity;
+import cn.or15.cargoverse.blockentity.AutomaticCargoMachineBlockEntity;
 import cn.or15.cargoverse.blockentity.LogisticsTunnelEntranceBlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import java.util.*;
@@ -38,7 +38,7 @@ public final class TunnelNetworks {
     }
     static boolean canAccessStorage(BlockEntity device) {
         return PlayerTradeInventory.at(device) != null
-            || device instanceof AutomaticCargoUnloaderBlockEntity machine && machine.isStructureValid();
+            || device instanceof AutomaticCargoMachineBlockEntity machine && machine.isStructureValid();
     }
 
     /** The painted terminal socket accepts an entrance; it is no longer a direct pipe port. */

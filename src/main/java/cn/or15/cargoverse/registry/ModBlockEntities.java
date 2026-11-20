@@ -17,7 +17,6 @@ import cn.or15.cargoverse.blockentity.CargoManufacturingPlatformBlockEntity;
 import cn.or15.cargoverse.blockentity.ItemVendingMachineBlockEntity;
 import cn.or15.cargoverse.blockentity.CargoLocatorBlockEntity;
 import cn.or15.cargoverse.blockentity.PlayerTradePointBlockEntity;
-import cn.or15.cargoverse.blockentity.PlayerTradeAreaMarkerBlockEntity;
 import cn.or15.cargoverse.blockentity.PlayerCargoTerminalBlockEntity;
 import cn.or15.cargoverse.blockentity.PlayerTradePointAuxiliaryBlockEntity;
 import net.minecraft.core.registries.Registries;
@@ -30,9 +29,12 @@ public final class ModBlockEntities {
         DeferredRegister.create(Registries.BLOCK_ENTITY_TYPE, CargoVerseMod.MOD_ID);
 
 
-    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<cn.or15.cargoverse.blockentity.AutomaticCargoUnloaderBlockEntity>>
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<cn.or15.cargoverse.blockentity.AutomaticCargoMachineBlockEntity>>
         AUTOMATIC_CARGO_UNLOADER = BLOCK_ENTITY_TYPES.register("automatic_cargo_unloader", () -> BlockEntityType.Builder.of(
-            cn.or15.cargoverse.blockentity.AutomaticCargoUnloaderBlockEntity::new, ModBlocks.AUTOMATIC_CARGO_UNLOADER.get()).build(null));
+            cn.or15.cargoverse.blockentity.AutomaticCargoMachineBlockEntity::new, ModBlocks.AUTOMATIC_CARGO_UNLOADER.get()).build(null));
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<cn.or15.cargoverse.blockentity.AutomaticCargoMachineBlockEntity>>
+        AUTOMATIC_CARGO_LOADER = BLOCK_ENTITY_TYPES.register("automatic_cargo_loader", () -> BlockEntityType.Builder.of(
+            cn.or15.cargoverse.blockentity.AutomaticCargoMachineBlockEntity::new, ModBlocks.AUTOMATIC_CARGO_LOADER.get()).build(null));
 
     public static final DeferredHolder<BlockEntityType<?>,BlockEntityType<cn.or15.cargoverse.blockentity.CargoBuilderBlockEntity>> CARGO_BUILDER=BLOCK_ENTITY_TYPES.register("cargo_builder",()->BlockEntityType.Builder.of(cn.or15.cargoverse.blockentity.CargoBuilderBlockEntity::new,ModBlocks.CARGO_BUILDER.get()).build(null));
 
@@ -155,13 +157,6 @@ public final class ModBlockEntities {
                 ModBlocks.PLAYER_CARGO_UNLOADER.get()).build(null));
 
     public static final DeferredHolder<BlockEntityType<?>,
-        BlockEntityType<PlayerTradeAreaMarkerBlockEntity>>
-        PLAYER_TRADE_AREA_MARKER = BLOCK_ENTITY_TYPES.register(
-            "player_trade_area_marker", () -> BlockEntityType.Builder.of(
-                PlayerTradeAreaMarkerBlockEntity::new,
-                ModBlocks.PLAYER_MANAGEMENT_AREA_MARKER.get()).build(null));
-
-    public static final DeferredHolder<BlockEntityType<?>,
         BlockEntityType<cn.or15.cargoverse.blockentity.LogisticsTunnelEntranceBlockEntity>>
         LOGISTICS_TUNNEL_ENTRANCE = BLOCK_ENTITY_TYPES.register("logistics_tunnel_entrance",
             () -> BlockEntityType.Builder.of(cn.or15.cargoverse.blockentity.LogisticsTunnelEntranceBlockEntity::new,
@@ -173,7 +168,6 @@ public final class ModBlockEntities {
             "player_trade_point_auxiliary", () ->
                 BlockEntityType.Builder.of(
                     PlayerTradePointAuxiliaryBlockEntity::new,
-                    ModBlocks.PLAYER_TRADE_INVENTORY_TERMINAL.get(),
                     ModBlocks.PLAYER_TRADE_BEACON.get(),
                     ModBlocks.PLAYER_WAREHOUSE_INFORMATION_CABINET.get())
                     .build(null));

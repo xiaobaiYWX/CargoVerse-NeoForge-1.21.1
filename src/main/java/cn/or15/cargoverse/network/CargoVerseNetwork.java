@@ -43,6 +43,8 @@ public final class CargoVerseNetwork {
             UpdatePlayerTradeBeaconSettingsPacket::handle);
         registrar.playToClient(PlayerTradeGoodsSnapshotPacket.TYPE,
             PlayerTradeGoodsSnapshotPacket.STREAM_CODEC, PlayerTradeGoodsSnapshotPacket::handle);
+        registrar.playToServer(ConfigureAutomaticCargoLoaderPacket.TYPE, ConfigureAutomaticCargoLoaderPacket.STREAM_CODEC,
+            ConfigureAutomaticCargoLoaderPacket::handle);
         registrar.playToServer(UpdatePlayerTradeListingPacket.TYPE,
             UpdatePlayerTradeListingPacket.STREAM_CODEC,
             UpdatePlayerTradeListingPacket::handle);

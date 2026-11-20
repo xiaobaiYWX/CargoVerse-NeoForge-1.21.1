@@ -16,8 +16,7 @@ import java.util.List;
 public final class PlayerTradeInventory {
     private final BlockEntity origin;
     public static PlayerTradeInventory at(BlockEntity entity) {
-        return entity instanceof cn.or15.cargoverse.blockentity.PlayerCargoTerminalBlockEntity t?t.inventory()
-            :entity instanceof cn.or15.cargoverse.blockentity.PlayerTradePointAuxiliaryBlockEntity t?t.inventory():null;
+        return entity instanceof cn.or15.cargoverse.blockentity.PlayerCargoTerminalBlockEntity terminal ? terminal.inventory() : null;
     }
     private final PlayerTradeVaultInventory warehouseInventory = new PlayerTradeVaultInventory();
     private final PlayerTradeFluidInventory fluidInventory = new PlayerTradeFluidInventory();

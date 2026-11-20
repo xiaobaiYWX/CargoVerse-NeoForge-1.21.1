@@ -1,5 +1,0 @@
-{
-  "selector": "cargoverse:player_trade_inventory_terminal",
-  "properties": { "sable:mass": 0 },
-  "overrides": { "part=controller": { "sable:mass": 1000 } }
-}

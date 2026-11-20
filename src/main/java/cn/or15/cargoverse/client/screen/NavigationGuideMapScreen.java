@@ -1,5 +1,6 @@
 package cn.or15.cargoverse.client.screen;
 
+import cn.or15.cargoverse.client.gui.CargoGuiButton;
 import cn.or15.cargoverse.client.trademap.TradeMapClient;
 import cn.or15.cargoverse.client.trademap.TradeMapView;
 import cn.or15.cargoverse.client.trademap.TradeMapViewHost;
@@ -10,14 +11,12 @@ import cn.or15.cargoverse.network.UpdateNavigationGuideDestinationPacket;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.Tooltip;
-import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 import net.neoforged.neoforge.network.PacketDistributor;
-import org.lwjgl.glfw.GLFW;
 import java.util.Objects;
 
 /** Immediate destination editor for one nearby guide. Closing does not clear its target. */
-public final class NavigationGuideMapScreen extends Screen
+public final class NavigationGuideMapScreen extends CargoScreen
     implements TradeMapViewHost {
     private final OpenNavigationGuideMapPacket snapshot;
     private NavigationTarget destination;
@@ -39,13 +38,11 @@ public final class NavigationGuideMapScreen extends Screen
             if (destination != null) map.centerOnPosition(destination.position());
         }
         map.setBounds(16, 40, width - 32, height - 70);
-        centerButton = addRenderableWidget(Button.builder(text("center"), button -> {
+        centerButton = addRenderableWidget(new CargoGuiButton(width - 184, 13, 66, 20, text("center"), button -> {
             if (!map.focusNavigationDestination() && destination != null) map.centerOnPosition(destination.position());
-        }).bounds(width - 184, 13, 66, 20).build());
-        clearButton = addRenderableWidget(Button.builder(text("clear"), button -> select(null))
-            .bounds(width - 114, 13, 66, 20).build());
-        addRenderableWidget(Button.builder(Component.literal("×"), button -> onClose())
-            .bounds(width - 44, 13, 28, 20).build());
+        }));
+        clearButton = addRenderableWidget(new CargoGuiButton(width - 114, 13, 66, 20, text("clear"), button -> select(null)));
+        addRenderableWidget(new CargoGuiButton(width - 44, 13, 28, 20, Component.literal("×"), button -> saveAndExit()));
         centerButton.setTooltip(Tooltip.create(text("center")));
         clearButton.setTooltip(Tooltip.create(text("clear")));
         updateButtons();
@@ -107,11 +104,6 @@ public final class NavigationGuideMapScreen extends Screen
     }
     @Override public boolean mouseScrolled(double mouseX, double mouseY, double dx, double dy) {
         return map.mouseScrolled(mouseX, mouseY, dx, dy);
-    }
-    @Override public boolean keyPressed(int key, int scanCode, int modifiers) {
-        if (key == GLFW.GLFW_KEY_ESCAPE || key == GLFW.GLFW_KEY_E
-            || minecraft.options.keyInventory.matches(key, scanCode)) { onClose(); return true; }
-        return super.keyPressed(key, scanCode, modifiers);
     }
     @Override public void removed() { if (map != null) map.stopDragging(); super.removed(); }
     @Override public boolean isPauseScreen() { return false; }

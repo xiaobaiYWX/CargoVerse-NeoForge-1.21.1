@@ -1,17 +1,15 @@
 package cn.or15.cargoverse.client.screen;
 
-import cn.or15.cargoverse.client.gui.CargoUiPalette;
 import cn.or15.cargoverse.menu.CargoBuilderMenu;
 
+import cn.or15.cargoverse.client.gui.CargoGuiButton;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.gui.components.Button;
-import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Inventory;
 
 /** Authored atlas: one blueprint slot, read-only recipe cards, progress and close control. */
-public final class CargoBuilderScreen extends AbstractContainerScreen<CargoBuilderMenu> {
+public final class CargoBuilderScreen extends CargoMenuScreen<CargoBuilderMenu> {
     private static final ResourceLocation ATLAS =
             ResourceLocation.parse("cargoverse:textures/gui/cargo_builder.png");
 
@@ -28,46 +26,8 @@ public final class CargoBuilderScreen extends AbstractContainerScreen<CargoBuild
     @Override
     protected void init() {
         super.init();
-        addRenderableWidget(new CloseButton(leftPos + 198, topPos + 172));
-    }
-
-    /**
-     * The atlas owns the face; the widget supplies focus, press feedback and vanilla click sound.
-     */
-    private final class CloseButton extends Button {
-        private boolean pressed;
-
-        CloseButton(int x, int y) {
-            super(
-                    x,
-                    y,
-                    27,
-                    27,
-                    Component.translatable("gui.done"),
-                    button -> onClose(),
-                    DEFAULT_NARRATION);
-        }
-
-        @Override
-        public void onClick(double x, double y) {
-            pressed = true;
-        }
-
-        @Override
-        public void onRelease(double x, double y) {
-            if (!pressed) return;
-            pressed = false;
-            if (clicked(x, y)) onPress();
-        }
-
-        @Override
-        protected void renderWidget(GuiGraphics g, int x, int y, float partial) {
-            if (pressed) g.fill(getX(), getY(), getX() + width, getY() + height, 0x55000000);
-            else if (isHoveredOrFocused())
-                g.fill(getX(), getY(), getX() + width, getY() + height, 0x22FFFFFF);
-            if (pressed || isHoveredOrFocused())
-                g.renderOutline(getX(), getY(), width, height, CargoUiPalette.DEFAULT_TEXT);
-        }
+        addRenderableWidget(CargoGuiButton.atlas(leftPos + 202, topPos + 175, 18, 18,
+            Component.translatable("gui.done"), this::saveAndExit));
     }
 
     @Override

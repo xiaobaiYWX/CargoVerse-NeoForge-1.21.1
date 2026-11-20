@@ -15,14 +15,13 @@ public final class PlayerTradePointSystem {
     public static void addCreativeItems(CreativeModeTab.Output output) {
         output.accept(ModItems.PLAYER_TRADE_POINT.get());
         output.accept(ModItems.PLAYER_TRADE_LOGISTICS_TUNNEL.get());
-        output.accept(ModItems.PLAYER_TRADE_INVENTORY_TERMINAL.get());
         output.accept(ModItems.PLAYER_CONTAINER_LOADER.get());
         output.accept(ModItems.AUTOMATIC_CARGO_UNLOADER.get());
+        output.accept(ModItems.AUTOMATIC_CARGO_LOADER.get());
         output.accept(ModItems.PLAYER_CARGO_UNLOADER.get());
         output.accept(ModItems.PLAYER_WAREHOUSE_INFORMATION_CABINET.get());
         output.accept(ModItems.LOGISTICS_TUNNEL_ENTRANCE.get());
         output.accept(ModItems.TUNNEL_LINKER.get());
-        output.accept(ModItems.PLAYER_MANAGEMENT_AREA_MARKER.get());
         output.accept(ModItems.ENCLOSURE_CORE.get());
         output.accept(ModItems.ENCLOSURE_FENCE.get());
     }

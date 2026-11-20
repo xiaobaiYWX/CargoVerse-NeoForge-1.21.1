@@ -1,0 +1,8 @@
+{
+  "parent": "cargoverse:item/automatic_cargo_unloader",
+  "textures": {
+    "0": "cargoverse:block/automatic_cargo_loader/box",
+    "particle": "cargoverse:block/automatic_cargo_loader/box"
+  },
+  "render_type": "minecraft:cutout"
+}

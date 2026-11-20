@@ -18,14 +18,6 @@ class PlayerTradeTerminalWorldUiConsistencyTest {
     void everyDeclaredPlayerTerminalControlHasOneRegisteredSurface() {
         WorldUiBootstrap.bootstrap();
 
-        Set<String> warehouseControls = Stream.concat(
-            cn.or15.cargoverse.worldui.terminal.PlayerWarehouseTerminalWorldUi.NORMAL_BUTTONS.stream().map(button -> button.buttonId()),
-            cn.or15.cargoverse.worldui.terminal.PlayerWarehouseTerminalWorldUi.LARGE_BUTTONS.stream().map(button -> button.buttonId()))
-            .collect(Collectors.toCollection(HashSet::new));
-        warehouseControls.add(cn.or15.cargoverse.worldui.terminal.PlayerWarehouseTerminalWorldUi.MODE_TOGGLE.buttonId());
-        warehouseControls.add(cn.or15.cargoverse.worldui.terminal.PlayerWarehouseTerminalWorldUi.AMOUNT_SLIDER.sliderId());
-        assertControls(cn.or15.cargoverse.worldui.terminal.PlayerWarehouseTerminalWorldUi.DEFINITION_ID, warehouseControls);
-
         assertControls(PlayerTradePointWorldUi.DEFINITION_ID,
             Stream.concat(PlayerTradePointWorldUi.LARGE_BUTTONS.stream()
                 .map(button -> button.buttonId()), Stream.of(PlayerTradePointWorldUi.EJECT.buttonId())).collect(Collectors.toSet()));

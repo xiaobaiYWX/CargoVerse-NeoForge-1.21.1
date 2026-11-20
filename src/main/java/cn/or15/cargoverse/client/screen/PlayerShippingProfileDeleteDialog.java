@@ -1,5 +1,6 @@
 package cn.or15.cargoverse.client.screen;
 
+import cn.or15.cargoverse.client.gui.GuiButtonFeedback;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
@@ -20,8 +21,7 @@ final class PlayerShippingProfileDeleteDialog {
     private static final int BACKGROUND = 0xFFF0D8AA;
     private static final int TEXT = 0xFF5A351D;
     private static final int BUTTON = 0xFFE0B978;
-    private static final int BUTTON_HOVER = 0xFFF0CA86;
-    private static final int CONFIRM_HOVER = 0xFFE69B7B;
+    private static final int CONFIRM = 0xFFE69B7B;
 
     private PlayerShippingProfileDeleteDialog() {
     }
@@ -79,14 +79,14 @@ final class PlayerShippingProfileDeleteDialog {
                                    Bounds bounds, int mouseX, int mouseY,
                                    Component label, boolean destructive) {
         boolean hovered = bounds.contains(mouseX, mouseY);
-        int fill = hovered && destructive ? CONFIRM_HOVER
-            : hovered ? BUTTON_HOVER : BUTTON;
+        int fill = destructive ? CONFIRM : BUTTON;
         graphics.fill(bounds.x(), bounds.y(), bounds.right(), bounds.bottom(),
             fill);
         graphics.renderOutline(bounds.x(), bounds.y(), bounds.width(),
             bounds.height(), BORDER);
         graphics.drawCenteredString(font, label, bounds.centerX(),
             bounds.y() + 4, TEXT);
+        GuiButtonFeedback.draw(graphics, bounds.x(), bounds.y(), bounds.width(), bounds.height(), hovered);
     }
 
     private static Bounds bounds(int screenWidth, int screenHeight) {

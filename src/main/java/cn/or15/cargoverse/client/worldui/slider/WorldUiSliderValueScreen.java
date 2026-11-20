@@ -5,6 +5,7 @@ import com.simibubi.create.foundation.blockEntity.behaviour.ValueSettingsBoard;
 import com.simibubi.create.foundation.blockEntity.behaviour.ValueSettingsFormatter;
 import com.simibubi.create.foundation.blockEntity.behaviour.ValueSettingsScreen;
 import cn.or15.cargoverse.network.UpdateWorldUiSliderPacket;
+import cn.or15.cargoverse.client.gui.GuiExitKey;
 import cn.or15.cargoverse.network.WorldUiSliderSessionPacket;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
@@ -48,6 +49,16 @@ public final class WorldUiSliderValueScreen extends ValueSettingsScreen {
         this.finished = true;
         send(normalized(selected.value(), this.session.stepCount()), true);
         super.onClose();
+    }
+
+    @Override public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
+        if (GuiExitKey.matches(minecraft, keyCode, scanCode)) {
+            var window = minecraft.getWindow();
+            saveAndClose(minecraft.mouseHandler.xpos() * width / window.getScreenWidth(),
+                minecraft.mouseHandler.ypos() * height / window.getScreenHeight());
+            return true;
+        }
+        return super.keyPressed(keyCode, scanCode, modifiers);
     }
 
     @Override

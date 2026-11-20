@@ -1,5 +1,6 @@
 package cn.or15.cargoverse.client.screen;
 
+import cn.or15.cargoverse.client.gui.GuiButtonFeedback;
 import cn.or15.cargoverse.player.PlayerShippingProfileViewData;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
@@ -150,6 +151,10 @@ public final class PlayerShippingProfileContent {
                 && mouseX < screenX(localX + areaWidth)
                 && mouseY >= screenY(localY)
                 && mouseY < screenY(localY + areaHeight);
+        }
+
+        public void buttonFeedback(int x, int y, int width, int height) {
+            GuiButtonFeedback.draw(graphics, screenX(x), screenY(y), width, height, isMouseOver(x, y, width, height));
         }
 
         public void drawCentered(Component text, int localY, int color) {

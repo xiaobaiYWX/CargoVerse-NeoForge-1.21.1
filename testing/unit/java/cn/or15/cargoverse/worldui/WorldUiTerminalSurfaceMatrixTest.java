@@ -83,9 +83,6 @@ class WorldUiTerminalSurfaceMatrixTest {
 
     private static List<Terminal> terminals() {
         return List.of(
-            new Terminal("player_warehouse_terminal",
-                cn.or15.cargoverse.worldui.terminal.PlayerWarehouseTerminalWorldUi.DEFINITION_ID,
-                facing -> cn.or15.cargoverse.worldui.terminal.PlayerWarehouseTerminalSurfaces.create(CONTROLLER, facing, 61.0D)),
             new Terminal("trade_point_information_cabinet",
                 TradePointInformationCabinetWorldUi.DEFINITION_ID,
                 facing -> TradePointInformationCabinetSurfaces.create(CONTROLLER, facing)),

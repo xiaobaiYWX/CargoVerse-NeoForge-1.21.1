@@ -1,11 +1,9 @@
 package cn.or15.cargoverse.playertrade;
 
 import cn.or15.cargoverse.block.PlayerCargoTerminalBlock;
-import cn.or15.cargoverse.block.PlayerTradeAreaMarkerBlock;
 import cn.or15.cargoverse.block.PlayerTradeBeaconBlock;
 import cn.or15.cargoverse.block.PlayerTradePointBlock;
 import cn.or15.cargoverse.block.PlayerWarehouseInformationCabinetBlock;
-import cn.or15.cargoverse.block.PlayerWarehouseTerminalBlock;
 import cn.or15.cargoverse.blockentity.PlayerTradePointBlockEntity;
 import java.util.UUID;
 import net.minecraft.core.BlockPos;
@@ -88,14 +86,10 @@ public final class PlayerTradeTerminalProtectionHandler {
             instanceof PlayerWarehouseInformationCabinetBlock) {
             controller = PlayerWarehouseInformationCabinetBlock
                 .controllerPosition(pos, state);
-        } else if (state.getBlock() instanceof PlayerWarehouseTerminalBlock) {
-            controller = PlayerWarehouseTerminalBlock.controllerPosition(pos, state);
         } else if (state.getBlock() instanceof PlayerTradeBeaconBlock) {
             controller = PlayerTradeBeaconBlock.controllerPosition(pos,
                 state);
         } else if (state.getBlock() instanceof cn.or15.cargoverse.block.LogisticsTunnelEntranceBlock) {
-            controller = pos;
-        } else if (state.getBlock() instanceof PlayerTradeAreaMarkerBlock) {
             controller = pos;
         } else {
             return null;

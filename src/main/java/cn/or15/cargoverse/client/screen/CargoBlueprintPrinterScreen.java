@@ -1,16 +1,16 @@
 package cn.or15.cargoverse.client.screen;
 
+import cn.or15.cargoverse.client.gui.CargoGuiButton;
 import cn.or15.cargoverse.menu.CargoBlueprintPrinterMenu;
 
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
-import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
 
 /** Prototype selector: catalogue comes from the server, six entries per page. */
 public final class CargoBlueprintPrinterScreen
-        extends AbstractContainerScreen<CargoBlueprintPrinterMenu> {
+        extends CargoMenuScreen<CargoBlueprintPrinterMenu> {
     private int page, selected;
     private Button printButton;
 
@@ -35,26 +35,28 @@ public final class CargoBlueprintPrinterScreen
             if (index >= menu.entries.size()) break;
             var entry = menu.entries.get(index);
             addRenderableWidget(
-                    Button.builder(
+                    new CargoGuiButton(leftPos + 180, topPos + 23 + row * 18, 162, 18,
                                     Component.literal(font.plainSubstrByWidth(entry.name(), 145)),
                                     b -> {
                                         selected = index;
                                         rebuild();
-                                    })
-                            .bounds(leftPos + 180, topPos + 23 + row * 18, 162, 18)
-                            .build());
+                                    }) {
+                        @Override protected void renderFace(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+                            super.renderFace(graphics, mouseX, mouseY, partialTick);
+                            if (selected == index)
+                                graphics.renderOutline(getX(), getY(), getWidth(), getHeight(), 0xFFFFD36A);
+                        }
+                    });
         }
         addRenderableWidget(
-                Button.builder(
+                new CargoGuiButton(leftPos + 180, topPos + 137, 30, 20,
                                 Component.literal("<"),
                                 b -> {
                                     page = Math.max(0, page - 1);
                                     rebuild();
-                                })
-                        .bounds(leftPos + 180, topPos + 137, 30, 20)
-                        .build());
+                                }));
         addRenderableWidget(
-                Button.builder(
+                new CargoGuiButton(leftPos + 312, topPos + 137, 30, 20,
                                 Component.literal(">"),
                                 b -> {
                                     page =
@@ -62,19 +64,15 @@ public final class CargoBlueprintPrinterScreen
                                                     Math.max(0, (menu.entries.size() - 1) / 6),
                                                     page + 1);
                                     rebuild();
-                                })
-                        .bounds(leftPos + 312, topPos + 137, 30, 20)
-                        .build());
+                                }));
         printButton =
                 addRenderableWidget(
-                        Button.builder(
+                        new CargoGuiButton(leftPos + 8, topPos + 67, 154, 20,
                                         Component.translatable(
                                                 "screen.cargoverse.blueprint_printer.print"),
                                         b ->
                                                 minecraft.gameMode.handleInventoryButtonClick(
-                                                        menu.containerId, selected + 1))
-                                .bounds(leftPos + 8, topPos + 67, 154, 20)
-                                .build());
+                                                        menu.containerId, selected + 1)));
         updatePrintButton();
     }
 
@@ -128,8 +126,6 @@ public final class CargoBlueprintPrinterScreen
                 y + 143,
                 0xff303030,
                 false);
-        if (selected / 6 == page && selected < menu.entries.size())
-            g.renderOutline(x + 179, y + 22 + (selected % 6) * 18, 164, 20, 0xffffd36a);
     }
 
     @Override

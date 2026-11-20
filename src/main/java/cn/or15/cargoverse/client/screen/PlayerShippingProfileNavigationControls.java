@@ -1,7 +1,7 @@
 package cn.or15.cargoverse.client.screen;
 
 import cn.or15.cargoverse.CargoVerseMod;
-import com.mojang.blaze3d.systems.RenderSystem;
+import cn.or15.cargoverse.client.gui.GuiButtonFeedback;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.resources.ResourceLocation;
 
@@ -35,10 +35,10 @@ final class PlayerShippingProfileNavigationControls {
             drawTradeMapTab(graphics, bookLeft, bookTop, mouseX, mouseY);
         }
         if (showPrevious) {
-            drawPageArrow(graphics, bookLeft, bookTop, true);
+            drawPageArrow(graphics, bookLeft, bookTop, mouseX, mouseY, true);
         }
         if (showNext) {
-            drawPageArrow(graphics, bookLeft, bookTop, false);
+            drawPageArrow(graphics, bookLeft, bookTop, mouseX, mouseY, false);
         }
     }
 
@@ -56,7 +56,7 @@ final class PlayerShippingProfileNavigationControls {
                 + PlayerShippingProfileLayout.chapterTabY(chapter);
             int extension = chapter == selectedChapter
                 ? PlayerShippingProfileLayout.CHAPTER_TAB_SELECTED_EXTENSION
-                : PlayerShippingProfileLayout.CHAPTER_TAB_HOVER_EXTENSION;
+                : 0;
             if (isInside(mouseX, mouseY, x - extension, y,
                 PlayerShippingProfileLayout.CHAPTER_TAB_WIDTH + extension,
                 PlayerShippingProfileLayout.CHAPTER_TAB_HEIGHT)) {
@@ -77,24 +77,12 @@ final class PlayerShippingProfileNavigationControls {
 
     private static void drawTradeMapTab(GuiGraphics graphics, int bookLeft,
                                          int bookTop, int mouseX, int mouseY) {
-        boolean hovered = isTradeMapTabAt(mouseX, mouseY, bookLeft, bookTop);
-        // Flush before changing the shader tint: queued book/page quads must
-        // not receive the tab's hover color.
-        graphics.flush();
-        if (hovered) {
-            RenderSystem.setShaderColor(1.25F, 1.25F, 1.25F, 1.0F);
-        }
-        try {
-            int width = PlayerShippingProfileLayout.TRADE_MAP_TAB_WIDTH;
-            int height = PlayerShippingProfileLayout.TRADE_MAP_TAB_HEIGHT;
-            graphics.blit(TRADE_MAP_TAB,
-                bookLeft + PlayerShippingProfileLayout.TRADE_MAP_TAB_X,
-                bookTop + PlayerShippingProfileLayout.TRADE_MAP_TAB_Y,
-                width, height, 0.0F, 0.0F, width, height, width, height);
-            graphics.flush();
-        } finally {
-            RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
-        }
+        int x = bookLeft + PlayerShippingProfileLayout.TRADE_MAP_TAB_X;
+        int y = bookTop + PlayerShippingProfileLayout.TRADE_MAP_TAB_Y;
+        int width = PlayerShippingProfileLayout.TRADE_MAP_TAB_WIDTH;
+        int height = PlayerShippingProfileLayout.TRADE_MAP_TAB_HEIGHT;
+        graphics.blit(TRADE_MAP_TAB, x, y, width, height, 0.0F, 0.0F, width, height, width, height);
+        GuiButtonFeedback.draw(graphics, x, y, width, height, isTradeMapTabAt(mouseX, mouseY, bookLeft, bookTop));
     }
 
     boolean isPreviousArrowAt(double mouseX, double mouseY,
@@ -115,33 +103,19 @@ final class PlayerShippingProfileNavigationControls {
         int x = bookLeft + PlayerShippingProfileLayout.CHAPTER_TAB_X;
         int y = bookTop
             + PlayerShippingProfileLayout.chapterTabY(chapter);
-        boolean selected = chapter == selectedChapter;
-        int hoverAreaExtension = selected
-            ? PlayerShippingProfileLayout.CHAPTER_TAB_SELECTED_EXTENSION
-            : PlayerShippingProfileLayout.CHAPTER_TAB_HOVER_EXTENSION;
-        boolean hovered = isInside(mouseX, mouseY,
-            x - hoverAreaExtension, y,
-            PlayerShippingProfileLayout.CHAPTER_TAB_WIDTH
-                + hoverAreaExtension,
-            PlayerShippingProfileLayout.CHAPTER_TAB_HEIGHT);
-        int extension = selected
-            ? PlayerShippingProfileLayout.CHAPTER_TAB_SELECTED_EXTENSION
-            : hovered
-                ? PlayerShippingProfileLayout.CHAPTER_TAB_HOVER_EXTENSION
-                : 0;
-        drawChapterTabParts(graphics, x - extension, y, extension, hovered,
-            CHAPTER_TABS.get(chapter));
+        int extension = chapter == selectedChapter ? PlayerShippingProfileLayout.CHAPTER_TAB_SELECTED_EXTENSION : 0;
+        x -= extension;
+        int width = PlayerShippingProfileLayout.CHAPTER_TAB_WIDTH + extension;
+        int height = PlayerShippingProfileLayout.CHAPTER_TAB_HEIGHT;
+        drawChapterTabParts(graphics, x, y, extension, CHAPTER_TABS.get(chapter));
+        GuiButtonFeedback.draw(graphics, x, y, width, height, isInside(mouseX, mouseY, x, y, width, height));
     }
 
     private static void drawChapterTabParts(GuiGraphics graphics,
                                             int x, int y, int extension,
-                                            boolean hovered,
                                             ChapterTabTextures textures) {
         int centralWidth = PlayerShippingProfileLayout.CHAPTER_TAB_CENTRAL_WIDTH
             + extension;
-        if (hovered) {
-            RenderSystem.setShaderColor(1.25F, 1.25F, 1.25F, 1.0F);
-        }
 
         blitTabPart(graphics, textures.start(), x, y,
             PlayerShippingProfileLayout.CHAPTER_TAB_START_WIDTH,
@@ -155,9 +129,6 @@ final class PlayerShippingProfileNavigationControls {
             PlayerShippingProfileLayout.CHAPTER_TAB_END_WIDTH,
             PlayerShippingProfileLayout.CHAPTER_TAB_END_WIDTH);
 
-        if (hovered) {
-            RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
-        }
     }
 
     private static void blitTabPart(GuiGraphics graphics,
@@ -172,7 +143,7 @@ final class PlayerShippingProfileNavigationControls {
     }
 
     private static void drawPageArrow(GuiGraphics graphics, int bookLeft,
-                                      int bookTop, boolean previous) {
+                                      int bookTop, int mouseX, int mouseY, boolean previous) {
         int localX = previous
             ? PlayerShippingProfileLayout.PREVIOUS_PAGE_ARROW_X
             : PlayerShippingProfileLayout.NEXT_PAGE_ARROW_X;
@@ -183,6 +154,8 @@ final class PlayerShippingProfileNavigationControls {
         } else {
             blitPageArrow(graphics, x, y);
         }
+        GuiButtonFeedback.draw(graphics, x, y, PlayerShippingProfileLayout.PAGE_ARROW_WIDTH,
+            PlayerShippingProfileLayout.PAGE_ARROW_HEIGHT, isPageArrowAt(mouseX, mouseY, bookLeft, bookTop, localX));
     }
 
     private static void blitPageArrow(GuiGraphics graphics, int x, int y) {

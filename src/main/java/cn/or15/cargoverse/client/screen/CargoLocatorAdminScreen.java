@@ -1,18 +1,17 @@
 package cn.or15.cargoverse.client.screen;
 
+import cn.or15.cargoverse.client.gui.CargoGuiButton;
 import cn.or15.cargoverse.blockentity.CargoLocatorBlockEntity;
 import cn.or15.cargoverse.locator.CargoLocatorType;
 import cn.or15.cargoverse.network.UpdateCargoLocatorConfigPacket;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
-import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.neoforged.neoforge.network.PacketDistributor;
 
 /** Shared administrator editor for loading and unloading locator blocks. */
-public final class CargoLocatorAdminScreen extends Screen {
+public final class CargoLocatorAdminScreen extends CargoScreen {
     private static final String LANG = "screen.cargoverse.cargo_locator_admin.";
     private static final int PANEL_WIDTH = 430;
     private static final int PANEL_HEIGHT = 238;
@@ -53,20 +52,20 @@ public final class CargoLocatorAdminScreen extends Screen {
         id.setValue(this.locatorId);
         id.setEditable(false);
         addRenderableWidget(id);
-        addRenderableWidget(Button.builder(Component.translatable(LANG + "copy_id"),
+        addRenderableWidget(new CargoGuiButton(left + PANEL_WIDTH - 106, top + 47, 88, 20, Component.translatable(LANG + "copy_id"),
             button -> {
                 if (this.minecraft != null) {
                     this.minecraft.keyboardHandler.setClipboard(this.locatorId);
                 }
-            }).pos(left + PANEL_WIDTH - 106, top + 47).size(88, 20).build());
+            }));
         this.offsetX = number(left + 60, top + 94, this.initial[0], true);
         this.offsetY = number(left + 186, top + 94, this.initial[1], true);
         this.offsetZ = number(left + 312, top + 94, this.initial[2], true);
         this.widthX = number(left + 60, top + 139, this.initial[3], false);
         this.widthY = number(left + 186, top + 139, this.initial[4], false);
         this.widthZ = number(left + 312, top + 139, this.initial[5], false);
-        addRenderableWidget(Button.builder(Component.translatable(LANG + "save"),
-            button -> save()).pos(left + 152, top + 176).size(126, 20).build());
+        addRenderableWidget(new CargoGuiButton(left + 152, top + 176, 126, 20, Component.translatable(LANG + "save"),
+            button -> saveAndExit()));
     }
 
     @Override
@@ -142,24 +141,11 @@ public final class CargoLocatorAdminScreen extends Screen {
 
     @Override
     public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
-        if (inputFocused()
-            && this.minecraft != null
-            && this.minecraft.options.keyInventory.matches(keyCode, scanCode)) {
-            return true;
-        }
         if (keyCode == 257 || keyCode == 335) {
             onClose();
             return true;
         }
         return super.keyPressed(keyCode, scanCode, modifiers);
-    }
-
-    private boolean inputFocused() {
-        return this.offsetX.isFocused() || this.offsetY.isFocused()
-            || this.offsetZ.isFocused()
-            || this.widthX != null && this.widthX.isFocused()
-            || this.widthY != null && this.widthY.isFocused()
-            || this.widthZ != null && this.widthZ.isFocused();
     }
 
     @Override

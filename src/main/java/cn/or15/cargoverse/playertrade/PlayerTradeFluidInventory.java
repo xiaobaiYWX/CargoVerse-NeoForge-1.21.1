@@ -57,7 +57,10 @@ public final class PlayerTradeFluidInventory {
         return PlayerTradeStorageAccess.fluids(level,core,false);
     }
     public List<PlayerWarehouseRow> snapshot(ServerLevel level, net.minecraft.core.BlockPos core) {
-        var handlers = resolve(level, core);
+        return snapshot(level, core, false);
+    }
+    public List<PlayerWarehouseRow> snapshot(ServerLevel level, net.minecraft.core.BlockPos core, boolean transfer) {
+        var handlers = PlayerTradeStorageAccess.fluids(level, core, transfer);
         long now = level.getGameTime();
         if (sampledAt != Long.MIN_VALUE && now - sampledAt < 10 && handlers.equals(sampledHandlers)) return sampledRows;
         var stock = new LinkedHashMap<Key, Long>();

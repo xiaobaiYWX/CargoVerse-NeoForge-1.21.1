@@ -7,11 +7,10 @@ import java.util.ArrayList;
 import java.util.List;
 import cn.or15.cargoverse.network.UpdatePlayerTradeBeaconSettingsPacket;
 import cn.or15.cargoverse.trademap.TradeMapMarkerNames;
+import cn.or15.cargoverse.client.gui.CargoGuiButton;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.components.Tooltip;
-import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Inventory;
@@ -21,7 +20,7 @@ import org.lwjgl.glfw.GLFW;
 import static cn.or15.cargoverse.menu.BeaconSettingsLayout.*;
 
 /** A real menu owns the temporary item; this screen only draws the atlas and submits explicit actions. */
-public final class PlayerTradeBeaconSettingsScreen extends AbstractContainerScreen<PlayerTradeBeaconMenu> {
+public final class PlayerTradeBeaconSettingsScreen extends CargoMenuScreen<PlayerTradeBeaconMenu> {
     private static final ResourceLocation ATLAS = ResourceLocation.fromNamespaceAndPath("cargoverse",
         "textures/gui/player_trade_beacon.png");
     private static final ResourceLocation INVENTORY = ResourceLocation.withDefaultNamespace("textures/gui/container/generic_54.png");
@@ -51,7 +50,7 @@ public final class PlayerTradeBeaconSettingsScreen extends AbstractContainerScre
         bindButton = addRenderableWidget(new AtlasButton(leftPos + BIND_X,topPos + BUTTON_Y,
             text("bind_compass"),() -> submit(UpdatePlayerTradeBeaconSettingsPacket.Operation.BIND_COMPASS)));
         var saveButton = addRenderableWidget(new AtlasButton(leftPos + SAVE_X,topPos + BUTTON_Y,
-            text("save"),this::saveAndClose));
+            text("save"),this::saveAndExit));
         bindButton.setTooltip(Tooltip.create(text("bind_compass")));
         saveButton.setTooltip(Tooltip.create(text("save")));
         stationButtons.clear();
@@ -92,14 +91,12 @@ public final class PlayerTradeBeaconSettingsScreen extends AbstractContainerScre
         PacketDistributor.sendToServer(new UpdatePlayerTradeBeaconSettingsPacket(menu.containerId,
             menu.blockPos(),operation,draft));
     }
-    private void saveAndClose() {
+    @Override protected void saveAndExit() {
         submit(UpdatePlayerTradeBeaconSettingsPacket.Operation.SAVE_NAME);
         onClose();
     }
     @Override public boolean keyPressed(int key, int scanCode, int modifiers) {
-        if (key==GLFW.GLFW_KEY_ENTER || key==GLFW.GLFW_KEY_KP_ENTER) { saveAndClose(); return true; }
-        if (nameBox.isFocused() && key!=GLFW.GLFW_KEY_ESCAPE && key!=GLFW.GLFW_KEY_TAB)
-            return nameBox.keyPressed(key,scanCode,modifiers);
+        if (key==GLFW.GLFW_KEY_ENTER || key==GLFW.GLFW_KEY_KP_ENTER) { saveAndExit(); return true; }
         return super.keyPressed(key,scanCode,modifiers);
     }
     @Override public boolean mouseScrolled(double mouseX, double mouseY, double dx, double dy) {
@@ -112,18 +109,18 @@ public final class PlayerTradeBeaconSettingsScreen extends AbstractContainerScre
         }
         return super.mouseScrolled(mouseX, mouseY, dx, dy);
     }
-    private final class StationButton extends Button {
+    private final class StationButton extends CargoGuiButton {
         private PlayerTerminalBindingMenu.Station station;
         StationButton(int row) {
             super(leftPos + STATIONS_X, topPos + STATIONS_Y + row * STATION_STEP, STATION_WIDTH, STATION_HEIGHT,
-                Component.empty(), button -> {}, DEFAULT_NARRATION);
+                Component.empty(), button -> {});
             visible = false;
         }
         @Override public void onPress() {
             if (station != null) PacketDistributor.sendToServer(new BindPlayerTerminalPacket(menu.containerId,
                 station.id().equals(menu.boundStation()) ? null : station.id()));
         }
-        @Override protected void renderWidget(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
+        @Override protected void renderFace(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
             g.blit(ATLAS, getX(), getY(), STATION_U, STATION_V, STATION_WIDTH, STATION_HEIGHT, 256, 256);
             if (station != null) {
                 String name = station.name();
@@ -133,20 +130,15 @@ public final class PlayerTradeBeaconSettingsScreen extends AbstractContainerScre
                 if (station.id().equals(menu.boundStation()))
                     g.blit(ATLAS, getX() + STATION_WIDTH - 13, getY() + 4, CHECK_U, CHECK_V, CHECK_WIDTH, CHECK_HEIGHT, 256, 256);
             }
-            if (isHoveredOrFocused()) g.renderOutline(getX(), getY(), width, height, 0xFFE1C574);
         }
     }
-    private static final class AtlasButton extends Button {
-        private long pressedUntil;
+    private static final class AtlasButton extends CargoGuiButton {
         AtlasButton(int x, int y, Component label, Runnable action) {
-            super(x,y,BUTTON_SIZE,BUTTON_SIZE,label,button -> action.run(),DEFAULT_NARRATION);
+            super(x,y,BUTTON_SIZE,BUTTON_SIZE,label,button -> action.run());
         }
-        @Override public void onPress() { pressedUntil = net.minecraft.Util.getMillis() + 120; super.onPress(); }
-        @Override protected void renderWidget(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
+        @Override protected void renderFace(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
             // Both controls are already painted into the panel; only draw interaction feedback.
             if (!active) g.fill(getX(),getY(),getX()+width,getY()+height,0x88000000);
-            else if (net.minecraft.Util.getMillis() < pressedUntil) g.fill(getX(),getY(),getX()+width,getY()+height,0x55000000);
-            else if (isHoveredOrFocused()) g.renderOutline(getX(),getY(),width,height,0xFFFFFFFF);
         }
     }
 }

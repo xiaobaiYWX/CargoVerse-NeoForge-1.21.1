@@ -10,24 +10,39 @@ import dev.engine_room.flywheel.lib.model.baked.PartialModel;
 import net.createmod.catnip.render.CachedBuffers;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.resources.model.ModelResourceLocation;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.client.event.ModelEvent;
 
 /** Shared flight animation; station kind determines dock layout and carton branding. */
 public final class TradeCargoDroneRenderer {
     private static final CargoDroneFlight COLLECTING_IDLE = new CargoDroneFlight(-1, Vec3.ZERO, true);
     private static final PartialModel BODY=ModPartialModels.block("trade_cargo_drone/body");
-    public static final java.util.List<String> NATURAL_BOXES = java.util.List.of("box", "aui_box", "bds_box", "dmc_box", "hec_box", "hri_box", "rex_box", "spl_box", "vbs_box");
+    private static final java.util.List<String> NATURAL_BOXES = java.util.List.of("box", "aui_box", "bds_box", "dmc_box", "hec_box", "hri_box", "rex_box", "spl_box", "vbs_box");
     private static final java.util.Map<String,PartialModel> NATURAL_BOX_MODELS = naturalBoxes();
     private static final PartialModel BOX=ModPartialModels.block("trade_cargo_drone/box");
+    private static final PartialModel UNLOADER_BOX = ModPartialModels.block("automatic_cargo_unloader/box");
+    private static final PartialModel LOADER_BOX = ModPartialModels.block("automatic_cargo_loader/box");
     private static final PartialModel[] ROTORS={part(0),part(1),part(2),part(3)};
     private static final double[][] CENTRES={{12.5,19,12.5},{12.5,19,3.5},{3.5,19,12.5},{3.5,19,3.5}};
 
-    /** Load the shared partials before model baking. */
-    public static void init() {}
+    /** Bake the same partials that the drone renderer uses at runtime. */
+    public static void registerModels(ModelEvent.RegisterAdditional event) {
+        event.register(ModelResourceLocation.standalone(BODY.modelLocation()));
+        event.register(ModelResourceLocation.standalone(BOX.modelLocation()));
+        event.register(ModelResourceLocation.standalone(LOADER_BOX.modelLocation()));
+        event.register(ModelResourceLocation.standalone(UNLOADER_BOX.modelLocation()));
+        for (PartialModel model : NATURAL_BOX_MODELS.values()) {
+            event.register(ModelResourceLocation.standalone(model.modelLocation()));
+        }
+        for (PartialModel rotor : ROTORS) {
+            event.register(ModelResourceLocation.standalone(rotor.modelLocation()));
+        }
+    }
     private static java.util.Map<String,PartialModel> naturalBoxes() {
         var boxes = new java.util.HashMap<String,PartialModel>();
         for (String name : NATURAL_BOXES) boxes.put("cargoverse:"+name.replace("_box", ""),
@@ -57,11 +72,12 @@ public final class TradeCargoDroneRenderer {
         }
     }
 
-    public static void renderAutomatic(BlockPos pos, Direction facing, CargoDroneFlight flight, double now,
+    public static void renderAutomatic(BlockPos pos, Direction facing, boolean loading, CargoDroneFlight flight, double now,
                                        BlockState state, PoseStack poses, MultiBufferSource buffers, int light) {
         var origin = Vec3.atLowerCornerOf(pos);
         var dock = WorldUiSurfaceTransforms.modelPointToWorld(pos, facing, new Vec3(-8, 2, 8));
-        renderDrone(origin, dock, 180 - facing.toYRot(), flight.active(now), flight, now, state, poses, buffers, light, BOX);
+        renderDrone(origin, dock, 180 - facing.toYRot(), false, flight, now, state, poses, buffers, light,
+            loading ? LOADER_BOX : UNLOADER_BOX);
     }
 
     private static void renderDrone(Vec3 origin,Vec3 dock,float parkedYaw,boolean collecting,CargoDroneFlight flight,

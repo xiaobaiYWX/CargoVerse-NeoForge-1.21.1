@@ -31,7 +31,7 @@ public final class PlayerCargoSalesGameTests {
             var state = block.defaultBlockState().setValue(PlayerCargoTerminalBlock.FACING,facing);
             level.setBlock(root,state,Block.UPDATE_ALL);block.setPlacedBy(level,root,state,null,ItemStack.EMPTY);
             var terminal = (PlayerCargoTerminalBlockEntity)level.getBlockEntity(root);
-            h.assertTrue(terminal.isAreaUsable() && !((Object)terminal instanceof cn.or15.cargoverse.playertrade.PlayerTradeAreaController),"Loading area still required rods");
+            h.assertTrue(terminal.isAreaUsable(),"Loading area still required rods");
             h.assertTrue(terminal.areaBounds().getXsize()==16 && terminal.areaBounds().getZsize()==16
                 && terminal.areaBounds().getYsize()==8,"Fixed volume changed with facing");
             int ports = 0;
@@ -50,8 +50,6 @@ public final class PlayerCargoSalesGameTests {
                 }
             }
             h.assertTrue(ports==1,"Terminal has multiple inlets");
-            h.assertTrue(PlayerTradeAreaFormationService.form(level,root)!=PlayerTradeAreaFormationService.Result.SUCCESS,
-                "Fixed terminal participated in marker formation");
             level.removeBlock(root,false);
         }
         h.succeed();

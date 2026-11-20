@@ -29,7 +29,6 @@ final class PlayerShippingProfileCargoArchivePage {
     private static final int DELETE_Y = -6;
     private static final int DELETE_WIDTH = 21;
     private static final int DELETE_HEIGHT = 25;
-    private static final int DELETE_HOVER_COLOR = 0xFFE05A4F;
 
     private PlayerShippingProfileCargoArchivePage() {
     }
@@ -114,12 +113,7 @@ final class PlayerShippingProfileCargoArchivePage {
             canvas.screenY(DELETE_Y), DELETE_WIDTH, DELETE_HEIGHT,
             0.0F, 0.0F, DELETE_WIDTH, DELETE_HEIGHT,
             DELETE_WIDTH, DELETE_HEIGHT);
-        if (canvas.isMouseOver(DELETE_X, DELETE_Y, DELETE_WIDTH,
-            DELETE_HEIGHT)) {
-            canvas.graphics().renderOutline(canvas.screenX(DELETE_X),
-                canvas.screenY(DELETE_Y), DELETE_WIDTH, DELETE_HEIGHT,
-                DELETE_HOVER_COLOR);
-        }
+        canvas.buttonFeedback(DELETE_X, DELETE_Y, DELETE_WIDTH, DELETE_HEIGHT);
     }
 
     private static void renderPreview(

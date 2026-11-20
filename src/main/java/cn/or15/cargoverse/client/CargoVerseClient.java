@@ -21,8 +21,6 @@ import cn.or15.cargoverse.client.renderer.LicenseRegistrationTerminalRenderer;
 import cn.or15.cargoverse.client.renderer.PlayerCargoTerminalRenderer;
 import cn.or15.cargoverse.client.renderer.PlayerTradePointRenderer;
 import cn.or15.cargoverse.client.renderer.PlayerTradePointAuxiliaryRenderer;
-import cn.or15.cargoverse.client.renderer.PlayerTradeAreaMarkerRenderer;
-import cn.or15.cargoverse.client.renderer.PlayerTradeAreaMarkerModels;
 import cn.or15.cargoverse.network.ClientPacketDispatcher;
 import cn.or15.cargoverse.worldui.control.WorldUiControlComponents;
 import net.neoforged.api.distmarker.Dist;
@@ -97,12 +95,7 @@ public final class CargoVerseClient {
         event.register(standaloneBlockModel("navigation_guide/arrow"));
         event.register(TRADE_POINT_INFORMATION_CABINET);
         event.register(WAREHOUSE_INFORMATION_CABINET);
-        cn.or15.cargoverse.client.renderer.TradeCargoDroneRenderer.init();
-        event.register(standaloneBlockModel("trade_cargo_drone/body"));
-        event.register(standaloneBlockModel("trade_cargo_drone/box"));
-        for(String name:cn.or15.cargoverse.client.renderer.TradeCargoDroneRenderer.NATURAL_BOXES)
-            event.register(standaloneBlockModel("trade_cargo_drone/box/"+name));
-        for(int i=0;i<4;i++)event.register(standaloneBlockModel("trade_cargo_drone/rotor_"+i));
+        cn.or15.cargoverse.client.renderer.TradeCargoDroneRenderer.registerModels(event);
         event.register(CONTAINER_LOADER);
         event.register(CARGO_UNLOADER);
         event.register(CARGO_MANUFACTURING_PLATFORM_BODY);
@@ -111,9 +104,6 @@ public final class CargoVerseClient {
         event.register(standaloneBlockModel("enclosure_core/body"));
         event.register(PLAYER_TRADE_BEACON_ROTOR);
         event.register(PLAYER_WAREHOUSE_INFORMATION_CABINET_BODY);
-        for (var model : PlayerTradeAreaMarkerModels.modelLocations()) {
-            event.register(ModelResourceLocation.standalone(model));
-        }
         for (var model : WorldUiControlComponents.modelLocations()) {
             event.register(ModelResourceLocation.standalone(model));
         }
@@ -128,6 +118,7 @@ public final class CargoVerseClient {
     @SubscribeEvent
     public static void onRegisterScreens(RegisterMenuScreensEvent event) {
         event.register(ModMenus.AUTOMATIC_CARGO_UNLOADER.get(), cn.or15.cargoverse.client.screen.AutomaticCargoUnloaderScreen::new);
+        event.register(ModMenus.AUTOMATIC_CARGO_LOADER.get(), cn.or15.cargoverse.client.screen.AutomaticCargoLoaderScreen::new);
         event.register(ModMenus.PLAYER_CARGO_ACQUISITION.get(),cn.or15.cargoverse.client.screen.PlayerCargoAcquisitionScreen::new);
         event.register(ModMenus.PLAYER_CARGO_SALES.get(), cn.or15.cargoverse.client.screen.PlayerCargoSalesScreen::new);
         event.register(ModMenus.NATURAL_CARGO_ACQUISITION.get(),cn.or15.cargoverse.client.screen.NaturalCargoAcquisitionScreen::new);
@@ -197,7 +188,9 @@ public final class CargoVerseClient {
             cn.or15.cargoverse.client.renderer.TradeMapTableRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.CARGO_DOCKING_PORT.get(), CargoDockingConnectorRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.AUTOMATIC_CARGO_UNLOADER.get(),
-            cn.or15.cargoverse.client.renderer.AutomaticCargoUnloaderRenderer::new);
+            cn.or15.cargoverse.client.renderer.AutomaticCargoMachineRenderer::new);
+        event.registerBlockEntityRenderer(ModBlockEntities.AUTOMATIC_CARGO_LOADER.get(),
+            cn.or15.cargoverse.client.renderer.AutomaticCargoMachineRenderer::new);
         cn.or15.cargoverse.client.renderer.EnclosureCoreRenderer.registerWorldUiRenderer();
         event.registerBlockEntityRenderer(ModBlockEntities.ENCLOSURE_CORE.get(),cn.or15.cargoverse.client.renderer.EnclosureCoreRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.NAVIGATION_GUIDE.get(),
@@ -227,9 +220,6 @@ public final class CargoVerseClient {
         event.registerBlockEntityRenderer(
             ModBlockEntities.PLAYER_TRADE_POINT_AUXILIARY.get(),
             PlayerTradePointAuxiliaryRenderer::new);
-        event.registerBlockEntityRenderer(
-            ModBlockEntities.PLAYER_TRADE_AREA_MARKER.get(),
-            PlayerTradeAreaMarkerRenderer::new);
         event.registerBlockEntityRenderer(
             ModBlockEntities.CARGO_MANUFACTURING_PLATFORM.get(),
             CargoManufacturingPlatformRenderer::new);

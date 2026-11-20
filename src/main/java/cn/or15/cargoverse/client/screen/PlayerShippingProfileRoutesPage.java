@@ -38,8 +38,7 @@ final class PlayerShippingProfileRoutesPage {
             centered(canvas, Component.translatable(LANG + "title"),
                 65, y + (index == 0 ? 5 : 7), 48, 0.8F);
             var route = routes.get(index);
-            drawShowButton(canvas, y, canvas.isMouseOver(SHOW_BUTTON_X,
-                y + SHOW_BUTTON_Y, SHOW_BUTTON_WIDTH, SHOW_BUTTON_HEIGHT), route.demandKnown());
+            drawShowButton(canvas, y, route.demandKnown());
             ItemCargoIcon.render(canvas.graphics(), route.cargoGood(),
                 canvas.screenX(13), canvas.screenY(y + 17), 28);
             centered(canvas, ItemCargoNames.name(route.cargoGood()),
@@ -81,11 +80,10 @@ final class PlayerShippingProfileRoutesPage {
     }
 
     private static void drawShowButton(PlayerShippingProfileContent.PageCanvas canvas,
-                                       int y, boolean hovered, boolean enabled) {
+                                       int y, boolean enabled) {
         var graphics = canvas.graphics();
         graphics.flush();
-        float brightness = enabled && hovered ? 1.25F : 1.0F;
-        RenderSystem.setShaderColor(brightness, brightness, brightness, enabled ? 1.0F : 0.35F);
+        RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, enabled ? 1.0F : 0.35F);
         try {
             graphics.blit(SHOW_ON_MAP, canvas.screenX(SHOW_BUTTON_X),
                 canvas.screenY(y + SHOW_BUTTON_Y), SHOW_BUTTON_WIDTH, SHOW_BUTTON_HEIGHT,
@@ -94,6 +92,7 @@ final class PlayerShippingProfileRoutesPage {
         } finally {
             RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
         }
+        if (enabled) canvas.buttonFeedback(SHOW_BUTTON_X, y + SHOW_BUTTON_Y, SHOW_BUTTON_WIDTH, SHOW_BUTTON_HEIGHT);
     }
 
     private static void cargoSection(PlayerShippingProfileContent.PageCanvas canvas,

@@ -1,10 +1,5 @@
 package cn.or15.cargoverse.client.renderer;
 
-import cn.or15.cargoverse.block.PlayerWarehouseTerminalBlock;
-import cn.or15.cargoverse.client.gui.terminal.PlayerWarehouseTerminalDisplay;
-import cn.or15.cargoverse.client.worldui.terminal.PlayerWarehouseManagementViewState;
-import cn.or15.cargoverse.worldui.terminal.PlayerWarehouseTerminalWorldUi;
-import cn.or15.cargoverse.client.worldui.slider.WorldUiSliderComponentRenderer;
 import cn.or15.cargoverse.block.PlayerTradeBeaconBlock;
 import cn.or15.cargoverse.block.PlayerWarehouseInformationCabinetBlock;
 import cn.or15.cargoverse.blockentity.PlayerTradePointAuxiliaryBlockEntity;
@@ -37,7 +32,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
-/** Renders player trade-point inventory and beacon auxiliary terminals. */
+/** Renders player trade-point information cabinet and beacon. */
 public final class PlayerTradePointAuxiliaryRenderer
     implements BlockEntityRenderer<PlayerTradePointAuxiliaryBlockEntity> {
     private static final PartialModel BEACON_BODY =
@@ -54,10 +49,7 @@ public final class PlayerTradePointAuxiliaryRenderer
     private static final PlayerWarehouseInformationCabinetDisplay
         INFORMATION_CABINET_DISPLAY =
             new PlayerWarehouseInformationCabinetDisplay();
-    private static final PartialModel BODY = ModPartialModels.block("player_trade_inventory_terminal/body");
-    private static final PlayerWarehouseTerminalDisplay DISPLAY = new PlayerWarehouseTerminalDisplay();
     private final Font font;
-    private final PlayerTradeAreaMarkerVisual markerVisual = new PlayerTradeAreaMarkerVisual();
 
     public PlayerTradePointAuxiliaryRenderer(
         BlockEntityRendererProvider.Context context) {
@@ -85,69 +77,9 @@ public final class PlayerTradePointAuxiliaryRenderer
             }
             return;
         }
-        if (!(state.getBlock() instanceof PlayerWarehouseTerminalBlock)
-            || state.getValue(PlayerWarehouseTerminalBlock.PART)
-                != PlayerWarehouseTerminalBlock.Part.CONTROLLER) return;
-        Vec3 origin = Vec3.atLowerCornerOf(terminal.getBlockPos());
-        poseStack.pushPose();
-        poseStack.translate(0.5D, 0.0D, 0.5D);
-        poseStack.mulPose(Axis.YP.rotationDegrees(rotationDegrees(
-            state.getValue(PlayerWarehouseTerminalBlock.FACING))));
-        // Source body is lowered 16px to keep the new mast inside vanilla JSON bounds.
-        poseStack.translate(-0.5D, 1.0D, -0.5D);
-        CachedBuffers.partial(BODY, state).light(packedLight).renderInto(
-            poseStack, buffers.getBuffer(RenderType.cutout()));
-        poseStack.popPose();
-
-        var mast = PlayerWarehouseTerminalBlock.Part.MAST.position(terminal.getBlockPos(), state.getValue(PlayerWarehouseTerminalBlock.FACING));
-        poseStack.pushPose();
-        poseStack.translate(mast.getX() - terminal.getBlockPos().getX(), 2, mast.getZ() - terminal.getBlockPos().getZ());
-        markerVisual.render(terminal, terminal.areaType(), terminal.isAreaFormed(), partialTick,
-            poseStack, buffers, packedLight, packedOverlay);
-        poseStack.popPose();
-
-        var target = terminal.worldUiTargetSnapshot();
-        if (terminal.getLevel() instanceof ClientLevel level) {
-            for (var button : PlayerWarehouseTerminalWorldUi.NORMAL_BUTTONS) {
-                WorldUiButtonComponentRenderer.renderPlaced(button,
-                    target.requireSurface(button.buttonId()), origin, level,
-                    PlayerWarehouseTerminalWorldUi.DEFINITION_ID,
-                    terminal.getBlockPos(), state, poseStack, buffers, packedLight);
-            }
-            for (var button : PlayerWarehouseTerminalWorldUi.LARGE_BUTTONS) {
-                WorldUiLargeButtonComponentRenderer.renderPlaced(button,
-                    target.requireSurface(button.buttonId()), origin, level,
-                    PlayerWarehouseTerminalWorldUi.DEFINITION_ID,
-                    terminal.getBlockPos(), state, poseStack, buffers, font,
-                    packedLight);
-            }
-            for (var toggle : PlayerWarehouseTerminalWorldUi.TOGGLE_BUTTONS) {
-                WorldUiToggleComponentRenderer.renderPlaced(toggle,
-                    terminal.warehouseUnloading(), target.requireSurface(
-                        toggle.buttonId()), origin, level,
-                    PlayerWarehouseTerminalWorldUi.DEFINITION_ID,
-                    terminal.getBlockPos(), state, poseStack, buffers,
-                    packedLight);
-            }
-            WorldUiSliderComponentRenderer.renderPlaced(
-                PlayerWarehouseTerminalWorldUi.AMOUNT_SLIDER,
-                terminal.warehouseRequestedUnits(), target.requireSurface(
-                    PlayerWarehouseTerminalWorldUi.AMOUNT_SLIDER.sliderId()),
-                origin, state, poseStack, buffers, font, packedLight);
-        }
-        WorldUiWorldRenderer.render(target,
-            new PlayerWarehouseManagementViewState(terminal.uiRevision(),
-                terminal.tradePointId() != null,
-                terminal.warehouseType(),
-                terminal.warehouseTransfer(),
-                terminal.getBlockPos().asLong()),
-            partialTick, poseStack, buffers, font, origin, packedLight,
-            packedOverlay);
     }
 
     public static void registerWorldUiRenderer() {
-        WorldUiRendererRegistry.GLOBAL.register(PlayerWarehouseTerminalWorldUi.DEFINITION_ID,
-            PlayerWarehouseManagementViewState.class, (context, view) -> DISPLAY.render(context, view));
         WorldUiRendererRegistry.GLOBAL.register(
             PlayerTradeBeaconWorldUi.DEFINITION_ID,
             PlayerTradeBeaconViewState.class,
@@ -192,12 +124,6 @@ public final class PlayerTradePointAuxiliaryRenderer
                 bounds = bounds.minmax(new AABB(part.position(
                     terminal.getBlockPos(), facing)));
             }
-            return bounds.inflate(0.125D);
-        }
-        if (state.getBlock() instanceof PlayerWarehouseTerminalBlock) {
-            var bounds = new AABB(terminal.getBlockPos());
-            for (var part : PlayerWarehouseTerminalBlock.Part.values())
-                bounds = bounds.minmax(new AABB(part.position(terminal.getBlockPos(), state.getValue(PlayerWarehouseTerminalBlock.FACING))));
             return bounds.inflate(0.125D);
         }
         return new AABB(terminal.getBlockPos());

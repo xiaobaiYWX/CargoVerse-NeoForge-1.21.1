@@ -48,6 +48,8 @@ class WarehouseGoodsViewTest {
         for (int i = 0; i < 10; i++) {
             assertEquals(i, WarehouseInventoryLayout.hitCell(WarehouseInventoryLayout.x(i) + 1, WarehouseInventoryLayout.y(i) + 1));
             assertEquals(-1, WarehouseInventoryLayout.hitCell(WarehouseInventoryLayout.x(i) + 41, WarehouseInventoryLayout.y(i) + 1));
+            assertEquals(i, WarehouseInventoryLayout.hitCell(WarehouseInventoryLayout.x(i) + 1, WarehouseInventoryLayout.y(i) + 47));
+            assertEquals(-1, WarehouseInventoryLayout.hitCell(WarehouseInventoryLayout.x(i) + 1, WarehouseInventoryLayout.y(i) + 48));
         }
         assertEquals(0, WarehouseInventoryLayout.maxScrollRow(0));
         assertEquals(0, WarehouseInventoryLayout.maxScrollRow(10));

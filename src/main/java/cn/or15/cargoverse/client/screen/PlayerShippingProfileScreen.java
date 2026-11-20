@@ -1,6 +1,7 @@
 package cn.or15.cargoverse.client.screen;
 
 import cn.or15.cargoverse.CargoVerseMod;
+import cn.or15.cargoverse.client.gui.GuiExitKey;
 import cn.or15.cargoverse.client.handbook.HandbookArticleReader;
 import cn.or15.cargoverse.client.trademap.TradeMapClient;
 import cn.or15.cargoverse.client.trademap.TradeMapView;
@@ -9,7 +10,6 @@ import cn.or15.cargoverse.player.PlayerShippingProfileCargoContainerData;
 import cn.or15.cargoverse.player.PlayerShippingProfileViewData;
 import net.minecraft.Util;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
@@ -27,7 +27,7 @@ import java.util.UUID;
 /**
  * Top-level lifecycle coordinator for the player shipping profile book.
  */
-public final class PlayerShippingProfileScreen extends Screen
+public final class PlayerShippingProfileScreen extends CargoScreen
     implements cn.or15.cargoverse.client.trademap.TradeMapViewHost {
     private static final Map<UUID, ReadingPosition> READING_POSITIONS =
         new HashMap<>();
@@ -53,6 +53,7 @@ public final class PlayerShippingProfileScreen extends Screen
     private TradeMapView tradeMap;
     private int cargoDirectoryScroll;
     private PlayerShippingProfileCargoContainerData pendingDelete;
+    private PlayerShippingProfileDeleteDialog.Action pressedDelete = PlayerShippingProfileDeleteDialog.Action.NONE;
     private final Set<Integer> heldCloseKeys = new HashSet<>();
 
     public PlayerShippingProfileScreen(PlayerShippingProfileViewData profile) {
@@ -107,18 +108,24 @@ public final class PlayerShippingProfileScreen extends Screen
         completePageTurn(nowMillis);
         if (isEncyclopediaChapter()) encyclopedia.reader().prepare(font);
         drawBook(graphics, bookLeft, bookTop);
+        boolean allowBookHover = pendingDelete == null && !mapFold.isAnimating() && !mapFold.isExpanded()
+            && !encyclopedia.reader().imageOpen();
+        int bookMouseX = allowBookHover ? mouseX : Integer.MIN_VALUE;
+        int bookMouseY = allowBookHover ? mouseY : Integer.MIN_VALUE;
 
         if (pageTurn.isActive()) {
             pageTurn.render(graphics, bookLeft, bookTop, nowMillis);
         } else if (isEncyclopediaChapter() && encyclopedia.reader().isOpen()) {
-            encyclopedia.reader().render(graphics, font, bookLeft, bookTop, mouseX, mouseY);
+            encyclopedia.reader().render(graphics, font, bookLeft, bookTop, bookMouseX, bookMouseY);
         } else {
             content.render(graphics, font, bookLeft, bookTop,
                 navigation.chapterIndex(), navigation.subPageIndex(), profile,
-                mouseX, mouseY, cargoDirectoryScroll);
+                bookMouseX, bookMouseY, cargoDirectoryScroll);
         }
 
-        controls.render(graphics, bookLeft, bookTop, mouseX, mouseY,
+        controls.render(graphics, bookLeft, bookTop,
+            pendingDelete == null && !encyclopedia.reader().imageOpen() && !pageTurn.isActive() && !mapFold.isAnimating()
+                ? mouseX : Integer.MIN_VALUE, mouseY,
             navigation.chapterCount(), navigation.chapterIndex(),
             pendingDelete == null && !pageTurn.isActive()
                 && !mapFold.isAnimating()
@@ -192,21 +199,7 @@ public final class PlayerShippingProfileScreen extends Screen
             return true;
         }
         if (pendingDelete != null) {
-            if (button == 0) {
-                PlayerShippingProfileDeleteDialog.Action action =
-                    PlayerShippingProfileDeleteDialog.actionAt(mouseX,
-                        mouseY, width, height);
-                if (action == PlayerShippingProfileDeleteDialog.Action.CONFIRM) {
-                    long containerId = pendingDelete.containerId();
-                    pendingDelete = null;
-                    PacketDistributor.sendToServer(
-                        new DeletePlayerShippingProfileCargoPacket(
-                            containerId));
-                } else if (action
-                    == PlayerShippingProfileDeleteDialog.Action.CANCEL) {
-                    pendingDelete = null;
-                }
-            }
+            if (button == 0) pressedDelete = PlayerShippingProfileDeleteDialog.actionAt(mouseX, mouseY, width, height);
             return true;
         }
         if (button != 0) {
@@ -322,6 +315,7 @@ public final class PlayerShippingProfileScreen extends Screen
 
     private void openDeleteConfirmation(
         PlayerShippingProfileCargoContainerData container) {
+        pressedDelete = PlayerShippingProfileDeleteDialog.Action.NONE;
         pendingDelete = container;
     }
 
@@ -405,7 +399,8 @@ public final class PlayerShippingProfileScreen extends Screen
         if (isEncyclopediaChapter() && encyclopedia.reader().isOpen() && keyCode == GLFW.GLFW_KEY_F8) {
             encyclopedia.reader().toggleDebug(); return true;
         }
-        if (isCloseKey(keyCode, scanCode)) {
+        if (GuiExitKey.matches(minecraft, keyCode, scanCode)) return super.keyPressed(keyCode, scanCode, modifiers);
+        if (keyCode == GLFW.GLFW_KEY_ESCAPE) {
             // A held key must not close the book when folding finishes.
             if (!heldCloseKeys.add(keyCode)) return true;
             if (isEncyclopediaChapter() && encyclopedia.reader().imageOpen()) {
@@ -426,12 +421,6 @@ public final class PlayerShippingProfileScreen extends Screen
             return true;
         }
         return super.keyPressed(keyCode, scanCode, modifiers);
-    }
-
-    private boolean isCloseKey(int keyCode, int scanCode) {
-        return keyCode == GLFW.GLFW_KEY_ESCAPE || keyCode == GLFW.GLFW_KEY_E
-            || minecraft != null
-                && minecraft.options.keyInventory.matches(keyCode, scanCode);
     }
 
     @Override
@@ -537,6 +526,16 @@ public final class PlayerShippingProfileScreen extends Screen
     @Override
     public boolean mouseReleased(double mouseX, double mouseY, int button) {
         if (isEncyclopediaChapter() && encyclopedia.reader().imageOpen()) return true;
+        if (pendingDelete != null && button == 0) {
+            var action = PlayerShippingProfileDeleteDialog.actionAt(mouseX, mouseY, width, height);
+            if (action == pressedDelete && action != PlayerShippingProfileDeleteDialog.Action.NONE) {
+                if (action == PlayerShippingProfileDeleteDialog.Action.CONFIRM)
+                    PacketDistributor.sendToServer(new DeletePlayerShippingProfileCargoPacket(pendingDelete.containerId()));
+                pendingDelete = null;
+            }
+            pressedDelete = PlayerShippingProfileDeleteDialog.Action.NONE;
+            return true;
+        }
         if (tradeMap != null) tradeMap.stopDragging();
         return super.mouseReleased(mouseX, mouseY, button);
     }

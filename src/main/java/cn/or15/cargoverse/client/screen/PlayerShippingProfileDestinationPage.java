@@ -5,6 +5,7 @@ import cn.or15.cargoverse.CargoVerseMod;
 import cn.or15.cargoverse.player.PlayerShippingProfileViewData;
 import com.mojang.blaze3d.systems.RenderSystem;
 import net.minecraft.client.gui.Font;
+import cn.or15.cargoverse.client.gui.GuiButtonFeedback;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
@@ -17,8 +18,8 @@ final class PlayerShippingProfileDestinationPage {
     private static final String LANG = "screen.cargoverse.player_shipping_profile.destination.";
     private static final int BUTTON_Y = 184;
     private static final int BUTTON_SIZE = 14;
-    private static final int CLEAR_X = 96;
-    private static final int SHOW_X = 114;
+    private static final int CLEAR_X = 97, CLEAR_WIDTH = 11, CLEAR_HEIGHT = 13;
+    private static final int SHOW_X = 114, SHOW_WIDTH = 14, SHOW_HEIGHT = 12;
     private static final int DETAILS_X = 57;
     private static final int DETAILS_WIDTH = 72;
     private static final ResourceLocation CLEAR_ICON = ResourceLocation.fromNamespaceAndPath(
@@ -35,8 +36,8 @@ final class PlayerShippingProfileDestinationPage {
                        PlayerShippingProfileViewData profile) {
         centered(canvas, Component.translatable(LANG + "title"), 65, 122, 48, 0.75F);
         var destination = TradeMapClient.navigationDestination();
-        drawButton(canvas, CLEAR_ICON, CLEAR_X, 21, 25, 11, 13, destination != null);
-        drawButton(canvas, SHOW_ICON, SHOW_X, 14, 12, 14, 12, destination != null);
+        drawButton(canvas, CLEAR_ICON, CLEAR_X, 21, 25, CLEAR_WIDTH, CLEAR_HEIGHT, destination != null);
+        drawButton(canvas, SHOW_ICON, SHOW_X, 14, 12, SHOW_WIDTH, SHOW_HEIGHT, destination != null);
         if (destination == null) {
             centered(canvas, Component.translatable(LANG + "none"), 65, 165, 114, 0.6F);
             return;
@@ -66,9 +67,8 @@ final class PlayerShippingProfileDestinationPage {
         var page = PlayerShippingProfileLayout.RIGHT_PAGE;
         double x = mouseX - page.screenX(bookLeft, 0);
         double y = mouseY - page.screenY(bookTop, 0);
-        if (y < BUTTON_Y || y >= BUTTON_Y + BUTTON_SIZE) return Action.NONE;
-        if (x >= CLEAR_X && x < CLEAR_X + BUTTON_SIZE) return Action.CLEAR;
-        if (x >= SHOW_X && x < SHOW_X + BUTTON_SIZE) return Action.SHOW_ON_MAP;
+        if (GuiButtonFeedback.contains(CLEAR_X, buttonTop(CLEAR_HEIGHT), CLEAR_WIDTH, CLEAR_HEIGHT, x, y)) return Action.CLEAR;
+        if (GuiButtonFeedback.contains(SHOW_X, buttonTop(SHOW_HEIGHT), SHOW_WIDTH, SHOW_HEIGHT, x, y)) return Action.SHOW_ON_MAP;
         return Action.NONE;
     }
 
@@ -82,22 +82,23 @@ final class PlayerShippingProfileDestinationPage {
         graphics.renderTooltip(font, Component.translatable(LANG + key), mouseX, mouseY);
     }
 
+    private static int buttonTop(int height) { return BUTTON_Y + BUTTON_SIZE - height; }
+
     private static void drawButton(PlayerShippingProfileContent.PageCanvas canvas,
                                      ResourceLocation icon, int x, int sourceWidth, int sourceHeight,
                                      int width, int height, boolean enabled) {
         var graphics = canvas.graphics();
         graphics.flush();
-        float brightness = enabled && canvas.isMouseOver(x, BUTTON_Y, BUTTON_SIZE, BUTTON_SIZE)
-            ? 1.25F : 1.0F;
-        RenderSystem.setShaderColor(brightness, brightness, brightness, enabled ? 1.0F : 0.35F);
+        RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, enabled ? 1.0F : 0.35F);
         try {
-            graphics.blit(icon, canvas.screenX(x + (BUTTON_SIZE - width) / 2),
-                canvas.screenY(BUTTON_Y + BUTTON_SIZE - height), width, height,
+            graphics.blit(icon, canvas.screenX(x),
+                canvas.screenY(buttonTop(height)), width, height,
                 0.0F, 0.0F, sourceWidth, sourceHeight, sourceWidth, sourceHeight);
             graphics.flush();
         } finally {
             RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
         }
+        if (enabled) canvas.buttonFeedback(x, buttonTop(height), width, height);
     }
 
     private static int textHeight(PlayerShippingProfileContent.PageCanvas canvas,

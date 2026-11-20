@@ -1,8 +1,0 @@
-{
-  "multipart": [
-    { "when": { "part": "controller", "facing": "north" }, "apply": { "model": "cargoverse:block/player_trade_inventory_terminal/body" } },
-    { "when": { "part": "controller", "facing": "east" }, "apply": { "model": "cargoverse:block/player_trade_inventory_terminal/body", "y": 90 } },
-    { "when": { "part": "controller", "facing": "south" }, "apply": { "model": "cargoverse:block/player_trade_inventory_terminal/body", "y": 180 } },
-    { "when": { "part": "controller", "facing": "west" }, "apply": { "model": "cargoverse:block/player_trade_inventory_terminal/body", "y": 270 } }
-  ]
-}

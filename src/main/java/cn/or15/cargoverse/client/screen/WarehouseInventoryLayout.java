@@ -4,13 +4,13 @@ package cn.or15.cargoverse.client.screen;
 public final class WarehouseInventoryLayout {
     public static final int WIDTH = 256, PANEL_HEIGHT = 208, HEIGHT = 238;
     public static final int COLUMNS = 5, VISIBLE_ROWS = 2;
-    public static final int GRID_X = 16, GRID_Y = 49, CELL_W = 40, CELL_H = 54, STEP_X = 44, STEP_Y = 58;
+    public static final int GRID_X = 16, GRID_Y = 49, CELL_W = 40, CELL_H = 48, STEP_X = 44, STEP_Y = 58;
     public static final int SCROLL_X = 241, SCROLL_Y = GRID_Y, SCROLL_H = 112;
     public static final int SCROLL_W = 5, SCROLL_THUMB_H = 18, SCROLL_U = 94, SCROLL_V = 238;
     public static final int SEARCH_X = 20, SEARCH_Y = 24, SEARCH_W = 136;
     public static final int PRICE_X = 23, PRICE_Y = 176, PRICE_W = 111;
     public static final int TYPE_PANEL_X = 172, TYPE_PANEL_U = 172, TYPE_PANEL_V = 208, TYPE_PANEL_W = 84, TYPE_PANEL_H = 30;
-    public static final int TYPE_BUTTON_Y = PANEL_HEIGHT + 2, TYPE_BUTTON_SIZE = 18;
+    public static final int TYPE_BUTTON_Y = PANEL_HEIGHT + 1, TYPE_BUTTON_SIZE = 18;
     public static final int SALE_ARROW_U = 99, PURCHASE_ARROW_U = 107, STATUS_V = 246;
     public static final int DISCONNECTED_U = 115, DISCONNECTED_W = 9, CONNECTED_U = 125, CONNECTED_W = 11, STATUS_H = 10;
     public static final int STATIONS_X = WIDTH, STATIONS_Y = 16, STATION_W = 116, STATION_H = 18;
@@ -24,7 +24,7 @@ public final class WarehouseInventoryLayout {
     private WarehouseInventoryLayout() {}
     public static int x(int cell) { return GRID_X + cell % COLUMNS * STEP_X; }
     public static int y(int cell) { return GRID_Y + cell / COLUMNS * STEP_Y; }
-    public static int typeButtonX(int index) { return 181 + index * 23; }
+    public static int typeButtonX(int index) { return 182 + index * 23; }
     public static int maxScrollRow(int count) {
         return Math.max(0, (count + COLUMNS - 1) / COLUMNS - VISIBLE_ROWS);
     }

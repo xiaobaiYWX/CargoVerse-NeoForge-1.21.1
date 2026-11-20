@@ -1,20 +1,21 @@
 package cn.or15.cargoverse.client.screen;
 
+import cn.or15.cargoverse.client.gui.CargoGuiButton;
+import cn.or15.cargoverse.client.gui.GuiButtonFeedback;
 import cn.or15.cargoverse.blockentity.CargoDockingFrequency;
 import cn.or15.cargoverse.menu.CargoDockingFrequencyMenu;
 import cn.or15.cargoverse.network.UpdateCargoDockingFrequencyPacket;
 import com.simibubi.create.foundation.gui.AllIcons;
-import com.simibubi.create.foundation.gui.widget.IconButton;
 import com.simibubi.create.foundation.gui.widget.ScrollInput;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
+import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Inventory;
 import net.neoforged.neoforge.network.PacketDistributor;
 
 /** Atlas-backed A-Z/0-9 editor using the same scroll controls as Create's modulating receiver. */
-public final class CargoDockingFrequencyScreen extends AbstractContainerScreen<CargoDockingFrequencyMenu> {
+public final class CargoDockingFrequencyScreen extends CargoMenuScreen<CargoDockingFrequencyMenu> {
     private static final int WIDTH = 174, HEIGHT = 97;
     private static final int TEXTURE_WIDTH = 256, TEXTURE_HEIGHT = 256;
     private static final int INPUT_X = 82, BAND_Y = 21, CHANNEL_Y = 44;
@@ -25,7 +26,7 @@ public final class CargoDockingFrequencyScreen extends AbstractContainerScreen<C
         ResourceLocation.fromNamespaceAndPath("cargoverse", "textures/gui/cargo_docking_frequency.png");
     private ScrollInput bandInput;
     private ScrollInput channelInput;
-    private IconButton confirm;
+    private CargoGuiButton confirm;
     private int band, channel;
     private int submitted = -1;
     private boolean initialized;
@@ -54,11 +55,13 @@ public final class CargoDockingFrequencyScreen extends AbstractContainerScreen<C
             .withShiftStep(5)
             .titled(Component.translatable("screen.cargoverse.docking_frequency.channel"))
             .setState(channel).calling(value -> channel = value));
-        confirm = addRenderableWidget(new IconButton(leftPos + 149, topPos + 73, AllIcons.I_CONFIRM));
-        confirm.withCallback(this::confirmSelection);
-        confirm.setToolTip(Component.translatable("screen.cargoverse.docking_frequency.save"));
+        var save = Component.translatable("screen.cargoverse.docking_frequency.save");
+        confirm = addRenderableWidget(CargoGuiButton.atlas(leftPos + 149, topPos + 73, 18, 18, save, this::saveAndExit));
+        confirm.setTooltip(Tooltip.create(save));
         setControlsActive(submitted < 0);
     }
+
+    @Override protected void saveAndExit() { confirmSelection(); }
 
     private void confirmSelection() {
         if (submitted >= 0) return;
@@ -97,10 +100,10 @@ public final class CargoDockingFrequencyScreen extends AbstractContainerScreen<C
 
     @Override protected void renderBg(GuiGraphics graphics, float partial, int mouseX, int mouseY) {
         graphics.blit(TEXTURE, leftPos, topPos, 0, 0, imageWidth, imageHeight, TEXTURE_WIDTH, TEXTURE_HEIGHT);
-        if (bandInput.isMouseOver(mouseX, mouseY))
-            graphics.renderOutline(leftPos + INPUT_X, topPos + BAND_Y, INPUT_WIDTH, INPUT_HEIGHT, 0x99ffffff);
-        if (channelInput.isMouseOver(mouseX, mouseY))
-            graphics.renderOutline(leftPos + INPUT_X, topPos + CHANNEL_Y, INPUT_WIDTH, INPUT_HEIGHT, 0x99ffffff);
+        GuiButtonFeedback.draw(graphics, leftPos + INPUT_X, topPos + BAND_Y, INPUT_WIDTH, INPUT_HEIGHT,
+            bandInput.active && bandInput.isMouseOver(mouseX, mouseY));
+        GuiButtonFeedback.draw(graphics, leftPos + INPUT_X, topPos + CHANNEL_Y, INPUT_WIDTH, INPUT_HEIGHT,
+            channelInput.active && channelInput.isMouseOver(mouseX, mouseY));
     }
 
     @Override protected void renderLabels(GuiGraphics graphics, int mouseX, int mouseY) {

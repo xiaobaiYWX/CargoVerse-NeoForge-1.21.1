@@ -94,6 +94,8 @@ public final class ModItems {
 
     public static final DeferredHolder<Item, Item> AUTOMATIC_CARGO_UNLOADER =
         registerBlockItem("automatic_cargo_unloader", ModBlocks.AUTOMATIC_CARGO_UNLOADER);
+    public static final DeferredHolder<Item, Item> AUTOMATIC_CARGO_LOADER =
+        registerBlockItem("automatic_cargo_loader", ModBlocks.AUTOMATIC_CARGO_LOADER);
     public static final DeferredHolder<Item, Item> CARGO_UNLOADER =
         registerBlockItem("cargo_unloader", ModBlocks.CARGO_UNLOADER);
 
@@ -109,9 +111,6 @@ public final class ModItems {
         registerBlockItem("container_unloading_point",
             ModBlocks.CONTAINER_UNLOADING_POINT);
 
-
-    public static final DeferredHolder<Item, Item> PLAYER_TRADE_INVENTORY_TERMINAL =
-        registerBlockItem("player_trade_inventory_terminal", ModBlocks.PLAYER_TRADE_INVENTORY_TERMINAL);
 
     public static final DeferredHolder<Item, Item> PLAYER_TRADE_POINT =
         registerBlockItem("player_trade_point", ModBlocks.PLAYER_TRADE_POINT);
@@ -137,8 +136,6 @@ public final class ModItems {
 
     public static final DeferredHolder<Item, Item> ENCLOSURE_CORE = registerBlockItem("enclosure_core", ModBlocks.ENCLOSURE_CORE);
     public static final DeferredHolder<Item, Item> ENCLOSURE_FENCE = registerBlockItem("enclosure_fence", ModBlocks.ENCLOSURE_FENCE);
-    public static final DeferredHolder<Item, Item> PLAYER_MANAGEMENT_AREA_MARKER =
-        registerBlockItem("player_management_area_marker", ModBlocks.PLAYER_MANAGEMENT_AREA_MARKER);
     public static final DeferredHolder<Item, Item> ITEM_VENDING_MACHINE =
         registerBlockItem("item_vending_machine", ModBlocks.ITEM_VENDING_MACHINE);
 

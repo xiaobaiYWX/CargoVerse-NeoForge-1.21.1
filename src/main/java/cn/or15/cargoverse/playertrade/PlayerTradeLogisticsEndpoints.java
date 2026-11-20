@@ -1,13 +1,12 @@
 package cn.or15.cargoverse.playertrade;
 
-import cn.or15.cargoverse.block.AutomaticCargoUnloaderBlock;
+import cn.or15.cargoverse.block.AutomaticCargoMachineBlock;
 import cn.or15.cargoverse.block.PlayerCargoTerminalBlock;
 import cn.or15.cargoverse.block.EnclosureCoreBlock;
 import cn.or15.cargoverse.block.PlayerTradeBeaconBlock;
 import cn.or15.cargoverse.block.PlayerTradePointBlock;
 import cn.or15.cargoverse.block.LogisticsTunnelEntranceBlock;
 import cn.or15.cargoverse.block.PlayerWarehouseInformationCabinetBlock;
-import cn.or15.cargoverse.block.PlayerWarehouseTerminalBlock;
 import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -20,7 +19,7 @@ public final class PlayerTradeLogisticsEndpoints {
     public static boolean accepts(BlockState state) {
         var block = state.getBlock();
         return block instanceof EnclosureCoreBlock || block instanceof PlayerTradePointBlock || block instanceof PlayerCargoTerminalBlock
-            || block instanceof PlayerWarehouseInformationCabinetBlock || block instanceof PlayerWarehouseTerminalBlock
+            || block instanceof PlayerWarehouseInformationCabinetBlock
             || block instanceof PlayerTradeBeaconBlock || block instanceof LogisticsTunnelEntranceBlock;
     }
     public static boolean connects(BlockState state,Direction outward) {
@@ -38,12 +37,9 @@ public final class PlayerTradeLogisticsEndpoints {
             return state.getValue(PlayerCargoTerminalBlock.PART) == member
                 && outward == (mirrored ? facing.getClockWise() : facing.getCounterClockWise());
         }
-        if (block instanceof PlayerWarehouseTerminalBlock)
-            return state.getValue(PlayerWarehouseTerminalBlock.PART) == PlayerWarehouseTerminalBlock.Part.BOTTOM_BACK_CENTER
-                && outward == state.getValue(PlayerWarehouseTerminalBlock.FACING).getOpposite();
-        if (block instanceof AutomaticCargoUnloaderBlock)
-            return !state.getValue(AutomaticCargoUnloaderBlock.AUXILIARY)
-                && outward == state.getValue(AutomaticCargoUnloaderBlock.FACING);
+        if (block instanceof AutomaticCargoMachineBlock)
+            return !state.getValue(AutomaticCargoMachineBlock.AUXILIARY)
+                && outward == state.getValue(AutomaticCargoMachineBlock.FACING);
         if (block instanceof EnclosureCoreBlock) return EnclosureCoreBlock.storageSocket(state,outward);
         return false;
     }
@@ -55,8 +51,6 @@ public final class PlayerTradeLogisticsEndpoints {
         if (block instanceof PlayerTradePointBlock) return coreMembers(root, state);
         if (block instanceof PlayerCargoTerminalBlock terminal) return terminal.parts().stream()
             .map(part -> part.position(root, state.getValue(PlayerCargoTerminalBlock.FACING))).toList();
-        if (block instanceof PlayerWarehouseTerminalBlock) return java.util.Arrays.stream(PlayerWarehouseTerminalBlock.Part.values())
-            .map(part -> part.position(root, state.getValue(PlayerWarehouseTerminalBlock.FACING))).toList();
         if (block instanceof PlayerWarehouseInformationCabinetBlock) return java.util.Arrays.stream(PlayerWarehouseInformationCabinetBlock.Part.values())
             .map(part -> part.position(root, state.getValue(PlayerWarehouseInformationCabinetBlock.FACING))).toList();
         if (block instanceof PlayerTradeBeaconBlock) return java.util.Arrays.stream(PlayerTradeBeaconBlock.Part.values())
@@ -68,7 +62,6 @@ public final class PlayerTradeLogisticsEndpoints {
         if (block instanceof EnclosureCoreBlock) return EnclosureCoreBlock.controllerPosition(pos,state);
         if (block instanceof PlayerTradePointBlock) return PlayerTradePointBlock.controllerPosition(pos, state);
         if (block instanceof PlayerCargoTerminalBlock) return PlayerCargoTerminalBlock.controllerPosition(pos, state);
-        if (block instanceof PlayerWarehouseTerminalBlock) return PlayerWarehouseTerminalBlock.controllerPosition(pos, state);
         if (block instanceof PlayerWarehouseInformationCabinetBlock) return PlayerWarehouseInformationCabinetBlock.controllerPosition(pos, state);
         if (block instanceof PlayerTradeBeaconBlock) return PlayerTradeBeaconBlock.controllerPosition(pos, state);
         return pos;

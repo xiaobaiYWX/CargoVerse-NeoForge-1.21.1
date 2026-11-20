@@ -1,7 +1,7 @@
 package cn.or15.cargoverse.playertrade;
 
 import cn.or15.cargoverse.playertrade.enclosure.EnclosureAreas;
-import cn.or15.cargoverse.block.AutomaticCargoUnloaderBlock;
+import cn.or15.cargoverse.block.AutomaticCargoMachineBlock;
 import cn.or15.cargoverse.block.PlayerTradeLogisticsTunnelBlock;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.block.state.BlockState;
@@ -38,7 +38,7 @@ public final class PlayerTradeLogisticsEvents {
     }
     private static boolean affectsNetwork(BlockState state) {
         return state.getBlock() instanceof PlayerTradeLogisticsTunnelBlock
-            || state.getBlock() instanceof AutomaticCargoUnloaderBlock || PlayerTradeLogisticsEndpoints.accepts(state);
+            || state.getBlock() instanceof AutomaticCargoMachineBlock || PlayerTradeLogisticsEndpoints.accepts(state);
     }
     private PlayerTradeLogisticsEvents() {}
 }

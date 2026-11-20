@@ -5,7 +5,6 @@ import cn.or15.cargoverse.client.preview.CargoStructurePreview;
 import cn.or15.cargoverse.manufacturing.builder.CargoBlueprintDetails;
 
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
@@ -14,7 +13,7 @@ import net.minecraft.world.item.ItemStack;
 import java.math.BigDecimal;
 
 /** Paper is read-only; all manufacturing information was resolved by the server. */
-public final class CargoBlueprintScreen extends Screen {
+public final class CargoBlueprintScreen extends CargoScreen {
     private static final ResourceLocation BACKGROUND =
             ResourceLocation.parse("cargoverse:textures/gui/cargo_blueprint.png");
     private static final int PAGE_WIDTH = 448;
@@ -41,14 +40,6 @@ public final class CargoBlueprintScreen extends Screen {
         top = Math.round((height - PAGE_HEIGHT * scale) / 2);
     }
 
-    @Override
-    public boolean keyPressed(int key, int scan, int modifiers) {
-        if (minecraft.options.keyInventory.matches(key, scan)) {
-            onClose();
-            return true;
-        }
-        return super.keyPressed(key, scan, modifiers);
-    }
 
     @Override
     public void render(GuiGraphics g, int mx, int my, float partial) {

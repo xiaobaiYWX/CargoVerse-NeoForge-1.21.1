@@ -1,5 +1,6 @@
 package cn.or15.cargoverse.client.screen;
 
+import cn.or15.cargoverse.client.gui.CargoGuiButton;
 import cn.or15.cargoverse.navigation.NavigationPidSettings;
 import cn.or15.cargoverse.network.OpenNavigationGuideSettingsPacket;
 import cn.or15.cargoverse.network.UpdateNavigationGuideSettingsPacket;
@@ -7,12 +8,11 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.components.Tooltip;
-import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 import net.neoforged.neoforge.network.PacketDistributor;
 
 /** Explicit apply/cancel: closing the screen never accidentally changes the controller. */
-public final class NavigationGuideSettingsScreen extends Screen {
+public final class NavigationGuideSettingsScreen extends CargoScreen {
     private static final int PANEL_WIDTH = 264;
     private static final int PANEL_HEIGHT = 218;
     private static final int TEXT = 0xFFE8D7B2;
@@ -42,14 +42,13 @@ public final class NavigationGuideSettingsScreen extends Screen {
             field.setResponder(value -> updateApplyButton());
             fields[index] = addRenderableWidget(field);
         }
-        applyButton = addRenderableWidget(Button.builder(text("apply"), button -> apply())
-            .bounds(left + 14, top + 181, 72, 20).build());
-        addRenderableWidget(Button.builder(text("reset"), button -> {
+        applyButton = addRenderableWidget(new CargoGuiButton(left + 14, top + 181, 72, 20, text("apply"), button -> saveAndExit()));
+        addRenderableWidget(new CargoGuiButton(left + 96, top + 181, 72, 20, text("reset"), button -> {
             String[] defaults = values(NavigationPidSettings.DEFAULT);
             for (int index = 0; index < 4; index++) fields[index].setValue(defaults[index]);
-        }).bounds(left + 96, top + 181, 72, 20).build());
-        addRenderableWidget(Button.builder(Component.translatable("gui.cancel"), button -> onClose())
-            .bounds(left + 178, top + 181, 72, 20).build());
+        }));
+        addRenderableWidget(new CargoGuiButton(left + 178, top + 181, 72, 20,
+            Component.translatable("gui.cancel"), button -> onClose()));
         updateApplyButton();
         setInitialFocus(fields[0]);
     }
@@ -90,6 +89,8 @@ public final class NavigationGuideSettingsScreen extends Screen {
         validatedSettings = readFields();
         if (applyButton != null) applyButton.active = validatedSettings != null;
     }
+
+    @Override protected void saveAndExit() { apply(); }
 
     private void apply() {
         var settings = parsed();

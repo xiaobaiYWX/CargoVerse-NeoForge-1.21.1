@@ -7,7 +7,6 @@ import cn.or15.cargoverse.client.handbook.HandbookLibrary;
 import cn.or15.cargoverse.client.handbook.HandbookArticleReader;
 import cn.or15.cargoverse.client.handbook.HandbookReadingState;
 import cn.or15.cargoverse.player.PlayerShippingProfileViewData;
-import com.mojang.blaze3d.systems.RenderSystem;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
@@ -58,13 +57,12 @@ final class PlayerShippingProfileEncyclopediaPage {
         for (HandbookCategory category : CATEGORIES) {
             int x = buttonX(category);
             int y = buttonY(category);
-            boolean hovered = canvas.isMouseOver(x, y, ICON_WIDTH, category.iconHeight());
-            drawIcon(canvas, category, x, y, hovered ? 1.2F : 1.0F);
+            drawIcon(canvas, category, x, y);
             if (category == selected) {
-                canvas.graphics().renderOutline(canvas.screenX(x - 1),
-                    canvas.screenY(y - 1), ICON_WIDTH + 2,
-                    category.iconHeight() + 2, 0xFFB27E35);
+                canvas.graphics().renderOutline(canvas.screenX(x),
+                    canvas.screenY(y), ICON_WIDTH, category.iconHeight(), 0xFFB27E35);
             }
+            canvas.buttonFeedback(x, y, ICON_WIDTH, category.iconHeight());
             Component label = Component.translatable(category.titleKey());
             drawFitted(canvas, label, x + ICON_WIDTH / 2, y + 43, 42, 0.65F);
         }
@@ -79,7 +77,7 @@ final class PlayerShippingProfileEncyclopediaPage {
         }
         clampScroll();
         List<HandbookDocument> articles = entries();
-        drawIcon(canvas, selected, 4, 8, 1.0F);
+        drawIcon(canvas, selected, 4, 8);
         canvas.drawScaledWrapped(Component.translatable(selected.titleKey()),
             48, 11, 78, 16, 0.75F, INK);
         canvas.drawScaledWrapped(Component.translatable(selected.summaryKey()),
@@ -109,6 +107,8 @@ final class PlayerShippingProfileEncyclopediaPage {
                 // Reserve space for the enlarged item on the left and the texture's arrow on the right.
                 canvas.drawScaled(fitted(canvas.font(), name, LIST_RIGHT - LIST_LEFT - 24, 0.7F),
                     LIST_LEFT + 14, y + 3, 0.7F, INK);
+                if (canvas.isMouseOver(LIST_LEFT, LIST_TOP, LIST_RIGHT - LIST_LEFT, LIST_BOTTOM - LIST_TOP))
+                    canvas.buttonFeedback(LIST_LEFT, y, LIST_RIGHT - LIST_LEFT, ENTRY_HEIGHT);
             }
         } finally {
             canvas.graphics().disableScissor();
@@ -213,33 +213,14 @@ final class PlayerShippingProfileEncyclopediaPage {
     }
 
     private static void drawEntryBackground(PlayerShippingProfileContent.PageCanvas canvas, int y) {
-        var graphics = canvas.graphics();
-        float brightness = canvas.isMouseOver(LIST_LEFT, y, LIST_RIGHT - LIST_LEFT, ENTRY_HEIGHT) ? 1.2F : 1.0F;
-        graphics.flush();
-        RenderSystem.setShaderColor(brightness, brightness, brightness, 1.0F);
-        try {
-            graphics.blit(ENTRY_BACKGROUND, canvas.screenX(LIST_LEFT), canvas.screenY(y),
-                114, ENTRY_HEIGHT, 0.0F, 0.0F, 114, ENTRY_HEIGHT, 114, ENTRY_HEIGHT);
-            graphics.flush();
-        } finally {
-            RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
-        }
+        canvas.graphics().blit(ENTRY_BACKGROUND, canvas.screenX(LIST_LEFT), canvas.screenY(y),
+            LIST_RIGHT - LIST_LEFT, ENTRY_HEIGHT, 0.0F, 0.0F, 114, ENTRY_HEIGHT, 114, ENTRY_HEIGHT);
     }
 
-    private static void drawIcon(PlayerShippingProfileContent.PageCanvas canvas,
-                                 HandbookCategory category, int x, int y, float brightness) {
-        var graphics = canvas.graphics();
-        // Flush both sides of tint changes so queued paper/text never inherit it.
-        graphics.flush();
-        RenderSystem.setShaderColor(brightness, brightness, brightness, 1.0F);
-        try {
-            graphics.blit(category.icon(), canvas.screenX(x), canvas.screenY(y),
-                ICON_WIDTH, category.iconHeight(), 0.0F, 0.0F,
-                ICON_WIDTH, category.iconHeight(), ICON_WIDTH, category.iconHeight());
-            graphics.flush();
-        } finally {
-            RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
-        }
+    private static void drawIcon(PlayerShippingProfileContent.PageCanvas canvas, HandbookCategory category, int x, int y) {
+        canvas.graphics().blit(category.icon(), canvas.screenX(x), canvas.screenY(y),
+            ICON_WIDTH, category.iconHeight(), 0.0F, 0.0F,
+            ICON_WIDTH, category.iconHeight(), ICON_WIDTH, category.iconHeight());
     }
 
     private static void drawFitted(PlayerShippingProfileContent.PageCanvas canvas,

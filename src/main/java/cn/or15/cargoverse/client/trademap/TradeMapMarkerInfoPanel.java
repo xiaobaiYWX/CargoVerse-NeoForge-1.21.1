@@ -1,5 +1,6 @@
 package cn.or15.cargoverse.client.trademap;
 
+import cn.or15.cargoverse.client.gui.GuiButtonFeedback;
 import cn.or15.cargoverse.client.gui.ItemCargoIcon;
 import cn.or15.cargoverse.client.screen.UiSkin;
 import cn.or15.cargoverse.trademap.TradeMapDiscoveryInfo;
@@ -28,8 +29,6 @@ final class TradeMapMarkerInfoPanel {
     private static final int BUTTON_Y = -BUTTON_SIZE - 2;
     private static final ResourceLocation BUTTON =
         ResourceLocation.withDefaultNamespace("widget/button");
-    private static final ResourceLocation BUTTON_HOVER =
-        ResourceLocation.withDefaultNamespace("widget/button_highlighted");
     private static final ResourceLocation CENTER_ICON =
         ResourceLocation.withDefaultNamespace("hud/crosshair");
     private static final ResourceLocation COMPASS_ICON =
@@ -137,15 +136,16 @@ final class TradeMapMarkerInfoPanel {
                               double mouseX, double mouseY) {
         Action hovered = actionAt(mouseX, mouseY);
         for (Action action : Action.values()) {
-            graphics.blitSprite(hovered == action ? BUTTON_HOVER : BUTTON,
+            graphics.blitSprite(BUTTON,
                 action.x, BUTTON_Y, BUTTON_SIZE, BUTTON_SIZE);
         }
         graphics.blit(COMPASS_ICON, Action.NAVIGATION.x + 2, BUTTON_Y + 2,
             0.0F, 0.0F, 16, 16, 16, 16);
         graphics.blitSprite(CENTER_ICON, Action.CENTER.x + 2, BUTTON_Y + 2, 16, 16);
         graphics.drawCenteredString(font, "×", Action.CLOSE.x + BUTTON_SIZE / 2,
-            BUTTON_Y + (BUTTON_SIZE - font.lineHeight) / 2, 0xFFFFFFFF);
+                BUTTON_Y + (BUTTON_SIZE - font.lineHeight) / 2, 0xFFFFFFFF);
         if (hovered != null) {
+            GuiButtonFeedback.draw(graphics, hovered.x, BUTTON_Y, BUTTON_SIZE, BUTTON_SIZE, true);
             Component tooltip = Component.translatable(hovered.tooltipKey);
             int textWidth = font.width(tooltip);
             int x = Math.max(2, Math.min(hovered.x, WIDTH - textWidth - 2));

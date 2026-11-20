@@ -1,6 +1,7 @@
 package cn.or15.cargoverse.network;
 
 import cn.or15.cargoverse.CargoVerseMod;
+import cn.or15.cargoverse.menu.AutomaticCargoLoaderMenu;
 import cn.or15.cargoverse.menu.PlayerTradeInventoryMenu;
 import cn.or15.cargoverse.playertrade.PlayerWarehouseRow;
 import cn.or15.cargoverse.playertrade.PlayerWarehouseType;
@@ -60,6 +61,9 @@ public record PlayerTradeGoodsSnapshotPacket(int containerId, List<PlayerWarehou
     public static void handle(PlayerTradeGoodsSnapshotPacket packet, IPayloadContext context) {
         context.enqueueWork(() -> {
             if (context.player().containerMenu instanceof PlayerTradeInventoryMenu menu
+                && menu.containerId == packet.containerId)
+                menu.acceptSnapshot(packet.rows, packet.warehouseType, packet.connectedWarehouses);
+            else if (context.player().containerMenu instanceof AutomaticCargoLoaderMenu menu
                 && menu.containerId == packet.containerId)
                 menu.acceptSnapshot(packet.rows, packet.warehouseType, packet.connectedWarehouses);
         });

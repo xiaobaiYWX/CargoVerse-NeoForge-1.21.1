@@ -34,7 +34,7 @@ public final class TerminalLifecycleGameTests {
             ModBlocks.WAREHOUSE_INPUT_INFORMATION_CABINET.get(),
             ModBlocks.WAREHOUSE_OUTPUT_INFORMATION_CABINET.get(),
             ModBlocks.PLAYER_CONTAINER_LOADER.get(), ModBlocks.PLAYER_CARGO_UNLOADER.get(),
-            ModBlocks.PLAYER_TRADE_POINT.get(), ModBlocks.PLAYER_TRADE_INVENTORY_TERMINAL.get(),
+            ModBlocks.PLAYER_TRADE_POINT.get(),
             ModBlocks.PLAYER_TRADE_BEACON.get(),
             ModBlocks.PLAYER_WAREHOUSE_INFORMATION_CABINET.get());
         for (Block block : terminals) {

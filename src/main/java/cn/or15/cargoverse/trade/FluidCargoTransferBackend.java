@@ -31,7 +31,7 @@ final class FluidCargoTransferBackend implements CargoTransferBackend {
         }
         var id=CargoDataReloadListener.INSTANCE.get().fluid(ResourceLocation.parse(draft.cargoGood())).orElse(null);
         return FluidCargoService.preview(level,player,core,draft.tradePointId(),asset,id,
-            draft.operation()==CargoTransferOrderPacket.Operation.UNLOAD,draft.requestedUnits(),false);
+            draft.operation()==CargoTransferOrderPacket.Operation.UNLOAD,draft.requestedUnits());
     }
     public CargoTransferPreview preview(ServerPlayer player,ServerLevel level,CargoTransferOrderDraft draft) {
         var p=project(player,level,draft); if(p==null || p.asset()==null || p.identity()==null) return null;
@@ -58,7 +58,7 @@ final class FluidCargoTransferBackend implements CargoTransferBackend {
         return CargoTradeSerialExecutor.execute(level,()-> {
             var p=project(player,level,draft);
             var core=level.getBlockEntity(draft.terminalPos()) instanceof PlayerCargoTerminalBlockEntity terminal?cn.or15.cargoverse.playertrade.PlayerTradeContext.of(terminal):null;
-            boolean success=p!=null && p.allowed() && FluidCargoService.commit(level,player,core,draft.tradePointId(),p,draft.operation()==CargoTransferOrderPacket.Operation.UNLOAD,false);
+            boolean success=p!=null && p.allowed() && FluidCargoService.commit(level,player,core,draft.tradePointId(),p,draft.operation()==CargoTransferOrderPacket.Operation.UNLOAD);
             return new Outcome(success,Component.translatable("screen.cargoverse.cargo_transfer."+(success?"ready":"failed")));
         });
     }

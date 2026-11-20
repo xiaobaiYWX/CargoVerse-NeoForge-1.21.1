@@ -1,5 +1,6 @@
 package cn.or15.cargoverse.client.screen;
 
+import cn.or15.cargoverse.client.gui.GuiButtonFeedback;
 import cn.or15.cargoverse.CargoVerseMod;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.resources.ResourceLocation;
@@ -8,7 +9,6 @@ import net.minecraft.resources.ResourceLocation;
 final class PlayerShippingProfileMapFoldAnimation {
     private static final long FRAME_MILLIS = 35L;
     private static final ResourceLocation FOLDED = texture("folded");
-    private static final ResourceLocation HOVERED = texture("hovered");
     private static final ResourceLocation BORDER = texture("border");
     private static final int FOLDED_WIDTH = 171;
     private static final int FOLDED_HEIGHT = 120;
@@ -108,9 +108,7 @@ final class PlayerShippingProfileMapFoldAnimation {
                 int mouseX, int mouseY, long nowMillis) {
         Frame frame;
         if (isFolded()) {
-            boolean hovered = isMapAt(mouseX, mouseY, bookLeft, bookTop);
-            frame = new Frame(hovered ? HOVERED : FOLDED,
-                FOLDED_WIDTH, hovered ? 123 : FOLDED_HEIGHT, FOLDED_WIDTH);
+            frame = new Frame(FOLDED, FOLDED_WIDTH, FOLDED_HEIGHT, FOLDED_WIDTH);
         } else if (isExpanded()) {
             frame = FRAMES[FRAMES.length - 1];
         } else {
@@ -126,6 +124,9 @@ final class PlayerShippingProfileMapFoldAnimation {
             bookTop + PlayerShippingProfileLayout.TRADE_MAP_TAB_Y,
             frame.width(), frame.height(), 0.0F, 0.0F,
             frame.width(), frame.height(), frame.width(), frame.height());
+        if (isFolded()) GuiButtonFeedback.draw(graphics, rightEdge(bookLeft) - FOLDED_WIDTH,
+            bookTop + PlayerShippingProfileLayout.TRADE_MAP_TAB_Y, FOLDED_WIDTH, FOLDED_HEIGHT,
+            isMapAt(mouseX, mouseY, bookLeft, bookTop));
     }
 
     private static int rightEdge(int bookLeft) {

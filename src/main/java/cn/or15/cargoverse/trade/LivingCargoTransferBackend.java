@@ -39,8 +39,7 @@ final class LivingCargoTransferBackend implements CargoTransferBackend {
                 asset,
                 id,
                 draft.operation() == CargoTransferOrderPacket.Operation.UNLOAD,
-                draft.requestedUnits(),
-                false);
+                draft.requestedUnits());
     }
 
     public CargoTransferPreview preview(
@@ -99,7 +98,7 @@ final class LivingCargoTransferBackend implements CargoTransferBackend {
                     boolean success =
                             p != null
                                     && p.allowed()
-                                    && LivingCargoService.commit(level, player, core, p, false);
+                                    && LivingCargoService.commit(level, player, core, p);
                     return new Outcome(
                             success,
                             Component.translatable(

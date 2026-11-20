@@ -1,6 +1,6 @@
 package cn.or15.cargoverse.playertrade;
 
-import cn.or15.cargoverse.blockentity.PlayerTradePointAuxiliaryBlockEntity;
+import cn.or15.cargoverse.blockentity.PlayerCargoTerminalBlockEntity;
 import cn.or15.cargoverse.blockentity.PlayerTradePointBlockEntity;
 import cn.or15.cargoverse.registry.ModBlocks;
 import com.mojang.authlib.GameProfile;
@@ -55,7 +55,6 @@ public final class PlayerTradeFacilityGameTests {
         var level = helper.getLevel();
         BlockPos pos = helper.absolutePos(new BlockPos(4, 1, 4));
         for (Block block : List.of(ModBlocks.PLAYER_TRADE_POINT.get(),
-            ModBlocks.PLAYER_TRADE_INVENTORY_TERMINAL.get(),
             ModBlocks.PLAYER_CONTAINER_LOADER.get(), ModBlocks.PLAYER_CARGO_UNLOADER.get(),
             ModBlocks.PLAYER_TRADE_BEACON.get(),
             ModBlocks.PLAYER_WAREHOUSE_INFORMATION_CABINET.get())) {
@@ -97,9 +96,9 @@ public final class PlayerTradeFacilityGameTests {
             level.getBlockEntity(vaultPos.north());
         helper.assertTrue(cn.or15.cargoverse.playertrade.PlayerTradeLogisticsTestFixture.connect(receiver, core), "Static receiver did not bind");
         var id = core.tradePointId();
-        place(level, warehousePos, ModBlocks.PLAYER_TRADE_INVENTORY_TERMINAL.get());
-        var warehouse = (cn.or15.cargoverse.blockentity.PlayerTradePointAuxiliaryBlockEntity)level.getBlockEntity(warehousePos);
-        helper.assertTrue(cn.or15.cargoverse.playertrade.PlayerTradeLogisticsTestFixture.connect(warehouse, core), "Static warehouse terminal did not bind");
+        place(level, warehousePos, ModBlocks.PLAYER_CONTAINER_LOADER.get());
+        var warehouse = (cn.or15.cargoverse.blockentity.PlayerCargoTerminalBlockEntity)level.getBlockEntity(warehousePos);
+        helper.assertTrue(cn.or15.cargoverse.playertrade.PlayerTradeLogisticsTestFixture.connect(warehouse, core), "Static loading terminal did not bind");
         // Connect all terminal parts so Sable cannot split this fixture into independent bodies.
         for (BlockPos floor : BlockPos.betweenClosed(corePos.offset(-2, -1, -2), warehousePos.offset(2, -1, 4))) {
             level.setBlock(floor, Blocks.IRON_BLOCK.defaultBlockState(), Block.UPDATE_ALL);
@@ -116,7 +115,7 @@ public final class PlayerTradeFacilityGameTests {
             var movedVault = (com.simibubi.create.content.logistics.vault.ItemVaultBlockEntity) level.getBlockEntity(movedCorePos.south(3));
             var movedReceiver = (cn.or15.cargoverse.blockentity.LogisticsTunnelEntranceBlockEntity)
                 level.getBlockEntity(movedCorePos.south(2));
-            var movedWarehouse = (cn.or15.cargoverse.blockentity.PlayerTradePointAuxiliaryBlockEntity)
+            var movedWarehouse = (cn.or15.cargoverse.blockentity.PlayerCargoTerminalBlockEntity)
                 level.getBlockEntity(movedCorePos.east(4));
             helper.assertTrue(movedCore != null && movedVault != null && movedReceiver != null,
                 "Assembly lost a controller");
@@ -124,8 +123,8 @@ public final class PlayerTradeFacilityGameTests {
                 && !movedCore.isAvailable() && !movedCore.isOperational()
                 && !movedCore.requireAvailable(owner), "Mounted core remained usable");
             helper.assertTrue(movedWarehouse != null && movedWarehouse.core() == null
-                && !movedWarehouse.openSettings(owner) && !movedWarehouse.executeWarehouseTransfer(owner, false),
-                "Warehouse terminal operated on a Sable structure");
+                && !movedWarehouse.isAreaUsable() && !movedWarehouse.executeTransaction(owner),
+                "Loading terminal operated on a Sable structure");
             helper.assertTrue(movedCore.tradePointId().equals(id)
                 && PlayerTradePointSavedData.get(level).countOwned(owner.getUUID()) == 1,
                 "Assembly changed core identity or removed its registry entry");
@@ -158,7 +157,7 @@ public final class PlayerTradeFacilityGameTests {
         var body = SubLevelAssemblyHelper.assembleBlocks(level, origin, positions, BoundingBox3i.from(positions));
         helper.assertTrue(body != null, "Beacon assembly failed");
         helper.runAfterDelay(4, () -> {
-            var moved = (PlayerTradePointAuxiliaryBlockEntity) level.getBlockEntity(body.getPlot().getCenterBlock());
+            var moved = (cn.or15.cargoverse.blockentity.PlayerTradePointAuxiliaryBlockEntity) level.getBlockEntity(body.getPlot().getCenterBlock());
             helper.assertTrue(moved != null && moved.beaconBroadcasting()
                 && moved.publishedBeaconPosition() == null,
                 "Suspending a beacon changed its configured broadcast state or retained its map address");

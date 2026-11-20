@@ -30,27 +30,28 @@ public final class LivingCargoGameTests {
     @GameTest(template="rail_empty",timeoutTicks=120,batch="living_capacity")
     public static void unloadUsesRemainingSlotsAndRechecksManualAdditionsBeforeCommit(GameTestHelper h) {
         var setup=setup(h);var level=h.getLevel();
-        var player=FakePlayerFactory.get(level,new GameProfile(setup.core().ownerId(),"CapacityOwner"));
+        var player=fundedCourier(level,setup.core(),"CapacityOwner");
         var asset=asset(h,player.getUUID());sheep(h,setup,1,false,8);sheep(h,setup,2,false,8);
         h.runAfterDelay(5,()->{
+            listSpecies(setup, "sheep");
             var id=new LivingCargoIdentity(ResourceLocation.parse("minecraft:sheep"));
-            var capture=LivingCargoService.preview(level,player,context(setup),asset,id,false,2,true);
-            h.assertTrue(capture.allowed()&&capture.amount()==2&&LivingCargoService.commit(level,player,context(setup),capture,true),"Could not prepare capacity test payload");
+            var capture=LivingCargoService.preview(level,player,context(setup),asset,id,false,2);
+            h.assertTrue(capture.allowed()&&capture.amount()==2&&LivingCargoService.commit(level,player,context(setup),capture),"Could not prepare capacity test payload");
             var repo=CargoInstanceRepository.get(level);var loaded=repo.findById(asset.containerId());
             var fillers=new ArrayList<net.minecraft.world.entity.Mob>();
             for(int index=0;index<5;index++) {
                 var mob=EntityType.CHICKEN.create(level);mob.setNoAi(true);mob.setPos(Vec3.atBottomCenterOf(setup.packer().getBlockPos().east(2).south(4)));
                 level.addFreshEntity(mob);fillers.add(mob);
             }
-            var release=LivingCargoService.preview(level,player,context(setup),loaded,id,true,2,true);
+            var release=LivingCargoService.preview(level,player,context(setup),loaded,id,true,2);
             h.assertTrue(release.allowed()&&release.amount()==1,"Batch exceeded the one remaining enclosure slot");
             var extra=EntityType.CHICKEN.create(level);extra.setNoAi(true);extra.setPos(Vec3.atBottomCenterOf(setup.packer().getBlockPos().east(3).south(4)));level.addFreshEntity(extra);
-            h.assertTrue(!LivingCargoService.commit(level,player,context(setup),release,true)&&repo.findById(asset.containerId()).load().units()==2,"Manual additions bypassed commit-time enclosure capacity");
+            h.assertTrue(!LivingCargoService.commit(level,player,context(setup),release)&&repo.findById(asset.containerId()).load().units()==2,"Manual additions bypassed commit-time enclosure capacity");
             extra.discard();
-            h.assertTrue(LivingCargoService.commit(level,player,context(setup),release,true),"Freeing the slot did not allow the unchanged release");
+            h.assertTrue(LivingCargoService.commit(level,player,context(setup),release),"Freeing the slot did not allow the unchanged release");
             var remaining=repo.findById(asset.containerId());
             var over=EntityType.CHICKEN.create(level);over.setNoAi(true);over.setPos(Vec3.atBottomCenterOf(setup.packer().getBlockPos().east(3).south(4)));level.addFreshEntity(over);
-            var full=LivingCargoService.preview(level,player,context(setup),remaining,id,true,1,true);
+            var full=LivingCargoService.preview(level,player,context(setup),remaining,id,true,1);
             h.assertTrue(!full.allowed()&&"living_enclosure_full".equals(full.reason())&&remaining.load().units()==1,"Full enclosure accepted another unload");
             h.assertTrue(over.isAlive()&&fillers.stream().allMatch(net.minecraft.world.entity.Mob::isAlive),"Manual overpopulation was removed");h.succeed();
         });
@@ -58,27 +59,28 @@ public final class LivingCargoGameTests {
     @GameTest(template="rail_empty",timeoutTicks=120,batch="living_transfer")
     public static void fishReleaseBehindCoreWithoutSearchingForWater(GameTestHelper h) {
         var setup=setup(h);var level=h.getLevel();
-        var player=FakePlayerFactory.get(level,new GameProfile(setup.core().ownerId(),"UnifiedLiving"));
+        var player=fundedCourier(level,setup.core(),"UnifiedLiving");
         var asset=asset(h,player.getUUID());var fish=EntityType.COD.create(level);fish.setNoAi(true);
         fish.setPos(Vec3.atBottomCenterOf(setup.packer().getBlockPos().east(2).south(2)));
         level.addFreshEntity(fish);
         h.runAfterDelay(5,()-> {
+            listSpecies(setup, "cod");
             var id=new LivingCargoIdentity(ResourceLocation.parse("minecraft:cod"));
-            var capture=LivingCargoService.preview(level,player,context(setup),asset,id,false,1,true);
-            h.assertTrue(capture.allowed()&&LivingCargoService.commit(level,player,context(setup),capture,true),"Common BioPod refused fish: "+capture.reason());
+            var capture=LivingCargoService.preview(level,player,context(setup),asset,id,false,1);
+            h.assertTrue(capture.allowed()&&LivingCargoService.commit(level,player,context(setup),capture),"Common BioPod refused fish: "+capture.reason());
             var loaded=CargoInstanceRepository.get(level).findById(asset.containerId());
             var root=setup.packer().getBlockPos();var firstDrop=root.south(2);
             level.setBlock(root.east(3).south(3),Blocks.WATER.defaultBlockState(),Block.UPDATE_ALL);
-            var release=LivingCargoService.preview(level,player,context(setup),loaded,id,true,1,true);
+            var release=LivingCargoService.preview(level,player,context(setup),loaded,id,true,1);
             h.assertTrue(release.allowed()&&release.amount()==1&&BlockPos.containing(release.releases().getFirst().position()).equals(firstDrop),"Fish did not use the dry drop-off pad behind the core");
             for(int depth=2;depth<=4;depth++)for(int side=-1;side<=1;side++)
                 level.setBlock(root.south(depth).east(side),Blocks.STONE.defaultBlockState(),Block.UPDATE_ALL);
-            var blocked=LivingCargoService.preview(level,player,context(setup),loaded,id,true,1,true);
+            var blocked=LivingCargoService.preview(level,player,context(setup),loaded,id,true,1);
             h.assertTrue(!blocked.allowed()&&"living_release_blocked".equals(blocked.reason()),"Blocked pad searched the rest of the enclosure for water or free space");
             level.removeBlock(firstDrop,false);
-            var dry=LivingCargoService.preview(level,player,context(setup),loaded,id,true,1,true);
+            var dry=LivingCargoService.preview(level,player,context(setup),loaded,id,true,1);
             h.assertTrue(dry.allowed()&&dry.amount()==1&&BlockPos.containing(dry.releases().getFirst().position()).equals(firstDrop),"Clearing the pad did not restore dry unloading");
-            h.assertTrue(LivingCargoService.commit(level,player,context(setup),dry,true),"Dry release did not commit");
+            h.assertTrue(LivingCargoService.commit(level,player,context(setup),dry),"Dry release did not commit");
             h.assertTrue(level.getEntity(fish.getUUID())!=null,"Released fish lost its identity");h.succeed();
         });
     }
@@ -90,7 +92,7 @@ public final class LivingCargoGameTests {
         var unloaderState = unloaderBlock.defaultBlockState();
         level.setBlock(root, unloaderState, Block.UPDATE_ALL);
         unloaderBlock.setPlacedBy(level, root, unloaderState, null, ItemStack.EMPTY);
-        var machine = (AutomaticCargoUnloaderBlockEntity) level.getBlockEntity(root);
+        var machine = (AutomaticCargoMachineBlockEntity) level.getBlockEntity(root);
 
         var penPos = helper.absolutePos(new BlockPos(15, 1, 5));
         var penBlock = ModBlocks.ENCLOSURE_CORE.get();
@@ -150,6 +152,13 @@ public final class LivingCargoGameTests {
                 helper.assertTrue(restored instanceof Sheep result && result.getColor() == DyeColor.BLACK && result.getHealth() == 4
                     && pen.region().contains(result.position()) && !repository.peekById(asset.containerId()).hasCargo(),
                     "Landing did not restore the same individual inside the enclosure");
+                var settings = new AutomaticCargoLoading.Settings(id, false, 1);
+                helper.assertTrue(AutomaticCargoLoading.transfer(level, root, asset.containerId(), settings, false)
+                    && level.getEntity(individual.uuid()) == restored, "Living preview removed the source entity");
+                helper.assertTrue(AutomaticCargoLoading.transfer(level, root, asset.containerId(), settings, true)
+                    && level.getEntity(individual.uuid()) == null
+                    && repository.peekById(asset.containerId()).load().content() instanceof LivingCargoLoad reloaded
+                    && reloaded.entities().getFirst().uuid().equals(individual.uuid()), "Automatic loading lost the captured individual");
                 helper.succeed();
             });
         });
@@ -174,7 +183,25 @@ public final class LivingCargoGameTests {
         level.setBlock(pos,coreState,Block.UPDATE_ALL);coreBlock.setPlacedBy(level,pos,coreState,null,ItemStack.EMPTY);
         var core=(PlayerTradePointBlockEntity)level.getBlockEntity(pos);core.setOwner(UUID.randomUUID(),"LivingOwner");
         helper.assertTrue(PlayerTradeLogisticsTestFixture.connect(packer,core),"Packer network failed");
-        return new Setup(core,packer,dedicatedInventory?EnclosureTestFixture.inventory(level,packer):null);
+        return new Setup(core, packer, dedicatedInventory ? EnclosureTestFixture.inventory(level, packer) : null);
+    }
+
+    private static void listSpecies(Setup setup, String species) {
+        String key = "cargoverse:living/minecraft/" + species;
+        setup.inventory().configureListingOffer(key, true, 1, true);
+        setup.inventory().configureListingOffer(key, false, 1, true);
+    }
+
+    private static net.minecraft.server.level.ServerPlayer fundedCourier(
+        net.minecraft.server.level.ServerLevel level, PlayerTradePointBlockEntity core, String name
+    ) {
+        var player=FakePlayerFactory.get(level,new GameProfile(core.ownerId(),name));
+        var wallet=new ItemStack(cn.or15.cargoverse.registry.ModItems.VOID_SETTLEMENT_UNIT.get());
+        cn.or15.cargoverse.item.VoidSettlementUnitItem.setBalance(wallet,1000);player.getInventory().setItem(0,wallet);
+        var bank=wallet.copy();core.installSettlementUnit(bank);
+        cn.or15.cargoverse.player.PlayerShippingProfileSavedData.get(level).register(player.getUUID(),name,0,"test",ResourceLocation.parse("cargoverse:skyport"),
+            new cn.or15.cargoverse.registration.RegistrationPointDefinition(ResourceLocation.parse("test:living_registration"),"Test","cargo","S",List.of(),0));
+        return player;
     }
     private static CargoContainerInstance asset(GameTestHelper helper,UUID owner) {
         var def=CargoDataReloadListener.INSTANCE.get().container(ResourceLocation.parse("cargoverse:vbs/biopod_sd_s")).orElseThrow();
@@ -190,19 +217,20 @@ public final class LivingCargoGameTests {
     }
     @GameTest(template="rail_empty",timeoutTicks=120,batch="living_transfer")
     public static void variantsFrozenPayloadHealthAndLifoSurviveNativeTransfer(GameTestHelper h) {
-        var setup=setup(h);var level=h.getLevel();var player=FakePlayerFactory.get(level,new GameProfile(setup.core().ownerId(),"LivingOwner"));
+        var setup=setup(h);var level=h.getLevel();var player=fundedCourier(level,setup.core(),"LivingOwner");
         var asset=asset(h,player.getUUID());var first=sheep(h,setup,1,false,8);var last=sheep(h,setup,2,true,3);
         h.runAfterDelay(5,()-> {
+            listSpecies(setup, "sheep");
             var id=new LivingCargoIdentity(ResourceLocation.parse("minecraft:sheep"));
-            var preview=LivingCargoService.preview(level,player,context(setup),asset,id,false,2,true);
+            var preview=LivingCargoService.preview(level,player,context(setup),asset,id,false,2);
             h.assertTrue(preview.allowed()&&preview.amount()==2&&preview.capacity()==5,"Space/selection incorrect: "+preview.reason());
             try(var failure=CargoTradeFaults.failAt("living.asset")) {
-                h.assertTrue(!LivingCargoService.commit(level,player,context(setup),preview,true),"Injected capture failure committed");
+                h.assertTrue(!LivingCargoService.commit(level,player,context(setup),preview),"Injected capture failure committed");
             }catch(Exception error){throw new RuntimeException(error);}
             h.assertTrue(first.isAlive()&&last.isAlive()&&!CargoInstanceRepository.get(level).findById(asset.containerId()).hasCargo(),"Capture failure lost native entities or retained payload");
-            h.assertTrue(LivingCargoService.commit(level,player,context(setup),preview,true),"Native capture failed");
+            h.assertTrue(LivingCargoService.commit(level,player,context(setup),preview),"Native capture failed");
             var repo=CargoInstanceRepository.get(level);var loaded=repo.findById(asset.containerId());
-            h.assertTrue(first.isRemoved()&&last.isRemoved()&&!LivingCargoService.commit(level,player,context(setup),preview,true),"Capture retained native entity or stale preview replayed");
+            h.assertTrue(first.isRemoved()&&last.isRemoved()&&!LivingCargoService.commit(level,player,context(setup),preview),"Capture retained native entity or stale preview replayed");
             var content=(LivingCargoLoad)CargoContentCodec.decode(CargoContentCodec.encode(loaded.load().content()),level.registryAccess());
             h.assertTrue(content.usedSpace()==6&&content.cargoMass()==6&&content.weakest().health()==3&&content.last(1).getFirst().uuid().equals(last.getUUID()),"Frozen space/mass/health/order lost");
             var hurt=content.damageAll(4);h.assertTrue(hurt.amount()==1&&hurt.entities().getFirst().health()==4&&hurt.damageAll(4)==null,"Damage was applied as a creature count instead of uniform HP");
@@ -210,18 +238,18 @@ public final class LivingCargoGameTests {
             h.assertTrue(Objects.equals(reread.livingOwner(last.getUUID()),asset.containerId()),"Reload lost custody index");
             var duplicate=LivingTransferDurability.restore(level,content.entities().getLast(),last.position(),UUID.randomUUID());
             h.assertTrue(!level.addFreshEntity(duplicate),"Stored UUID re-entered the world");
-            var unload=LivingCargoService.preview(level,player,context(setup),loaded,id,true,1,true);
+            var unload=LivingCargoService.preview(level,player,context(setup),loaded,id,true,1);
             h.assertTrue(unload.allowed()&&unload.releases().getFirst().individual().uuid().equals(last.getUUID()),"Unload skipped LIFO");
             try(var failure=CargoTradeFaults.failAt("living.spawn")) {
-                h.assertTrue(!LivingCargoService.commit(level,player,context(setup),unload,true),"Injected release failure committed");
+                h.assertTrue(!LivingCargoService.commit(level,player,context(setup),unload),"Injected release failure committed");
             }catch(Exception error){throw new RuntimeException(error);}
             h.assertTrue(repo.findById(asset.containerId()).load().units()==2&&level.getEntity(last.getUUID())==null&&data.livingReleases(4).isEmpty(),"Release rollback duplicated or lost entity");
-            h.assertTrue(LivingCargoService.commit(level,player,context(setup),unload,true),"Native release failed");
+            h.assertTrue(LivingCargoService.commit(level,player,context(setup),unload),"Native release failed");
             var restored=(Sheep)level.getEntity(last.getUUID());
             h.assertTrue(restored!=null&&restored.getColor()==DyeColor.BLACK&&restored.isBaby()&&restored.getHealth()==3,"Native variant/age/HP/UUID not preserved");
             var remaining=repo.findById(asset.containerId());h.assertTrue(remaining.load().units()==1&&data.livingOwner(last.getUUID())==null&&data.livingReleases(4).isEmpty(),"Release retained payload/custody/intent");
-            var all=LivingCargoService.preview(level,player,context(setup),remaining,id,true,5,true);
-            h.assertTrue(all.allowed()&&all.amount()==1&&LivingCargoService.commit(level,player,context(setup),all,true),"Final individual failed release");
+            var all=LivingCargoService.preview(level,player,context(setup),remaining,id,true,5);
+            h.assertTrue(all.allowed()&&all.amount()==1&&LivingCargoService.commit(level,player,context(setup),all),"Final individual failed release");
             h.assertTrue(!repo.findById(asset.containerId()).hasCargo()&&level.getEntity(first.getUUID())!=null,"Final cargo not emptied");h.succeed();
         });
     }
@@ -242,25 +270,14 @@ public final class LivingCargoGameTests {
         });
     }
     @GameTest(template="rail_empty",timeoutTicks=150,batch="living_public_confirmation")
-    public static void publicConfirmationNativeChangesAndManagementUseSharedTerminals(GameTestHelper h) {
+    public static void publicConfirmationAndNativeChangesUseSharedTerminals(GameTestHelper h) {
         var setup=setup(h,new BlockPos(16,1,14));var level=h.getLevel();var core=setup.core();
         CargoTransferConfirmationGameTests.bindArea(h,core,false,new BlockPos(8,1,1));
         CargoTransferConfirmationGameTests.bindArea(h,core,true,new BlockPos(8,1,9));
-        var managerPos=h.absolutePos(new BlockPos(1,1,18));var block=ModBlocks.PLAYER_TRADE_INVENTORY_TERMINAL.get();
-        level.setBlock(managerPos,block.defaultBlockState(),Block.UPDATE_ALL);block.setPlacedBy(level,managerPos,block.defaultBlockState(),null,ItemStack.EMPTY);
-        var manager=(PlayerTradePointAuxiliaryBlockEntity)level.getBlockEntity(managerPos);var corner=manager.markerGroundPosition();
-        for(var pos:List.of(corner.west(4),corner.north(4),corner.west(4).north(4)))level.setBlock(pos,ModBlocks.PLAYER_MANAGEMENT_AREA_MARKER.get().defaultBlockState(),Block.UPDATE_ALL);
-        h.assertTrue(PlayerTradeAreaFormationService.form(level,managerPos)==PlayerTradeAreaFormationService.Result.SUCCESS,"Management area failed");
-        h.assertTrue(PlayerTradeLogisticsTestFixture.connect(manager,core),"Management network failed");
         var first=sheep(h,setup,1,false,8);var last=sheep(h,setup,2,true,3);
         h.runAfterDelay(5,()-> {
             h.assertTrue(PlayerTradeLogisticsTestFixture.connect(setup.packer(),core),"Packer reroute failed after terminal construction");
-            var player=FakePlayerFactory.get(level,new GameProfile(core.ownerId(),"LivingPublic"));
-            var wallet=new ItemStack(cn.or15.cargoverse.registry.ModItems.VOID_SETTLEMENT_UNIT.get());
-            cn.or15.cargoverse.item.VoidSettlementUnitItem.setBalance(wallet,1000);player.getInventory().setItem(0,wallet);
-            var bank=wallet.copy();core.installSettlementUnit(bank);
-            cn.or15.cargoverse.player.PlayerShippingProfileSavedData.get(level).register(player.getUUID(),"LivingPublic",0,"test",ResourceLocation.parse("cargoverse:skyport"),
-                new cn.or15.cargoverse.registration.RegistrationPointDefinition(ResourceLocation.parse("test:living_registration"),"Test","cargo","S",List.of(),0));
+            var player=fundedCourier(level,core,"LivingPublic");
             h.assertTrue(core.livingWarehouseAvailable()&&!context(setup).livingWarehouseRows().isEmpty(),"Packer unavailable after terminal setup: bound="+setup.packer().tradePointId()+", area="+setup.packer().isAreaUsable()+", components="+core.componentPositions(PlayerTradePointComponentType.ENCLOSURE_CORE)+", rows="+context(setup).livingWarehouseRows());
             var quoteTerminal=(PlayerCargoTerminalBlockEntity)level.getBlockEntity(core.componentPosition(PlayerTradePointComponentType.LOADER));
             String key="cargoverse:living/minecraft/sheep";quoteTerminal.inventory().configureListingOffer(key,true,7,true);quoteTerminal.inventory().configureListingOffer(key,false,3,true);h.assertTrue(core.isAvailable(),"Core activation failed");PlayerTradeLogisticsNetwork.get(level).tick(level);
@@ -287,9 +304,9 @@ public final class LivingCargoGameTests {
             var view=CargoInspectionProjection.create(level,player,repo.findById(asset.containerId()));
             h.assertTrue(view.living()!=null&&view.living().minimumHealth()==2&&view.living().usedSpace()==6&&view.living().count()==2&&!view.readings().isEmpty(),"PDA minimum health missing");
             repo.save(repo.findById(asset.containerId()).withPhysical(new CargoPhysicalState(level.dimension().location().toString(),"","",-1,"",h.absolutePos(new BlockPos(10,1,11)),1,1,1,1)));
-            var sale=LivingCargoService.preview(level,player,PlayerTradeContext.of(unloader),repo.findById(asset.containerId()),new LivingCargoIdentity(ResourceLocation.parse("minecraft:sheep")),true,1,false);
+            var sale=LivingCargoService.preview(level,player,PlayerTradeContext.of(unloader),repo.findById(asset.containerId()),new LivingCargoIdentity(ResourceLocation.parse("minecraft:sheep")),true,1);
             try(var failure=CargoTradeFaults.failAt("living.point_statistics")) {
-                h.assertTrue(!LivingCargoService.commit(level,player,PlayerTradeContext.of(unloader),sale,false),"Injected public settlement failure succeeded");
+                h.assertTrue(!LivingCargoService.commit(level,player,PlayerTradeContext.of(unloader),sale),"Injected public settlement failure succeeded");
             }catch(Exception error){throw new RuntimeException(error);}
             h.assertTrue(repo.findById(asset.containerId()).load().units()==2&&level.getEntity(last.getUUID())==null&&core.walletBalance()==1014
                 &&CurrencyService.availableValue(player,CurrencyService.DEFAULT_CURRENCY_ID)==986,"Public release rollback lost cargo or money");
@@ -297,16 +314,13 @@ public final class LivingCargoGameTests {
             h.assertTrue(unloader.executeTransaction(player),"Living unloader did not open shared confirmation");token=CargoTransferTestAccess.pendingToken(player);
             CargoTransferOrderService.confirm(player,unloader.getBlockPos(),token);
             h.assertTrue(repo.findById(asset.containerId()).load().units()==1&&level.getEntity(last.getUUID())!=null&&core.walletBalance()==1011,"Public LIFO unload failed");
-            repo.save(repo.findById(asset.containerId()).withPhysical(new CargoPhysicalState(level.dimension().location().toString(),"","",-1,"",corner.west(2).north(2),1,1,1,1)));
-            player.setPos(managerPos.getCenter());h.assertTrue(manager.selectWarehouse(player,PlayerWarehouseType.LIVING)&&manager.toggleWarehouseMode(player),"Living management disabled");
-            h.assertTrue(manager.executeWarehouseTransfer(player,true)&&!repo.findById(asset.containerId()).hasCargo()&&level.getEntity(first.getUUID())!=null,"Free management living unload failed: "+PlayerTradeLogisticsNetwork.get(level).diagnostics(level)+", entries="+TunnelNetworks.entrances(level,manager.getBlockPos()).stream().map(e->e.getBlockPos()+"->"+e.attachedPosition()).toList());
-            h.assertTrue(core.walletBalance()==1011,"Management charged money");h.succeed();
+            h.succeed();
         });
     }
 
     @GameTest(template="rail_empty",timeoutTicks=100,batch="living_slots_only")
     public static void oversizedIndividualsUseDeclaredSlotsWithoutDimensionAdmission(GameTestHelper h) {
-        var setup=setup(h);var level=h.getLevel();var player=FakePlayerFactory.get(level,new GameProfile(setup.core().ownerId(),"SlotsOwner"));
+        var setup=setup(h);var level=h.getLevel();var player=fundedCourier(level,setup.core(),"SlotsOwner");
         var asset=asset(h,player.getUUID());var cows=new ArrayList<net.minecraft.world.entity.animal.Cow>();
         for(int i=0;i<5;i++) {
             var cow=EntityType.COW.create(level);cow.setNoAi(true);cow.setNoGravity(true);
@@ -316,10 +330,11 @@ public final class LivingCargoGameTests {
         }
         h.runAfterDelay(5,()-> {
             h.assertTrue(cows.getFirst().getBbWidth()>1.5&&cows.getFirst().getBbHeight()>2,"Oversize regression fixture not scaled");
+            listSpecies(setup, "cow");
             var id=new LivingCargoIdentity(ResourceLocation.parse("minecraft:cow"));
-            var preview=LivingCargoService.preview(level,player,context(setup),asset,id,false,5,true);
+            var preview=LivingCargoService.preview(level,player,context(setup),asset,id,false,5);
             h.assertTrue(preview.allowed()&&preview.amount()==4&&preview.capacity()==4,"Cow size overrode declared 4-slot consumption: "+preview.reason());
-            h.assertTrue(LivingCargoService.commit(level,player,context(setup),preview,true),"Oversized animal capture rejected");
+            h.assertTrue(LivingCargoService.commit(level,player,context(setup),preview),"Oversized animal capture rejected");
             var loaded=CargoInstanceRepository.get(level).findById(asset.containerId());var content=(LivingCargoLoad)loaded.load().content();
             h.assertTrue(content.usedSpace()==16&&cows.stream().filter(cow->!cow.isRemoved()).count()==1,"Capture ignored slot capacity");
             var raw=LivingCargoLoadCodec.encode(content);

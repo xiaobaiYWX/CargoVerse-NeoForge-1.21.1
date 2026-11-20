@@ -5,13 +5,12 @@ import cn.or15.cargoverse.network.UpdateTradePointInformationCabinetDefinitionPa
 import cn.or15.cargoverse.trade.TradePointIds;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.EditBox;
-import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.neoforged.neoforge.network.PacketDistributor;
 
 /** Administrator editor for the UUID anchor's trade-point definition. */
-public final class TradePointInformationCabinetAdminScreen extends Screen {
+public final class TradePointInformationCabinetAdminScreen extends CargoScreen {
     private static final int PANEL_WIDTH = 250;
     private static final int PANEL_HEIGHT = 126;
     private static final int FIELD_WIDTH = 226;
@@ -83,9 +82,6 @@ public final class TradePointInformationCabinetAdminScreen extends Screen {
 
     @Override
     public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
-        if (this.definitionIdBox != null && this.definitionIdBox.isFocused()
-            && this.minecraft != null
-            && this.minecraft.options.keyInventory.matches(keyCode, scanCode)) return true;
         if (keyCode == 257 || keyCode == 335) {
             onClose();
             return true;

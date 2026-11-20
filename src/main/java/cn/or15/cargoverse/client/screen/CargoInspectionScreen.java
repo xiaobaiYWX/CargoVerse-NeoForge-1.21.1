@@ -1,5 +1,6 @@
 package cn.or15.cargoverse.client.screen;
 
+import cn.or15.cargoverse.client.gui.GuiButtonFeedback;
 import cn.or15.cargoverse.cargo.CargoInfoAccess;
 import cn.or15.cargoverse.cargo.CargoInspectionHold;
 import cn.or15.cargoverse.client.CargoPdaTarget;
@@ -11,17 +12,15 @@ import cn.or15.cargoverse.network.CargoInspectionPacket;
 import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 import net.neoforged.neoforge.network.PacketDistributor;
-import org.lwjgl.glfw.GLFW;
 import java.util.List;
 import java.util.UUID;
 import static cn.or15.cargoverse.client.gui.cargo.CargoInspectionAtlas.Part.*;
 import static cn.or15.cargoverse.client.gui.cargo.CargoInspectionLayout.*;
 
 /** Session and input lifecycle only. Geometry and atlas presentation live in client.gui.cargo. */
-public final class CargoInspectionScreen extends Screen {
+public final class CargoInspectionScreen extends CargoScreen {
     private static final String LANG="screen.cargoverse.cargo_pda.";
     private static final int INK=0xFFE8D7B2;
     private CargoInspectionPacket packet;
@@ -71,7 +70,7 @@ public final class CargoInspectionScreen extends Screen {
         if(minecraft.player==null||minecraft.level==null||!CargoInfoAccess.isHoldingPda(minecraft.player)
             ||!minecraft.level.dimension().location().equals(packet.dimension())){onClose();return;}
         if(++ticks%20==0)send(CargoInspectionActionPacket.Action.REFRESH);
-        if(pressed&&(!minecraft.isWindowActive()||GLFW.glfwGetMouseButton(minecraft.getWindow().getWindow(),GLFW.GLFW_MOUSE_BUTTON_LEFT)!=GLFW.GLFW_PRESS))cancelHold();
+        if(pressed&&!GuiButtonFeedback.leftDown())cancelHold();
         if(pressed&&!submitted&&holdStarted>=0&&Util.getMillis()-holdStarted>=CargoInspectionHold.REQUIRED_MILLIS) {
             submitted=true;pressed=false;
             send(CargoInspectionActionPacket.Action.CONFIRM_CLEAR);
@@ -158,10 +157,11 @@ public final class CargoInspectionScreen extends Screen {
         if(hovered>=0)tooltip(abilities.get(hovered).tooltip(),200,0,22,118,mx,my);
         int buttonY=layout.clearButtonY();
         if(!view.canClear()||submitted)g.fill(x+CLEAR_X,y+buttonY,x+CLEAR_X+CLEAR_WIDTH,y+buttonY+CLEAR_HEIGHT,0x99000000);
-        if(layout.clearContains(mx,my)) {
-            g.renderOutline(x+CLEAR_X,y+buttonY,CLEAR_WIDTH,CLEAR_HEIGHT,INK);
+        boolean hoveringClear=layout.clearContains(mx,my);
+        if(hoveringClear) {
             tooltip(Component.translatable(LANG+(view.canClear()?"clear_hint":"owner_only")),CLEAR_X,buttonY,CLEAR_WIDTH,CLEAR_HEIGHT,mx,my);
         }
+        GuiButtonFeedback.draw(g,x+CLEAR_X,y+buttonY,CLEAR_WIDTH,CLEAR_HEIGHT,hoveringClear&&view.canClear()&&!submitted,pressed);
         if(pressed) {
             int fill=holdStarted<0?0:(int)Math.clamp((Util.getMillis()-holdStarted)*CLEAR_WIDTH/CargoInspectionHold.REQUIRED_MILLIS,0,CLEAR_WIDTH);
             g.fill(x+CLEAR_X,y+buttonY+CLEAR_HEIGHT-3,x+CLEAR_X+fill,y+buttonY+CLEAR_HEIGHT,0xFFFFD166);

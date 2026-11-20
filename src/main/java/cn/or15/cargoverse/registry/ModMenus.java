@@ -12,6 +12,10 @@ public final class ModMenus {
     public static final DeferredRegister<MenuType<?>> MENUS =
         DeferredRegister.create(Registries.MENU, CargoVerseMod.MOD_ID);
 
+    public static final DeferredHolder<MenuType<?>, MenuType<cn.or15.cargoverse.menu.AutomaticCargoLoaderMenu>>
+        AUTOMATIC_CARGO_LOADER = MENUS.register("automatic_cargo_loader", () ->
+            IMenuTypeExtension.create(cn.or15.cargoverse.menu.AutomaticCargoLoaderMenu::new));
+
     public static final DeferredHolder<MenuType<?>, MenuType<cn.or15.cargoverse.menu.AutomaticCargoUnloaderMenu>>
         AUTOMATIC_CARGO_UNLOADER = MENUS.register("automatic_cargo_unloader", () ->
             IMenuTypeExtension.create(cn.or15.cargoverse.menu.AutomaticCargoUnloaderMenu::new));

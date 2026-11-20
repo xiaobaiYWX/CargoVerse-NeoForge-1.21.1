@@ -1,6 +1,6 @@
 package cn.or15.cargoverse.menu;
 
-import cn.or15.cargoverse.blockentity.AutomaticCargoUnloaderBlockEntity;
+import cn.or15.cargoverse.blockentity.AutomaticCargoMachineBlockEntity;
 import cn.or15.cargoverse.registry.ModMenus;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.server.level.ServerPlayer;
@@ -11,19 +11,19 @@ import net.minecraft.world.inventory.DataSlot;
 import net.minecraft.world.item.ItemStack;
 
 public final class AutomaticCargoUnloaderMenu extends AbstractContainerMenu {
-    private final AutomaticCargoUnloaderBlockEntity machine;
+    private final AutomaticCargoMachineBlockEntity machine;
     private final DataSlot settings = DataSlot.standalone();
 
     public AutomaticCargoUnloaderMenu(int id, Inventory inventory, RegistryFriendlyByteBuf buffer) {
-        this(id, inventory.player.level().getBlockEntity(buffer.readBlockPos()) instanceof AutomaticCargoUnloaderBlockEntity machine ? machine : null,
+        this(id, inventory.player.level().getBlockEntity(buffer.readBlockPos()) instanceof AutomaticCargoMachineBlockEntity machine ? machine : null,
             buffer.readVarInt());
     }
 
-    public AutomaticCargoUnloaderMenu(int id, AutomaticCargoUnloaderBlockEntity machine) {
+    public AutomaticCargoUnloaderMenu(int id, AutomaticCargoMachineBlockEntity machine) {
         this(id, machine, settingsOf(machine));
     }
 
-    private AutomaticCargoUnloaderMenu(int id, AutomaticCargoUnloaderBlockEntity machine, int initialSettings) {
+    private AutomaticCargoUnloaderMenu(int id, AutomaticCargoMachineBlockEntity machine, int initialSettings) {
         super(ModMenus.AUTOMATIC_CARGO_UNLOADER.get(), id);
         this.machine = machine;
         settings.set(initialSettings);
@@ -34,7 +34,7 @@ public final class AutomaticCargoUnloaderMenu extends AbstractContainerMenu {
         return (amount << 2) | (fixedAmount ? 2 : 0) | (existingOnly ? 1 : 0);
     }
 
-    public static int settingsOf(AutomaticCargoUnloaderBlockEntity machine) {
+    public static int settingsOf(AutomaticCargoMachineBlockEntity machine) {
         return encode(machine.existingOnly(), machine.fixedAmount(), machine.amount());
     }
     public boolean existingOnly() { return (settings.get() & 1) != 0; }
@@ -49,7 +49,7 @@ public final class AutomaticCargoUnloaderMenu extends AbstractContainerMenu {
     @Override public boolean clickMenuButton(Player player, int id) {
         int amount = id >>> 2;
         if (!(player instanceof ServerPlayer) || !stillValid(player) || amount < 1
-            || amount > AutomaticCargoUnloaderBlockEntity.MAX_AMOUNT) return false;
+            || amount > AutomaticCargoMachineBlockEntity.MAX_AMOUNT) return false;
         machine.configure((id & 1) != 0, (id & 2) != 0, amount);
         player.closeContainer();
         return true;

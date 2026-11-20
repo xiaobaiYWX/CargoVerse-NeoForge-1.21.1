@@ -4,9 +4,9 @@ import cn.or15.cargoverse.client.gui.ItemCargoIcon;
 import cn.or15.cargoverse.network.CancelCargoTransferOrderPacket;
 import cn.or15.cargoverse.network.CargoTransferOrderPacket;
 import cn.or15.cargoverse.network.ConfirmCargoTransferOrderPacket;
+import cn.or15.cargoverse.client.gui.CargoGuiButton;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
-import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.Util;
@@ -15,7 +15,7 @@ import net.neoforged.neoforge.network.PacketDistributor;
 import java.util.Locale;
 
 /** Lightweight in-place confirmation and number-transfer animation. */
-public final class CargoTransferOrderScreen extends Screen {
+public final class CargoTransferOrderScreen extends CargoScreen {
     public static final CargoTransferReplyState REPLIES = new CargoTransferReplyState();
     private static final ResourceLocation LOAD_ATLAS = ResourceLocation.fromNamespaceAndPath(
         "cargoverse", "textures/gui/cargo_loading_confirmation.png");
@@ -68,7 +68,7 @@ public final class CargoTransferOrderScreen extends Screen {
         int left = (width - CargoTransferConfirmationLayout.WIDTH) / 2;
         int top = (height - layout.panelHeight()) / 2;
         confirmButton = new AtlasButton(left + 5, top + layout.actionY(), 81, 18, false);
-        cancelButton = new AtlasButton(left + 232, top + layout.actionY() + 1, 17, 18, true);
+        cancelButton = new AtlasButton(left + 231, top + layout.actionY() + 1, 18, 18, true);
         addWidget(confirmButton);
         addWidget(cancelButton);
         updateButtons();
@@ -329,18 +329,17 @@ public final class CargoTransferOrderScreen extends Screen {
             top + box.textY(font.lineHeight * fitted), fitted, color);
     }
 
-    private final class AtlasButton extends Button {
+    private final class AtlasButton extends CargoGuiButton {
         private final boolean close;
         AtlasButton(int x, int y, int w, int h, boolean close) {
             super(x, y, w, h, Component.translatable(LANG + (close
                     ? loading() ? "force_close" : "force_close_unload"
                     : loading() ? "confirm_load" : "confirm_unload")),
-                button -> { if (close) onClose(); else confirm(); }, DEFAULT_NARRATION);
+                button -> { if (close) onClose(); else confirm(); });
             this.close = close;
         }
-        @Override protected void renderWidget(GuiGraphics g, int mx, int my, float partialTick) {
+        @Override protected void renderFace(GuiGraphics g, int mx, int my, float partialTick) {
             if (!active) g.fill(getX(), getY(), getX() + width, getY() + height, 0x66000000);
-            if (isHoveredOrFocused()) g.renderOutline(getX(), getY(), width, height, TEXT);
             if (!close) drawFitted(g, getMessage(), getX() + width / 2,
                 getY() + CargoTransferConfirmationLayout.CONFIRM_TEXT_Y, width - 4, 0.85F, TEXT, true);
         }

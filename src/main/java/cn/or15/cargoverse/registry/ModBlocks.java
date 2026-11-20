@@ -36,10 +36,8 @@ import cn.or15.cargoverse.block.PlayerTradePointBlock;
 import cn.or15.cargoverse.block.PlayerCargoTerminalBlock;
 import cn.or15.cargoverse.block.PlayerTradeBeaconBlock;
 import cn.or15.cargoverse.block.PlayerWarehouseInformationCabinetBlock;
-import cn.or15.cargoverse.block.PlayerTradeAreaMarkerBlock;
 import cn.or15.cargoverse.locator.CargoLocatorType;
 import cn.or15.cargoverse.playertrade.PlayerCargoTerminalType;
-import cn.or15.cargoverse.playertrade.PlayerTradeAreaType;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.IronBarsBlock;
@@ -135,7 +133,9 @@ public final class ModBlocks {
         BLOCKS.register("container_loader", ContainerLoaderBlock::new);
 
     public static final DeferredHolder<Block, Block> AUTOMATIC_CARGO_UNLOADER = BLOCKS.register(
-        "automatic_cargo_unloader", cn.or15.cargoverse.block.AutomaticCargoUnloaderBlock::new);
+        "automatic_cargo_unloader", () -> new cn.or15.cargoverse.block.AutomaticCargoMachineBlock(false));
+    public static final DeferredHolder<Block, Block> AUTOMATIC_CARGO_LOADER = BLOCKS.register(
+        "automatic_cargo_loader", () -> new cn.or15.cargoverse.block.AutomaticCargoMachineBlock(true));
     public static final DeferredHolder<Block, Block> CARGO_UNLOADER =
         BLOCKS.register("cargo_unloader", CargoUnloaderBlock::new);
 
@@ -165,9 +165,6 @@ public final class ModBlocks {
         BLOCKS.register("player_cargo_unloader", () ->
             new PlayerCargoTerminalBlock(PlayerCargoTerminalType.UNLOADER));
 
-    public static final DeferredHolder<Block, Block> PLAYER_TRADE_INVENTORY_TERMINAL =
-        BLOCKS.register("player_trade_inventory_terminal", cn.or15.cargoverse.block.PlayerWarehouseTerminalBlock::new);
-
     public static final DeferredHolder<Block, Block> PLAYER_TRADE_BEACON =
         BLOCKS.register("player_trade_beacon", PlayerTradeBeaconBlock::new);
 
@@ -189,9 +186,6 @@ public final class ModBlocks {
         "enclosure_core", cn.or15.cargoverse.block.EnclosureCoreBlock::new);
     public static final DeferredHolder<Block, Block> ENCLOSURE_FENCE = BLOCKS.register(
         "enclosure_fence", cn.or15.cargoverse.block.EnclosureFenceBlock::new);
-    public static final DeferredHolder<Block, Block> PLAYER_MANAGEMENT_AREA_MARKER = BLOCKS.register(
-        "player_management_area_marker", () -> new PlayerTradeAreaMarkerBlock(PlayerTradeAreaType.MANAGEMENT));
-
     public static final DeferredHolder<Block, Block> ITEM_VENDING_MACHINE =
         BLOCKS.register("item_vending_machine", ItemVendingMachineBlock::new);
 

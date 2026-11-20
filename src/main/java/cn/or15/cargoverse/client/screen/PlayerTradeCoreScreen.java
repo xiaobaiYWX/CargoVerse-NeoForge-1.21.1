@@ -1,5 +1,6 @@
 package cn.or15.cargoverse.client.screen;
 
+import cn.or15.cargoverse.client.gui.GuiButtonFeedback;
 import cn.or15.cargoverse.menu.PlayerTradeCoreMenu;
 import cn.or15.cargoverse.network.UpdatePlayerTradeCorePacket;
 import cn.or15.cargoverse.network.UpdatePlayerTradePermissionPacket;
@@ -8,7 +9,6 @@ import java.util.List;
 import java.util.UUID;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.EditBox;
-import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Inventory;
@@ -17,7 +17,7 @@ import org.lwjgl.glfw.GLFW;
 import static cn.or15.cargoverse.client.screen.PlayerTradeCoreLayout.*;
 
 /** Name and delegated management editor; settlement insertion owns the lifecycle. */
-public final class PlayerTradeCoreScreen extends AbstractContainerScreen<PlayerTradeCoreMenu> {
+public final class PlayerTradeCoreScreen extends CargoMenuScreen<PlayerTradeCoreMenu> {
     private static final ResourceLocation ATLAS = ResourceLocation.fromNamespaceAndPath("cargoverse",
         "textures/gui/player_trade_core.png");
     private static final String LANG = "screen.cargoverse.player_trade_core.";
@@ -75,6 +75,7 @@ public final class PlayerTradeCoreScreen extends AbstractContainerScreen<PlayerT
             String name = state == null ? text("loading").getString()
                 : state.hasOwner() ? state.name() : text("unregistered").getString();
             g.drawCenteredString(font, font.plainSubstrByWidth(name, 208), leftPos + WIDTH / 2, topPos + NAME_TEXT_Y, 0xFFFFFF);
+            feedback(g, 14, 4, 212, 16, owns(), mouseX, mouseY);
         }
         String owner = state == null ? "--" : state.hasOwner() ? state.ownerName() : text("no_owner").getString();
         g.drawCenteredString(font, font.plainSubstrByWidth(owner, 120), leftPos + WIDTH / 2, topPos + OWNER_TEXT_Y, 0xFFFFFF);
@@ -87,6 +88,7 @@ public final class PlayerTradeCoreScreen extends AbstractContainerScreen<PlayerT
             g.blit(ATLAS, x + 15, y, middle, 18, 35, 238, 1, 18, WIDTH, ATLAS_HEIGHT);
             g.blit(ATLAS, x + 15 + middle, y, 37, 238, 16, 18, WIDTH, ATLAS_HEIGHT);
             g.drawString(font, font.plainSubstrByWidth(entry.playerName(), middle - 3), x + 17, y + 5, MANAGER_TEXT_COLOR);
+            feedback(g, LIST_X + 15 + middle, LIST_Y + row * ROW_H, 16, 18, owns(), mouseX, mouseY);
         }
         if (state != null && rows.isEmpty()) {
             g.drawCenteredString(font, text(state.hasOwner() ? "empty_managers" : "insert_hint"),
@@ -100,6 +102,12 @@ public final class PlayerTradeCoreScreen extends AbstractContainerScreen<PlayerT
         }
         g.blit(ATLAS, leftPos + 203, topPos + 171, 0, 238, 18, 18, WIDTH, ATLAS_HEIGHT);
         if (!owns()) g.fill(leftPos + 203, topPos + 171, leftPos + 221, topPos + 189, 0x88000000);
+        feedback(g, 203, 171, 18, 18, owns(), mouseX, mouseY);
+    }
+
+    private void feedback(GuiGraphics graphics, int x, int y, int w, int h, boolean enabled, int mouseX, int mouseY) {
+        GuiButtonFeedback.draw(graphics, leftPos + x, topPos + y, w, h,
+            enabled && inside(mouseX - leftPos, mouseY - topPos, x, y, w, h));
     }
     @Override public void render(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
         syncState();
@@ -172,10 +180,6 @@ public final class PlayerTradeCoreScreen extends AbstractContainerScreen<PlayerT
             if (editingName) { saveName(); return true; }
             if (playerBox.isFocused()) { addManager(); return true; }
         }
-        // Typing player names must not trigger the inventory-close key.
-        if ((nameBox.isFocused() || playerBox.isFocused()) && key != GLFW.GLFW_KEY_ESCAPE
-            && key != GLFW.GLFW_KEY_TAB) return nameBox.isFocused()
-                ? nameBox.keyPressed(key, scanCode, modifiers) : playerBox.keyPressed(key, scanCode, modifiers);
         return super.keyPressed(key, scanCode, modifiers);
     }
     private void saveName() {

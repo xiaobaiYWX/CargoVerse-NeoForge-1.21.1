@@ -24,7 +24,6 @@ final class PlayerShippingProfileCargoDirectoryPage {
     private static final int ROW_HEIGHT = 6;
     private static final int VIEW_TOP = 20;
     private static final int VIEW_BOTTOM = 198;
-    private static final int HOVER_COLOR = 0xFF9A5530;
     private static final int LEADER_COLOR = 0x9970451F;
     private static final int SCROLL_TRACK_COLOR = 0x4070451F;
     private static final int SCROLL_THUMB_COLOR = 0xA070451F;
@@ -108,10 +107,6 @@ final class PlayerShippingProfileCargoDirectoryPage {
         int renderedY) {
         if (renderedY + ROW_HEIGHT <= VIEW_TOP
             || renderedY >= VIEW_BOTTOM) return;
-        if (canvas.isMouseOver(8, renderedY - 1, 116, ROW_HEIGHT)) {
-            canvas.graphics().renderOutline(canvas.screenX(8),
-                canvas.screenY(renderedY - 1), 116, ROW_HEIGHT, HOVER_COLOR);
-        }
 
         PlayerShippingProfileCargoContainerData container =
             profile.cargoContainers().get(entry.containerIndex());
@@ -137,6 +132,8 @@ final class PlayerShippingProfileCargoDirectoryPage {
                 canvas.screenX(x + 1), canvas.screenY(leaderY + 1),
                 LEADER_COLOR);
         }
+        if (canvas.isMouseOver(8, VIEW_TOP, 116, VIEW_BOTTOM - VIEW_TOP))
+            canvas.buttonFeedback(8, renderedY - 1, 116, ROW_HEIGHT);
     }
 
     private static void renderScrollbar(

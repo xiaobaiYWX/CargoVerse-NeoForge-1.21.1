@@ -1,5 +1,6 @@
 package cn.or15.cargoverse.client.handbook;
 
+import cn.or15.cargoverse.client.gui.GuiButtonFeedback;
 import cn.or15.cargoverse.client.screen.PlayerShippingProfileLayout;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
@@ -84,7 +85,7 @@ public final class HandbookArticleReader {
             if (index >= layout.pages().size()) continue;
             var region = side == 0 ? PlayerShippingProfileLayout.LEFT_PAGE : PlayerShippingProfileLayout.RIGHT_PAGE;
             int x = region.screenX(bookLeft, 0), y = region.screenY(bookTop, 0);
-            drawPage(graphics, font, layout.pages().get(index), x, y);
+            drawPage(graphics, font, layout.pages().get(index), x, y, mouseX, mouseY);
             Component page = pageLabel(index);
             int pageWidth = font.width(page);
             graphics.drawString(font, page, x + pageNumberX(side, pageWidth), y + FOOTER_Y, MUTED, false);
@@ -98,7 +99,7 @@ public final class HandbookArticleReader {
         if (debug) graphics.drawString(font, document.id() + " [F8]", 4, 4, 0xFFFFFFFF, true);
     }
 
-    private void drawPage(GuiGraphics graphics, Font font, Page page, int x, int y) {
+    private void drawPage(GuiGraphics graphics, Font font, Page page, int x, int y, int mouseX, int mouseY) {
         graphics.pose().pushPose();
         graphics.pose().translate(x, y, 0);
         graphics.pose().scale(1.25F, 1.25F, 1);
@@ -116,6 +117,8 @@ public final class HandbookArticleReader {
                 drawLine(graphics, font, text.line(), x + text.x(), y + text.y());
             } else if (element instanceof Picture image) {
                 drawPicture(graphics, image, x + image.x(), y + image.y(), image.width(), image.height());
+                if (!image.info().missing()) GuiButtonFeedback.draw(graphics, x + image.x(), y + image.y(),
+                    image.width(), image.height(), inside(mouseX, mouseY, x + image.x(), y + image.y(), image.width(), image.height()));
             }
             if (debug) graphics.renderOutline(x + element.x(), y + element.y(),
                 Math.max(1, element.width()), element.height(), 0x888800CC);
@@ -219,9 +222,9 @@ public final class HandbookArticleReader {
         for (int index = 0; index < Math.min(2, caption.size()); index++) {
             graphics.drawString(font, caption.get(index), 20, height - 28 + index * (font.lineHeight + 1), 0xFFE9D4A3, false);
         }
-        int color = inside(mouseX, mouseY, width - 24, 6, 18, 18) ? 0xFFA56B3C : 0xFF604326;
-        graphics.fill(width - 24, 6, width - 6, 24, color);
+        graphics.fill(width - 24, 6, width - 6, 24, 0xFF604326);
         graphics.drawString(font, "×", width - 19, 11, 0xFFFFFFFF, false);
+        GuiButtonFeedback.draw(graphics, width - 24, 6, 18, 18, inside(mouseX, mouseY, width - 24, 6, 18, 18));
     }
 
     public void clickImage(double x, double y, int width) {
@@ -229,10 +232,8 @@ public final class HandbookArticleReader {
     }
 
     private static void drawBack(GuiGraphics graphics, int x, int y, int mouseX, int mouseY) {
-        if (inside(mouseX, mouseY, x, y, BACK_SIZE, BACK_SIZE)) {
-            graphics.fill(x - 1, y - 1, x + BACK_SIZE + 1, y + BACK_SIZE + 1, 0x3070451F);
-        }
         graphics.blit(BACK_ICON, x, y, 0, 0, BACK_SIZE, BACK_SIZE, BACK_SIZE, BACK_SIZE);
+        GuiButtonFeedback.draw(graphics, x, y, BACK_SIZE, BACK_SIZE, inside(mouseX, mouseY, x, y, BACK_SIZE, BACK_SIZE));
     }
 
     private Component pageLabel(int index) {

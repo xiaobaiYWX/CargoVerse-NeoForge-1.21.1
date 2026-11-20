@@ -6,7 +6,6 @@ import cn.or15.cargoverse.playertrade.PlayerCargoTerminalType;
 import cn.or15.cargoverse.playertrade.PlayerTradePointComponentType;
 import cn.or15.cargoverse.playertrade.PlayerTradePointSavedData;
 import cn.or15.cargoverse.playertrade.PlayerTradeFacilityAccess;
-import cn.or15.cargoverse.playertrade.PlayerTradeAreaType;
 import cn.or15.cargoverse.registry.ModBlockEntities;
 import cn.or15.cargoverse.trade.ItemCargoKey;
 import cn.or15.cargoverse.trade.CargoTerminalDetectionService;
@@ -83,9 +82,6 @@ public final class PlayerCargoTerminalBlockEntity
         return terminalType().componentType();
     }
 
-    public PlayerTradeAreaType areaType() {
-        return terminalType() == PlayerCargoTerminalType.LOADER ? PlayerTradeAreaType.LOADING : PlayerTradeAreaType.UNLOADING;
-    }
     public boolean isAreaUsable() {
         return !isRemoved() && isWorldUiStructureValid() && PlayerTradeFacilityAccess.isStatic(level, worldPosition);
     }

@@ -13,7 +13,6 @@ import cn.or15.cargoverse.playertrade.PlayerTradePointReadiness;
 import cn.or15.cargoverse.playertrade.PlayerTradePointSavedData;
 import cn.or15.cargoverse.playertrade.PlayerTradeFacilityAccess;
 import cn.or15.cargoverse.playertrade.PlayerTradeLogisticsNetwork;
-import cn.or15.cargoverse.playertrade.PlayerTradeAreaSavedData;
 import cn.or15.cargoverse.registry.ModBlockEntities;
 import cn.or15.cargoverse.registry.ModItems;
 import cn.or15.cargoverse.trademap.marker.PlayerTradePointBeaconSync;
@@ -249,7 +248,6 @@ public final class PlayerTradePointBlockEntity extends PlayerTradePointSurfaceCo
         if (level instanceof ServerLevel serverLevel) {
             // Area membership is persistent even when one or more marker
             // chunks are not currently loaded.
-            PlayerTradeAreaSavedData.get(serverLevel).unbindByCore(tradePointId);
         }
         Map.copyOf(components).forEach((type, positions) -> List.copyOf(positions).forEach(pos -> clearComponentBinding(type, pos)));
         components.clear();

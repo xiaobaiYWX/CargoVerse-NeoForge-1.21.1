@@ -1,6 +1,5 @@
 package cn.or15.cargoverse.playertrade;
 
-import cn.or15.cargoverse.block.PlayerTradeAreaMarkerBlock;
 import cn.or15.cargoverse.block.PlayerTradeLogisticsTunnelBlock;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerPlayer;
@@ -11,7 +10,7 @@ public final class PlayerTradePointBindingService {
     public static boolean recognizes(BlockState state) {
         var block = state.getBlock();
         return PlayerTradeLogisticsEndpoints.accepts(state)
-            || block instanceof PlayerTradeAreaMarkerBlock || block instanceof PlayerTradeLogisticsTunnelBlock;
+            || block instanceof PlayerTradeLogisticsTunnelBlock;
     }
     public static void use(ServerPlayer player, BlockPos pos, BlockState state) {
         if(!PlayerTradeFacilityAccess.requireStatic(player,pos))return;
