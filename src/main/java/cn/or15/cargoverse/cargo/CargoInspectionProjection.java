@@ -13,7 +13,7 @@ import static cn.or15.cargoverse.cargo.transport.model.TransportState.Factor;
 public final class CargoInspectionProjection {
     private CargoInspectionProjection() { }
     static CargoInspectionView summary(ServerLevel level,CargoContainerInstance asset) {
-        return new CargoInspectionView(asset.containerId(),asset.displayName(),"",asset.load().goodId(),quantity(asset.load()),
+        return new CargoInspectionView(asset.containerId(),asset.displayName(),cargoName(asset.load()),asset.load().goodId(),quantity(asset.load()),
             CargoOwnerNameResolver.resolve(level,asset.ownerId().toString()),"","",0,false,List.of(),List.of());
     }
     public static CargoInspectionView create(ServerLevel level, ServerPlayer viewer, CargoContainerInstance asset) {
@@ -58,12 +58,13 @@ public final class CargoInspectionProjection {
                     TransportPresentation.riskKey(factor,risk),gauge));
             }
         }
-        return new CargoInspectionView(asset.containerId(),asset.displayName(),load.isQuarantined()?"???":load.displayName(),
+        return new CargoInspectionView(asset.containerId(),asset.displayName(),cargoName(load),
             load.goodId(),quantity(load),CargoOwnerNameResolver.resolve(level,asset.ownerId().toString()),
             String.format(java.util.Locale.ROOT,"%,d VB",load.acquisitionCost()),CargoMassFormatter.format(asset.totalMass()),
             asset.transportLoss(),CargoInfoAccess.canClear(viewer.getUUID(),asset),abilities,rows,livingSummary);
     }
     private static String number(Double value,String unit) {return value==null?"---":TransportPresentation.number(value)+unit;}
+    private static String cargoName(CargoLoad load) {return load.isQuarantined()?"???":load.displayName();}
     private static String quantity(CargoLoad load) {
         return load.content()==null?"0":cn.or15.cargoverse.cargo.content.CargoSelectors.quantity(load.goodId(),load.units());
     }

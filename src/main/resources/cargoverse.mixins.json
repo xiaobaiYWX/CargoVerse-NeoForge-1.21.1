@@ -23,7 +23,8 @@
     "create.NavigationKineticPhaseMixin",
     "create.NavigationKineticRendererMixin",
     "create.NavigationRotatingInstanceMixin",
-    "minecraft.ClientLevelMixin"
+    "minecraft.ClientLevelMixin",
+    "minecraft.CargoPdaItemRendererMixin"
   ],
   "injectors": {
     "defaultRequire": 1

@@ -27,7 +27,7 @@ public final class CargoInspectionService {
             ||p.position().distanceToSqr(TradeMapWorldPosition.project(p.level(),Vec3.atCenterOf(pos)))>REACH*REACH)return null;
         // The use-block event already provides its validated target. A second server-side ray
         // can lag behind the client's aim or use a different physical-structure coordinate space.
-        // Read-only HUD requests use the same loaded/range/asset checks, not a second ray.
+        // PDA summary requests use the same loaded/range/asset checks.
         var repository=CargoInstanceRepository.get(p.serverLevel());
         var asset=repository.peekAt(pos);
         return asset==null||asset.physical()==null

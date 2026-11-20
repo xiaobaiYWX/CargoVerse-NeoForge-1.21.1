@@ -2,7 +2,7 @@ package cn.or15.cargoverse.client.screen;
 
 import cn.or15.cargoverse.cargo.CargoInfoAccess;
 import cn.or15.cargoverse.cargo.CargoInspectionHold;
-import cn.or15.cargoverse.client.CargoInfoHud;
+import cn.or15.cargoverse.client.CargoPdaTarget;
 import cn.or15.cargoverse.client.gui.ItemCargoIcon;
 import cn.or15.cargoverse.client.gui.cargo.CargoInspectionLayout;
 import cn.or15.cargoverse.client.gui.cargo.CargoInspectionRenderer;
@@ -41,7 +41,7 @@ public final class CargoInspectionScreen extends Screen {
     public static void receive(CargoInspectionPacket p) {
         var mc=Minecraft.getInstance();
         if(mc.level==null||!mc.level.dimension().location().equals(p.dimension()))return;
-        if(p.session().equals(CargoInspectionPacket.NONE)){CargoInfoHud.receive(p);return;}
+        if(p.session().equals(CargoInspectionPacket.NONE)){CargoPdaTarget.receive(p);return;}
         if(mc.screen instanceof CargoInspectionScreen s&&s.packet.session().equals(p.session())){s.update(p);return;}
         if(p.open()&&p.view()!=null&&mc.screen==null&&CargoInfoAccess.isHoldingPda(mc.player))mc.setScreen(new CargoInspectionScreen(p));
     }
