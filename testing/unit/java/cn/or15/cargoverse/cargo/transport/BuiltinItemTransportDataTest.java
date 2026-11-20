@@ -63,7 +63,7 @@ class BuiltinItemTransportDataTest {
         assertEquals(1.5,r.resolve(id("minecraft:raw_iron")).unitMass());
         assertEquals(1.5,r.resolve(id("create:crushed_raw_iron")).unitMass());
         assertEquals(5,r.resolve(id("create:crushing_wheel")).unitMass());
-        assertFalse(r.resolve(id("cargoverse:player_bio_packer")).defaultSource());
+        assertFalse(r.resolve(id("cargoverse:enclosure_core")).defaultSource());
     }
     @Test void declarationsChooseDifferentDecalsForTheSameSolidForm() throws Exception {
         var r=catalog().rules;assertEquals(id("cargoverse:decal_food"),r.resolve(id("minecraft:cake")).decal());assertEquals(id("cargoverse:decal_chemical_material"),r.resolve(id("minecraft:gunpowder")).decal());

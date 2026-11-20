@@ -4,6 +4,5 @@ package cn.or15.cargoverse.playertrade;
 public enum PlayerTradeAreaType {
     LOADING,
     UNLOADING,
-    MANAGEMENT,
-    BIOLOGICAL
+    MANAGEMENT
 }

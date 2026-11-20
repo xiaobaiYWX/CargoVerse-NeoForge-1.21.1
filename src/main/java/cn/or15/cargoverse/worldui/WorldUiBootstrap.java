@@ -26,6 +26,7 @@ public final class WorldUiBootstrap {
         PlayerCargoTerminalWorldUi.bootstrap();
         PlayerTradePointWorldUi.bootstrap();
         PlayerTradeBeaconWorldUi.bootstrap();
+        cn.or15.cargoverse.worldui.terminal.EnclosureCoreWorldUi.bootstrap();
         cn.or15.cargoverse.worldui.terminal.PlayerWarehouseTerminalWorldUi.bootstrap();
         PlayerWarehouseInformationCabinetWorldUi.bootstrap();
         CargoManufacturingPlatformWorldUi.bootstrap();

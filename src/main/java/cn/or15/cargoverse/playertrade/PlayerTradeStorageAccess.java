@@ -29,6 +29,8 @@ public final class PlayerTradeStorageAccess {
             if(transfer&&!reachable.contains(entry.getBlockPos()))continue;
             var at=entry.storagePosition();if(!loaded(level,at)||!PlayerTradeFacilityAccess.isStatic(level,at))continue;
             var state=level.getBlockState(at);var key=at;
+            if(type==PlayerWarehouseType.LIVING&&!cn.or15.cargoverse.block.EnclosureCoreBlock.storageSocket(state,
+                entry.getBlockState().getValue(LogisticsTunnelEntranceBlock.FACING)))continue;
             if(type==PlayerWarehouseType.SOLID&&state.is(AllBlocks.ITEM_VAULT.get())||type==PlayerWarehouseType.LIQUID&&state.is(AllBlocks.FLUID_TANK.get())) {
                 var shape=Shape.capture(level,at,type,budget);if(budget[0]<0)return List.of();if(shape==null)continue;key=shape.controller;
             } else if(type==PlayerWarehouseType.SOLID&&state.getBlock() instanceof net.minecraft.world.level.block.ChestBlock
@@ -61,14 +63,13 @@ public final class PlayerTradeStorageAccess {
     }
     public static List<BlockEntity> resolve(ServerLevel level,BlockPos origin,PlayerWarehouseType type){return resolve(level,origin,type,false);}
     public static List<BlockEntity> resolve(ServerLevel level,BlockPos origin,PlayerWarehouseType type,boolean transfer) {
-        if(type==PlayerWarehouseType.LIVING&&loaded(level,origin)&&level.getBlockEntity(origin) instanceof cn.or15.cargoverse.blockentity.PlayerBioPackerBlockEntity packer)return List.of(packer);
         var result=new LinkedHashSet<BlockEntity>();
         for(var storage:storages(level,origin,type,transfer)) {
             var entry=storage.entrance;var at=entry.storagePosition();var side=entry.getBlockState().getValue(LogisticsTunnelEntranceBlock.FACING);
             if(type==PlayerWarehouseType.SOLID&&level.getCapability(Capabilities.ItemHandler.BLOCK,at,side)==null
                 ||type==PlayerWarehouseType.LIQUID&&level.getCapability(Capabilities.FluidHandler.BLOCK,at,side)==null)continue;
             var entity=type==PlayerWarehouseType.LIVING?PlayerTradeLogisticsEndpoints.resolve(level,at):level.getBlockEntity(storage.key);
-            if(entity!=null&&(type!=PlayerWarehouseType.LIVING||entity instanceof cn.or15.cargoverse.blockentity.PlayerBioPackerBlockEntity))result.add(entity);
+            if(entity!=null&&(type!=PlayerWarehouseType.LIVING||entity instanceof cn.or15.cargoverse.blockentity.EnclosureCoreBlockEntity))result.add(entity);
         }
         return List.copyOf(result);
     }

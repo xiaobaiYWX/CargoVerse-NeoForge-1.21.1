@@ -1,0 +1,11 @@
+{
+  "selector": "cargoverse:enclosure_core",
+  "properties": {
+    "sable:mass": 0
+  },
+  "overrides": {
+    "part=controller": {
+      "sable:mass": 1000
+    }
+  }
+}

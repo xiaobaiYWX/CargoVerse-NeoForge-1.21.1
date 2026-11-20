@@ -1,5 +1,6 @@
 package cn.or15.cargoverse.playertrade;
-import cn.or15.cargoverse.blockentity.*;
+
+import cn.or15.cargoverse.playertrade.enclosure.EnclosureRegion;import cn.or15.cargoverse.blockentity.*;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import java.util.*;
 /** A transfer's explicit local inventory plus optional commercial account. Never chooses a station warehouse. */
@@ -20,7 +21,7 @@ public record PlayerTradeContext(PlayerTradeInventory inventory,PlayerTradePoint
     public List<PlayerWarehouseRow> fluidWarehouseRows(){return inventory.fluidWarehouseRows();}
     public List<PlayerWarehouseRow> livingWarehouseRows(){return inventory.livingWarehouseRows();}
     public List<net.minecraft.world.entity.Mob> livingCandidates(net.minecraft.resources.ResourceLocation id){return inventory.livingCandidates(id);}
-    public List<net.minecraft.world.phys.AABB> livingAreas(){return inventory.livingAreas();}
+    public List<EnclosureRegion> livingAreas(){return inventory.livingAreas();}
     public int insertableWarehouseItems(cn.or15.cargoverse.cargo.item.ItemCargoIdentity id,int amount){return inventory.insertableWarehouseItems(id,amount);}
     public VaultItemTransfer.Receipt transferVaultItems(cn.or15.cargoverse.cargo.item.ItemCargoIdentity id,int amount,boolean insert){return inventory.transferVaultItems(id,amount,insert);}
     public int insertableWarehouseFluid(cn.or15.cargoverse.cargo.fluid.FluidCargoIdentity id,int amount){return inventory.insertableWarehouseFluid(id,amount);}

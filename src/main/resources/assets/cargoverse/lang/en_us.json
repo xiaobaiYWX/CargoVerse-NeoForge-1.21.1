@@ -1039,11 +1039,6 @@
   "block.cargoverse.decal_warning_volatile": "Volatile Warning Decal",
   "block.cargoverse.cargo_artwork_display_anchor": "Runtime Cargo Artwork Anchor",
   "block.cargoverse.cargo_condition_display_anchor": "Runtime Transport Warning Anchor",
-  "block.cargoverse.player_bio_packer": "Creature Packer",
-  "block.cargoverse.player_biological_area_marker": "Creature Recognition Area Marker",
-  "message.cargoverse.bio_packer.form_area": "Place three yellow markers and use a wrench to form a square recognition area",
-  "message.cargoverse.bio_packer.disconnected": "Recognition area formed; connect to an active trade point network",
-  "message.cargoverse.bio_packer.ready": "Creature warehouse connected; view species stock at the warehouse terminal",
   "screen.cargoverse.player_trade_inventory.living_count": "Recognized: %s mob",
   "message.cargoverse.player_trade_point.reason.living_unsupported": "This species has no transport definition",
   "message.cargoverse.player_trade_point.reason.living_no_eligible_entity": "No eligible creatures; check dimensions, ownership, equipment and save size",
@@ -1161,5 +1156,14 @@
   "message.cargoverse.tunnel_linker.cleared": "Frequency cleared",
   "screen.cargoverse.player_trade_core.insert_hint": "Insert a settlement unit into the socket to claim this trade point",
   "instrument.cargoverse.player_trade_point.status.claimed": "CLAIMED",
-  "instrument.cargoverse.player_trade_point.status.unclaimed": "UNCLAIMED"
+  "instrument.cargoverse.player_trade_point.status.unclaimed": "UNCLAIMED",
+  "block.cargoverse.enclosure_core": "Enclosure Core",
+  "block.cargoverse.enclosure_fence": "Enclosure Marker Fence",
+  "instrument.cargoverse.enclosure.complete": "COMPLETE",
+  "instrument.cargoverse.enclosure.broken": "BROKEN",
+  "instrument.cargoverse.info.enclosure_perimeter.title": "Enclosure perimeter",
+  "instrument.cargoverse.info.enclosure_status.title": "Enclosure status",
+  "instrument.cargoverse.info.enclosure_area.title": "Enclosure interior area",
+  "instrument.cargoverse.info.enclosure_capacity.title": "Enclosure maximum capacity",
+  "message.cargoverse.player_trade_point.reason.living_enclosure_full": "The enclosure is full; no more creatures can be unloaded"
 }

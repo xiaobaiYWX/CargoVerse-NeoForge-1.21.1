@@ -1,7 +1,7 @@
 package cn.or15.cargoverse.playertrade;
 
 import cn.or15.cargoverse.block.PlayerCargoTerminalBlock;
-import cn.or15.cargoverse.block.PlayerBioPackerBlock;
+import cn.or15.cargoverse.block.EnclosureCoreBlock;
 import cn.or15.cargoverse.block.PlayerTradeBeaconBlock;
 import cn.or15.cargoverse.block.PlayerTradePointBlock;
 import cn.or15.cargoverse.block.LogisticsTunnelEntranceBlock;
@@ -18,7 +18,7 @@ import net.minecraft.world.level.block.state.BlockState;
 public final class PlayerTradeLogisticsEndpoints {
     public static boolean accepts(BlockState state) {
         var block = state.getBlock();
-        return block instanceof PlayerBioPackerBlock || block instanceof PlayerTradePointBlock || block instanceof PlayerCargoTerminalBlock
+        return block instanceof EnclosureCoreBlock || block instanceof PlayerTradePointBlock || block instanceof PlayerCargoTerminalBlock
             || block instanceof PlayerWarehouseInformationCabinetBlock || block instanceof PlayerWarehouseTerminalBlock
             || block instanceof PlayerTradeBeaconBlock || block instanceof LogisticsTunnelEntranceBlock;
     }
@@ -26,9 +26,6 @@ public final class PlayerTradeLogisticsEndpoints {
     public static boolean connects(BlockState state, Direction outward) {
         if (!outward.getAxis().isHorizontal()) return false;
         var block = state.getBlock();
-        if (block instanceof PlayerBioPackerBlock)
-            return state.getValue(PlayerBioPackerBlock.PART) == PlayerBioPackerBlock.Part.CONTROLLER
-                && outward == state.getValue(PlayerBioPackerBlock.FACING);
         if (block instanceof PlayerCargoTerminalBlock terminal) {
             boolean mirrored = terminal.terminalType() == PlayerCargoTerminalType.LOADER;
             var member = mirrored ? PlayerCargoTerminalBlock.Part.BOTTOM_BACK_RIGHT : PlayerCargoTerminalBlock.Part.BOTTOM_BACK_LEFT;
@@ -46,8 +43,8 @@ public final class PlayerTradeLogisticsEndpoints {
     /** Bounded footprint, used for approvals even when the connector hits another member. */
     public static List<BlockPos> members(BlockPos root, BlockState state) {
         var block = state.getBlock();
-        if (block instanceof PlayerBioPackerBlock) return java.util.Arrays.stream(PlayerBioPackerBlock.Part.values())
-            .map(part -> part.position(root, state.getValue(PlayerBioPackerBlock.FACING))).toList();
+        if (block instanceof EnclosureCoreBlock) return java.util.Arrays.stream(EnclosureCoreBlock.Part.values())
+            .map(part->part.position(root,state.getValue(EnclosureCoreBlock.FACING))).toList();
         if (block instanceof PlayerTradePointBlock) return coreMembers(root, state);
         if (block instanceof PlayerCargoTerminalBlock terminal) return terminal.parts().stream()
             .map(part -> part.position(root, state.getValue(PlayerCargoTerminalBlock.FACING))).toList();
@@ -61,7 +58,7 @@ public final class PlayerTradeLogisticsEndpoints {
     }
     public static BlockPos controller(BlockPos pos, BlockState state) {
         var block = state.getBlock();
-        if (block instanceof PlayerBioPackerBlock) return PlayerBioPackerBlock.controllerPosition(pos, state);
+        if (block instanceof EnclosureCoreBlock) return EnclosureCoreBlock.controllerPosition(pos,state);
         if (block instanceof PlayerTradePointBlock) return PlayerTradePointBlock.controllerPosition(pos, state);
         if (block instanceof PlayerCargoTerminalBlock) return PlayerCargoTerminalBlock.controllerPosition(pos, state);
         if (block instanceof PlayerWarehouseTerminalBlock) return PlayerWarehouseTerminalBlock.controllerPosition(pos, state);

@@ -1,0 +1,81 @@
+{
+  "multipart": [
+    {
+      "apply": {
+        "model": "cargoverse:block/enclosure_fence/core"
+      }
+    },
+    {
+      "when": {
+        "west": "true"
+      },
+      "apply": {
+        "model": "cargoverse:block/enclosure_fence/west"
+      }
+    },
+    {
+      "when": {
+        "east": "true"
+      },
+      "apply": {
+        "model": "cargoverse:block/enclosure_fence/east"
+      }
+    },
+    {
+      "when": {
+        "north": "true"
+      },
+      "apply": {
+        "model": "cargoverse:block/enclosure_fence/north"
+      }
+    },
+    {
+      "when": {
+        "south": "true"
+      },
+      "apply": {
+        "model": "cargoverse:block/enclosure_fence/south"
+      }
+    },
+    {
+      "when": {
+        "markings": "1|2|3|4|5|6|7|8|9|10|11|12|13|14|15"
+      },
+      "apply": {
+        "model": "cargoverse:block/enclosure_fence/markings_core"
+      }
+    },
+    {
+      "when": {
+        "markings": "1|3|5|7|9|11|13|15"
+      },
+      "apply": {
+        "model": "cargoverse:block/enclosure_fence/markings_north"
+      }
+    },
+    {
+      "when": {
+        "markings": "2|3|6|7|10|11|14|15"
+      },
+      "apply": {
+        "model": "cargoverse:block/enclosure_fence/markings_east"
+      }
+    },
+    {
+      "when": {
+        "markings": "4|5|6|7|12|13|14|15"
+      },
+      "apply": {
+        "model": "cargoverse:block/enclosure_fence/markings_south"
+      }
+    },
+    {
+      "when": {
+        "markings": "8|9|10|11|12|13|14|15"
+      },
+      "apply": {
+        "model": "cargoverse:block/enclosure_fence/markings_west"
+      }
+    }
+  ]
+}

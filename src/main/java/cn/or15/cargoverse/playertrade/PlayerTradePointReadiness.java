@@ -9,7 +9,7 @@ public enum PlayerTradePointReadiness {
     STORAGE("storage", 6),
     INVENTORY_TERMINAL("inventory_terminal", 7),
     SETTLEMENT_UNIT("settlement_unit", 8),
-    BIO_PACKER("bio_packer", 9);
+    ENCLOSURE_CORE("enclosure_core", 9);
 
     private final String id;
     private final int bit;

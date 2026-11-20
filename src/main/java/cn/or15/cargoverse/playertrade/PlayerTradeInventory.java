@@ -1,5 +1,6 @@
 package cn.or15.cargoverse.playertrade;
 
+import cn.or15.cargoverse.playertrade.enclosure.EnclosureRegion;
 import cn.or15.cargoverse.cargo.item.ItemCargoIdentity;
 import cn.or15.cargoverse.cargo.data.CargoDataReloadListener;
 import cn.or15.cargoverse.playertrade.item.ItemTradeOffer;
@@ -47,7 +48,7 @@ public final class PlayerTradeInventory {
     }
     private final cn.or15.cargoverse.playertrade.PlayerTradeLivingInventory livingInventory=new cn.or15.cargoverse.playertrade.PlayerTradeLivingInventory();
     public List<net.minecraft.world.entity.Mob> livingCandidates(ResourceLocation species) { return livingInventory.candidates(this,species); }
-    public List<net.minecraft.world.phys.AABB> livingAreas() { return livingInventory.bounds(this); }
+    public List<EnclosureRegion> livingAreas() { return livingInventory.regions(this); }
     public boolean livingWarehouseAvailable() { return livingInventory.available(this); }
     public List<PlayerWarehouseRow> livingWarehouseRows() { return livingInventory.snapshot(this); }
     public boolean vaultAvailable() {

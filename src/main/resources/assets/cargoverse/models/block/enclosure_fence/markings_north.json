@@ -1,0 +1,80 @@
+{
+  "credit": "Made with Blockbench",
+  "textures": {
+    "1": "cargoverse:block/enclosure/fence_markings"
+  },
+  "elements": [
+    {
+      "name": "north",
+      "from": [
+        7.5,
+        19.5,
+        0
+      ],
+      "to": [
+        8.5,
+        20.5,
+        6
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            4,
+            4,
+            5,
+            5
+          ],
+          "texture": "#1"
+        },
+        "east": {
+          "uv": [
+            4,
+            0,
+            10,
+            1
+          ],
+          "texture": "#1"
+        },
+        "south": {
+          "uv": [
+            4,
+            4,
+            5,
+            5
+          ],
+          "texture": "#1"
+        },
+        "west": {
+          "uv": [
+            10,
+            1,
+            4,
+            0
+          ],
+          "texture": "#1"
+        },
+        "up": {
+          "uv": [
+            4,
+            0,
+            10,
+            1
+          ],
+          "rotation": 270,
+          "texture": "#1"
+        },
+        "down": {
+          "uv": [
+            10,
+            1,
+            4,
+            0
+          ],
+          "rotation": 270,
+          "texture": "#1"
+        }
+      }
+    }
+  ],
+  "render_type": "minecraft:cutout"
+}

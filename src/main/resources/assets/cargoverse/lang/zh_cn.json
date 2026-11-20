@@ -1039,11 +1039,6 @@
   "block.cargoverse.decal_warning_volatile": "易挥发警示贴花",
   "block.cargoverse.cargo_artwork_display_anchor": "货物图案运行时锚点",
   "block.cargoverse.cargo_condition_display_anchor": "运输警示运行时锚点",
-  "block.cargoverse.player_bio_packer": "生物打包机",
-  "block.cargoverse.player_biological_area_marker": "生物识别区标记杆",
-  "message.cargoverse.bio_packer.form_area": "放置三根黄色标记杆，用扳手确认正方形识别区域",
-  "message.cargoverse.bio_packer.disconnected": "识别区域已形成，尚未接入激活的贸易点网络",
-  "message.cargoverse.bio_packer.ready": "生物仓库已接入，可在仓库管理终端查看物种库存",
   "screen.cargoverse.player_trade_inventory.living_count": "识别数量：%s mob",
   "message.cargoverse.player_trade_point.reason.living_unsupported": "该生物尚未配置运输支持",
   "message.cargoverse.player_trade_point.reason.living_no_eligible_entity": "没有可安全装载的生物；请检查舱位、归属、装备与数据大小",
@@ -1161,5 +1156,14 @@
   "message.cargoverse.tunnel_linker.cleared": "频率已清除",
   "screen.cargoverse.player_trade_core.insert_hint": "手持结算器插入槽位以认领贸易点",
   "instrument.cargoverse.player_trade_point.status.claimed": "已认领",
-  "instrument.cargoverse.player_trade_point.status.unclaimed": "未认领"
+  "instrument.cargoverse.player_trade_point.status.unclaimed": "未认领",
+  "block.cargoverse.enclosure_core": "围场核心",
+  "block.cargoverse.enclosure_fence": "标记围栏",
+  "instrument.cargoverse.enclosure.complete": "围场完整",
+  "instrument.cargoverse.enclosure.broken": "围场破损",
+  "instrument.cargoverse.info.enclosure_perimeter.title": "围场周长",
+  "instrument.cargoverse.info.enclosure_status.title": "围场状态",
+  "instrument.cargoverse.info.enclosure_area.title": "围场内部面积",
+  "instrument.cargoverse.info.enclosure_capacity.title": "围场最大容量",
+  "message.cargoverse.player_trade_point.reason.living_enclosure_full": "围场容量已满，无法继续卸载生物"
 }

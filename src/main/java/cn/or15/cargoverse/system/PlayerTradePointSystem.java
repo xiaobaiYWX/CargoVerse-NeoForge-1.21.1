@@ -22,8 +22,8 @@ public final class PlayerTradePointSystem {
         output.accept(ModItems.LOGISTICS_TUNNEL_ENTRANCE.get());
         output.accept(ModItems.TUNNEL_LINKER.get());
         output.accept(ModItems.PLAYER_MANAGEMENT_AREA_MARKER.get());
-        output.accept(ModItems.PLAYER_BIO_PACKER.get());
-        output.accept(ModItems.PLAYER_BIOLOGICAL_AREA_MARKER.get());
+        output.accept(ModItems.ENCLOSURE_CORE.get());
+        output.accept(ModItems.ENCLOSURE_FENCE.get());
     }
 
     private PlayerTradePointSystem() {

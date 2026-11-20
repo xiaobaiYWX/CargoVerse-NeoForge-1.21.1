@@ -183,10 +183,10 @@ public final class ModBlocks {
 
 
 
-    public static final DeferredHolder<Block, Block> PLAYER_BIO_PACKER = BLOCKS.register(
-        "player_bio_packer", cn.or15.cargoverse.block.PlayerBioPackerBlock::new);
-    public static final DeferredHolder<Block, Block> PLAYER_BIOLOGICAL_AREA_MARKER = BLOCKS.register(
-        "player_biological_area_marker", () -> new PlayerTradeAreaMarkerBlock(PlayerTradeAreaType.BIOLOGICAL));
+    public static final DeferredHolder<Block, Block> ENCLOSURE_CORE = BLOCKS.register(
+        "enclosure_core", cn.or15.cargoverse.block.EnclosureCoreBlock::new);
+    public static final DeferredHolder<Block, Block> ENCLOSURE_FENCE = BLOCKS.register(
+        "enclosure_fence", cn.or15.cargoverse.block.EnclosureFenceBlock::new);
     public static final DeferredHolder<Block, Block> PLAYER_MANAGEMENT_AREA_MARKER = BLOCKS.register(
         "player_management_area_marker", () -> new PlayerTradeAreaMarkerBlock(PlayerTradeAreaType.MANAGEMENT));
 

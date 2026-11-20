@@ -27,19 +27,47 @@ import net.neoforged.neoforge.gametest.*;
 @GameTestHolder("cargoverse_biological")
 @PrefixGameTestTemplate(false)
 public final class LivingCargoGameTests {
+    @GameTest(template="rail_empty",timeoutTicks=120,batch="living_capacity")
+    public static void unloadUsesRemainingSlotsAndRechecksManualAdditionsBeforeCommit(GameTestHelper h) {
+        var setup=setup(h);var level=h.getLevel();
+        var player=FakePlayerFactory.get(level,new GameProfile(setup.core().ownerId(),"CapacityOwner"));
+        var asset=asset(h,player.getUUID());sheep(h,setup,1,false,8);sheep(h,setup,2,false,8);
+        h.runAfterDelay(5,()->{
+            var id=new LivingCargoIdentity(ResourceLocation.parse("minecraft:sheep"));
+            var capture=LivingCargoService.preview(level,player,context(setup),asset,id,false,2,true);
+            h.assertTrue(capture.allowed()&&capture.amount()==2&&LivingCargoService.commit(level,player,context(setup),capture,true),"Could not prepare capacity test payload");
+            var repo=CargoInstanceRepository.get(level);var loaded=repo.findById(asset.containerId());
+            var fillers=new ArrayList<net.minecraft.world.entity.Mob>();
+            for(int index=0;index<5;index++) {
+                var mob=EntityType.CHICKEN.create(level);mob.setNoAi(true);mob.setPos(Vec3.atBottomCenterOf(setup.packer().getBlockPos().east(2).south(4)));
+                level.addFreshEntity(mob);fillers.add(mob);
+            }
+            var release=LivingCargoService.preview(level,player,context(setup),loaded,id,true,2,true);
+            h.assertTrue(release.allowed()&&release.amount()==1,"Batch exceeded the one remaining enclosure slot");
+            var extra=EntityType.CHICKEN.create(level);extra.setNoAi(true);extra.setPos(Vec3.atBottomCenterOf(setup.packer().getBlockPos().east(3).south(4)));level.addFreshEntity(extra);
+            h.assertTrue(!LivingCargoService.commit(level,player,context(setup),release,true)&&repo.findById(asset.containerId()).load().units()==2,"Manual additions bypassed commit-time enclosure capacity");
+            extra.discard();
+            h.assertTrue(LivingCargoService.commit(level,player,context(setup),release,true),"Freeing the slot did not allow the unchanged release");
+            var remaining=repo.findById(asset.containerId());
+            var over=EntityType.CHICKEN.create(level);over.setNoAi(true);over.setPos(Vec3.atBottomCenterOf(setup.packer().getBlockPos().east(3).south(4)));level.addFreshEntity(over);
+            var full=LivingCargoService.preview(level,player,context(setup),remaining,id,true,1,true);
+            h.assertTrue(!full.allowed()&&"living_enclosure_full".equals(full.reason())&&remaining.load().units()==1,"Full enclosure accepted another unload");
+            h.assertTrue(over.isAlive()&&fillers.stream().allMatch(net.minecraft.world.entity.Mob::isAlive),"Manual overpopulation was removed");h.succeed();
+        });
+    }
     @GameTest(template="rail_empty",timeoutTicks=120,batch="living_transfer")
     public static void fishUseCommonChamberAndReleasePrefersSourceWaterWithDryFallback(GameTestHelper h) {
         var setup=setup(h);var level=h.getLevel();
         var player=FakePlayerFactory.get(level,new GameProfile(setup.core().ownerId(),"UnifiedLiving"));
         var asset=asset(h,player.getUUID());var fish=EntityType.COD.create(level);fish.setNoAi(true);
-        fish.setPos(Vec3.atBottomCenterOf(setup.packer().markerGroundPosition().east(2).south(2)));
+        fish.setPos(Vec3.atBottomCenterOf(setup.packer().getBlockPos().east(2).south(2)));
         level.addFreshEntity(fish);
         h.runAfterDelay(5,()-> {
             var id=new LivingCargoIdentity(ResourceLocation.parse("minecraft:cod"));
             var capture=LivingCargoService.preview(level,player,context(setup),asset,id,false,1,true);
             h.assertTrue(capture.allowed()&&LivingCargoService.commit(level,player,context(setup),capture,true),"Common BioPod refused fish: "+capture.reason());
             var loaded=CargoInstanceRepository.get(level).findById(asset.containerId());
-            var wet=setup.packer().markerGroundPosition().east(3).south(3);
+            var wet=setup.packer().getBlockPos().east(3).south(3);
             level.setBlock(wet,Blocks.WATER.defaultBlockState(),Block.UPDATE_ALL);
             var release=LivingCargoService.preview(level,player,context(setup),loaded,id,true,1,true);
             h.assertTrue(release.allowed()&&release.amount()==1&&BlockPos.containing(release.releases().getFirst().position()).equals(wet),"Source water was not preferred");
@@ -50,21 +78,27 @@ public final class LivingCargoGameTests {
             h.assertTrue(level.getEntity(fish.getUUID())!=null,"Released fish lost its identity");h.succeed();
         });
     }
-    private static PlayerTradeContext context(Setup setup) {return new PlayerTradeContext(new PlayerTradeInventory(setup.packer()),setup.core());}
-    record Setup(PlayerTradePointBlockEntity core,PlayerBioPackerBlockEntity packer) {}
-    private static Setup setup(GameTestHelper helper) {return setup(helper,new BlockPos(12,1,10));}
-    private static Setup setup(GameTestHelper helper,BlockPos relative) {
+    private static PlayerTradeContext context(Setup setup) {
+        return setup.inventory()!=null ? new PlayerTradeContext(setup.inventory(),setup.core())
+            : PlayerTradeContext.of(setup.core().getLevel().getBlockEntity(setup.core().componentPosition(PlayerTradePointComponentType.LOADER)));
+    }
+    record Setup(PlayerTradePointBlockEntity core,EnclosureCoreBlockEntity packer,PlayerTradeInventory inventory) {}
+    private static Setup setup(GameTestHelper helper) {return setup(helper,new BlockPos(12,1,10),true);}
+    private static Setup setup(GameTestHelper helper,BlockPos relative) {return setup(helper,relative,false);}
+    private static Setup setup(GameTestHelper helper,BlockPos relative,boolean dedicatedInventory) {
         var level=helper.getLevel();var root=helper.absolutePos(relative);
-        var block=ModBlocks.PLAYER_BIO_PACKER.get();var state=block.defaultBlockState().setValue(PlayerBioPackerBlock.FACING,Direction.NORTH);
+        var block=ModBlocks.ENCLOSURE_CORE.get();var state=block.defaultBlockState().setValue(EnclosureCoreBlock.FACING,Direction.NORTH);
         level.setBlock(root,state,Block.UPDATE_ALL);block.setPlacedBy(level,root,state,null,ItemStack.EMPTY);
-        var packer=(PlayerBioPackerBlockEntity)level.getBlockEntity(root);var a=packer.markerGroundPosition();
+        var packer=(EnclosureCoreBlockEntity)level.getBlockEntity(root);var a=packer.getBlockPos();
         for(int x=0;x<=5;x++)for(int z=0;z<=5;z++)level.setBlock(a.east(x).south(z).below(),Blocks.STONE.defaultBlockState(),Block.UPDATE_ALL);
-        for(var p:List.of(a.east(5),a.south(5),a.east(5).south(5)))level.setBlock(p,ModBlocks.PLAYER_BIOLOGICAL_AREA_MARKER.get().defaultBlockState(),Block.UPDATE_ALL);
-        helper.assertTrue(PlayerTradeAreaFormationService.form(level,root)==PlayerTradeAreaFormationService.Result.SUCCESS,"Yellow area failed");
+        cn.or15.cargoverse.playertrade.EnclosureTestFixture.fenceRectangle(level,a,5,5);
+        helper.assertTrue(packer.isAreaUsable(),"Enclosure failed");
         var pos=helper.absolutePos(new BlockPos(3,1,3));var coreBlock=ModBlocks.PLAYER_TRADE_POINT.get();var coreState=coreBlock.defaultBlockState();
         level.setBlock(pos,coreState,Block.UPDATE_ALL);coreBlock.setPlacedBy(level,pos,coreState,null,ItemStack.EMPTY);
         var core=(PlayerTradePointBlockEntity)level.getBlockEntity(pos);core.setOwner(UUID.randomUUID(),"LivingOwner");
-        helper.assertTrue(PlayerTradeLogisticsTestFixture.connect(packer,core),"Packer network failed");return new Setup(core,packer);
+        helper.assertTrue(PlayerTradeLogisticsTestFixture.connect(packer,core),"Packer network failed");// The public scenario shares one inlet between three addressed terminals; reserve a bottom mounting face.
+        if(!dedicatedInventory)level.removeBlock(root.west(2).below(),false);
+        return new Setup(core,packer,dedicatedInventory?EnclosureTestFixture.inventory(level,packer):null);
     }
     private static CargoContainerInstance asset(GameTestHelper helper,UUID owner) {
         var def=CargoDataReloadListener.INSTANCE.get().container(ResourceLocation.parse("cargoverse:vbs/biopod_sd_s")).orElseThrow();
@@ -76,7 +110,7 @@ public final class LivingCargoGameTests {
     private static Sheep sheep(GameTestHelper helper,Setup setup,int order,boolean baby,float health) {
         var mob=EntityType.SHEEP.create(helper.getLevel());mob.setUUID(new UUID(setup.core().ownerId().getMostSignificantBits(),order));mob.setNoAi(true);
         mob.setColor(order==2?DyeColor.BLACK:DyeColor.WHITE);if(baby)mob.setAge(-24000);mob.setHealth(health);
-        mob.setPos(Vec3.atBottomCenterOf(setup.packer().markerGroundPosition().east(1+order).south(2)));helper.getLevel().addFreshEntity(mob);return mob;
+        mob.setPos(Vec3.atBottomCenterOf(setup.packer().getBlockPos().east(1+order).south(2)));helper.getLevel().addFreshEntity(mob);return mob;
     }
     @GameTest(template="rail_empty",timeoutTicks=120,batch="living_transfer")
     public static void variantsFrozenPayloadHealthAndLifoSurviveNativeTransfer(GameTestHelper h) {
@@ -125,7 +159,7 @@ public final class LivingCargoGameTests {
                 h.assertTrue(level.getEntity(individual.uuid()) instanceof Sheep&&data.livingReleases(4).isEmpty(),"Pending native release did not recover");
                 var conflict=LivingTransferDurability.intent(level,individual,position);data.persistLivingTransfer(level);
                 h.runAfterDelay(3,()-> {
-                    h.assertTrue(data.livingReleases(4).containsKey(conflict)&&level.getEntitiesOfClass(Sheep.class,setup.packer().areaBounds()).size()==1,"UUID conflict replaced or duplicated a live entity");
+                    h.assertTrue(data.livingReleases(4).containsKey(conflict)&&level.getEntitiesOfClass(Sheep.class,setup.packer().region().bounds()).size()==1,"UUID conflict replaced or duplicated a live entity");
                     data.completeLivingRelease(conflict);h.succeed();
                 });
             });
@@ -151,7 +185,7 @@ public final class LivingCargoGameTests {
             var bank=wallet.copy();core.installSettlementUnit(bank);
             cn.or15.cargoverse.player.PlayerShippingProfileSavedData.get(level).register(player.getUUID(),"LivingPublic",0,"test",ResourceLocation.parse("cargoverse:skyport"),
                 new cn.or15.cargoverse.registration.RegistrationPointDefinition(ResourceLocation.parse("test:living_registration"),"Test","cargo","S",List.of(),0));
-            h.assertTrue(core.livingWarehouseAvailable()&&!context(setup).livingWarehouseRows().isEmpty(),"Packer unavailable after terminal setup: bound="+setup.packer().tradePointId()+", area="+setup.packer().isAreaUsable()+", components="+core.componentPositions(PlayerTradePointComponentType.BIO_PACKER)+", rows="+context(setup).livingWarehouseRows());
+            h.assertTrue(core.livingWarehouseAvailable()&&!context(setup).livingWarehouseRows().isEmpty(),"Packer unavailable after terminal setup: bound="+setup.packer().tradePointId()+", area="+setup.packer().isAreaUsable()+", components="+core.componentPositions(PlayerTradePointComponentType.ENCLOSURE_CORE)+", rows="+context(setup).livingWarehouseRows());
             var quoteTerminal=(PlayerCargoTerminalBlockEntity)level.getBlockEntity(core.componentPosition(PlayerTradePointComponentType.LOADER));
             String key="cargoverse:living/minecraft/sheep";quoteTerminal.inventory().configureListingOffer(key,true,7,true);quoteTerminal.inventory().configureListingOffer(key,false,3,true);h.assertTrue(core.isAvailable(),"Core activation failed");PlayerTradeLogisticsNetwork.get(level).tick(level);
             h.assertTrue(core.isOperational()&&core.hasStock()&&core.handlesCargo(),"Living-only point did not operate: operating="+core.isOperational()+", stock="+core.hasStock()+", handles="+core.handlesCargo()+", wallet="+core.hasSettlementUnit()+", living="+core.livingWarehouseAvailable()+", rows="+context(setup).livingWarehouseRows());
@@ -201,7 +235,7 @@ public final class LivingCargoGameTests {
         for(int i=0;i<5;i++) {
             var cow=EntityType.COW.create(level);cow.setNoAi(true);cow.setNoGravity(true);
             cow.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.SCALE).setBaseValue(3);
-            cow.setPos(Vec3.atBottomCenterOf(setup.packer().markerGroundPosition().east(2).south(2)));
+            cow.setPos(Vec3.atBottomCenterOf(setup.packer().getBlockPos().east(2).south(2)));
             level.addFreshEntity(cow);cows.add(cow);
         }
         h.runAfterDelay(5,()-> {

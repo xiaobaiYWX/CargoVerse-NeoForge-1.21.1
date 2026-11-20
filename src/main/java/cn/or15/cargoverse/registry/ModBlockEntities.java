@@ -34,8 +34,8 @@ public final class ModBlockEntities {
 
     public static final DeferredHolder<BlockEntityType<?>,BlockEntityType<cn.or15.cargoverse.blockentity.CargoBuilderBlockEntity>> CARGO_BUILDER=BLOCK_ENTITY_TYPES.register("cargo_builder",()->BlockEntityType.Builder.of(cn.or15.cargoverse.blockentity.CargoBuilderBlockEntity::new,ModBlocks.CARGO_BUILDER.get()).build(null));
 
-    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<cn.or15.cargoverse.blockentity.PlayerBioPackerBlockEntity>> PLAYER_BIO_PACKER = BLOCK_ENTITY_TYPES.register(
-        "player_bio_packer", () -> BlockEntityType.Builder.of(cn.or15.cargoverse.blockentity.PlayerBioPackerBlockEntity::new, ModBlocks.PLAYER_BIO_PACKER.get()).build(null));
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<cn.or15.cargoverse.blockentity.EnclosureCoreBlockEntity>> ENCLOSURE_CORE = BLOCK_ENTITY_TYPES.register(
+        "enclosure_core", () -> BlockEntityType.Builder.of(cn.or15.cargoverse.blockentity.EnclosureCoreBlockEntity::new, ModBlocks.ENCLOSURE_CORE.get()).build(null));
 
     public static final DeferredHolder<BlockEntityType<?>,
         BlockEntityType<cn.or15.cargoverse.blockentity.NavigationGuideBlockEntity>> NAVIGATION_GUIDE =
@@ -157,7 +157,7 @@ public final class ModBlockEntities {
         PLAYER_TRADE_AREA_MARKER = BLOCK_ENTITY_TYPES.register(
             "player_trade_area_marker", () -> BlockEntityType.Builder.of(
                 PlayerTradeAreaMarkerBlockEntity::new,
-                ModBlocks.PLAYER_MANAGEMENT_AREA_MARKER.get(), ModBlocks.PLAYER_BIOLOGICAL_AREA_MARKER.get()).build(null));
+                ModBlocks.PLAYER_MANAGEMENT_AREA_MARKER.get()).build(null));
 
     public static final DeferredHolder<BlockEntityType<?>,
         BlockEntityType<cn.or15.cargoverse.blockentity.LogisticsTunnelEntranceBlockEntity>>

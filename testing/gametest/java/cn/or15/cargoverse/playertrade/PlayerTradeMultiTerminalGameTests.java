@@ -43,8 +43,8 @@ public final class PlayerTradeMultiTerminalGameTests {
             var rods = List.of(corner.relative(facing.getClockWise(), 4), corner.relative(facing.getOpposite(), 4),
                 corner.relative(facing.getClockWise(), 4).relative(facing.getOpposite(), 4));
             for (var pos : rods) level.setBlock(pos, ModBlocks.PLAYER_MANAGEMENT_AREA_MARKER.get().defaultBlockState(), Block.UPDATE_ALL);
-            level.setBlock(rods.getFirst(), ModBlocks.PLAYER_BIOLOGICAL_AREA_MARKER.get().defaultBlockState(), Block.UPDATE_ALL);
-            helper.assertTrue(PlayerTradeAreaFormationService.form(level, mast) != PlayerTradeAreaFormationService.Result.SUCCESS, "Mixed colors formed a management area");
+            level.setBlock(rods.getFirst(), ModBlocks.ENCLOSURE_FENCE.get().defaultBlockState(), Block.UPDATE_ALL);
+            helper.assertTrue(PlayerTradeAreaFormationService.form(level, mast) != PlayerTradeAreaFormationService.Result.SUCCESS, "Fence formed a marker-based management area");
             level.setBlock(rods.getFirst(), ModBlocks.PLAYER_MANAGEMENT_AREA_MARKER.get().defaultBlockState(), Block.UPDATE_ALL);
             helper.assertTrue(PlayerTradeAreaFormationService.form(level, rods.getFirst()) == PlayerTradeAreaFormationService.Result.SUCCESS,
                 "Green rod did not discover warehouse corner: " + facing);

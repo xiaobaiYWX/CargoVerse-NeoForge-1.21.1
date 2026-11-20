@@ -17,7 +17,7 @@ public final class PlayerTradeLogisticsTestFixture {
         record Pair(BlockEntity source,BlockEntity target){}
         var pairs=new ArrayList<Pair>();
         for(var source:devices) if(source instanceof PlayerCargoTerminalBlockEntity || source instanceof PlayerTradePointAuxiliaryBlockEntity aux&&aux.isWarehouseTerminal())
-            for(var target:devices)if(target instanceof LogisticsTunnelEntranceBlockEntity||target instanceof PlayerBioPackerBlockEntity){var inlet=address(source,target);if(inlet!=null)pairs.add(new Pair(source,inlet));}
+            for(var target:devices)if(target instanceof LogisticsTunnelEntranceBlockEntity||target instanceof EnclosureCoreBlockEntity){var inlet=address(source,target);if(inlet!=null)pairs.add(new Pair(source,inlet));}
         for(var pair:pairs)link(pair.source,pair.target);
         for(var device:devices)if(device instanceof PlayerCargoTerminalBlockEntity terminal)terminal.inventory().connectedWarehouses();else if(device instanceof PlayerTradePointAuxiliaryBlockEntity aux&&aux.isWarehouseTerminal())aux.inventory().connectedWarehouses();
         PlayerTradeLogisticsNetwork.get(level).tick(level);
@@ -56,11 +56,13 @@ public final class PlayerTradeLogisticsTestFixture {
         var level=(ServerLevel)source.getLevel();var inventory=PlayerTradeInventory.at(source);if(inventory==null)return null;
         var entrance=target instanceof LogisticsTunnelEntranceBlockEntity e?e:null;
         if (entrance == null) {
-            var members = target instanceof PlayerBioPackerBlockEntity ? PlayerTradeLogisticsEndpoints.members(target.getBlockPos(),target.getBlockState()) : List.of(target.getBlockPos());
+            var members = target instanceof EnclosureCoreBlockEntity ? List.of(cn.or15.cargoverse.block.EnclosureCoreBlock.Part.BOTTOM_MIDDLE_LEFT.position(target.getBlockPos(),target.getBlockState().getValue(cn.or15.cargoverse.block.EnclosureCoreBlock.FACING))) : List.of(target.getBlockPos());
             search: for (var member : members) for (var d : Direction.Plane.HORIZONTAL) {
+                if (!(target instanceof EnclosureCoreBlockEntity) || cn.or15.cargoverse.block.EnclosureCoreBlock.storageSocket(level.getBlockState(member),d))
                 if (level.getBlockEntity(member.relative(d)) instanceof LogisticsTunnelEntranceBlockEntity e && e.storagePosition().equals(member)) { entrance = e; break search; }
             }
             if (entrance == null) search: for (int pass=0;pass<2;pass++) for(var member:members) for(var d:Direction.Plane.HORIZONTAL) {
+                if(target instanceof EnclosureCoreBlockEntity&&!cn.or15.cargoverse.block.EnclosureCoreBlock.storageSocket(level.getBlockState(member),d))continue;
                 var pos=member.relative(d);var state=level.getBlockState(pos);
                 if(!state.isAir()&&!(pass==1&&state.is(ModBlocks.PLAYER_TRADE_LOGISTICS_TUNNEL.get())))continue;
                 level.setBlock(pos,ModBlocks.LOGISTICS_TUNNEL_ENTRANCE.get().defaultBlockState().setValue(cn.or15.cargoverse.block.LogisticsTunnelEntranceBlock.FACING,d),Block.UPDATE_ALL);

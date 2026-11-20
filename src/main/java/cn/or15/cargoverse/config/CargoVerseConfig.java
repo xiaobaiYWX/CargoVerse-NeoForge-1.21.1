@@ -15,6 +15,9 @@ public final class CargoVerseConfig {
     public static final ModConfigSpec.IntValue playerTradeBindingRange;
     public static final ModConfigSpec.IntValue playerTradeLogisticsWorkPerTick;
 
+    public static final ModConfigSpec.IntValue enclosureMaxPerimeter;
+    public static final ModConfigSpec.IntValue enclosureHeight;
+
     static {
         ModConfigSpec.Builder builder = new ModConfigSpec.Builder();
 
@@ -27,6 +30,13 @@ public final class CargoVerseConfig {
         playerTradeLogisticsWorkPerTick = builder
             .comment("Shared logistics rebuild work budget per server tick, across networks and dimensions. Units cover candidate visits, tunnel active-state updates and task dispatch checks. Does not limit ordinary inventory transfers. Use /cargoverse logistics to measure before tuning.")
             .defineInRange("logisticsWorkPerTick", 512, 16, 65536);
+        builder.pop();
+
+        builder.push("livingEnclosure");
+        enclosureMaxPerimeter = builder.comment("Maximum closed outer boundary length, including cores. Other cores never reset this limit.")
+            .defineInRange("maxPerimeter", 128, 8, 128);
+        enclosureHeight = builder.comment("Detection height above the horizontal core/fence plane.")
+            .defineInRange("height", 8, 2, 32);
         builder.pop();
 
         builder.push("savedDataCleanup");

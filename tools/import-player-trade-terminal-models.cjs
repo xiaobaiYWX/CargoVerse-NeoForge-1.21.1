@@ -14,7 +14,7 @@ const entries = [
   { folder: '玩家贸易点终端', source: 'player_trade_point', id: 'player_trade_point', parts: ['complete', 'display'], authoredDisplay: true },
   { folder: '玩家仓库终端', source: 'player_warehouse_terminal', id: 'player_trade_inventory_terminal', texture: 'player_warehouse_terminal', parts: ['body'], authoredDisplay: true },
   { folder: '玩家仓库信息柜', source: 'player_warehouse_information_cabinet', id: 'player_warehouse_information_cabinet', parts: ['body', 'complete'] },
-  { folder: '玩家贸易点航标塔', source: 'player_navigation_mark', id: 'player_trade_beacon', parts: ['body', 'rotor', 'complete'] }
+  { folder: '玩家贸易点航标塔', source: 'player_navigation_mark', fullSource: 'player_navigation_mark_display', id: 'player_trade_beacon', textureDirectory: 'player_trade_beacon', parts: ['body', 'rotor', 'complete'] }
 ];
 function groupIndices(groups, name) {
   for (const group of groups || []) {
@@ -28,11 +28,15 @@ function groupIndices(groups, name) {
 if (selected && !entries.some(entry => entry.id === selected)) throw new Error('Unknown terminal id: ' + selected);
 for (const entry of entries.filter(entry => !selected || entry.id === selected)) {
   const folder = path.join(source, entry.folder);
-  const exports = fs.existsSync(path.join(folder, entry.source + '.json')) ? folder : path.join(folder, '二进制模型');
-  const raw = JSON.parse(fs.readFileSync(path.join(exports, entry.source + '.json'), 'utf8'));
+  const sourceName = entry.fullSource || entry.source;
+  const exports = fs.existsSync(path.join(folder, sourceName + '.json')) ? folder : path.join(folder, '二进制模型');
+  const raw = JSON.parse(fs.readFileSync(path.join(exports, sourceName + '.json'), 'utf8'));
   const texture = entry.texture || entry.id;
+  const texturePath = original => entry.textureDirectory ? entry.textureDirectory + '/' + original : texture;
   for (const original of new Set(Object.values(raw.textures))) {
-    fs.copyFileSync(path.join(folder, original + '.png'), path.join(assets, 'textures/block', texture + '.png'));
+    const target = path.join(assets, 'textures/block', texturePath(original) + '.png');
+    fs.mkdirSync(path.dirname(target), { recursive: true });
+    fs.copyFileSync(path.join(folder, original + '.png'), target);
   }
   const rotor = new Set(groupIndices(raw.groups, 'signal_tower'));
   for (const part of entry.parts) {
@@ -43,8 +47,8 @@ for (const entry of entries.filter(entry => !selected || entry.id === selected))
     const model = { ...partSource, render_type: 'minecraft:cutout' };
     delete model.format_version;
     delete model.groups;
-    model.textures = Object.fromEntries(Object.keys(raw.textures).map(key => [key, 'cargoverse:block/' + texture]));
-    model.textures.particle = 'cargoverse:block/' + texture;
+    model.textures = Object.fromEntries(Object.entries(partSource.textures).map(([key, original]) => [key, 'cargoverse:block/' + texturePath(original)]));
+    model.textures.particle = 'cargoverse:block/' + texturePath(Object.values(partSource.textures)[0]);
     model.elements = partSource.elements.filter((element, index) => {
       if (part === 'rotor') return rotor.has(index);
       if (part === 'body') return !rotor.has(index) && !/^(WorldUiButtonComponents|WorldUiSliderComponents)/.test(element.name || '');

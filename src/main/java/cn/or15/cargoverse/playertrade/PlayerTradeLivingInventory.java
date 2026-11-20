@@ -1,6 +1,6 @@
 package cn.or15.cargoverse.playertrade;
 
-import cn.or15.cargoverse.blockentity.PlayerBioPackerBlockEntity;
+import cn.or15.cargoverse.blockentity.EnclosureCoreBlockEntity;
 import cn.or15.cargoverse.cargo.content.CargoSelectors;
 import cn.or15.cargoverse.cargo.data.CargoDataReloadListener;
 import java.util.*;
@@ -9,12 +9,12 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Mob;
-import net.minecraft.world.phys.AABB;
+import cn.or15.cargoverse.playertrade.enclosure.EnclosureRegion;
 
 /** Read-only world stock. Cached for one second; topology and property reloads invalidate immediately. */
 public final class PlayerTradeLivingInventory {
     private long sampledAt=Long.MIN_VALUE, revision=-1;
-    private List<Area> sampledAreas=List.of();
+    private List<EnclosureRegion> sampledAreas=List.of();
     private List<PlayerWarehouseRow> rows=List.of();
     private final Map<ResourceLocation,cn.or15.cargoverse.playertrade.item.ItemTradeOffer> offers=new LinkedHashMap<>();
     private net.minecraft.nbt.CompoundTag invalidOffers;
@@ -39,31 +39,30 @@ public final class PlayerTradeLivingInventory {
                 new cn.or15.cargoverse.playertrade.item.ItemTradeOffer(row.getInt("Buy"),row.getInt("Sell"),row.getBoolean("Buying"),row.getBoolean("Selling")));}
         } catch(RuntimeException failure) { offers.clear();invalidOffers=tag.copy(); }
     }
-    public List<AABB> bounds(PlayerTradeInventory core) { return areas(core).stream().map(Area::bounds).toList(); }
+    public List<EnclosureRegion> regions(PlayerTradeInventory core) { return areas(core); }
     /** Fresh candidates for commits; observation caches never authorize a capture. */
     public List<Mob> candidates(PlayerTradeInventory core,ResourceLocation species) {
         if(!(core.getLevel() instanceof ServerLevel level)) return List.of();
         var data=CargoDataReloadListener.INSTANCE.get();var seen=new LinkedHashMap<UUID,Mob>();
-        for(var area:areas(core)) for(var mob:level.getEntitiesOfClass(Mob.class,area.bounds(),mob->eligible(mob,data)
-            && BuiltInRegistries.ENTITY_TYPE.getKey(mob.getType()).equals(species)))
-            if(area.bounds().contains(mob.position())) seen.putIfAbsent(mob.getUUID(),mob);
+        for(var area:areas(core)) for(var mob:recognized(level,area,data))
+            if(BuiltInRegistries.ENTITY_TYPE.getKey(mob.getType()).equals(species))seen.putIfAbsent(mob.getUUID(),mob);
         return seen.values().stream().sorted(Comparator.comparing(mob->mob.getUUID().toString())).toList();
     }
-    private record Area(BlockPos packer, UUID id, AABB bounds) {}
-    public static List<AABB> transferBounds(PlayerTradeInventory core){return areas(core,true).stream().map(Area::bounds).toList();}
-    private static List<Area> areas(PlayerTradeInventory core){return areas(core,false);}
-    private static List<Area> areas(PlayerTradeInventory core,boolean transfer) {
-        if(!(core.getLevel() instanceof ServerLevel level) || !core.isAvailable()) return List.of();
-        var result=new ArrayList<Area>();
-        for(var entity:PlayerTradeStorageAccess.resolve(level,core.getBlockPos(),PlayerWarehouseType.LIVING,transfer)) {
-            if(!(entity instanceof PlayerBioPackerBlockEntity packer)||!packer.isAreaUsable())continue;
-            var pos=packer.getBlockPos();
-            var bounds=packer.areaBounds();
-            boolean loaded=true;
-            for(int x=((int)Math.floor(bounds.minX))>>4;x<=((int)Math.floor(bounds.maxX))>>4;x++)
-                for(int z=((int)Math.floor(bounds.minZ))>>4;z<=((int)Math.floor(bounds.maxZ))>>4;z++)
-                    loaded &= level.getChunkSource().getChunkNow(x,z)!=null;
-            if(loaded) result.add(new Area(pos,packer.areaId(),bounds));
+    public static List<EnclosureRegion> transferRegions(PlayerTradeInventory core) { return areas(core,true); }
+    private static List<EnclosureRegion> areas(PlayerTradeInventory core) { return areas(core,false); }
+    private static List<EnclosureRegion> areas(PlayerTradeInventory core,boolean transfer) {
+        if (!(core.getLevel() instanceof ServerLevel level) || !core.isAvailable()) return List.of();
+        var result = new LinkedHashSet<EnclosureRegion>();
+        for (var entity : PlayerTradeStorageAccess.resolve(level,core.getBlockPos(),PlayerWarehouseType.LIVING,transfer)) {
+            if (!(entity instanceof EnclosureCoreBlockEntity enclosure)) continue;
+            var region = enclosure.region();
+            if (region == null) continue;
+            var bounds = region.bounds();
+            boolean loaded = true;
+            for (int x = ((int)Math.floor(bounds.minX)) >> 4; x <= (((int)Math.ceil(bounds.maxX)-1) >> 4); x++)
+                for (int z = ((int)Math.floor(bounds.minZ)) >> 4; z <= (((int)Math.ceil(bounds.maxZ)-1) >> 4); z++)
+                    loaded &= level.getChunkSource().getChunkNow(x,z) != null;
+            if (loaded) result.add(region);
         }
         return List.copyOf(result);
     }
@@ -76,17 +75,24 @@ public final class PlayerTradeLivingInventory {
         var data=CargoDataReloadListener.INSTANCE.get();
         var counts=new TreeMap<ResourceLocation,Integer>();
         var seen=new HashSet<UUID>();
-        for(var area:areas) for(var mob:level.getEntitiesOfClass(Mob.class,area.bounds(),mob -> eligible(mob,data))) {
-            if(!area.bounds().contains(mob.position()) || !seen.add(mob.getUUID())) continue;
+        for(var area:areas) for(var mob:recognized(level,area,data)) {
+            if(!seen.add(mob.getUUID())) continue;
             counts.merge(BuiltInRegistries.ENTITY_TYPE.getKey(mob.getType()),1,Integer::sum);
         }
         var species=new TreeSet<>(counts.keySet());species.addAll(offers.keySet());
+        int capacity=areas.stream().mapToInt(EnclosureRegion::capacity).sum();
         rows=species.stream().limit(512).map(id -> {
             var offer=offers.getOrDefault(id,cn.or15.cargoverse.playertrade.item.ItemTradeOffer.DISABLED);
-            return new PlayerWarehouseRow(CargoSelectors.living(id).toString(),counts.getOrDefault(id,0),Integer.MAX_VALUE,
+            return new PlayerWarehouseRow(CargoSelectors.living(id).toString(),counts.getOrDefault(id,0),capacity,
                 offer.purchasePrice(),offer.salePrice(),offer.purchasesEnabled(),offer.salesEnabled(),BuiltInRegistries.ENTITY_TYPE.get(id).getDescription().getString(),1);
         }).toList();
         sampledAreas=areas; sampledAt=now; revision=nextRevision; return rows;
+    }
+    private static List<Mob> recognized(ServerLevel level,EnclosureRegion area,cn.or15.cargoverse.cargo.data.CargoDataSet data) {
+        if(area.capacity()==0)return List.of();
+        // Apply the shared cap before filtering species: selecting another species must not expose extra stock.
+        return level.getEntitiesOfClass(Mob.class,area.bounds(),mob->eligible(mob,data)&&area.contains(mob.position())).stream()
+            .sorted(Comparator.comparing(mob->mob.getUUID().toString())).limit(area.capacity()).toList();
     }
     private static boolean eligible(Mob mob, cn.or15.cargoverse.cargo.data.CargoDataSet data) {
         // Recognition is an opt-in projection; never serialize, remove, tick or mutate the entity here.

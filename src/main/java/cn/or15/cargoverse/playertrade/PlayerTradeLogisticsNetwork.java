@@ -2,7 +2,6 @@ package cn.or15.cargoverse.playertrade;
 
 import cn.or15.cargoverse.block.PlayerTradeLogisticsTunnelBlock;
 import cn.or15.cargoverse.blockentity.LogisticsTunnelEntranceBlockEntity;
-import cn.or15.cargoverse.blockentity.PlayerBioPackerBlockEntity;
 import cn.or15.cargoverse.config.CargoVerseConfig;
 import java.util.*;
 import net.minecraft.core.*;
@@ -34,7 +33,7 @@ public final class PlayerTradeLogisticsNetwork extends SavedData {
         if(route!=null && route.range!=range) {invalidate(origin);route=null;}
         if(route==null) {
             route=new Route(origin.immutable(),range,level.getGameTime());routes.put(route.origin,route);
-            if(level.getBlockEntity(origin) instanceof LogisticsTunnelEntranceBlockEntity || level.getBlockEntity(origin) instanceof PlayerBioPackerBlockEntity)route.found.add(origin.immutable());
+            if(level.getBlockEntity(origin) instanceof LogisticsTunnelEntranceBlockEntity)route.found.add(origin.immutable());
             var state=level.getBlockState(origin);
             for(var member:PlayerTradeLogisticsEndpoints.members(origin,state)) {
                 watch(route,member);if(!PlayerTradeLogisticsEndpoints.loaded(level,member))continue;
@@ -114,7 +113,7 @@ public final class PlayerTradeLogisticsNetwork extends SavedData {
                         var outward=Direction.getNearest(-delta.getX(),0,-delta.getZ());
                         if(!shape.planarPort(outward.getOpposite())||!PlayerTradeLogisticsEndpoints.connects(level.getBlockState(next),outward))continue;
                         var target=PlayerTradeLogisticsEndpoints.resolve(level,next);
-                        if(target instanceof LogisticsTunnelEntranceBlockEntity || target instanceof PlayerBioPackerBlockEntity)r.found.add(target.getBlockPos());
+                        if(target instanceof LogisticsTunnelEntranceBlockEntity)r.found.add(target.getBlockPos());
                         if(r.found.size()>MAX_ENDPOINTS){r.invalid=true;r.frontier.clear();break;}
                     }
                 }

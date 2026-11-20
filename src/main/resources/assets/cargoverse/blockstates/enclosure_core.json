@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "": {
+      "model": "cargoverse:block/empty/enclosure_core"
+    }
+  }
+}

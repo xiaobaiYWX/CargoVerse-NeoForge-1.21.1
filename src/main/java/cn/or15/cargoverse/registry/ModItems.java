@@ -133,8 +133,8 @@ public final class ModItems {
     public static final DeferredHolder<Item, Item> LOGISTICS_TUNNEL_ENTRANCE =
         registerBlockItem("logistics_tunnel_entrance", ModBlocks.LOGISTICS_TUNNEL_ENTRANCE);
 
-    public static final DeferredHolder<Item, Item> PLAYER_BIO_PACKER = registerBlockItem("player_bio_packer", ModBlocks.PLAYER_BIO_PACKER);
-    public static final DeferredHolder<Item, Item> PLAYER_BIOLOGICAL_AREA_MARKER = registerBlockItem("player_biological_area_marker", ModBlocks.PLAYER_BIOLOGICAL_AREA_MARKER);
+    public static final DeferredHolder<Item, Item> ENCLOSURE_CORE = registerBlockItem("enclosure_core", ModBlocks.ENCLOSURE_CORE);
+    public static final DeferredHolder<Item, Item> ENCLOSURE_FENCE = registerBlockItem("enclosure_fence", ModBlocks.ENCLOSURE_FENCE);
     public static final DeferredHolder<Item, Item> PLAYER_MANAGEMENT_AREA_MARKER =
         registerBlockItem("player_management_area_marker", ModBlocks.PLAYER_MANAGEMENT_AREA_MARKER);
     public static final DeferredHolder<Item, Item> ITEM_VENDING_MACHINE =
