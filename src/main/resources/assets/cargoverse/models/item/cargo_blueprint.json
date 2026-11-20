@@ -1,6 +1,12 @@
 {
   "parent": "minecraft:item/generated",
   "textures": {
-    "layer0": "minecraft:item/paper"
-  }
+    "layer0": "cargoverse:item/cargo_blueprint_blank"
+  },
+  "overrides": [
+    {
+      "predicate": { "cargoverse:written": 1 },
+      "model": "cargoverse:item/cargo_blueprint_written"
+    }
+  ]
 }

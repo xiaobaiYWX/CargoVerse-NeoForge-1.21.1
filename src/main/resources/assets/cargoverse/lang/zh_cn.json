@@ -1052,6 +1052,7 @@
   "block.cargoverse.cargo_builder": "货柜搭建器",
   "item.cargoverse.cargo_blueprint": "空白货柜蓝图",
   "item.cargoverse.cargo_blueprint.named": "货柜蓝图：%s",
+  "item.cargoverse.cargo_blueprint.details_hint": "手持右键查看详情",
   "screen.cargoverse.builder.start": "开始打印",
   "screen.cargoverse.builder.materials": "材料 已有/需要",
   "screen.cargoverse.builder.state.idle": "放入蓝图，并为供料容器补充材料",

@@ -4,6 +4,9 @@ import cn.or15.cargoverse.CargoVerseMod;
 import cn.or15.cargoverse.client.screen.PlayerShippingProfileScreen;
 import cn.or15.cargoverse.client.screen.PlayerTradeInventoryScreen;
 import cn.or15.cargoverse.client.gui.instrument.HolographicProjection;
+import cn.or15.cargoverse.item.CargoBlueprintItem;
+import cn.or15.cargoverse.manufacturing.builder.CargoBlueprints;
+import cn.or15.cargoverse.registry.ModItems;
 import cn.or15.cargoverse.registry.ModMenus;
 import cn.or15.cargoverse.registry.ModBlockEntities;
 import cn.or15.cargoverse.client.renderer.CargoDockingConnectorRenderer;
@@ -25,6 +28,7 @@ import cn.or15.cargoverse.worldui.control.WorldUiControlComponents;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 import net.neoforged.neoforge.client.event.ModelEvent;
 import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
@@ -32,6 +36,7 @@ import net.neoforged.neoforge.client.event.RegisterColorHandlersEvent;
 import net.neoforged.neoforge.client.event.RegisterParticleProvidersEvent;
 import net.neoforged.neoforge.client.event.RegisterClientReloadListenersEvent;
 import cn.or15.cargoverse.registry.ModParticles;
+import net.minecraft.client.renderer.item.ItemProperties;
 import net.minecraft.client.resources.model.ModelResourceLocation;
 import net.minecraft.resources.ResourceLocation;
 import cn.or15.cargoverse.client.trademap.TradeMapFillMaterialReloadListener;
@@ -40,6 +45,13 @@ import cn.or15.cargoverse.player.PlayerShippingProfileScreenDispatcher;
 
 @EventBusSubscriber(modid = CargoVerseMod.MOD_ID, value = Dist.CLIENT)
 public final class CargoVerseClient {
+    @SubscribeEvent
+    public static void onClientSetup(FMLClientSetupEvent event) {
+        event.enqueueWork(() -> ItemProperties.register(ModItems.CARGO_BLUEPRINT.get(),
+            CargoBlueprintItem.WRITTEN_PROPERTY,
+            (stack, level, entity, seed) -> CargoBlueprints.isBlank(stack) ? 0.0F : 1.0F));
+    }
+
     @SubscribeEvent
     public static void onRegisterClientReloadListeners(RegisterClientReloadListenersEvent event) {
         event.registerReloadListener(cn.or15.cargoverse.client.handbook.HandbookClient.INSTANCE);

@@ -23,7 +23,6 @@ public final class CargoBlueprints {
     public static boolean isBlank(ItemStack stack) {
         return stack.is(cn.or15.cargoverse.registry.ModItems.CARGO_BLUEPRINT.get())
                 && !stack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY)
-                        .copyTag()
                         .contains("Recipe");
     }
 

@@ -1052,6 +1052,7 @@
   "block.cargoverse.cargo_builder": "Cargo Builder",
   "item.cargoverse.cargo_blueprint": "Blank Cargo Blueprint",
   "item.cargoverse.cargo_blueprint.named": "Cargo blueprint: %s",
+  "item.cargoverse.cargo_blueprint.details_hint": "Hold and right-click to view details",
   "screen.cargoverse.builder.start": "Print",
   "screen.cargoverse.builder.materials": "Materials have/need",
   "screen.cargoverse.builder.state.idle": "Insert a blueprint on the builder and stock the supply container",
