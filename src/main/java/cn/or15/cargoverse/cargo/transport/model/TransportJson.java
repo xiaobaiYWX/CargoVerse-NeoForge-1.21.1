@@ -193,13 +193,13 @@ public final class TransportJson {
     }
 
     public static JsonObject writeState(TransportState state) {
-        var o = new JsonObject(); o.addProperty("format_version", 4);
+        var o = new JsonObject(); o.addProperty("format_version", 6);
         o.addProperty("effective_age_ticks", state.effectiveAgeTicks());
         o.addProperty("impact_sequence", state.impactSequence()); o.addProperty("impact_settled", state.impactSettled());
-        var counters = new JsonObject(); state.exposure().forEach((factor, counter) -> {
+        var counters = new JsonObject(); state.violationTimers().forEach((factor, counter) -> {
             var c = new JsonObject(); c.addProperty("grace_remaining", counter.graceRemaining()); c.addProperty("remainder_ticks", counter.remainderTicks());
             counters.add(factor.name().toLowerCase(Locale.ROOT), c);
-        }); o.add("exposure_ticks", counters);
+        }); o.add("exposure_ticks", counters); // Retain the saved field name for compatibility.
         // Light/mechanics are transient. No motion/observation baseline may survive a restart.
         return o;
     }
@@ -207,31 +207,38 @@ public final class TransportJson {
         return checked(path, () -> {
             fields(o, path, "format_version", "internal_temperature", "internal_pressure", "internal_humidity", "effective_age_ticks", "impact_sequence", "impact_settled", "exposure_ticks");
             long format=integer(o,"format_version",path);
-            if (format != 3 && format != 4) throw error(path,"Unsupported transport state save format");
+            if (format < 3 || format > 6) throw error(path,"Unsupported transport state save format");
             double elapsed = number(o,"effective_age_ticks",path);
+            if (elapsed < 0) throw error(path,"Negative effective age");
             var properties = snapshot.properties();
-            Map<TransportState.Factor, TransportState.Exposure> counters = new EnumMap<>(TransportState.Factor.class);
+            Map<TransportState.Factor, TransportState.ViolationTimer> counters = new EnumMap<>(TransportState.Factor.class);
             var source = object(o, "exposure_ticks", path);
             for (var entry : source.entrySet()) {
-                var factor = TransportState.Factor.valueOf(entry.getKey().toUpperCase(Locale.ROOT));
-                if (!entry.getKey().equals(factor.name().toLowerCase(Locale.ROOT))) throw error(path, "Non-canonical exposure key");
+                var factor = restoredFactor(entry.getKey(),format,properties,path);
                 var c = requireObject(entry.getValue(), path); fields(c, path, "grace_remaining", "remainder_ticks");
-                var counter = new TransportState.Exposure(number(c, "grace_remaining", path), number(c, "remainder_ticks", path));
+                var counter = new TransportState.ViolationTimer(number(c, "grace_remaining", path), number(c, "remainder_ticks", path));
                 Loss rule = lossFor(properties, factor);
                 if (format == 3 && rule == null) {
                     if (factor == TransportState.Factor.CONTAINMENT) continue; // retired fragments
-                    if (factor == TransportState.Factor.TEMPERATURE_UPPER && properties.isFrozenTransport() && elapsed == 0) {
-                        factor = TransportState.Factor.AGING;
-                        rule = properties.aging().schedule();
-                        double grace = Math.min(counter.graceRemaining(),rule.graceTicks());
-                        elapsed = rule.graceTicks() - grace + counter.remainderTicks();
-                        counter = new TransportState.Exposure(grace,counter.remainderTicks());
-                    } else if (factor == TransportState.Factor.TEMPERATURE_UPPER && properties.isFrozenTransport()) {
-                        continue; // the old spoilage clock already represents this designated thermal shipment
+                    if (factor == TransportState.Factor.TEMPERATURE_UPPER && properties.frozenExposure()!=null) {
+                        if (elapsed>0) continue; // An old spoilage counter carries the same shipment's progress.
+                        factor=TransportState.Factor.FROZEN_EXPOSURE;
+                        rule=properties.frozenExposure();
+                        counter=new TransportState.ViolationTimer(Math.min(counter.graceRemaining(),rule.graceTicks()),counter.remainderTicks());
                     }
                 }
                 if (rule == null) throw error(path, "Counter without a material property: " + factor);
                 counter.advance(0, rule, 0); counters.put(factor, counter);
+            }
+            if (format<6 && (properties.frozenExposure()!=null || properties.warmExposure()!=null)) {
+                // Format 4 stored one counter when both conditions used identical schedules.
+                if (format==4 && properties.warmExposure()!=null && counters.containsKey(TransportState.Factor.FROZEN_EXPOSURE))
+                    counters.putIfAbsent(TransportState.Factor.WARM_EXPOSURE,counters.get(TransportState.Factor.FROZEN_EXPOSURE));
+                if (elapsed>0) {
+                    restoreThermalProgress(counters,TransportState.Factor.FROZEN_EXPOSURE,properties.frozenExposure(),elapsed);
+                    restoreThermalProgress(counters,TransportState.Factor.WARM_EXPOSURE,properties.warmExposure(),elapsed);
+                }
+                elapsed=0;
             }
             var result = new TransportState(TransportInteriorState.UNKNOWN,elapsed,counters,integer(o,"impact_sequence",path),bool(o,"impact_settled",path),null);
             if (properties.aging() == null && elapsed != 0 || properties.impact() == null && result.impactSequence() != 0)
@@ -239,19 +246,38 @@ public final class TransportJson {
             return result;
         });
     }
+    private static TransportState.Factor restoredFactor(String key,long format,TransportProperties properties,String path) {
+        if(format<6) {
+            if(key.equals("aging")) {
+                if(properties.frozenExposure()!=null) return TransportState.Factor.FROZEN_EXPOSURE;
+                if(properties.warmExposure()!=null) return TransportState.Factor.WARM_EXPOSURE;
+            }
+            if(key.equals("warm_aging")) return TransportState.Factor.WARM_EXPOSURE;
+        }
+        var factor=TransportState.Factor.valueOf(key.toUpperCase(Locale.ROOT));
+        if(!key.equals(factor.name().toLowerCase(Locale.ROOT))) throw error(path,"Non-canonical exposure key");
+        return factor;
+    }
+    private static void restoreThermalProgress(Map<TransportState.Factor, TransportState.ViolationTimer> counters,
+                                               TransportState.Factor factor,Loss loss,double elapsed) {
+        if(loss!=null) counters.computeIfAbsent(factor,ignored->TransportState.ViolationTimer.start(loss).advance(elapsed,loss,0).timer());
+    }
     static Loss lossFor(TransportProperties p, TransportState.Factor f) {
         return switch (f) {
             case CONTAINMENT -> p.containment() == null ? null : p.containment().loss();
             case SEALING -> p.sealing() == null ? null : p.sealing().loss();
             case WATER -> p.waterExposure(); case LIGHT -> p.lightExposure() == null ? null : p.lightExposure().loss();
-            case TEMPERATURE -> p.temperature() == null || p.declarations()!=null ? null : p.temperature().loss();
-            case TEMPERATURE_LOWER -> p.declarations()==null?null:p.temperatureBoundaryLoss(false);
-            case TEMPERATURE_UPPER -> p.declarations()==null?null:p.temperatureBoundaryLoss(true);
+            case TEMPERATURE -> p.temperature()==null?null:p.temperature().loss();
+            case TEMPERATURE_LOWER -> p.coldLimit()==null?null:p.coldLimit().loss();
+            case TEMPERATURE_UPPER -> p.heatLimit()==null?null:p.heatLimit().loss();
             case PRESSURE -> p.pressure() == null ? null : p.pressure().loss();
             case HUMIDITY -> p.keepDry();
             case LIGHT_LOWER -> p.minimumLight()==null?null:p.minimumLight().loss();
             case TILT -> p.tilt()==null?null:p.tilt().loss();
-            case AGING -> p.aging() == null ? null : p.aging().schedule(); case IMPACT -> null;
+            case AGING -> p.aging()==null?null:p.aging().schedule();
+            case FROZEN_EXPOSURE -> p.frozenExposure();
+            case WARM_EXPOSURE -> p.warmExposure();
+            case IMPACT -> null;
         };
     }
     /** Caller can retain the EXACT raw envelope, including unknown fields/versions, rather than emptying cargo. */

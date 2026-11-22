@@ -51,9 +51,9 @@ class CargoInspectionTest {
     @Test void inspectionSnapshotRoundTripsWithoutNativeCargoOrTransportRules() {
         var view=new CargoInspectionView(42,"Box","Stone","minecraft:stone","12","Owner","100 VB","45 Kpg",5,true,
             List.of(CargoInspectionView.Entry.ability("cargoverse:sealing","description.test",List.of("2","param"),"icon.test")),
-            List.of(new CargoInspectionView.Entry("transport.cargoverse.factor.temperature","20 TU","transport.cargoverse.risk.safe",
+            List.of(new CargoInspectionView.Entry("transport.cargoverse.property.heat_sensitive","20 TU","transport.cargoverse.risk.safe",
                 new CargoInspectionGauge(CargoInspectionGauge.Kind.TEMPERATURE,-20,60,5.0,30.0,20.0,"TU")),
-                new CargoInspectionView.Entry("transport.cargoverse.factor.humidity","---","transport.cargoverse.risk.unknown",
+                new CargoInspectionView.Entry("transport.cargoverse.property.keep_dry","---","transport.cargoverse.risk.unknown",
                     new CargoInspectionGauge(CargoInspectionGauge.Kind.HUMIDITY,0,100,20.0,70.0,null,"%"))));
         var b=new FriendlyByteBuf(Unpooled.buffer());
         try{view.write(b);assertEquals(view,CargoInspectionView.read(b));assertEquals(0,b.readableBytes());}
@@ -93,23 +93,25 @@ class CargoInspectionTest {
         var restored=CargoContainerInstanceCodec.decode(CargoContainerInstanceCodec.encode(empty),net.minecraft.core.RegistryAccess.EMPTY);
         assertEquals(12,restored.transportLoss());
     }
-    @Test void historicalImpactOnlyGrowsSurvivesCopiesAndReloadAndResetsWithLoading() {
-        var asset=CargoContainerSavedDataTest.loaded(42).withTransportLoss(12).recordImpactSpeed(8.5);
-        assertSame(asset,asset.recordImpactSpeed(3));assertSame(asset,asset.recordImpactSpeed(Double.NaN));
-        assertEquals(8.5,asset.withStatus("invalid","test").peakImpactSpeed());
-        assertEquals(8.5,asset.withStatusSince(2).withContainer(asset.container()).withPhysical(asset.physical()).peakImpactSpeed());
-        assertEquals(8.5,asset.withTransportLoss(15).peakImpactSpeed());
-        assertEquals(8.5,asset.withThermalSettings(asset.thermalSettings()).peakImpactSpeed());
+    @Test void latestDamagingImpactCanDecreaseAndSurvivesReloadUntilLoading() {
+        var asset=CargoContainerSavedDataTest.loaded(42).withTransportLoss(12).recordDamagingImpact(8.5);
+        assertEquals(3,asset.recordDamagingImpact(3).lastDamagingImpactSpeed());
+        assertSame(asset,asset.recordDamagingImpact(Double.NaN));
+        assertEquals(8.5,asset.withStatus("invalid","test").lastDamagingImpactSpeed());
+        assertEquals(8.5,asset.withStatusSince(2).withContainer(asset.container()).withPhysical(asset.physical()).lastDamagingImpactSpeed());
+        assertEquals(8.5,asset.withTransportLoss(15).lastDamagingImpactSpeed());
+        assertEquals(8.5,asset.withThermalSettings(asset.thermalSettings()).lastDamagingImpactSpeed());
         var withdrawn=asset.withLoad(CargoLoadMutation.remove(asset.load(),1));
-        assertEquals(8.5,withdrawn.peakImpactSpeed());
+        assertEquals(8.5,withdrawn.lastDamagingImpactSpeed());
         var appended=withdrawn.withLoad(asset.load());
-        assertEquals(0,appended.peakImpactSpeed());assertEquals(0,appended.transportLoss());
+        assertEquals(0,appended.lastDamagingImpactSpeed());assertEquals(0,appended.transportLoss());
         var empty=asset.withLoad(CargoLoad.EMPTY);
         var tag=CargoContainerInstanceCodec.encode(empty);
-        assertEquals(8.5,CargoContainerInstanceCodec.decode(tag,net.minecraft.core.RegistryAccess.EMPTY).peakImpactSpeed());
-        tag.remove("PeakImpactSpeed");
-        assertEquals(0,CargoContainerInstanceCodec.decode(tag,net.minecraft.core.RegistryAccess.EMPTY).peakImpactSpeed());
-        assertEquals(0,empty.withLoad(asset.load()).peakImpactSpeed());
+        assertEquals(8.5,CargoContainerInstanceCodec.decode(tag,net.minecraft.core.RegistryAccess.EMPTY).lastDamagingImpactSpeed());
+        tag.remove("LastDamagingImpactSpeed");
+        tag.putDouble("PeakImpactSpeed",40); // An old maximum does not identify a damaging hit.
+        assertEquals(0,CargoContainerInstanceCodec.decode(tag,net.minecraft.core.RegistryAccess.EMPTY).lastDamagingImpactSpeed());
+        assertEquals(0,empty.withLoad(asset.load()).lastDamagingImpactSpeed());
     }
     @Test void livingHeaderRoundTripsAndLeavesConditionRowsIndependent() {
         var header=new CargoInspectionView.LivingSummary(300,900,1024,1);

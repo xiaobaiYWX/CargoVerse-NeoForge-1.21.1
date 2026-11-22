@@ -10,7 +10,7 @@ import net.neoforged.neoforge.network.handling.IPayloadContext;
 import java.util.UUID;
 
 public record CargoInspectionActionPacket(UUID session,UUID hold,Action action) implements CustomPacketPayload {
-    public enum Action { REFRESH, BEGIN_CLEAR, CANCEL_CLEAR, CONFIRM_CLEAR, CLOSE }
+    public enum Action { BEGIN_CLEAR, CANCEL_CLEAR, CONFIRM_CLEAR, CLOSE }
     public static final Type<CargoInspectionActionPacket> TYPE=new Type<>(ResourceLocation.parse("cargoverse:cargo_inspection_action"));
     public static final StreamCodec<RegistryFriendlyByteBuf,CargoInspectionActionPacket> STREAM_CODEC=StreamCodec.of(
         (b,p)->{b.writeUUID(p.session);b.writeUUID(p.hold);b.writeEnum(p.action);},

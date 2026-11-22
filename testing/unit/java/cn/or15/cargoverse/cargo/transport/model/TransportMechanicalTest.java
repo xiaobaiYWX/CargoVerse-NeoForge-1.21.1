@@ -60,7 +60,7 @@ class TransportMechanicalTest {
         assertNull(resumed.event());
         assertEquals(0,TransportEvaluator.observeImpact(r,restored.value().state(),resumed.event(),98).lostAmount());
     }
-    @Test void tiltUsesPhysicalAngleWithCumulativeGraceAndHasNoImpactDependency() {
+    @Test void tiltRequiresSustainedExcessAngleAndHasNoImpactDependency() {
         var r=rules("{"+UPRIGHT+"}","{}"); var state=TransportEvaluator.initialize(r,tilt(0,16.0));
         int lost=0;
         for(int tick=20;tick<=160;tick+=20) {
@@ -68,34 +68,36 @@ class TransportMechanicalTest {
             state=result.state(); lost+=result.lostAmount();
             if(tick<160) assertEquals(0,lost);
         }
-        assertEquals(2,lost); assertFalse(state.exposure().containsKey(IMPACT));
+        assertEquals(2,lost); assertFalse(state.violationTimers().containsKey(IMPACT));
         var equal=TransportEvaluator.observe(r,OFF,TransportEvaluator.initialize(r,tilt(0,15.0)),tilt(20,15.0),100);
-        assertEquals(0,equal.lostAmount()); assertFalse(equal.state().exposure().containsKey(TILT));
+        assertEquals(0,equal.lostAmount()); assertFalse(equal.state().violationTimers().containsKey(TILT));
     }
     @Test void unknownTiltAndPauseDoNotSpendOrResetItsBudget() {
         var r=rules("{"+UPRIGHT+"}","{}");
         var first=TransportEvaluator.observe(r,OFF,TransportEvaluator.initialize(r,tilt(0,90.0)),tilt(20,90.0),100);
-        assertEquals(40,first.state().exposure().get(TILT).graceRemaining());
+        assertEquals(40,first.state().violationTimers().get(TILT).graceRemaining());
         var unknown=TransportEvaluator.observe(r,OFF,first.state(),tilt(40,null),100);
         assertEquals(TransportEvaluator.Risk.UNKNOWN,unknown.risks().get(TILT));
-        assertEquals(first.state().exposure(),unknown.state().exposure());
+        assertEquals(first.state().violationTimers(),unknown.state().violationTimers());
         var raw=TransportJson.writeState(unknown.state()); var restored=TransportJson.restoreState(raw,r,"tilt");
         assertFalse(restored.quarantined()); assertEquals(unknown.state().paused(),restored.value());
         var resume=TransportEvaluator.observe(r,OFF,restored.value(),tilt(1000,90.0),100);
-        assertEquals(0,resume.lostAmount()); assertEquals(unknown.state().exposure(),resume.state().exposure());
+        assertEquals(0,resume.lostAmount()); assertEquals(unknown.state().violationTimers(),resume.state().violationTimers());
     }
     @Test void orientationControlOnlyCorrectsInternalTiltAndDoesNotCushionTheHit() {
         var r=rules("{"+FRAGILE+","+UPRIGHT+"}","{\"cargoverse:orientation_control\":{}}");
         var auto=r.defaultSettings(); var initial=TransportEvaluator.initialize(r,auto,tilt(0,90.0));
-        assertEquals(0,initial.interior().structure().tiltDegrees());
+        assertEquals(0,initial.interior().tiltDegrees());
         var safe=TransportEvaluator.observe(r,auto,initial,tilt(20,90.0),100);
-        assertEquals(0,safe.lostAmount()); assertFalse(safe.state().exposure().containsKey(TILT));
+        assertEquals(0,safe.lostAmount()); assertFalse(safe.state().violationTimers().containsKey(TILT));
         assertEquals(1,TransportEvaluator.observeImpact(r,safe.state(),new TransportObservation.ImpactEvent(1,12),100).lostAmount());
         var off=TransportEvaluator.observe(r,OFF,safe.state(),tilt(40,90.0),100);
-        assertEquals(90,off.state().interior().structure().tiltDegrees());
-        assertEquals(40,off.state().exposure().get(TILT).graceRemaining());
+        assertEquals(90,off.state().interior().tiltDegrees());
+        assertFalse(off.state().violationTimers().containsKey(TILT));
+        var stillOff=TransportEvaluator.observe(r,OFF,off.state(),tilt(60,90.0),100);
+        assertEquals(40,stillOff.state().violationTimers().get(TILT).graceRemaining());
         var unknown=TransportEvaluator.observe(r,auto,safe.state(),tilt(40,null),100);
-        assertNull(unknown.state().interior().structure().tiltDegrees());
+        assertNull(unknown.state().interior().tiltDegrees());
         assertEquals(TransportEvaluator.Risk.UNKNOWN,unknown.risks().get(TILT));
         var labels=TransportLabels.capabilities(r.capabilities(),false);
         assertEquals(labels,TransportLabels.parse(String.join(",",labels)));

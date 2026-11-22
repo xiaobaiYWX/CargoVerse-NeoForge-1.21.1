@@ -27,7 +27,7 @@ final class CargoContainerInstanceCodec {
         tag.putInt("FormatVersion", FORMAT_VERSION);
         tag.putLong("ContainerId", value.containerId());
         tag.putLong("TransportLoss", value.transportLoss());
-        tag.putDouble("PeakImpactSpeed", value.peakImpactSpeed());
+        tag.putDouble("LastDamagingImpactSpeed", value.lastDamagingImpactSpeed());
         tag.putUUID("OwnerId", value.ownerId());
         tag.putString("InstanceId", value.instanceId());
         tag.putString("ContainerDefinitionId", value.containerDefinitionId());
@@ -60,7 +60,7 @@ final class CargoContainerInstanceCodec {
             tag.contains("Physical", Tag.TAG_COMPOUND) ? decodePhysical(tag.getCompound("Physical")) : null,
             string(tag, "Status"), string(tag, "InvalidReason"), tag.getLong("CreatedGameTime"),
             tag.getLong("StatusSinceEpochMillis"), BlockPos.of(tag.getLong("SourceTerminal")),
-            tag.getBoolean("StarterContainer"), decodeSettings(tag), Math.max(0L, tag.getLong("TransportLoss")),tag.getDouble("PeakImpactSpeed")
+            tag.getBoolean("StarterContainer"), decodeSettings(tag), Math.max(0L, tag.getLong("TransportLoss")),tag.getDouble("LastDamagingImpactSpeed")
         );
     }
     private static cn.or15.cargoverse.cargo.transport.model.TransportCapabilities.Settings decodeSettings(CompoundTag tag) {

@@ -66,29 +66,29 @@ class TransportArchitectureTest {
         assertEquals(p,TransportJson.properties(TransportJson.writeProperties(p),"copy"));
     }
 
-    @Test void fiveInteriorGroupsDoNotConfuseUnknownWithZero() {
+    @Test void interiorReadingsDistinguishUnknownFromZero() {
         var unknown=TransportInteriorState.UNKNOWN;
         assertNull(unknown.light());
-        assertNull(unknown.structure().velocityChange()); assertNull(unknown.structure().tiltDegrees());
-        var known=new TransportInteriorState(0,new TransportInteriorState.Structure(0.0,0.0));
+        assertNull(unknown.tiltDegrees());
+        var known=new TransportInteriorState(0,0.0);
         assertNotEquals(unknown,known);
-        assertThrows(IllegalArgumentException.class,()->new TransportInteriorState(16,TransportInteriorState.Structure.UNKNOWN));
-        assertThrows(IllegalArgumentException.class,()->new TransportInteriorState.Structure(-1.0,0.0));
-        assertThrows(IllegalArgumentException.class,()->new TransportInteriorState.Structure(0.0,181.0));
+        assertThrows(IllegalArgumentException.class,()->new TransportInteriorState(16,null));
+        assertThrows(IllegalArgumentException.class,()->new TransportInteriorState(0,-1.0));
+        assertThrows(IllegalArgumentException.class,()->new TransportInteriorState(0,181.0));
     }
 
     @Test void previousClimateAndInstantaneousReadingsAreNotPersisted() {
         var p=new TransportProperties(null,null,null,null,null,new TransportProperties.Range(0.0,60.0,loss(20,1)),new TransportProperties.Range(.5,1.5,loss(20,1)),null);
         var r=snapshot(p,new TransportCapabilities(0,2,0,1,0,1));
-        var interior=new TransportInteriorState(5,new TransportInteriorState.Structure(4.0,30.0));
+        var interior=new TransportInteriorState(5,30.0);
         var s=new TransportState(interior,0,java.util.Map.of(),0,false,at(0));
         var raw=TransportJson.writeState(s);
-        assertEquals(4,raw.get("format_version").getAsInt());
+        assertEquals(6,raw.get("format_version").getAsInt());
         var restored=TransportJson.restoreState(raw,r,"interior");
         assertFalse(restored.quarantined()); assertNull(restored.value().previous());
         assertFalse(raw.has("internal_humidity"));
         assertNull(restored.value().interior().light());
-        assertEquals(TransportInteriorState.Structure.UNKNOWN,restored.value().interior().structure());
+        assertNull(restored.value().interior().tiltDegrees());
         raw.addProperty("format_version",1);
         var old=TransportJson.restoreState(raw,r,"old");
         assertTrue(old.quarantined()); assertEquals(raw,old.raw());
@@ -116,7 +116,7 @@ class TransportArchitectureTest {
         assertEquals(1,motion.velocityChange()); assertEquals(0,motion.event().sequence());
     }
 
-    @Test void currentLightAndPastExposureUseTheirOwnEndpoints() {
+    @Test void aCompliantLightReadingCancelsThePendingLossWindow() {
         var p=new TransportProperties(null,null,null,null,new TransportProperties.Light(5,loss(20,1)),null,null,null);
         var r=snapshot(p);
         var first=observation(0,null,null,false,15,false);
@@ -124,8 +124,10 @@ class TransportArchitectureTest {
         assertEquals(15,initial.interior().light());
         var result=TransportEvaluator.observe(r,OFF,initial,observation(20,null,null,false,0,false),100);
         assertEquals(0,result.state().interior().light());
-        assertEquals(1,result.lostAmount());
-        var resumed=TransportEvaluator.observe(r,OFF,result.state().paused(),observation(40,null,null,false,0,false),99);
-        assertEquals(0,resumed.lostAmount()); assertEquals(0,resumed.state().interior().light());
+        assertEquals(0,result.lostAmount());
+        var tooBright=TransportEvaluator.observe(r,OFF,result.state(),observation(40,null,null,false,15,false),100);
+        assertEquals(0,tooBright.lostAmount());
+        var sustained=TransportEvaluator.observe(r,OFF,tooBright.state(),observation(60,null,null,false,15,false),100);
+        assertEquals(1,sustained.lostAmount());
     }
 }

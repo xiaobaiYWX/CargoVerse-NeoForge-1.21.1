@@ -96,7 +96,7 @@ class ItemCargoLoadTest {
         var transport=profile(2,true);
         var draft=ItemCargoLoad.load(new ItemCargoPayload(IRON,80),transport,CONTAINER,0);
         var state=new TransportState(TransportInteriorState.UNKNOWN,90,java.util.Map.of(
-            TransportState.Factor.AGING,new TransportState.Exposure(10,0)),0,false,null);
+            TransportState.Factor.AGING,new TransportState.ViolationTimer(10,0)),0,false,null);
         var session=new TransportSession(draft.session().rules(),draft.session().settings(),state,TransportImpactSampler.State.INITIAL);
         var original=draft.withSession(session);
         var appended=original.append(new ItemCargoPayload(IRON,5),transport,CONTAINER,140).load().orElseThrow();

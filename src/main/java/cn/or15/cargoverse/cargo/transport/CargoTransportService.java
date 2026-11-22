@@ -43,7 +43,7 @@ public final class CargoTransportService {
     public static boolean needsUpdates(CargoContainerInstance asset) {
         if(asset==null || !asset.isActive() || !asset.hasCargo() || asset.load().isInvalid() || asset.load().content()==null) return false;
         var rules=asset.load().content().session().rules();
-        return !rules.properties().equals(TransportProperties.NONE) || rules.needsPressure();
+        return !rules.properties().equals(TransportProperties.NONE);
     }
     public static CargoContainerInstance environment(ServerLevel level,CargoContainerInstance asset) {
         if(!needsEnvironmentUpdates(asset)) return asset;
@@ -53,7 +53,7 @@ public final class CargoTransportService {
         var now=observe(level,asset,session.rules(),sample);
         var result=TransportEvaluator.observe(session.rules(),session.settings(),session.state(),now,damageBudget(asset));
         return apply(asset,result,new TransportSession(session.rules(),session.settings(),result.state(),session.impactSampler(),
-            session.report().update(now.tick(),result,false)));
+            session.report().update(now.tick(),result,false)),0);
     }
     public static CargoContainerInstance impact(ServerLevel level,CargoContainerInstance asset) {
         if(!needsUpdates(asset) || asset.load().content().session().rules().properties().impact()==null) return asset;
@@ -64,22 +64,17 @@ public final class CargoTransportService {
             var frame=TransportWorldSampler.sample(level,asset.physical(),false);
             if(frame==null) { forgetMotion(level,asset.containerId()); return withSession(asset,session.paused()); }
             var v=frame.velocity(); motion.sample(tick,frame.sequence(),frame.motionKey(),v.x,v.y,v.z);
-            cached.observeHistory();
         }
-        asset=asset.recordImpactSpeed(cached.historyPeak());
-        // Only a new all-time display peak needs a metadata proposal. Other safe samples stay
-        // transient; uncommitted damage events remain replayable against the authoritative ledger.
+        // Safe and already settled samples stay transient.
         if(!motion.known() || !motion.active() || session.state().impactSequence()==motion.eventSequence() && session.state().impactSettled()) return asset;
         var result=TransportEvaluator.observeImpact(session.rules(),session.state(),motion.event(),damageBudget(asset));
-        var state=result.lostAmount()==damageBudget(asset)?TransportState.EMPTY:result.state().withStructure(
-            new TransportInteriorState.Structure(motion.velocityChange(),session.state().interior().structure().tiltDegrees()));
-        return apply(asset,result,new TransportSession(session.rules(),session.settings(),state,cached.publishCheckpoint(),
-            session.report().update(motion.tick(),result,true)));
+        return apply(asset,result,new TransportSession(session.rules(),session.settings(),result.state(),cached.publishCheckpoint(),
+            session.report().update(motion.tick(),result,true)),motion.peak());
     }
     public static boolean needsEnvironmentUpdates(CargoContainerInstance asset) {
         if(!needsUpdates(asset)) return false;
         var r=asset.load().content().session().rules(); var p=r.properties();
-        return p.needsTemperature() || p.aging()!=null || p.keepDry()!=null || r.needsPressure() || p.containment()!=null || p.sealing()!=null
+        return p.hasThermalCondition() || p.keepDry()!=null || r.needsPressure() || p.containment()!=null || p.sealing()!=null
             || p.waterExposure()!=null || p.lightExposure()!=null || p.minimumLight()!=null || p.tilt()!=null;
     }
     public static void onSaved(ServerLevel level,CargoContainerInstance asset) { CargoTransportMotionCache.saved(level,asset); }
@@ -95,13 +90,15 @@ public final class CargoTransportService {
     private static int damageBudget(CargoContainerInstance asset) {
         return asset.load().content() instanceof cn.or15.cargoverse.cargo.entity.LivingCargoLoad ? Integer.MAX_VALUE : asset.load().units();
     }
-    private static CargoContainerInstance apply(CargoContainerInstance asset,TransportEvaluator.Evaluation result,TransportSession session) {
+    private static CargoContainerInstance apply(CargoContainerInstance asset,TransportEvaluator.Evaluation result,
+                                                TransportSession session,double impactSpeed) {
         CargoContent content=asset.load().content();
         int lost=result.lostAmount();
         if(content instanceof cn.or15.cargoverse.cargo.entity.LivingCargoLoad living) {
             if(result.lostAmount()>0) content=living.damageAll(result.lostAmount());
             lost=living.amount()-(content==null?0:content.amount());
         } else if(result.lostAmount()>0) content=content.removeAmount(result.lostAmount());
+        if(lost>0 && impactSpeed>0) asset=asset.recordDamagingImpact(impactSpeed);
         long loss = asset.transportLoss() > Long.MAX_VALUE - lost
             ? Long.MAX_VALUE : asset.transportLoss() + lost;
         if(content==null) return asset.withLoad(CargoLoad.EMPTY).withTransportLoss(loss);
@@ -112,7 +109,8 @@ public final class CargoTransportService {
         if(sample==null) return new TransportObservation(tick,level.dimension().location()+"/unavailable/"+asset.containerId(),null,null,null,null,null,null,null,null);
         var inputs=TransportEnvironmentSampler.Inputs.forRules(rules);
         var readings=TransportEnvironmentSampler.sample(level,sample.point(),inputs,rules.calibration());
-        Boolean immersed=inputs.waterContact() && !Boolean.TRUE.equals(readings.raining())
+        boolean needsImmersion=rules.properties().waterExposure()!=null || !Boolean.TRUE.equals(readings.raining());
+        Boolean immersed=inputs.waterContact() && needsImmersion
             ? TransportWorldSampler.touchesWater(level,asset.physical(),sample) : null;
         return new TransportObservation(tick,sample.key(),readings.climate(),readings.legacyPressure(),
             immersed,readings.brightness(),null,sample.supportTiltDegrees(),sample.point().y(),readings.raining());

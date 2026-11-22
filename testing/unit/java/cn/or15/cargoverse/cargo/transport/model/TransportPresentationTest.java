@@ -51,8 +51,7 @@ class TransportPresentationTest {
         var session=new TransportSession(snapshot(p),OFF,TransportState.EMPTY,TransportImpactSampler.State.INITIAL,
             TransportReport.EMPTY.update(20,env,false).update(20,impact,true));
         var current=TransportPresentation.statuses(session,20,true);
-        assertEquals(IMPACT,current.getFirst().factor()); assertEquals(LOSS,current.getFirst().risk());
-        assertEquals(1,current.getFirst().lostAmount());
+        assertEquals(IMPACT,current.getFirst().factor()); assertEquals(EXPOSED,current.getFirst().risk());
         assertTrue(TransportPresentation.statuses(session,20,false).stream().allMatch(s->s.risk()==UNKNOWN));
         assertTrue(TransportPresentation.statuses(session,41,true).stream().allMatch(s->s.risk()==UNKNOWN));
         assertEquals(TransportReport.EMPTY,session.paused().report());
@@ -68,31 +67,6 @@ class TransportPresentationTest {
         assertEquals("0",TransportPresentation.number(1.42e-14));
         assertThrows(IllegalArgumentException.class,()->TransportPresentation.number(Double.NaN));
         assertThrows(IllegalArgumentException.class,()->TransportPresentation.traitKeys(TransportPresentation.ALL_TRAITS+1));
-    }
-    @Test void mechanicalReadingsUseFinalToleranceAndExpireIndependently() {
-        var p=TransportConfiguration.conditions(com.google.gson.JsonParser.parseString("""
-            {"cargoverse:fragile":{"max_velocity_change":10,"damage_amount":1},
-             "cargoverse:keep_upright":{"max_tilt_degrees":15,
-                 "loss":{"grace_ticks":60,"interval_ticks":100,"amount":2}}}
-            """),"cargo").compile();
-        var rules=snapshot(p,new TransportCapabilities(0,0,3,0,0,0));
-        var state=TransportState.EMPTY.withStructure(new TransportInteriorState.Structure(12.04,16.06));
-        var report=TransportReport.EMPTY
-            .update(20,new TransportEvaluator.Evaluation(state,0,Map.of(TILT,EXPOSED),Map.of()),false)
-            .update(20,new TransportEvaluator.Evaluation(state,0,Map.of(IMPACT,SAFE),Map.of()),true);
-        var session=new TransportSession(rules,OFF,state,TransportImpactSampler.State.INITIAL,report);
-        var current=TransportPresentation.mechanicalReadings(session,20,true);
-        assertEquals(List.of("12","18"),current.getFirst().arguments());
-        assertEquals(List.of("16.1","15"),current.getLast().arguments());
-        var staleMotion=TransportPresentation.mechanicalReadings(session,31,true);
-        assertEquals("---",staleMotion.getFirst().arguments().getFirst());
-        assertEquals("16.1",staleMotion.getLast().arguments().getFirst());
-        assertTrue(TransportPresentation.mechanicalReadings(session,41,true).stream()
-            .allMatch(line->line.arguments().getFirst().equals("---")));
-        assertTrue(TransportPresentation.mechanicalReadings(session,20,false).stream()
-            .allMatch(line->line.arguments().getFirst().equals("---")));
-        assertTrue(TransportPresentation.mechanicalReadings(session.paused(),20,true).stream()
-            .allMatch(line->line.arguments().getFirst().equals("---")));
     }
     @Test void ordinaryCargoHasNoInventedTraitsOrStatuses() {
         assertEquals(0,TransportPresentation.traits(TransportProperties.NONE));

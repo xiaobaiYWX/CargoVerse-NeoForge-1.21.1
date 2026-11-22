@@ -61,7 +61,7 @@ class TransportConfigurationTest {
             assertEquals(3.7,TransportAbilityResponse.velocityToleranceBonus(declaration.compile().capabilities(),TransportCalibration.DEFAULT));
             var token=TransportLabels.ability(entry);
             assertNotNull(TransportLabels.description(token));
-            assertEquals(entry.type().artwork(level),TransportLabels.artwork(token));
+            assertEquals(entry.type().artwork(),TransportLabels.artwork(token));
         }
         for(String value:List.of("{\"cargoverse:light_blocking\":{\"level\":2,\"reduction\":7}}",
             "{\"cargoverse:internal_lighting\":{\"level\":2,\"max_light\":15}}",
@@ -90,19 +90,85 @@ class TransportConfigurationTest {
         for(String value:List.of("{}","{\"velocity_change_bonus\":null}","{\"velocity_change_bonus\":\"1\"}","{\"velocity_change_bonus\":-0.1}"))
             assertThrows(IllegalArgumentException.class,()->abilities("{\"cargoverse:cushioning\":"+value+"}"));
     }
-    @Test void sameSemanticSlotCannotBeBilledTwiceEvenWithDifferentNames() {
-        String timed="\"budget_ticks\":20,\"loss\":{\"interval_ticks\":20,\"amount\":1}";
-        var error=assertThrows(IllegalArgumentException.class,()->conditions(
-            "{\"cargoverse:frozen_transport\":{"+timed+"},\"cargoverse:warm_transport\":{"+timed+"}}"));
-        assertTrue(error.getMessage().contains("thermal.duration"));
+    @Test void simultaneousThermalExposureUsesBothIndependentSchedulesAfterReload() {
+        var p=conditions("""
+            {"cargoverse:frozen_transport":{"loss":{"grace_ticks":20,"interval_ticks":20,"amount":2}},
+             "cargoverse:warm_transport":{"loss":{"grace_ticks":40,"interval_ticks":20,"amount":3}}}
+            """).compile();
+        assertEquals(p,TransportJson.properties(TransportJson.writeProperties(p),"saved"));
+        assertEquals(Set.of("cargoverse:transport/property/frozen_transport","cargoverse:transport/property/warm_transport"),
+            Set.copyOf(TransportLabels.properties(p)));
+        var rules=snapshot(p);
+        var initial=TransportEvaluator.initialize(rules,at(0));
+        var waiting=TransportEvaluator.observe(rules,OFF,initial,at(20),100);
+        assertEquals(0,waiting.lostAmount());
+        var first=TransportEvaluator.observe(rules,OFF,waiting.state(),at(40),100);
+        assertEquals(Map.of(TransportState.Factor.FROZEN_EXPOSURE,2),first.losses());
+        var restored=TransportJson.state(TransportJson.writeState(first.state()),rules,"saved");
+        assertEquals(first.state().paused(),restored);
+        var baseline=TransportEvaluator.observe(rules,OFF,restored,at(1000),98);
+        assertEquals(0,baseline.lostAmount());
+        var both=TransportEvaluator.observe(rules,OFF,baseline.state(),at(1020),98);
+        assertEquals(Map.of(TransportState.Factor.FROZEN_EXPOSURE,2,TransportState.Factor.WARM_EXPOSURE,3),both.losses());
     }
-    @Test void coldAndHeatBoundsComposeSeparatelyFromTimedTransport() {
+    @Test void previousSharedClockPreservesItsProgressWhenMigratedToSeparateCounters() {
+        var p=conditions("""
+            {"cargoverse:frozen_transport":{"loss":{"grace_ticks":20,"interval_ticks":20,"amount":2}},
+             "cargoverse:warm_transport":{"loss":{"grace_ticks":20,"interval_ticks":20,"amount":2}}}
+            """).compile();
+        var old=json("""
+            {"format_version":4,"effective_age_ticks":30,"impact_sequence":0,"impact_settled":false,
+             "exposure_ticks":{"aging":{"grace_remaining":0,"remainder_ticks":10}}}
+            """);
+        var state=TransportJson.state(old,snapshot(p),"legacy");
+        assertEquals(0,state.effectiveAgeTicks());
+        assertEquals(state.violationTimers().get(TransportState.Factor.FROZEN_EXPOSURE),state.violationTimers().get(TransportState.Factor.WARM_EXPOSURE));
+        assertEquals(10,state.violationTimers().get(TransportState.Factor.WARM_EXPOSURE).remainderTicks());
+    }
+    @Test void legacyThermalBudgetsRestoreIndependentExposureProgress() {
+        var legacyConditions = json("""
+            {"cargoverse:frozen_transport":{"budget_ticks":20,"loss":{"interval_ticks":20,"amount":2}},
+             "cargoverse:warm_transport":{"budget_ticks":40,"loss":{"interval_ticks":20,"amount":3}}}
+            """);
+        assertThrows(IllegalArgumentException.class, () -> TransportConfiguration.conditions(legacyConditions, "authored"));
+        var properties = TransportConfiguration.frozenConditions(legacyConditions, "saved").compile();
+        var state = TransportJson.state(json("""
+            {"format_version":5,"effective_age_ticks":25,"impact_sequence":0,"impact_settled":false,
+             "exposure_ticks":{"aging":{"grace_remaining":0,"remainder_ticks":5},
+                               "warm_aging":{"grace_remaining":15,"remainder_ticks":0}}}
+            """), snapshot(properties), "saved");
+        assertEquals(20, properties.frozenExposure().graceTicks());
+        assertEquals(40, properties.warmExposure().graceTicks());
+        assertEquals(new TransportState.ViolationTimer(0, 5), state.violationTimers().get(TransportState.Factor.FROZEN_EXPOSURE));
+        assertEquals(new TransportState.ViolationTimer(15, 0), state.violationTimers().get(TransportState.Factor.WARM_EXPOSURE));
+    }
+    @Test void conflictingClimateAndLightBoundsAccrueAllFourLosses() {
+        var properties=conditions("""
+            {"cargoverse:cold_sensitive":{"min_temperature":45,"loss":{"grace_ticks":0,"interval_ticks":20,"amount":2}},
+             "cargoverse:heat_sensitive":{"max_temperature":30,"loss":{"grace_ticks":0,"interval_ticks":20,"amount":3}},
+             "cargoverse:light_sensitive":{"max_light":4,"loss":{"grace_ticks":0,"interval_ticks":20,"amount":5}},
+             "cargoverse:requires_light":{"min_light":10,"loss":{"grace_ticks":0,"interval_ticks":20,"amount":7}}}
+            """).compile();
+        var rules=snapshot(properties);
+        var start=observation(0,40.0,1.0,false,7,false);
+        var end=observation(20,40.0,1.0,false,7,false);
+        var result=TransportEvaluator.observe(rules,OFF,TransportEvaluator.initialize(rules,start),end,100);
+        assertEquals(Map.of(TransportState.Factor.TEMPERATURE_LOWER,2,TransportState.Factor.TEMPERATURE_UPPER,3,
+            TransportState.Factor.LIGHT,5,TransportState.Factor.LIGHT_LOWER,7),result.losses());
+        assertEquals(result.losses().keySet(),Set.copyOf(TransportPresentation.factors(properties)));
+        assertEquals(17,result.lostAmount());
+        var depleted=TransportEvaluator.observe(rules,OFF,TransportEvaluator.initialize(rules,start),end,6);
+        assertEquals(6,depleted.lostAmount());
+        assertEquals(6,depleted.losses().values().stream().mapToInt(Integer::intValue).sum());
+        assertEquals(result.state().paused(),TransportJson.state(TransportJson.writeState(result.state()),rules,"saved"));
+    }
+    @Test void coldAndHeatBoundsComposeSeparatelyFromThermalProtection() {
         var c=conditions("{\"cargoverse:cold_sensitive\":{\"min_temperature\":0,"+LOSS
             +"},\"cargoverse:heat_sensitive\":{\"max_temperature\":20,"+LOSS
-            +"},\"cargoverse:frozen_transport\":{\"budget_ticks\":20,\"loss\":{\"interval_ticks\":20,\"amount\":1}}}");
+            +"},\"cargoverse:frozen_transport\":{\"loss\":{\"grace_ticks\":20,\"interval_ticks\":20,\"amount\":1}}}");
         var p=c.compile();
-        assertTrue(p.temperature().safe(0)); assertTrue(p.temperature().safe(20));
-        assertFalse(p.temperature().safe(-0.01));
+        assertEquals(0,p.coldLimit().value());
+        assertEquals(20,p.heatLimit().value());
         assertTrue(TransportPresentation.compactTraitKeys(p).contains("transport.cargoverse.property.frozen_transport"));
         assertEquals(p,TransportJson.properties(TransportJson.writeProperties(p),"frozen"));
         assertEquals(c,conditions(TransportConfiguration.write(c).toString()));
@@ -123,14 +189,16 @@ class TransportConfigurationTest {
         var initial=TransportEvaluator.initialize(rules,cold);
         var result=TransportEvaluator.observe(rules,OFF,initial,observation(20,0.0,1.0,false,0,false),100);
         assertEquals(2,result.lostAmount());
-        assertTrue(result.state().exposure().containsKey(TransportState.Factor.TEMPERATURE_LOWER));
-        assertFalse(result.state().exposure().containsKey(TransportState.Factor.TEMPERATURE_UPPER));
-        assertEquals(TransportEvaluator.Risk.LOSS,result.risks().get(TransportState.Factor.TEMPERATURE));
+        assertTrue(result.state().violationTimers().containsKey(TransportState.Factor.TEMPERATURE_LOWER));
+        assertFalse(result.state().violationTimers().containsKey(TransportState.Factor.TEMPERATURE_UPPER));
+        assertEquals(Map.of(TransportState.Factor.TEMPERATURE_LOWER,2),result.losses());
+        assertEquals(TransportEvaluator.Risk.LOSS,result.risks().get(TransportState.Factor.TEMPERATURE_LOWER));
+        assertEquals(TransportEvaluator.Risk.SAFE,result.risks().get(TransportState.Factor.TEMPERATURE_UPPER));
         assertFalse(TransportJson.restoreState(TransportJson.writeState(result.state()),rules,"saved").quarantined());
         var hot=observation(0,40.0,1.0,false,0,false);
         var heating=TransportEvaluator.observe(rules,OFF,TransportEvaluator.initialize(rules,hot),at(20),100);
-        assertEquals(3,heating.lostAmount());
-        assertTrue(heating.state().exposure().containsKey(TransportState.Factor.TEMPERATURE_UPPER));
+        assertEquals(Map.of(TransportState.Factor.TEMPERATURE_UPPER,3),heating.losses());
+        assertTrue(heating.state().violationTimers().containsKey(TransportState.Factor.TEMPERATURE_UPPER));
     }
     @Test void mechanicalProcessesCompileAndKeepTheirTypedDeclarations() {
         for(String source:List.of(condition("fragile","\"max_velocity_change\":3,\"damage_amount\":1"),
@@ -169,7 +237,7 @@ class TransportConfigurationTest {
     }
     @Test void freezesCanonicalDeclarationsAndUsesOnePhysicalCalculationPath() {
         var a=customAbilities();
-        var p=conditions(condition("frozen_transport","\"budget_ticks\":20,\"loss\":{\"interval_ticks\":20,\"amount\":1}")).compile();
+        var p=conditions(condition("frozen_transport","\"loss\":{\"grace_ticks\":20,\"interval_ticks\":20,\"amount\":1}")).compile();
         var rules=new TransportSnapshot(1,p,a.capabilities(),a.thermalControl(),TransportCalibration.DEFAULT);
         var frozen=TransportJson.writeSnapshot(rules);
         assertTrue(frozen.has("abilities")); assertFalse(frozen.has("transport_capabilities")); assertFalse(frozen.has("thermal_control"));
@@ -178,7 +246,7 @@ class TransportConfigurationTest {
         var settings=rules.defaultSettings();
         var result=TransportEvaluator.observe(rules,settings,initial,at(20),100);
         assertEquals(0,result.lostAmount());
-        assertEquals(TransportEvaluator.Risk.PROTECTED,result.risks().get(TransportState.Factor.AGING));
+        assertEquals(TransportEvaluator.Risk.PROTECTED,result.risks().get(TransportState.Factor.FROZEN_EXPOSURE));
         var session=new TransportSession(rules,settings,result.state(),TransportImpactSampler.State.INITIAL);
         var restored=TransportJson.restoreSession(TransportJson.writeSession(session),"saved");
         assertFalse(restored.quarantined()); assertEquals(rules,restored.value().rules());
@@ -199,12 +267,12 @@ class TransportConfigurationTest {
         var c=conditions(condition("volatile","\"loss\":{\"grace_ticks\":20,\"interval_ticks\":100,\"amount\":1000}"));
         assertEquals(List.of("1","20","100","1000","mB"),TransportTypes.explanation(c.entries().getFirst(),"mB").arguments());
     }
-    @Test void registeredAgingCompilesIntoTheExistingBudgetAndKeepsRawParameters() {
-        var c=conditions(condition("warm_transport","\"budget_ticks\":20,\"loss\":{\"interval_ticks\":20,\"amount\":1}"));
+    @Test void warmTransportUsesTheStandardExposureSchedule() {
+        var c=conditions(condition("warm_transport","\"loss\":{\"grace_ticks\":20,\"interval_ticks\":20,\"amount\":1}"));
         var p=c.compile(); assertEquals(c,conditions(TransportConfiguration.write(c).toString()));
         var rules=snapshot(p); var initial=TransportEvaluator.initialize(rules,at(0));
         var first=TransportEvaluator.observe(rules,OFF,initial,at(20),100);
-        assertEquals(0,first.lostAmount()); assertEquals(20,first.state().effectiveAgeTicks());
+        assertEquals(0,first.lostAmount()); assertEquals(0,first.state().violationTimers().get(TransportState.Factor.WARM_EXPOSURE).graceRemaining());
         var second=TransportEvaluator.observe(rules,OFF,first.state(),at(40),100);
         assertEquals(1,second.lostAmount());
         assertEquals(p,TransportJson.properties(TransportJson.writeProperties(p),"saved"));

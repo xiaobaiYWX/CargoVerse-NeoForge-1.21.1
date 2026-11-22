@@ -21,7 +21,7 @@ public record CargoContainerInstance(
     boolean starterContainer,
     cn.or15.cargoverse.cargo.transport.model.TransportCapabilities.Settings thermalSettings,
     long transportLoss,
-    double peakImpactSpeed
+    double lastDamagingImpactSpeed
 ) {
     private static final UUID NIL_UUID = new UUID(0L, 0L);
 
@@ -60,7 +60,7 @@ public record CargoContainerInstance(
     public CargoContainerInstance {
         containerId = Math.max(0L, containerId);
         transportLoss = Math.max(0L, transportLoss);
-        peakImpactSpeed = Double.isFinite(peakImpactSpeed) ? Math.max(0,peakImpactSpeed) : 0;
+        lastDamagingImpactSpeed = Double.isFinite(lastDamagingImpactSpeed) ? Math.max(0,lastDamagingImpactSpeed) : 0;
         ownerId = ownerId == null ? NIL_UUID : ownerId;
         instanceId = safe(instanceId);
         containerDefinitionId = safe(containerDefinitionId);
@@ -91,13 +91,13 @@ public record CargoContainerInstance(
     public CargoContainerInstance withStatus(String status, String reason) {
         return new CargoContainerInstance(containerId, ownerId, instanceId, containerDefinitionId,
             container, load, physical, status, reason, createdGameTime,
-            statusSinceEpochMillis, sourceTerminal, starterContainer, thermalSettings, transportLoss, peakImpactSpeed);
+            statusSinceEpochMillis, sourceTerminal, starterContainer, thermalSettings, transportLoss, lastDamagingImpactSpeed);
     }
 
     public CargoContainerInstance withStatusSince(long epochMillis) {
         return new CargoContainerInstance(containerId, ownerId, instanceId, containerDefinitionId,
             container, load, physical, status, invalidReason,
-            createdGameTime, epochMillis, sourceTerminal, starterContainer, thermalSettings, transportLoss, peakImpactSpeed);
+            createdGameTime, epochMillis, sourceTerminal, starterContainer, thermalSettings, transportLoss, lastDamagingImpactSpeed);
     }
 
     public CargoContainerInstance withLoad(CargoLoad load) {
@@ -107,19 +107,19 @@ public record CargoContainerInstance(
             container, load, physical, status, invalidReason,
             createdGameTime, statusSinceEpochMillis, sourceTerminal, starterContainer,
             load != null && load.content()!=null ? load.content().session().settings() : thermalSettings,
-            loading ? 0 : transportLoss, loading ? 0 : peakImpactSpeed);
+            loading ? 0 : transportLoss, loading ? 0 : lastDamagingImpactSpeed);
     }
 
     public CargoContainerInstance withContainer(CargoContainerSnapshot container) {
         return new CargoContainerInstance(containerId, ownerId, instanceId, containerDefinitionId,
             container, load, physical, status, invalidReason,
-            createdGameTime, statusSinceEpochMillis, sourceTerminal, starterContainer, thermalSettings, transportLoss, peakImpactSpeed);
+            createdGameTime, statusSinceEpochMillis, sourceTerminal, starterContainer, thermalSettings, transportLoss, lastDamagingImpactSpeed);
     }
 
     public CargoContainerInstance withPhysical(CargoPhysicalState physical) {
         return new CargoContainerInstance(containerId, ownerId, instanceId, containerDefinitionId,
             container, load, physical, status, invalidReason,
-            createdGameTime, statusSinceEpochMillis, sourceTerminal, starterContainer, thermalSettings, transportLoss, peakImpactSpeed);
+            createdGameTime, statusSinceEpochMillis, sourceTerminal, starterContainer, thermalSettings, transportLoss, lastDamagingImpactSpeed);
     }
 
     /** Empty assets retain operating settings; loaded settings are bounded by the frozen support. */
@@ -132,17 +132,17 @@ public record CargoContainerInstance(
                 session.rules(),settings,session.state(),session.impactSampler())));
         }
         return new CargoContainerInstance(containerId,ownerId,instanceId,containerDefinitionId,container,updated,physical,status,invalidReason,
-            createdGameTime,statusSinceEpochMillis,sourceTerminal,starterContainer,settings,transportLoss,peakImpactSpeed);
+            createdGameTime,statusSinceEpochMillis,sourceTerminal,starterContainer,settings,transportLoss,lastDamagingImpactSpeed);
     }
 
     public CargoContainerInstance withTransportLoss(long loss) {
         return new CargoContainerInstance(containerId, ownerId, instanceId, containerDefinitionId, container, load, physical,
-            status, invalidReason, createdGameTime, statusSinceEpochMillis, sourceTerminal, starterContainer, thermalSettings, loss, peakImpactSpeed);
+            status, invalidReason, createdGameTime, statusSinceEpochMillis, sourceTerminal, starterContainer, thermalSettings, loss, lastDamagingImpactSpeed);
     }
 
-    /** Historical maximum only; fresh positive loading resets it through withLoad. */
-    public CargoContainerInstance recordImpactSpeed(double speed) {
-        if(!Double.isFinite(speed)||speed<=peakImpactSpeed)return this;
+    /** Only a committed cargo loss updates this reading; positive loading resets it through withLoad. */
+    public CargoContainerInstance recordDamagingImpact(double speed) {
+        if(!Double.isFinite(speed)||speed<=0||speed==lastDamagingImpactSpeed)return this;
         return new CargoContainerInstance(containerId,ownerId,instanceId,containerDefinitionId,container,load,physical,
             status,invalidReason,createdGameTime,statusSinceEpochMillis,sourceTerminal,starterContainer,thermalSettings,transportLoss,speed);
     }

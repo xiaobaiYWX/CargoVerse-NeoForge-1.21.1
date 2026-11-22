@@ -47,8 +47,8 @@ class TransportEnvironmentControlTest {
             assertEquals(1, window(thermal, outside, 0, true, true).lostAmount());
             assertEquals(0, window(thermal, 20.0, 0, false, false).lostAmount());
             var insulated = rules(name, fields, "{\"cargoverse:vacuum_insulation\":{}}");
-            assertFalse(TransportEnvironmentSampler.Inputs.forRules(insulated).climate());
-            assertEquals(PROTECTED, window(insulated, null, 0, false, false).risks().get(TEMPERATURE));
+            assertTrue(TransportEnvironmentSampler.Inputs.forRules(insulated).climate());
+            assertEquals(PROTECTED, window(insulated, null, 0, false, false).risks().get(cold?TEMPERATURE_LOWER:TEMPERATURE_UPPER));
         }
     }
 
@@ -61,27 +61,29 @@ class TransportEnvironmentControlTest {
         assertEquals(Boolean.TRUE, at(0, null, 0, true, null).wet());
         assertNull(at(0, null, 0, false, null).wet());
         var waterproof = rules("keep_dry", LOSS, "{\"cargoverse:waterproof_body\":{}}");
-        assertFalse(TransportEnvironmentSampler.Inputs.forRules(waterproof).waterContact());
+        assertTrue(TransportEnvironmentSampler.Inputs.forRules(waterproof).waterContact());
+        assertTrue(TransportEnvironmentSampler.Inputs.forRules(waterproof).rain());
         assertEquals(PROTECTED, window(waterproof, null, 0, true, true).risks().get(HUMIDITY));
     }
 
-    @Test void frozenAndWarmShippingUseLoadedTicksWhileThermalEquipmentPausesBoth() {
+    @Test void frozenAndWarmShippingAccumulateExposureOnlyWithoutThermalEquipment() {
         for (String name : new String[]{"frozen_transport", "warm_transport"}) {
-            String fields = "\"budget_ticks\":20,\"loss\":{\"interval_ticks\":20,\"amount\":2}";
+            String fields = "\"loss\":{\"grace_ticks\":20,\"interval_ticks\":20,\"amount\":2}";
+            var factor=name.equals("frozen_transport")?FROZEN_EXPOSURE:WARM_EXPOSURE;
             var insulated = rules(name, fields, "{\"cargoverse:vacuum_insulation\":{}}");
             var first = window(insulated, null, 0, false, false);
             assertEquals(0, first.lostAmount());
-            assertEquals(20, first.state().effectiveAgeTicks());
+            assertEquals(0, first.state().violationTimers().get(factor).graceRemaining());
             var next = TransportEvaluator.observe(insulated, TransportModelFixtures.OFF, first.state(),
                 at(40, null, 0, false, false), 100);
             assertEquals(2, next.lostAmount());
             var resumed = TransportEvaluator.observe(insulated, TransportModelFixtures.OFF, first.state().paused(),
                 at(5000, null, 0, false, false), 100);
-            assertEquals(20, resumed.state().effectiveAgeTicks());
+            assertEquals(first.state().violationTimers(), resumed.state().violationTimers());
             var thermal = rules(name, fields, "{\"cargoverse:thermal_control\":{}}");
             var protectedWindow = window(thermal, null, 0, false, false);
-            assertEquals(PROTECTED, protectedWindow.risks().get(AGING));
-            assertEquals(0, protectedWindow.state().effectiveAgeTicks());
+            assertEquals(PROTECTED, protectedWindow.risks().get(factor));
+            assertFalse(protectedWindow.state().violationTimers().containsKey(factor));
         }
     }
 
@@ -99,8 +101,8 @@ class TransportEnvironmentControlTest {
              "effective_age_ticks":0,"impact_sequence":0,"impact_settled":false,
              "exposure_ticks":{"temperature_upper":{"grace_remaining":0,"remainder_ticks":10}}}
             """).getAsJsonObject(), rules, "legacy.state");
-        assertEquals(70, state.effectiveAgeTicks());
-        assertEquals(10, state.exposure().get(AGING).remainderTicks());
+        assertEquals(0, state.effectiveAgeTicks());
+        assertEquals(10, state.violationTimers().get(FROZEN_EXPOSURE).remainderTicks());
         assertFalse(TransportJson.writeState(state).has("internal_temperature"));
         assertEquals(state, TransportJson.state(TransportJson.writeState(state), rules, "current.state"));
     }

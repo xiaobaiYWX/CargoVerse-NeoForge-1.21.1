@@ -15,7 +15,7 @@ public record TransportObservation(long tick, String continuityKey, Double clima
         if (legacyPressure != null) { TransportProperties.finite(legacyPressure); if (legacyPressure < 0) throw new IllegalArgumentException("Negative pressure sample"); }
         if (brightness != null) TransportProperties.level(brightness, 0, 15);
         if (worldY != null) TransportProperties.finite(worldY);
-        new TransportInteriorState.Structure(null, supportTiltDegrees);
+        TransportInteriorState.validateTilt(supportTiltDegrees);
     }
     public boolean follows(TransportObservation previous) {
         return previous != null && continuityKey.equals(previous.continuityKey) && tick > previous.tick

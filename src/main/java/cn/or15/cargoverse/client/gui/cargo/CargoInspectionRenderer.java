@@ -8,6 +8,7 @@ import cn.or15.cargoverse.client.gui.ItemCargoIcon;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
 import java.util.List;
+import java.util.Locale;
 import static cn.or15.cargoverse.client.gui.cargo.CargoInspectionAtlas.Part.*;
 import static cn.or15.cargoverse.cargo.transport.model.TransportPresentation.number;
 
@@ -34,22 +35,20 @@ public final class CargoInspectionRenderer {
         g.blit(art.texture(),x+(13-width)/2,y+(13-height)/2,width,height,art.u(),art.v(),
             art.width(),art.height(),art.textureWidth(),art.textureHeight());
     }
-    public static void gauge(GuiGraphics g,CargoInspectionGauge gauge,int x,int rowTop) {
+    public static void gauge(GuiGraphics g,CargoInspectionGauge gauge,int x,int y) {
         var background=switch(gauge.kind()) {
-            case LIGHT->LIGHT;case PRESSURE,LIFETIME->PRESSURE;case HUMIDITY->HUMIDITY;
-            case SEALING->SEALING;case CONTAINMENT->CONTAINMENT;case TEMPERATURE->TEMPERATURE;case IMPACT,TILT->SPEED;
+            case LIGHT->LIGHT;case PRESSURE->PRESSURE;case HUMIDITY->HUMIDITY;
+            case SEALING->SEALING;case CONTAINMENT->CONTAINMENT;
+            case TEMPERATURE,THERMAL_REFERENCE->TEMPERATURE;case IMPACT,TILT->SPEED;
         };
-        int barX=x+107,barY=rowTop+6,axisX=barX+2;
-        background.draw(g,barX,barY);
-        RANGE_LOWER.draw(g,axisX+(int)Math.round(51*gauge.lowerFraction())-1,barY+1);
-        RANGE_UPPER.draw(g,axisX+(int)Math.round(51*gauge.upperFraction()),barY+1);
-        if(gauge.current()!=null)POINTER.draw(g,axisX+(int)Math.round(51*gauge.fraction(gauge.current()))-2,barY+6);
-        var icon=switch(gauge.kind()) {
-            case LIGHT->ICON_LIGHT;case PRESSURE->ICON_PRESSURE;case HUMIDITY->ICON_HUMIDITY;
-            case TEMPERATURE->ICON_TEMPERATURE;case LIFETIME->ICON_LIFETIME;
-            case SEALING,CONTAINMENT,IMPACT,TILT->ICON_MECHANICAL;
-        };
-        icon.draw(g,x+88+(13-icon.width())/2,rowTop+5);
+        int axisX=x+2,axisWidth=background.width()-5;
+        background.draw(g,x,y);
+        if(gauge.lower()!=null||gauge.upper()!=null) {
+            RANGE_LOWER.draw(g,axisX+(int)Math.round(axisWidth*gauge.lowerFraction())-1,y+1);
+            RANGE_UPPER.draw(g,axisX+(int)Math.round(axisWidth*gauge.upperFraction()),y+1);
+        }
+        if(gauge.current()!=null)
+            POINTER.draw(g,axisX+(int)Math.round(axisWidth*gauge.fraction(gauge.current()))-2,y+5);
     }
     public static void health(GuiGraphics g,net.minecraft.client.gui.Font font,
                               CargoInspectionView.LivingSummary living,int center,int top) {
@@ -60,28 +59,37 @@ public final class CargoInspectionRenderer {
         g.blitSprite(net.minecraft.resources.ResourceLocation.withDefaultNamespace("hud/heart/full"),font.width(value)+2,0,9,9);
         g.pose().popPose();
     }
-    public static int color(CargoInspectionGauge gauge) {
+    public static int readingColor(CargoInspectionView.Entry row) {
+        var gauge=row.gauge();
+        if(gauge.kind()==CargoInspectionGauge.Kind.THERMAL_REFERENCE || gauge.kind()==CargoInspectionGauge.Kind.TEMPERATURE)
+            return statusColor(row.state());
         Boolean compliant=gauge.compliant();
         return compliant==null?0xFFAAAAAA:compliant?0xFF88D87A:0xFFE06C75;
     }
     public static int statusColor(String key) {
         return switch(key.substring(key.lastIndexOf('.')+1)) {
             case "protected","safe" -> 0xFF88D87A;
-            case "exposed","aging","gap","loss" -> 0xFFE06C75;
+            case "exposed","gap" -> 0xFFE06C75;
             default -> 0xFFAAAAAA;
         };
     }
     public static Component readingTooltip(CargoInspectionView.Entry row) {
         var gauge=row.gauge();
         var text=Component.translatable(row.key());
-        if(!row.value().isBlank()) text.append(" · ").append(row.value());
         if(gauge==null)return text.append("\n").append(Component.translatable(row.state()));
-        String unbounded=Component.translatable(LANG+"unbounded").getString();
-        text.append("\n").append(Component.translatable(LANG+"range",
-            gauge.lower()==null?unbounded:number(gauge.lower()),gauge.upper()==null?unbounded:number(gauge.upper()),gauge.unit()));
-        text.append("\n").append(Component.translatable(LANG+"axis",number(gauge.axisMin()),number(gauge.axisMax()),gauge.unit()));
-        if(gauge.kind()==CargoInspectionGauge.Kind.LIFETIME)text.append("\n").append(Component.translatable(LANG+"lifetime_range"));
-        if(gauge.kind()==CargoInspectionGauge.Kind.IMPACT)text.append("\n").append(Component.translatable(LANG+"peak_impact_hint"));
-        return text.append("\n").append(Component.translatable(row.state()));
+        boolean waterOnly=row.key().equals("transport.cargoverse.property.water_sensitive");
+        String description=waterOnly?"water":gauge.kind().name().toLowerCase(Locale.ROOT);
+        return text.append("\n").append(readingRange(gauge,waterOnly))
+            .append("\n").append(Component.translatable(LANG+"condition_description."+description));
+    }
+    private static Component readingRange(CargoInspectionGauge gauge,boolean waterOnly) {
+        if(gauge.graded())return Component.translatable(LANG+"range_grade",number(gauge.lower()));
+        if(gauge.kind()==CargoInspectionGauge.Kind.HUMIDITY)
+            return Component.translatable(LANG+(waterOnly?"range_no_immersion":"range_dry"));
+        String label=gauge.kind()==CargoInspectionGauge.Kind.THERMAL_REFERENCE?"reference_range":"range";
+        String unit=gauge.unit().isEmpty()?"":" "+gauge.unit();
+        if(gauge.lower()==null)return Component.translatable(LANG+label+"_max",number(gauge.upper())+unit);
+        if(gauge.upper()==null)return Component.translatable(LANG+label+"_min",number(gauge.lower())+unit);
+        return Component.translatable(LANG+label,number(gauge.lower()),number(gauge.upper())+unit);
     }
 }

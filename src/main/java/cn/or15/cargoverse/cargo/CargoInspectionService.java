@@ -12,14 +12,12 @@ import java.util.*;
 /** Nearby read-only inspection, with owner-only, target-bound cargo destruction. */
 public final class CargoInspectionService {
     public static final int REACH=8;
-    private static final long SESSION_TIMEOUT_NANOS=30_000_000_000L,REFRESH_INTERVAL_NANOS=500_000_000L;
     private static final Map<ServerPlayer,Session> SESSIONS=new WeakHashMap<>();
     private static final Map<ServerPlayer,CargoInspectionQueryGate> QUERIES=new WeakHashMap<>();
     private CargoInspectionService(){}
     private static final class Session {
         final UUID token=UUID.randomUUID(); final BlockPos pos; final ResourceLocation dimension; final long id;
-        final CargoInspectionHold hold=new CargoInspectionHold(); long touched=System.nanoTime();long refreshed;
-        boolean hasRefreshed;
+        final CargoInspectionHold hold=new CargoInspectionHold();
         Session(ServerPlayer p,BlockPos pos,long id){this.pos=pos.immutable();this.id=id;dimension=p.level().dimension().location();}
     }
     public static CargoContainerInstance accessible(ServerPlayer p,BlockPos pos) {
@@ -48,15 +46,9 @@ public final class CargoInspectionService {
         var s=SESSIONS.get(p);if(s==null||!s.token.equals(packet.session()))return;
         if(packet.action()==CargoInspectionActionPacket.Action.CLOSE){SESSIONS.remove(p);return;}
         long now=System.nanoTime();
-        var asset=s.dimension.equals(p.level().dimension().location())&&now>=s.touched&&now-s.touched<=SESSION_TIMEOUT_NANOS
-            ?accessible(p,s.pos):null;
+        var asset=s.dimension.equals(p.level().dimension().location())?accessible(p,s.pos):null;
         if(asset==null||asset.containerId()!=s.id){SESSIONS.remove(p);send(p,s,null,false);return;}
-        s.touched=now;
         switch(packet.action()) {
-            case REFRESH -> {
-                if(s.hasRefreshed&&now-s.refreshed<REFRESH_INTERVAL_NANOS)return;
-                s.refreshed=now;s.hasRefreshed=true;
-            }
             case CANCEL_CLEAR -> s.hold.cancel();
             case BEGIN_CLEAR -> {if(CargoInfoAccess.canClear(p.getUUID(),asset))s.hold.begin(now,fingerprint(asset));}
             case CONFIRM_CLEAR -> {
@@ -65,7 +57,7 @@ public final class CargoInspectionService {
                 boolean valid=s.hold.consume(packet.hold(),now,fingerprint(asset));
                 if(valid&&CargoInfoAccess.canClear(p.getUUID(),asset))asset=clearCargo(p,asset);
             }
-            default -> { }
+            case CLOSE -> { } // Handled before validating the target.
         }
         send(p,s,asset,false);
     }

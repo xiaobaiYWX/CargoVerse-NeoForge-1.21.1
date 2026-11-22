@@ -3,11 +3,13 @@ package cn.or15.cargoverse.client;
 import cn.or15.cargoverse.CargoVerseMod;
 import cn.or15.cargoverse.cargo.data.ItemCargoClassifications;
 import cn.or15.cargoverse.cargo.transport.ItemAdmissionPolicy;
+import cn.or15.cargoverse.cargo.transport.model.TransportPresentation;
 import com.simibubi.create.content.equipment.goggles.GogglesItem;
 import java.util.List;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.ComponentUtils;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -39,9 +41,13 @@ public final class ItemCargoClassificationTooltip {
             tooltip.add(Component.translatable("tooltip.cargoverse.transport_empty_storage")
                 .withStyle(ChatFormatting.YELLOW));
         }
-        for (String key : cn.or15.cargoverse.cargo.transport.model.TransportPresentation.traitKeys(detail.traits()))
-            tooltip.add(Component.translatable("tooltip.cargoverse.transport_protection",
-                Component.translatable(key)).withStyle(ChatFormatting.GRAY));
+        var traits = TransportPresentation.traitKeys(detail.traits());
+        if (!traits.isEmpty()) {
+            var names = ComponentUtils.formatList(traits,
+                Component.translatable("tooltip.cargoverse.transport_separator"), Component::translatable);
+            tooltip.add(Component.translatable("tooltip.cargoverse.transport_protection", names)
+                .withStyle(ChatFormatting.GRAY));
+        }
     }
 
 }

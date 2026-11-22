@@ -45,17 +45,20 @@ public final class CargoInspectionProjection {
         if(load.content()!=null) {
             var s=load.content().session();
             long tick=level.getServer().overworld().getGameTime();
-            for(var status:TransportPresentation.statuses(s,tick,asset.isActive())) {
+            boolean active=asset.isActive();
+            var observation=CargoInspectionGauges.recentObservation(s,tick,active);
+            for(var status:TransportPresentation.statuses(s,tick,active)) {
                 var factor=status.factor();
                 var risk=status.risk();
-                var gauge=risk==TransportEvaluator.Risk.PROTECTED?null:CargoInspectionGauges.create(s,factor,
-                    risk!=TransportEvaluator.Risk.UNKNOWN,asset.peakImpactSpeed());
-                if(factor==Factor.IMPACT)risk=Boolean.TRUE.equals(gauge.compliant())?TransportEvaluator.Risk.SAFE:TransportEvaluator.Risk.EXPOSED;
-                String value=gauge==null
-                    ? routeRequirement(s.rules().properties(),factor)
-                    : number(gauge.current(),gauge.unit().isBlank()?"":" "+gauge.unit());
-                rows.add(new CargoInspectionView.Entry(factor==Factor.IMPACT?"screen.cargoverse.cargo_pda.peak_impact":TransportPresentation.factorKey(factor),value,
-                    TransportPresentation.riskKey(factor,risk),gauge));
+                var gauge=CargoInspectionGauges.create(s,factor,risk!=TransportEvaluator.Risk.UNKNOWN,
+                    asset.lastDamagingImpactSpeed(),level,observation);
+                String state=TransportPresentation.riskKey(risk);
+                if(factor==Factor.IMPACT)state=gauge.current()==null?"screen.cargoverse.cargo_pda.impact_none"
+                    :TransportPresentation.riskKey(TransportEvaluator.Risk.EXPOSED);
+                String value=gauge.current()==null||gauge.graded()||gauge.kind()==CargoInspectionGauge.Kind.HUMIDITY
+                    ?"":TransportPresentation.number(gauge.current())
+                    +(gauge.unit().isBlank()?"":" "+gauge.unit());
+                rows.add(new CargoInspectionView.Entry(readingLabel(s.rules().properties(),factor),value,state,gauge));
             }
         }
         return new CargoInspectionView(asset.containerId(),asset.displayName(),cargoName(load),
@@ -63,14 +66,28 @@ public final class CargoInspectionProjection {
             String.format(java.util.Locale.ROOT,"%,d VB",load.acquisitionCost()),CargoMassFormatter.format(asset.totalMass()),
             asset.transportLoss(),CargoInfoAccess.canClear(viewer.getUUID(),asset),abilities,rows,livingSummary);
     }
-    private static String routeRequirement(TransportProperties properties,Factor factor) {
-        if(factor!=Factor.PRESSURE || !properties.pressureUsesAltitude()) return "";
-        var range=properties.pressure();
-        if(range.min()==null) return "Y ≤ "+TransportPresentation.number(range.max());
-        if(range.max()==null) return "Y ≥ "+TransportPresentation.number(range.min());
-        return TransportPresentation.number(range.min())+" ≤ Y ≤ "+TransportPresentation.number(range.max());
+    private static String readingLabel(TransportProperties properties,Factor factor) {
+        String property=switch(factor) {
+            case CONTAINMENT -> "powder";
+            case SEALING -> "volatile";
+            case IMPACT -> "fragile";
+            case TILT -> "keep_upright";
+            case HUMIDITY -> "keep_dry";
+            case WATER -> "water_sensitive";
+            case TEMPERATURE -> legacyTemperatureLabel(properties.temperature());
+            case TEMPERATURE_LOWER -> "cold_sensitive";
+            case TEMPERATURE_UPPER -> "heat_sensitive";
+            case LIGHT -> "light_sensitive";
+            case LIGHT_LOWER -> "requires_light";
+            case FROZEN_EXPOSURE -> "frozen_transport";
+            case WARM_EXPOSURE,AGING -> "warm_transport";
+            case PRESSURE -> "pressure_sensitive";
+        };
+        return TransportPresentation.PREFIX+"property."+property;
     }
-    private static String number(Double value,String unit) {return value==null?"---":TransportPresentation.number(value)+unit;}
+    private static String legacyTemperatureLabel(TransportProperties.Range range) {
+        return range.min()==null?"heat_sensitive":range.max()==null?"cold_sensitive":"temperature_sensitive";
+    }
     private static String cargoName(CargoLoad load) {return load.isQuarantined()?"???":load.displayName();}
     private static String quantity(CargoLoad load) {
         return load.content()==null?"0":cn.or15.cargoverse.cargo.content.CargoSelectors.quantity(load.goodId(),load.units());

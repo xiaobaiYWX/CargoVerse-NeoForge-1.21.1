@@ -6,12 +6,11 @@
  * TransportConfiguration validates author declarations and compiles into the same common processes.
  * Schema 3 transport_conditions and abilities are exclusive authoring sources, not extra loss engines.
  * Frozen declarations retain display identity and direct numeric responses without grade quantization.
- * TransportInteriorState has five groups: temperature, pressure, humidity, light and structure.
+ * TransportInteriorState keeps the transient light and tilt readings used by the PDA.
  * TransportAbilityResponse converts currently supported abilities without prescribing state dimensions.
- * TransportControls derives demand, while TransportDynamics combines passive exchange and constant output.
- * TransportEvaluator applies cargo conditions to those actual paths, including humidity and both light bounds.
+ * TransportEvaluator checks each condition against the observation and the applicable container protection.
  * Mechanical damage uses adjacent velocity endpoints sampled every ten ticks and additive cushioning, never gravity subtraction.
- * Runtime samples live outside the ledger; only damage proposals commit event checkpoints and native quantities.
+ * Motion samples live outside the ledger. Impact settlement commits event checkpoints and any cargo loss.
  * Physical tilt exposure and virtual orientation control cannot suppress endpoint-velocity impacts.
  * TransportPresentation/Labels only explain facts, never run another loss rule.
  * Native CargoContent owns one session;

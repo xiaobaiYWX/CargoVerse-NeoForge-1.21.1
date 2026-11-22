@@ -4,11 +4,13 @@ import static org.junit.jupiter.api.Assertions.*;
 
 import cn.or15.cargoverse.cargo.data.ItemCargoClassifications;
 import cn.or15.cargoverse.cargo.transport.ItemAdmissionPolicy;
+import cn.or15.cargoverse.cargo.transport.model.TransportPresentation;
 import com.google.gson.JsonParser;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.stream.Collectors;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.contents.TranslatableContents;
@@ -27,17 +29,15 @@ class ItemCargoClassificationTooltipTest {
         assertEquals(ChatFormatting.YELLOW.getColor(), lines.getFirst().getStyle().getColor().getValue());
     }
 
-    @Test void numericalTraitsOnlyPassTheirNamesWithoutOldProtectionBitsOrTruncation() {
-        var lines = lines(new ItemCargoClassifications.Detail(ItemAdmissionPolicy.STANDARD, 4095));
-        assertEquals(9, lines.size());
-        var names = cn.or15.cargoverse.cargo.transport.model.TransportPresentation.traitKeys(4095);
-        for (int i = 0; i < names.size(); i++) {
-            var line = (TranslatableContents) lines.get(i).getContents();
-            assertEquals("tooltip.cargoverse.transport_protection", line.getKey());
-            assertEquals(1, line.getArgs().length);
-            var name = (TranslatableContents) ((Component) line.getArgs()[0]).getContents();
-            assertEquals(names.get(i), name.getKey());
-        }
+    @Test void transportRequirementsGroupAllTraitNamesUnderOneLabel() {
+        var lines = lines(new ItemCargoClassifications.Detail(ItemAdmissionPolicy.STANDARD, TransportPresentation.ALL_TRAITS));
+        assertEquals(List.of("tooltip.cargoverse.transport_protection"), keys(lines));
+        var group = (TranslatableContents) lines.getFirst().getContents();
+        assertEquals(1, group.getArgs().length);
+        var expected = TransportPresentation.traitKeys(TransportPresentation.ALL_TRAITS).stream()
+            .map(key -> Component.translatable(key).getString())
+            .collect(Collectors.joining(Component.translatable("tooltip.cargoverse.transport_separator").getString()));
+        assertEquals(expected, ((Component) group.getArgs()[0]).getString());
     }
 
     @Test void unavailableOrFallbackMetadataDoesNotShowAFormLabel() {
@@ -56,12 +56,14 @@ class ItemCargoClassificationTooltipTest {
         assertEquals("无法装载", chinese.get("tooltip.cargoverse.transport_blocked").getAsString());
         assertEquals("仅允许空容器", chinese.get("tooltip.cargoverse.transport_empty_storage").getAsString());
         assertEquals("运输需求：%s", chinese.get("tooltip.cargoverse.transport_protection").getAsString());
+        assertEquals("、", chinese.get("tooltip.cargoverse.transport_separator").getAsString());
         var english = JsonParser.parseString(Files.readString(root.resolve("en_us.json"))).getAsJsonObject();
         assertFalse(english.has("tooltip.cargoverse.transport_class"));
         assertFalse(english.has("tooltip.cargoverse.transport_default"));
         assertEquals("Cannot load", english.get("tooltip.cargoverse.transport_blocked").getAsString());
         assertEquals("Empty containers only", english.get("tooltip.cargoverse.transport_empty_storage").getAsString());
-        assertEquals("Transport requirement: %s", english.get("tooltip.cargoverse.transport_protection").getAsString());
+        assertEquals("Transport requirements: %s", english.get("tooltip.cargoverse.transport_protection").getAsString());
+        assertEquals(", ", english.get("tooltip.cargoverse.transport_separator").getAsString());
     }
 
     private static List<Component> lines(ItemCargoClassifications.Detail detail) {

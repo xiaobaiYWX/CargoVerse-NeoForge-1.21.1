@@ -4,47 +4,44 @@ import java.util.Map;
 
 /** Immutable per-load state. The previous observation is transient and deliberately not restored. */
 public record TransportState(TransportInteriorState interior,
-                             double effectiveAgeTicks, Map<Factor, Exposure> exposure,
+                             double effectiveAgeTicks, Map<Factor, ViolationTimer> violationTimers,
                              long impactSequence, boolean impactSettled, TransportObservation previous) {
     public enum Factor { CONTAINMENT, SEALING, IMPACT, WATER, LIGHT, TEMPERATURE, PRESSURE, AGING,
-                         TEMPERATURE_LOWER, TEMPERATURE_UPPER, HUMIDITY, LIGHT_LOWER, TILT }
+                         TEMPERATURE_LOWER, TEMPERATURE_UPPER, HUMIDITY, LIGHT_LOWER, TILT, FROZEN_EXPOSURE, WARM_EXPOSURE }
     public static final TransportState EMPTY = new TransportState(TransportInteriorState.UNKNOWN, 0, Map.of(), 0, false, null);
-    public TransportState withStructure(TransportInteriorState.Structure structure) {
-        var next = new TransportInteriorState(interior.light(), structure);
-        return new TransportState(next, effectiveAgeTicks, exposure, impactSequence, impactSettled, previous);
-    }
     public TransportState {
         java.util.Objects.requireNonNull(interior);
         TransportProperties.finite(effectiveAgeTicks);
         if (effectiveAgeTicks < 0 || impactSequence < 0 || impactSettled && impactSequence == 0) throw new IllegalArgumentException("Invalid transport state");
-        exposure = Map.copyOf(exposure);
-        if (exposure.containsKey(Factor.IMPACT)) throw new IllegalArgumentException("Impacts use event state, not exposure timers");
+        violationTimers = Map.copyOf(violationTimers);
+        if (violationTimers.containsKey(Factor.IMPACT)) throw new IllegalArgumentException("Impacts use event state, not violation timers");
     }
     /** Native inventory changes do not reset state. No quantity-weighted rejuvenation. */
     public TransportState afterAppend() { return this; }
     public TransportState afterPartialWithdrawal() { return this; }
     public TransportState paused() {
-        return new TransportState(TransportInteriorState.UNKNOWN, effectiveAgeTicks, exposure, impactSequence, impactSettled, null);
+        return new TransportState(TransportInteriorState.UNKNOWN, effectiveAgeTicks, violationTimers, impactSequence, impactSettled, null);
     }
-    public record Exposure(double graceRemaining, double remainderTicks) {
-        public Exposure {
+    /** Timing for the current violation. A confirmed compliant reading discards this timer. */
+    public record ViolationTimer(double graceRemaining, double remainderTicks) {
+        public ViolationTimer {
             TransportProperties.finite(graceRemaining); TransportProperties.finite(remainderTicks);
             if (graceRemaining < 0 || remainderTicks < 0 || graceRemaining > 0 && remainderTicks > 0)
-                throw new IllegalArgumentException("Invalid exposure remainder");
+                throw new IllegalArgumentException("Invalid violation timer remainder");
         }
-        public static Exposure start(TransportProperties.Loss loss) { return new Exposure(loss.graceTicks(), 0); }
+        public static ViolationTimer start(TransportProperties.Loss loss) { return new ViolationTimer(loss.graceTicks(), 0); }
         public Advance advance(double ticks, TransportProperties.Loss loss, int nativeAmount) {
             TransportProperties.finite(ticks);
             if (ticks < 0 || nativeAmount < 0 || graceRemaining > loss.graceTicks() || remainderTicks >= loss.intervalTicks())
-                throw new IllegalArgumentException("Exposure does not match loss rule");
+                throw new IllegalArgumentException("ViolationTimer does not match loss rule");
             double graceUsed = Math.min(graceRemaining, ticks);
             double accrued = remainderTicks + ticks - graceUsed;
             double events = Math.floor(accrued / loss.intervalTicks());
             double remainder = accrued % loss.intervalTicks();
             long eventsToEmpty = (nativeAmount + (long)loss.amount() - 1) / loss.amount();
             int lost = events >= eventsToEmpty ? nativeAmount : (int)((long)events * loss.amount());
-            return new Advance(new Exposure(graceRemaining - graceUsed, remainder), lost);
+            return new Advance(new ViolationTimer(graceRemaining - graceUsed, remainder), lost);
         }
     }
-    public record Advance(Exposure exposure, int lost) {}
+    public record Advance(ViolationTimer timer, int lost) {}
 }

@@ -6,8 +6,8 @@
   "admission_policy": "standard",
   "transport_conditions": {
     "cargoverse:frozen_transport": {
-      "budget_ticks": 3600,
       "loss": {
+        "grace_ticks": 3600,
         "interval_ticks": 1200,
         "amount": 8
       }

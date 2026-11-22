@@ -3,16 +3,19 @@ package cn.or15.cargoverse.client.screen;
 import cn.or15.cargoverse.client.gui.GuiButtonFeedback;
 import cn.or15.cargoverse.cargo.CargoInfoAccess;
 import cn.or15.cargoverse.cargo.CargoInspectionHold;
+import cn.or15.cargoverse.cargo.CargoInspectionService;
 import cn.or15.cargoverse.client.CargoPdaTarget;
 import cn.or15.cargoverse.client.gui.ItemCargoIcon;
 import cn.or15.cargoverse.client.gui.cargo.CargoInspectionLayout;
 import cn.or15.cargoverse.client.gui.cargo.CargoInspectionRenderer;
 import cn.or15.cargoverse.network.CargoInspectionActionPacket;
 import cn.or15.cargoverse.network.CargoInspectionPacket;
+import cn.or15.cargoverse.trademap.TradeMapWorldPosition;
 import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
+import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.network.PacketDistributor;
 import java.util.List;
 import java.util.UUID;
@@ -27,7 +30,7 @@ public final class CargoInspectionScreen extends CargoScreen {
     private CargoInspectionLayout layout;
     private List<CargoInspectionRenderer.Ability> abilities;
     private Component pendingTooltip;
-    private int scroll,ticks;
+    private int scroll;
     private boolean pressed,submitted,closed;
     private long holdStarted=-1;
     private UUID hold=CargoInspectionPacket.NONE;
@@ -47,7 +50,6 @@ public final class CargoInspectionScreen extends CargoScreen {
     private void update(CargoInspectionPacket p) {
         if(closed)return;
         if(p.view()==null){onClose();return;}
-        if(packet.view().readings().size()!=p.view().readings().size())cancelHold();
         if(!packet.view().abilities().equals(p.view().abilities()))abilities=CargoInspectionRenderer.abilities(p.view().abilities());
         packet=p;
         submitted=false;
@@ -68,8 +70,9 @@ public final class CargoInspectionScreen extends CargoScreen {
     }
     @Override public void tick() {
         if(minecraft.player==null||minecraft.level==null||!CargoInfoAccess.isHoldingPda(minecraft.player)
-            ||!minecraft.level.dimension().location().equals(packet.dimension())){onClose();return;}
-        if(++ticks%20==0)send(CargoInspectionActionPacket.Action.REFRESH);
+            ||!minecraft.level.dimension().location().equals(packet.dimension())
+            ||minecraft.player.position().distanceToSqr(TradeMapWorldPosition.project(minecraft.level,Vec3.atCenterOf(packet.pos())))
+                >CargoInspectionService.REACH*CargoInspectionService.REACH){onClose();return;}
         if(pressed&&!GuiButtonFeedback.leftDown())cancelHold();
         if(pressed&&!submitted&&holdStarted>=0&&Util.getMillis()-holdStarted>=CargoInspectionHold.REQUIRED_MILLIS) {
             submitted=true;pressed=false;
@@ -99,7 +102,7 @@ public final class CargoInspectionScreen extends CargoScreen {
         return super.mouseReleased(mx,my,button);
     }
     @Override public boolean mouseScrolled(double mx,double my,double sx,double sy) {
-        if(sy!=0&&layout.readingsContain(mx,my)) {
+        if(sy!=0&&layout.maxScroll()>0&&layout.readingsContain(mx,my)) {
             scroll=Math.clamp(scroll+(sy>0?-1:1),0,layout.maxScroll());
             return true;
         }
@@ -112,13 +115,6 @@ public final class CargoInspectionScreen extends CargoScreen {
         int x=layout.x(),y=layout.y();
         g.fill(0,0,width,height,0x66000000);
         MAIN.draw(g,x,y);
-        LOSS.draw(g,x,y+READINGS_Y);
-        if(layout.visibleRows()>0) {
-            READING_HEAD.draw(g,x+READINGS_X,y+READINGS_Y);
-            for(int i=1;i<layout.visibleRows();i++)READING_MIDDLE.draw(g,x+READINGS_X,y+READINGS_Y+READING_HEAD.height()+(i-1)*ROW_HEIGHT);
-            READING_FOOT.draw(g,x+READINGS_X,y+layout.actionY()-READING_FOOT.height());
-        }
-        ACTION.draw(g,x+READINGS_X,y+layout.actionY());
         var view=packet.view();
         text(g,Component.translatable(LANG+"title"),100,2,180,0.65F,INK,true);
         text(g,Component.literal(view.name()),131,21,116,0.8F,INK,true);
@@ -136,24 +132,27 @@ public final class CargoInspectionScreen extends CargoScreen {
         field(g,"price",view.price(),42,mx,my);
         field(g,"mass",view.mass(),64,mx,my);
         field(g,"owner_label",view.owner(),86,mx,my);
-        text(g,Component.translatable(LANG+"loss",view.loss()),33,157,59,0.65F,INK,true);
-        tooltip(Component.translatable(LANG+"loss_hint"),0,108,66,67,mx,my);
+        text(g,Component.translatable(LANG+"loss",view.loss()),33,153,59,0.65F,INK,true);
+        tooltip(Component.translatable(LANG+"loss_hint"),0,108,66,54,mx,my);
         for(int i=0;i<layout.visibleRows();i++) {
             var row=view.readings().get(i+scroll);
             int rowTop=layout.readingTop(i);
-            if(row.gauge()==null) {
-                var label=Component.translatable(row.key());
-                if(!row.value().isBlank()) label.append(" · ").append(row.value());
-                text(g,label,134,rowTop+8,72,0.6F,INK,false);
-                text(g,Component.translatable(row.state()+".short"),183,rowTop+8,32,0.65F,CargoInspectionRenderer.statusColor(row.state()),false);
-            } else {
-                CargoInspectionRenderer.gauge(g,row.gauge(),x,y+rowTop);
-                text(g,Component.literal(row.value()),183,rowTop+8,19,0.65F,CargoInspectionRenderer.color(row.gauge()),false);
-            }
-            if(pendingTooltip==null&&layout.contains(mx,my,READINGS_X,rowTop+2,117,ROW_HEIGHT))
+            if(row.gauge()!=null)CargoInspectionRenderer.gauge(g,row.gauge(),x+GAUGE_X,y+rowTop+GAUGE_Y_OFFSET);
+            boolean showStatus=row.value().isBlank()||row.gauge()==null;
+            var value=showStatus?Component.translatable(row.state()+".short"):Component.literal(row.value());
+            int color=showStatus?CargoInspectionRenderer.statusColor(row.state()):CargoInspectionRenderer.readingColor(row);
+            text(g,value,STATUS_CENTER_X,rowTop+5,21,0.65F,color,false);
+            if(pendingTooltip==null&&layout.contains(mx,my,READINGS_X,rowTop,SCROLL_X-READINGS_X,ROW_HEIGHT))
                 pendingTooltip=CargoInspectionRenderer.readingTooltip(row);
         }
-        if(layout.maxScroll()>0)tooltip(Component.translatable(LANG+"scroll"),READINGS_X,READINGS_Y,117,layout.readingsHeight(),mx,my);
+        if(layout.maxScroll()>0) {
+            int trackTop=y+READINGS_Y+1,trackHeight=READINGS_HEIGHT-2;
+            int thumbHeight=Math.max(5,trackHeight*layout.visibleRows()/layout.totalRows());
+            int thumbTop=trackTop+(trackHeight-thumbHeight)*scroll/layout.maxScroll();
+            g.fill(x+SCROLL_X,trackTop,x+SCROLL_X+2,trackTop+trackHeight,0xFF34200F);
+            g.fill(x+SCROLL_X,thumbTop,x+SCROLL_X+2,thumbTop+thumbHeight,0xFFB58C56);
+            tooltip(Component.translatable(LANG+"scroll"),SCROLL_X,READINGS_Y,6,READINGS_HEIGHT,mx,my);
+        }
         int count=abilities.size(),step=count<=1?0:Math.min(20,78/(count-1)),hovered=-1;
         for(int i=0;i<count;i++) {
             int tabY=12+i*step;
@@ -162,16 +161,15 @@ public final class CargoInspectionScreen extends CargoScreen {
             if(layout.contains(mx,my,200,tabY,22,18))hovered=i;
         }
         if(hovered>=0)tooltip(abilities.get(hovered).tooltip(),200,0,22,118,mx,my);
-        int buttonY=layout.clearButtonY();
-        if(!view.canClear()||submitted)g.fill(x+CLEAR_X,y+buttonY,x+CLEAR_X+CLEAR_WIDTH,y+buttonY+CLEAR_HEIGHT,0x99000000);
+        if(!view.canClear()||submitted)g.fill(x+CLEAR_X,y+CLEAR_Y,x+CLEAR_X+CLEAR_WIDTH,y+CLEAR_Y+CLEAR_HEIGHT,0x99000000);
         boolean hoveringClear=layout.clearContains(mx,my);
         if(hoveringClear) {
-            tooltip(Component.translatable(LANG+(view.canClear()?"clear_hint":"owner_only")),CLEAR_X,buttonY,CLEAR_WIDTH,CLEAR_HEIGHT,mx,my);
+            tooltip(Component.translatable(LANG+(view.canClear()?"clear_hint":"owner_only")),CLEAR_X,CLEAR_Y,CLEAR_WIDTH,CLEAR_HEIGHT,mx,my);
         }
-        GuiButtonFeedback.draw(g,x+CLEAR_X,y+buttonY,CLEAR_WIDTH,CLEAR_HEIGHT,hoveringClear&&view.canClear()&&!submitted,pressed);
+        GuiButtonFeedback.draw(g,x+CLEAR_X,y+CLEAR_Y,CLEAR_WIDTH,CLEAR_HEIGHT,hoveringClear&&view.canClear()&&!submitted,pressed);
         if(pressed) {
             int fill=holdStarted<0?0:(int)Math.clamp((Util.getMillis()-holdStarted)*CLEAR_WIDTH/CargoInspectionHold.REQUIRED_MILLIS,0,CLEAR_WIDTH);
-            g.fill(x+CLEAR_X,y+buttonY+CLEAR_HEIGHT-3,x+CLEAR_X+fill,y+buttonY+CLEAR_HEIGHT,0xFFFFD166);
+            g.fill(x+CLEAR_X,y+CLEAR_Y+CLEAR_HEIGHT-3,x+CLEAR_X+fill,y+CLEAR_Y+CLEAR_HEIGHT,0xFFFFD166);
         }
         if(pendingTooltip!=null)g.renderTooltip(font,font.split(pendingTooltip,240),mx,my);
     }

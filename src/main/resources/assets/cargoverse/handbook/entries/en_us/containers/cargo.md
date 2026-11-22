@@ -16,7 +16,7 @@ A trade point warehouse can also hold cargo data. Its terminal is not a portable
 
 ## Transport requirements
 
-Plan the route around the cargo requirements or choose a suitable container. Pressure control protects altitude-sensitive cargo, vacuum insulation protects against hot and cold biomes, and a waterproof body covers rain and immersion. Frozen and warm cargo can travel briefly in an ordinary container. Active thermal control pauses that time limit.
+Plan the route around the cargo requirements or choose a suitable container. Pressure control protects altitude-sensitive cargo, vacuum insulation protects against hot and cold biomes, and a waterproof body covers rain and immersion. Active thermal control protects frozen and warm cargo. Cargo is lost over time while a transport requirement remains unmet.
 
 ## Before departure
 

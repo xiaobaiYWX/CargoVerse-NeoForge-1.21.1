@@ -4,7 +4,7 @@ import java.util.EnumMap;
 import java.util.Map;
 import static cn.or15.cargoverse.cargo.transport.model.TransportState.Factor.*;
 
-/** Evaluates direct protection, route observations and elapsed exposure without simulating a container climate. */
+/** Evaluates direct protection and route requirements without simulating a container climate. */
 public final class TransportEvaluator {
     private TransportEvaluator() {}
     public enum Risk { UNKNOWN, PROTECTED, SAFE, GAP, EXPOSED, LOSS }
@@ -21,11 +21,11 @@ public final class TransportEvaluator {
         rules.validate(settings);
         var interior = new TransportInteriorState(
             observation.brightness() == null ? null : TransportControls.light(rules,settings,observation.brightness()),
-            new TransportInteriorState.Structure(null,TransportAbilityResponse.internalTilt(rules,settings,observation.supportTiltDegrees())));
+            TransportAbilityResponse.internalTilt(rules,settings,observation.supportTiltDegrees()));
         return new TransportState(interior, 0, Map.of(), 0, false, observation);
     }
 
-    /** Uses the left endpoint only when both observations are valid and continuous for that factor. */
+    /** A violation advances its timer only across two consecutive samples that fail the requirement. */
     public static Evaluation observe(TransportSnapshot rules, TransportCapabilities.Settings settings,
                                      TransportState state, TransportObservation now, int nativeAmount) {
         if (nativeAmount < 0) throw new IllegalArgumentException("Negative native amount");
@@ -37,66 +37,70 @@ public final class TransportEvaluator {
         Work w = new Work(state, nativeAmount);
         TransportProperties p = rules.properties();
         // Environment and motion have different clocks; an old endpoint comparison is not a fresh reading.
-        w.structure = new TransportInteriorState.Structure(null,TransportAbilityResponse.internalTilt(rules,settings,now.supportTiltDegrees()));
+        w.tiltDegrees = TransportAbilityResponse.internalTilt(rules,settings,now.supportTiltDegrees());
         var caps = rules.capabilities();
         long dt = now.follows(old) ? now.tick() - old.tick() : 0;
-        if (p.temperature() != null && p.declarations() == null) {
-            var range = p.temperature();
-            rule(w,TEMPERATURE,TEMPERATURE,range.loss(),dt,caps.hasVacuumInsulation(),
-                old == null || old.climate() == null ? null : !range.safe(old.climate()),
-                now.climate() == null ? null : !range.safe(now.climate()));
-        } else if (p.temperature() != null) {
-            var range = p.temperature();
-            var previous = old == null ? null : old.climate();
-            if (range.min() != null) rule(w,TEMPERATURE_LOWER,TEMPERATURE,p.temperatureBoundaryLoss(false),dt,
-                caps.hasVacuumInsulation(), previous == null ? null : previous < range.min(),
-                now.climate() == null ? null : now.climate() < range.min());
-            if (range.max() != null) rule(w,TEMPERATURE_UPPER,TEMPERATURE,p.temperatureBoundaryLoss(true),dt,
-                caps.hasVacuumInsulation(), previous == null ? null : previous > range.max(),
-                now.climate() == null ? null : now.climate() > range.max());
+        Double previousClimate=old==null?null:old.climate();
+        Double currentClimate=now.climate();
+        if (p.temperature()!=null) {
+            var range=p.temperature();
+            rule(w,TEMPERATURE,range.loss(),dt,caps.hasVacuumInsulation(),
+                previousClimate==null?null:!range.safe(previousClimate),currentClimate==null?null:!range.safe(currentClimate));
         }
-        if (p.aging() != null) {
-            if (caps.hasThermalControl()) w.risk(AGING,Risk.PROTECTED);
-            else {
-                w.age=Math.min(TransportProperties.MAX_TICKS,w.age+dt);
-                w.accrue(AGING,AGING,p.aging().schedule(),dt);
-                w.risk(AGING,w.age<p.aging().budgetTicks()?Risk.SAFE:Risk.EXPOSED);
-            }
+        if (p.coldLimit()!=null) {
+            var limit=p.coldLimit();
+            rule(w,TEMPERATURE_LOWER,limit.loss(),dt,caps.hasVacuumInsulation(),
+                previousClimate==null?null:previousClimate<limit.value(),currentClimate==null?null:currentClimate<limit.value());
         }
+        if (p.heatLimit()!=null) {
+            var limit=p.heatLimit();
+            rule(w,TEMPERATURE_UPPER,limit.loss(),dt,caps.hasVacuumInsulation(),
+                previousClimate==null?null:previousClimate>limit.value(),currentClimate==null?null:currentClimate>limit.value());
+        }
+        if (p.aging()!=null) {
+            boolean protectedByEquipment=caps.hasThermalControl();
+            if (!protectedByEquipment) w.age=Math.min(TransportProperties.MAX_TICKS,w.age+dt);
+            timed(w,p.aging(),dt,protectedByEquipment);
+        }
+        equipmentRule(w,FROZEN_EXPOSURE,p.frozenExposure(),dt,caps.hasThermalControl(),Risk.EXPOSED);
+        equipmentRule(w,WARM_EXPOSURE,p.warmExposure(),dt,caps.hasThermalControl(),Risk.EXPOSED);
         if (p.pressure() != null) {
             boolean altitude = p.pressureUsesAltitude();
             Double current = altitude ? now.worldY() : now.legacyPressure();
             Double previous = old == null ? null : altitude ? old.worldY() : old.legacyPressure();
-            rule(w,PRESSURE,PRESSURE,p.pressure().loss(),dt,caps.hasPressureControl(),
+            rule(w,PRESSURE,p.pressure().loss(),dt,caps.hasPressureControl(),
                 previous == null ? null : !p.pressure().safe(previous), current == null ? null : !p.pressure().safe(current));
         }
-        if (p.keepDry() != null) rule(w,HUMIDITY,HUMIDITY,p.keepDry(),dt,caps.hasWaterproofBody(),
+        if (p.keepDry() != null) rule(w,HUMIDITY,p.keepDry(),dt,caps.hasWaterproofBody(),
             old == null ? null : old.wet(),now.wet());
         if (p.containment() != null) {
-            boolean gap = caps.containmentLevel() < p.containment().requiredLevel();
-            w.expose(CONTAINMENT,p.containment().loss(),gap ? dt : 0,gap ? Risk.GAP : Risk.PROTECTED);
+            equipmentRule(w,CONTAINMENT,p.containment().loss(),dt,caps.containmentLevel()>=p.containment().requiredLevel(),Risk.GAP);
         }
         if (p.sealing() != null) {
-            boolean gap = caps.sealingLevel() < p.sealing().requiredLevel();
-            w.expose(SEALING,p.sealing().loss(),gap ? dt : 0,gap ? Risk.GAP : Risk.PROTECTED);
+            equipmentRule(w,SEALING,p.sealing().loss(),dt,caps.sealingLevel()>=p.sealing().requiredLevel(),Risk.GAP);
         }
-        if (p.waterExposure() != null) rule(w,WATER,WATER,p.waterExposure(),dt,caps.sealingLevel()>0,
+        if (p.waterExposure() != null) rule(w,WATER,p.waterExposure(),dt,caps.sealingLevel()>0,
             old == null ? null : old.waterContact(),now.waterContact());
-        // The saved reading is the current endpoint; integration still uses the continuous left endpoint.
         w.light = now.brightness() == null ? null
             : TransportControls.light(rules,settings,now.brightness());
-        if (p.conditions().light() != null || p.minimumLight()!=null) {
-            if (dt == 0 || old.brightness() == null || now.brightness() == null) w.risk(LIGHT, Risk.UNKNOWN);
-            else {
-                int light = TransportControls.light(rules,settings,old.brightness());
-                if(p.conditions().light()!=null) w.expose(LIGHT, p.conditions().light().loss(), light > p.conditions().light().max() ? dt : 0, Risk.SAFE);
-                if(p.minimumLight()!=null) w.expose(LIGHT_LOWER,LIGHT,p.minimumLight().loss(),light<p.minimumLight().max()?dt:0,Risk.SAFE);
+        if(p.lightExposure()!=null || p.minimumLight()!=null) {
+            Integer previousLight=state.interior().light();
+            if(p.lightExposure()!=null) {
+                int max=p.lightExposure().max();
+                rule(w,LIGHT,p.lightExposure().loss(),dt,false,
+                    previousLight==null?null:previousLight>max,w.light==null?null:w.light>max);
+            }
+            if(p.minimumLight()!=null) {
+                int min=p.minimumLight().max();
+                rule(w,LIGHT_LOWER,p.minimumLight().loss(),dt,false,
+                    previousLight==null?null:previousLight<min,w.light==null?null:w.light<min);
             }
         }
         if(p.tilt()!=null) {
-            Double tilt=old==null?null:TransportAbilityResponse.internalTilt(rules,settings,old.supportTiltDegrees());
-            if(dt==0 || tilt==null || now.supportTiltDegrees()==null) w.risk(TILT,Risk.UNKNOWN);
-            else w.expose(TILT,p.tilt().loss(),p.tilt().safe(tilt)?0:dt,Risk.SAFE);
+            Double tilt=state.interior().tiltDegrees();
+            Double currentTilt=w.tiltDegrees;
+            rule(w,TILT,p.tilt().loss(),dt,false,tilt==null?null:!p.tilt().safe(tilt),
+                currentTilt==null?null:!p.tilt().safe(currentTilt));
         }
         if (p.conditions().impact() != null) {
             if (dt == 0 || now.impact() == null) w.risk(IMPACT, Risk.UNKNOWN);
@@ -105,14 +109,34 @@ public final class TransportEvaluator {
         return finish(w, now);
     }
 
-    private static void rule(Work work, TransportState.Factor counter, TransportState.Factor report,
+    private static void equipmentRule(Work work, TransportState.Factor factor, TransportProperties.Loss loss,
+                                      long elapsed, boolean protectedByEquipment, Risk unmet) {
+        if (loss==null) return;
+        if (protectedByEquipment) work.requirementMet(factor,Risk.PROTECTED);
+        else {
+            work.risk(factor,unmet);
+            work.accrue(factor,loss,elapsed);
+        }
+    }
+
+    private static void timed(Work work, TransportProperties.Aging aging, long elapsed, boolean protectedByEquipment) {
+        if (protectedByEquipment) {
+            work.risk(AGING,Risk.PROTECTED);
+            return;
+        }
+        work.accrue(AGING,aging.schedule(),elapsed);
+        work.risk(AGING,work.age<aging.budgetTicks()?Risk.SAFE:Risk.EXPOSED);
+    }
+
+    private static void rule(Work work, TransportState.Factor factor,
                              TransportProperties.Loss loss, long elapsed, boolean protectedByEquipment,
                              Boolean previousViolation, Boolean currentViolation) {
-        if (protectedByEquipment) work.risk(report,Risk.PROTECTED);
-        else if (currentViolation == null) work.risk(report,Risk.UNKNOWN);
+        if (protectedByEquipment) work.requirementMet(factor,Risk.PROTECTED);
+        else if (currentViolation == null) work.risk(factor,Risk.UNKNOWN);
+        else if (!currentViolation) work.requirementMet(factor,Risk.SAFE);
         else {
-            work.risk(report,currentViolation ? Risk.EXPOSED : Risk.SAFE);
-            if(Boolean.TRUE.equals(previousViolation)) work.accrue(counter,report,loss,elapsed);
+            work.risk(factor,Risk.EXPOSED);
+            if(Boolean.TRUE.equals(previousViolation)) work.accrue(factor,loss,elapsed);
         }
     }
 
@@ -138,7 +162,7 @@ public final class TransportEvaluator {
         }
     }
     private static Evaluation finish(Work w, TransportObservation previous) {
-        // Attribute actual losses in fixed factor order; summaries must not claim more damage than existed.
+        // Sum independently calculated losses, with actual deductions capped at the remaining amount.
         Map<TransportState.Factor, Integer> actualLosses = new EnumMap<>(TransportState.Factor.class);
         int lost = 0;
         for (var factor : TransportState.Factor.values()) {
@@ -146,24 +170,24 @@ public final class TransportEvaluator {
             if (actual > 0) { actualLosses.put(factor, actual); lost += actual; }
             else if (w.risks.get(factor) == Risk.LOSS) w.risks.put(factor, Risk.EXPOSED);
         }
-        var next = lost == w.amount ? TransportState.EMPTY : new TransportState(new TransportInteriorState(w.light,w.structure), w.age, w.exposure, w.impactSequence, w.impactSettled, previous);
+        var next = lost == w.amount ? TransportState.EMPTY : new TransportState(new TransportInteriorState(w.light,w.tiltDegrees), w.age, w.violationTimers, w.impactSequence, w.impactSettled, previous);
         return new Evaluation(next, lost, w.risks, actualLosses);
     }
 
     private static final class Work {
         Integer light;
-        TransportInteriorState.Structure structure;
+        Double tiltDegrees;
         boolean impactSettled;
         long impactSequence;
         double age;
         final int amount;
-        final EnumMap<TransportState.Factor, TransportState.Exposure> exposure = new EnumMap<>(TransportState.Factor.class);
+        final EnumMap<TransportState.Factor, TransportState.ViolationTimer> violationTimers = new EnumMap<>(TransportState.Factor.class);
         final EnumMap<TransportState.Factor, Risk> risks = new EnumMap<>(TransportState.Factor.class);
         final EnumMap<TransportState.Factor, Integer> losses = new EnumMap<>(TransportState.Factor.class);
         Work(TransportState s, int amount) {
-            light = s.interior().light(); structure = s.interior().structure();
+            light = s.interior().light(); tiltDegrees = s.interior().tiltDegrees();
             age = s.effectiveAgeTicks(); impactSequence = s.impactSequence(); impactSettled = s.impactSettled();
-            exposure.putAll(s.exposure()); this.amount = amount;
+            violationTimers.putAll(s.violationTimers()); this.amount = amount;
         }
         void risk(TransportState.Factor f, Risk risk) {
             risks.merge(f, risk, (a, b) -> a.ordinal() >= b.ordinal() ? a : b);
@@ -171,17 +195,14 @@ public final class TransportEvaluator {
         void loss(TransportState.Factor f, int lost) {
             if (lost > 0) { losses.merge(f, Math.min(amount, lost), (a, b) -> (int)Math.min(amount, (long)a + b)); risk(f, Risk.LOSS); }
         }
-        void expose(TransportState.Factor f, TransportProperties.Loss rule, double ticks, Risk inactive) {
-            expose(f,f,rule,ticks,inactive);
+        void requirementMet(TransportState.Factor factor, Risk status) {
+            violationTimers.remove(factor);
+            risk(factor,status);
         }
-        void expose(TransportState.Factor counter,TransportState.Factor report, TransportProperties.Loss rule,double ticks,Risk inactive) {
-            risk(report, ticks > 0 ? Risk.EXPOSED : inactive);
-            accrue(counter,report,rule,ticks);
-        }
-        void accrue(TransportState.Factor counter,TransportState.Factor report,TransportProperties.Loss rule,double ticks) {
-            if (ticks <= 0) return; // Safe means pause, not erase a previous remainder.
-            var advance = exposure.getOrDefault(counter, TransportState.Exposure.start(rule)).advance(ticks, rule, amount);
-            exposure.put(counter, advance.exposure()); loss(report, advance.lost());
+        void accrue(TransportState.Factor factor,TransportProperties.Loss rule,double ticks) {
+            if (ticks <= 0) return;
+            var advance = violationTimers.getOrDefault(factor, TransportState.ViolationTimer.start(rule)).advance(ticks, rule, amount);
+            violationTimers.put(factor, advance.timer()); loss(factor, advance.lost());
         }
     }
 

@@ -1,0 +1,97 @@
+{
+  "schema_version": 3,
+  "form": "solid",
+  "unit_mass": 1,
+  "decal": "cargoverse:decal_none",
+  "admission_policy": "standard",
+  "transport_conditions": {
+    "cargoverse:fragile": {
+      "max_velocity_change": 12,
+      "damage_amount": 1
+    },
+    "cargoverse:keep_upright": {
+      "max_tilt_degrees": 20,
+      "loss": {
+        "grace_ticks": 1200,
+        "interval_ticks": 200,
+        "amount": 8
+      }
+    },
+    "cargoverse:keep_dry": {
+      "loss": {
+        "grace_ticks": 1200,
+        "interval_ticks": 1200,
+        "amount": 8
+      }
+    },
+    "cargoverse:warm_transport": {
+      "loss": {
+        "grace_ticks": 2400,
+        "interval_ticks": 1200,
+        "amount": 8
+      }
+    },
+    "cargoverse:frozen_transport": {
+      "loss": {
+        "grace_ticks": 1800,
+        "interval_ticks": 1200,
+        "amount": 8
+      }
+    },
+    "cargoverse:cold_sensitive": {
+      "min_temperature": 45,
+      "loss": {
+        "grace_ticks": 1200,
+        "interval_ticks": 1200,
+        "amount": 8
+      }
+    },
+    "cargoverse:heat_sensitive": {
+      "max_temperature": 30,
+      "loss": {
+        "grace_ticks": 1200,
+        "interval_ticks": 1200,
+        "amount": 8
+      }
+    },
+    "cargoverse:light_sensitive": {
+      "max_light": 4,
+      "loss": {
+        "grace_ticks": 1200,
+        "interval_ticks": 1200,
+        "amount": 8
+      }
+    },
+    "cargoverse:requires_light": {
+      "min_light": 10,
+      "loss": {
+        "grace_ticks": 1200,
+        "interval_ticks": 1200,
+        "amount": 8
+      }
+    },
+    "cargoverse:pressure_sensitive": {
+      "min_y": -32,
+      "max_y": 450,
+      "loss": {
+        "grace_ticks": 1200,
+        "interval_ticks": 1200,
+        "amount": 8
+      }
+    },
+    "cargoverse:powder": {
+      "loss": {
+        "grace_ticks": 1200,
+        "interval_ticks": 1200,
+        "amount": 8
+      }
+    },
+    "cargoverse:volatile": {
+      "loss": {
+        "grace_ticks": 1200,
+        "interval_ticks": 1200,
+        "amount": 8
+      }
+    }
+  }
+}

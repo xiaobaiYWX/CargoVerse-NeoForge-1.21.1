@@ -91,7 +91,7 @@ public final class CargoTransportGameTests {
             var entry=CargoTransportMotionCache.peek(level,current); int before=entry.sampler.sampleCount();
             var view=inspectionView(level,current);
             helper.assertTrue(view.readings().stream().anyMatch(row->row.gauge().kind()==CargoInspectionGauge.Kind.IMPACT
-                && Double.valueOf(0).equals(row.gauge().current())),"Inspection lost the committed zero impact history");
+                && row.gauge().current()==null),"Inspection showed a damaging hit after safe samples");
             inspectionView(level,current);
             helper.assertTrue(CargoContainerSavedData.get(level).get(asset.containerId())==current && entry.sampler.sampleCount()==before,
                 "HUD mutated authoritative cargo or sampled the world again");
@@ -101,21 +101,21 @@ public final class CargoTransportGameTests {
         });
     }
     @GameTest(templateNamespace="cargoverse_inspection",template="rail_empty",timeoutTicks=30,batch="inspection_history")
-    public static void historicalImpactCommitsAndAppendResetsOnlyItsDisplayCounter(GameTestHelper helper) {
+    public static void damagingImpactCommitsAndAppendResetsOnlyItsDisplayCounter(GameTestHelper helper) {
         var level=helper.getLevel();var repo=CargoInstanceRepository.get(level);var original=fragile(helper);
         long tick=level.getServer().overworld().getGameTime();
         var frame=TransportWorldSampler.sample(level,original.physical(),false);
         var cache=CargoTransportMotionCache.get(level,original);
         cache.sampler.sample(tick-10,tick-10,frame.motionKey(),12,0,0);
         var committed=CargoTransportService.impact(level,original);repo.save(committed);
-        helper.assertTrue(committed.peakImpactSpeed()==12 && original.peakImpactSpeed()==0,"Peak history mutated its source or was not proposed");
-        helper.assertTrue(repo.peekAt(original.physical().origin()).peakImpactSpeed()==12,"Peak history was not committed");
+        helper.assertTrue(committed.lastDamagingImpactSpeed()==12 && original.lastDamagingImpactSpeed()==0,"Impact history mutated its source or was not proposed");
+        helper.assertTrue(repo.peekAt(original.physical().origin()).lastDamagingImpactSpeed()==12,"Damaging impact history was not committed");
         var content=(ItemCargoLoad)committed.load().content();
         var extra=new ItemCargoLoad(new ItemCargoPayload(content.identity(),content.amount()+1),content.transport(),content.session());
         var appended=committed.withLoad(new CargoLoad(extra,committed.load().affixState(),committed.load().acquisitionCost()+1,"active","",0));repo.save(appended);
-        helper.assertTrue(appended.peakImpactSpeed()==0 && appended.transportLoss()==0,"Appending did not reset the display counters");
+        helper.assertTrue(appended.lastDamagingImpactSpeed()==0 && appended.transportLoss()==0,"Appending did not reset the display counters");
         var sameTick=CargoTransportService.impact(level,appended);
-        helper.assertTrue(sameTick==appended,"Old motion was replayed as a post-loading peak or damage");
+        helper.assertTrue(sameTick==appended,"Old motion was replayed as a post-loading damaging hit");
         helper.assertTrue(appended.load().content().session().state().impactSettled(),"Resetting display history reset the damage ledger");
         repo.save(appended.withLoad(CargoLoad.EMPTY));helper.succeed();
     }
@@ -128,6 +128,8 @@ public final class CargoTransportGameTests {
         entry.sampler.sample(tick-10,tick-10,frame.motionKey(),12,0,0);
         var proposal=CargoTransportService.impact(level,asset);
         helper.assertTrue(asset.load().units()==10 && proposal.load().units()==9,"Motion proposal mutated its source or missed the hit");
+        helper.assertTrue(asset.lastDamagingImpactSpeed()==0 && proposal.lastDamagingImpactSpeed()==12,
+            "The loss proposal did not carry the impact reading atomically");
         var retry=CargoTransportService.impact(level,asset);
         helper.assertTrue(retry.load().units()==9 && retry.load().content().session().state().impactSequence()==1,
             "Discarded proposal consumed the event or generated another event ID");
@@ -157,7 +159,8 @@ public final class CargoTransportGameTests {
             var updated=CargoTransportService.environment(level,current); repo.save(updated);
             helper.assertTrue(CargoTransportMotionCache.peek(level,updated)==initial,"Environment commit discarded continuous motion samples");
             var view=inspectionView(level,updated);
-            helper.assertTrue(view.readings().stream().anyMatch(row->row.key().equals(TransportPresentation.factorKey(TransportState.Factor.TEMPERATURE))
+            helper.assertTrue(view.readings().stream().anyMatch(row->row.key().equals(TransportPresentation.PREFIX+"property.temperature_sensitive")
+                && row.gauge().current()!=null && row.gauge().current().equals(updated.load().content().session().state().previous().climate())
                 && row.state().equals(TransportPresentation.riskKey(TransportEvaluator.Risk.SAFE))),"Inspection lost the committed environment reading");
             var moved=updated.withPhysical(new CargoPhysicalState(updated.physical().dimensionId(),"","",0,"test:box",
                 updated.physical().origin().east(),1,1,1,1));
@@ -231,19 +234,31 @@ public final class CargoTransportGameTests {
         var level=helper.getLevel(); var p=helper.absolutePos(new BlockPos(6,2,6));
         level.setBlockAndUpdate(p,Blocks.WATER.defaultBlockState());
         var empty=empty(helper,false,p);
-        var rules=itemRules("{\"water_exposure\":{\"loss\":{\"grace_ticks\":0,\"interval_ticks\":1,\"amount\":2}}}");
+        var rules=itemRules("""
+            {"water_exposure":{"loss":{"grace_ticks":0,"interval_ticks":1,"amount":1}},
+             "containment":{"required_level":1,"loss":{"grace_ticks":0,"interval_ticks":1,"amount":1}}}
+            """);
         var identity=ItemCargoIdentity.capture(new ItemStack(Items.IRON_INGOT),level.registryAccess());
         var initial=load(helper,empty,ItemCargoLoad.load(new ItemCargoPayload(identity,80),rules,empty.container(),level.getGameTime()),false);
         helper.runAfterDelay(5,()-> {
             var updated=CargoTransportService.environment(level,initial);
             helper.assertTrue(updated.load().units()==70,"pcs damage was not native or elapsed observation was repeated");
             var report=updated.load().content().session().report();
-            var water=report.current(TransportState.Factor.WATER,level.getServer().overworld().getGameTime());
-            helper.assertTrue(water!=null && water.risk()==TransportEvaluator.Risk.LOSS && water.lostAmount()==10,
-                "Committed loss did not carry the evaluator's display report");
+            long now=level.getServer().overworld().getGameTime();
+            var water=report.current(TransportState.Factor.WATER,now);
+            var containment=report.current(TransportState.Factor.CONTAINMENT,now);
+            helper.assertTrue(water!=null && water.risk()==TransportEvaluator.Risk.LOSS && water.lostAmount()==5
+                && containment!=null && containment.risk()==TransportEvaluator.Risk.LOSS && containment.lostAmount()==5,
+                "Both violated conditions must deduct cargo and retain separate reports");
             var view=inspectionView(level,updated);
             helper.assertTrue(view.loss()==10 && view.quantity().equals("70 pcs"),
                 "PDA lost native loss units or used old affix metadata");
+            helper.assertTrue(view.readings().size()==2 && view.readings().stream().allMatch(row->
+                row.state().equals(TransportPresentation.riskKey(TransportEvaluator.Risk.EXPOSED))),
+                "Inspection showed a live loss event instead of the current unmet condition");
+            helper.assertTrue(view.readings().stream().anyMatch(row->row.gauge().kind()==CargoInspectionGauge.Kind.HUMIDITY
+                && Boolean.FALSE.equals(row.gauge().compliant()) && row.value().isEmpty()),
+                "Immersion did not move the pointer outside its range or exposed a fake numeric reading");
             helper.assertTrue(CargoTransportService.environment(level,updated).equals(updated),"Same tick applied loss twice");
             var current=(ItemCargoLoad)updated.load().content();
             var appended=current.append(new ItemCargoPayload(identity,5),rules,updated.container(),level.getGameTime()).load().orElseThrow();

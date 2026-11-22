@@ -7,6 +7,7 @@ import cn.or15.cargoverse.client.gui.instrument.IconMonitor;
 import cn.or15.cargoverse.client.gui.instrument.MonitorIconTextures;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
+import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.player.LocalPlayer;
@@ -24,6 +25,10 @@ public final class CargoPdaDisplay {
     private static final float MODEL_UNIT = 1.0F / 16.0F;
     private static final float SCREEN_LIFT = .02F;
     private static final int TEXT = 0xFFE7E7E7;
+    private static final CargoPdaText TITLE = new CargoPdaText();
+    private static final CargoPdaText CARGO_NAME = new CargoPdaText();
+    private static final CargoPdaText OWNER = new CargoPdaText();
+    private static long displayedContainer = -1;
     private static String iconKey = "";
     private static IconMonitor.Icon iconSource;
 
@@ -42,6 +47,14 @@ public final class CargoPdaDisplay {
         }
 
         var view = CargoPdaTarget.currentView();
+        long now = Util.getMillis();
+        long container = view == null ? -1 : view.id();
+        if (displayedContainer != container) {
+            displayedContainer = container;
+            TITLE.restart(now);
+            CARGO_NAME.restart(now);
+            OWNER.restart(now);
+        }
         Font font = minecraft.font;
         String title = view == null ? Component.translatable(LANG + "standby").getString() : view.name();
 
@@ -50,8 +63,8 @@ public final class CargoPdaDisplay {
         pose.translate(9.875F * MODEL_UNIT, 10.67466F * MODEL_UNIT, 10.24284F * MODEL_UNIT);
         pose.mulPose(Axis.XP.rotationDegrees(-22.5F));
         pose.translate(-9.875F * MODEL_UNIT, -10.67466F * MODEL_UNIT, -10.24284F * MODEL_UNIT);
-        drawText(font, pose, buffers, title, 8, 11.04966F, 11.49284F, 8.5F, 1.2F,
-            view == null ? 0xFFB7C1BF : 0xFFFFD17A);
+        drawText(TITLE, font, pose, buffers, title, 8, 11.04966F, 11.49284F, 8.5F, 1.2F,
+            view == null ? 0xFFB7C1BF : 0xFFFFD17A, now);
         pose.popPose();
 
         if (view == null) return;
@@ -66,9 +79,9 @@ public final class CargoPdaDisplay {
         float quantityScale = .7F / font.lineHeight;
         float quantityWidth = Math.min(quantityScale, 2.35F / Math.max(1, font.width(view.quantity())));
         drawLine(font, pose, buffers, view.quantity(), 11.25F, 9.75F, 7.1F, quantityWidth, quantityScale, TEXT);
-        drawText(font, pose, buffers, name, 6.375F, 9.75F, 7.5F, 5.85F, 1.15F, TEXT);
-        drawText(font, pose, buffers, view.owner(),
-            7.875F, 9.75F, 5.5F, 8.75F, 1.15F, 0xFF81D5FA);
+        drawText(CARGO_NAME, font, pose, buffers, name, 6.375F, 9.75F, 7.5F, 5.85F, 1.15F, TEXT, now);
+        drawText(OWNER, font, pose, buffers, view.owner(),
+            7.875F, 9.75F, 5.5F, 8.75F, 1.15F, 0xFF81D5FA, now);
     }
 
     private static void drawHand(PoseStack pose, MultiBufferSource buffers, int light,
@@ -90,25 +103,28 @@ public final class CargoPdaDisplay {
         pose.popPose();
     }
 
-    private static void drawText(Font font, PoseStack pose, MultiBufferSource buffers, String text,
-                                 float x, float y, float z, float width, float height, int color) {
+    private static void drawText(CargoPdaText line, Font font, PoseStack pose, MultiBufferSource buffers, String text,
+                                 float x, float y, float z, float width, float height, int color, long now) {
         float scale = height / font.lineHeight;
-        int available = (int) (width / scale);
-        if (font.width(text) > available) {
-            text = font.plainSubstrByWidth(text, available - font.width("…")) + "…";
-        }
-        drawLine(font, pose, buffers, text, x, y, z, scale, scale, color);
+        pose.pushPose();
+        positionText(pose, x, y, z, scale, scale);
+        line.draw(font, pose.last().pose(), buffers, text, width / scale, color, now);
+        pose.popPose();
     }
 
     private static void drawLine(Font font, PoseStack pose, MultiBufferSource buffers, String text,
                                  float x, float y, float z, float scaleX, float scaleY, int color) {
         pose.pushPose();
-        pose.translate(x * MODEL_UNIT, (y + SCREEN_LIFT) * MODEL_UNIT, z * MODEL_UNIT);
-        pose.mulPose(Axis.XP.rotationDegrees(-90));
-        pose.scale(-scaleX * MODEL_UNIT, scaleY * MODEL_UNIT, 1);
+        positionText(pose, x, y, z, scaleX, scaleY);
         font.drawInBatch(text, -font.width(text) / 2.0F, -font.lineHeight / 2.0F, color, false,
             pose.last().pose(), buffers, Font.DisplayMode.NORMAL, 0, LightTexture.FULL_BRIGHT);
         pose.popPose();
+    }
+
+    private static void positionText(PoseStack pose, float x, float y, float z, float scaleX, float scaleY) {
+        pose.translate(x * MODEL_UNIT, (y + SCREEN_LIFT) * MODEL_UNIT, z * MODEL_UNIT);
+        pose.mulPose(Axis.XP.rotationDegrees(-90));
+        pose.scale(-scaleX * MODEL_UNIT, scaleY * MODEL_UNIT, 1);
     }
 
     private static void drawIcon(PoseStack pose, MultiBufferSource buffers, String key) {

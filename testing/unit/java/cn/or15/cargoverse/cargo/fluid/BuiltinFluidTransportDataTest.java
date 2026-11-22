@@ -85,11 +85,11 @@ class BuiltinFluidTransportDataTest {
             assertEquals(TransportProperties.NONE, fluid(id).properties(), id);
     }
 
-    @Test void foodBudgetsAndLossIntervalsBothUseLoadedTime() throws Exception {
+    @Test void foodGraceAndLossIntervalsApplyDuringExposure() throws Exception {
         var budgets = Map.of("minecraft:milk", 18000L, "create:tea", 36000L, "create:chocolate", 54000L);
         for (var entry : budgets.entrySet()) {
             var r = rules(entry.getKey());
-            assertEquals(entry.getValue().longValue(), r.properties().aging().budgetTicks());
+            assertEquals(entry.getValue().longValue(), (r.properties().frozenExposure()!=null?r.properties().frozenExposure():r.properties().warmExposure()).graceTicks());
             for (double temperature : new double[]{8, 10, 20, 30, 40}) {
                 long first = entry.getValue() + 1200;
                 assertEquals(0, loss(r, temperature, 0, first - 20, 1000), entry.getKey());
@@ -110,7 +110,7 @@ class BuiltinFluidTransportDataTest {
         assertEquals(0, loss(rules("create:potion", "hec/boreas_hd_m"), 20, 15, 6000, 1000));
     }
 
-    @Test void activeThermalControlPausesMilkTransportClock() throws Exception {
+    @Test void activeThermalControlProtectsMilkFromExposure() throws Exception {
         assertEquals(125, loss(rules("minecraft:milk", "spl/cistern_sd_m"), 20, 0, 19200, 1000));
         for (String container : List.of("hri/crucible_si_m", "hec/boreas_hd_m")) {
             var r = rules("minecraft:milk", container);

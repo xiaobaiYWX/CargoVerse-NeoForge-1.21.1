@@ -33,6 +33,9 @@ public final class ModItems {
         ITEMS.register("cargo_information_pda",
             () -> new cn.or15.cargoverse.item.CargoInformationPdaItem(new Item.Properties().stacksTo(1)));
 
+    public static final DeferredHolder<Item, Item> TRANSPORT_TEST_CARGO =
+        ITEMS.register("transport_test_cargo", () -> new Item(new Item.Properties()));
+
     public static final DeferredHolder<Item, Item> TERMINAL_CONNECTION_TOOL =
         ITEMS.register("player_trade_point_connector",
             () -> new TerminalConnectionToolItem(new Item.Properties()));

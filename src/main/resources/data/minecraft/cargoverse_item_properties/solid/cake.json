@@ -14,8 +14,8 @@
       }
     },
     "cargoverse:frozen_transport": {
-      "budget_ticks": 36000,
       "loss": {
+        "grace_ticks": 36000,
         "interval_ticks": 9600,
         "amount": 1
       }

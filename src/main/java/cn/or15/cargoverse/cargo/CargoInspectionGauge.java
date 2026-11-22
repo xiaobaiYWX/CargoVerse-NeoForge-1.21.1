@@ -5,7 +5,7 @@ import net.minecraft.network.FriendlyByteBuf;
 /** Numeric presentation only: the client never parses formatted text or runs transport evaluation. */
 public record CargoInspectionGauge(Kind kind, double axisMin, double axisMax,
     Double lower, Double upper, Double current, String unit) {
-    public enum Kind { LIGHT, PRESSURE, HUMIDITY, SEALING, CONTAINMENT, TEMPERATURE, LIFETIME, IMPACT, TILT }
+    public enum Kind { LIGHT, PRESSURE, HUMIDITY, SEALING, CONTAINMENT, TEMPERATURE, IMPACT, TILT, THERMAL_REFERENCE }
 
     public CargoInspectionGauge {
         java.util.Objects.requireNonNull(kind);
@@ -18,13 +18,15 @@ public record CargoInspectionGauge(Kind kind, double axisMin, double axisMax,
     private static void finite(double value) {
         if(!Double.isFinite(value)||Math.abs(value)>1e15)throw new IllegalArgumentException("Invalid gauge number");
     }
-    public double fraction(double value){return Math.clamp((value-axisMin+(graded()?0.5:0))/(axisMax-axisMin+(graded()?1:0)),0,1);}
-    private boolean graded(){return kind==Kind.SEALING||kind==Kind.CONTAINMENT;}
-    // Grade artwork has three cells for levels 0, 1, 2. Mark safe cell boundaries, not their centres.
-    public double lowerFraction(){return lower==null?0:fraction(lower-(graded()?0.5:0));}
-    public double upperFraction(){return upper==null?1:fraction(upper+(graded()?0.5:0));}
-    public Boolean compliant(){return current==null?null:(lower==null||current>=lower)&&(upper==null||current<=upper)
-        &&(kind!=Kind.LIFETIME||current>0);}
+    public double fraction(double value){
+        if(graded())return lower==null||value>=lower?0.75:0.25;
+        return Math.clamp((value-axisMin)/(axisMax-axisMin),0,1);
+    }
+    public boolean graded(){return kind==Kind.SEALING||kind==Kind.CONTAINMENT;}
+    // The two slots represent insufficient and sufficient protection. Range markers sit at cell boundaries.
+    public double lowerFraction(){return lower==null?0:graded()?0.5:fraction(lower);}
+    public double upperFraction(){return upper==null?1:fraction(upper);}
+    public Boolean compliant(){return current==null?null:(lower==null||current>=lower)&&(upper==null||current<=upper);}
 
     public void write(FriendlyByteBuf b) {
         b.writeEnum(kind);b.writeDouble(axisMin);b.writeDouble(axisMax);

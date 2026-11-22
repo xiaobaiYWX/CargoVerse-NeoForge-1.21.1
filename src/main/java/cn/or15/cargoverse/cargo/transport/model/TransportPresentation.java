@@ -30,7 +30,7 @@ public final class TransportPresentation {
         public Line { arguments = List.copyOf(arguments); }
         public static Line of(String suffix, String... arguments) { return new Line(PREFIX+suffix,List.of(arguments)); }
     }
-    public record Status(TransportState.Factor factor, TransportEvaluator.Risk risk, int lostAmount) {}
+    public record Status(TransportState.Factor factor, TransportEvaluator.Risk risk) {}
 
     public static int traits(TransportProperties p) {
         int mask=0;
@@ -42,11 +42,10 @@ public final class TransportPresentation {
         if(p.keepDry()!=null) mask|=Trait.KEEP_DRY.bit;
         if(p.minimumLight()!=null) mask|=Trait.REQUIRES_LIGHT.bit;
         if(p.tilt()!=null) mask|=Trait.KEEP_UPRIGHT.bit;
-        if(p.temperature()!=null) {
-            if(p.temperature().min()!=null) mask|=Trait.COLD_SENSITIVE.bit;
-            if(p.temperature().max()!=null) mask|=Trait.HEAT_SENSITIVE.bit;
-        }
-        if(p.aging()!=null) mask|=p.isFrozenTransport()?Trait.FROZEN.bit:Trait.WARM.bit;
+        if(p.coldLimit()!=null || p.temperature()!=null && p.temperature().min()!=null) mask|=Trait.COLD_SENSITIVE.bit;
+        if(p.heatLimit()!=null || p.temperature()!=null && p.temperature().max()!=null) mask|=Trait.HEAT_SENSITIVE.bit;
+        if(p.frozenExposure()!=null) mask|=Trait.FROZEN.bit;
+        if(p.warmExposure()!=null || p.aging()!=null) mask|=Trait.WARM.bit;
         if(p.pressure()!=null) mask|=Trait.PRESSURE.bit;
         return mask;
     }
@@ -59,7 +58,7 @@ public final class TransportPresentation {
     }
     public static List<String> compactTraitKeys(TransportProperties p) {
         var keys=new ArrayList<>(traitKeys(traits(p)));
-        combine(keys,Trait.COLD_SENSITIVE,Trait.HEAT_SENSITIVE,"temperature_sensitive");
+        if(!p.hasConflictingClimateBounds()) combine(keys,Trait.COLD_SENSITIVE,Trait.HEAT_SENSITIVE,"temperature_sensitive");
         return List.copyOf(keys);
     }
     private static void combine(List<String> keys,Trait first,Trait second,String combined) {
@@ -87,9 +86,9 @@ public final class TransportPresentation {
         if(p.waterExposure()!=null && c.sealingLevel()==0) lines.add(Line.of("gap.legacy_water"));
         if(p.pressure()!=null && !c.hasPressureControl() && p.pressureUsesAltitude())
             lines.add(Line.of("gap.altitude",bound(p.pressure().min()),bound(p.pressure().max())));
-        if(p.temperature()!=null && !c.hasVacuumInsulation()) lines.add(Line.of("gap.climate"));
-        if(p.aging()!=null && !c.hasThermalControl())
-            lines.add(Line.of("gap.thermal_time",number(p.aging().budgetTicks()/20.0)));
+        if(p.needsTemperature() && !c.hasVacuumInsulation()) lines.add(Line.of("gap.climate"));
+        if((p.frozenExposure()!=null || p.warmExposure()!=null || p.aging()!=null) && !c.hasThermalControl())
+            lines.add(Line.of("gap.thermal_protection"));
         return List.copyOf(lines);
     }
 
@@ -101,46 +100,31 @@ public final class TransportPresentation {
         if(p.sealing()!=null) out.add(TransportState.Factor.SEALING);
         if(p.impact()!=null) out.add(TransportState.Factor.IMPACT);
         if(p.waterExposure()!=null) out.add(TransportState.Factor.WATER);
-        if(p.lightExposure()!=null || p.minimumLight()!=null) out.add(TransportState.Factor.LIGHT);
+        if(p.lightExposure()!=null) out.add(TransportState.Factor.LIGHT);
+        if(p.minimumLight()!=null) out.add(TransportState.Factor.LIGHT_LOWER);
         if(p.keepDry()!=null) out.add(TransportState.Factor.HUMIDITY);
         if(p.tilt()!=null) out.add(TransportState.Factor.TILT);
         if(p.temperature()!=null) out.add(TransportState.Factor.TEMPERATURE);
+        if(p.coldLimit()!=null) out.add(TransportState.Factor.TEMPERATURE_LOWER);
+        if(p.heatLimit()!=null) out.add(TransportState.Factor.TEMPERATURE_UPPER);
         if(p.pressure()!=null) out.add(TransportState.Factor.PRESSURE);
         if(p.aging()!=null) out.add(TransportState.Factor.AGING);
+        if(p.frozenExposure()!=null) out.add(TransportState.Factor.FROZEN_EXPOSURE);
+        if(p.warmExposure()!=null) out.add(TransportState.Factor.WARM_EXPOSURE);
         return List.copyOf(out);
     }
     /** No report, stale report or paused carrier is unknown, even when saved internal state looks safe. */
     public static List<Status> statuses(TransportSession session,long tick,boolean active) {
-        var factors=new ArrayList<>(factors(session.rules().properties()));
-        if(session.rules().needsPressure() && !factors.contains(TransportState.Factor.PRESSURE)) factors.add(TransportState.Factor.PRESSURE);
-        return factors.stream().map(factor->{
+        return factors(session.rules().properties()).stream().map(factor->{
             var reading=active?session.report().current(factor,tick):null;
-            return new Status(factor,reading==null?TransportEvaluator.Risk.UNKNOWN:reading.risk(),reading==null?0:reading.lostAmount());
+            var risk=reading==null?TransportEvaluator.Risk.UNKNOWN:reading.risk();
+            return new Status(factor,risk==TransportEvaluator.Risk.LOSS?TransportEvaluator.Risk.EXPOSED:risk);
         }).sorted(java.util.Comparator.comparingInt(s->priority(s.risk()))).toList();
     }
     private static int priority(TransportEvaluator.Risk risk) {
-        return switch(risk) { case LOSS->0; case EXPOSED->1; case GAP->2; case UNKNOWN->3; case SAFE->4; case PROTECTED->5; };
-    }
-    public static String factorKey(TransportState.Factor factor) { return PREFIX+"factor."+factor.name().toLowerCase(Locale.ROOT); }
-    /** Current mechanical values only, respecting each report channel's freshness. Never resample for UI. */
-    public static List<Line> mechanicalReadings(TransportSession session,long tick,boolean active) {
-        var out=new ArrayList<Line>(); var structure=session.state().interior().structure();
-        if(session.rules().properties().impact()!=null) {
-            var reading=active?session.report().current(TransportState.Factor.IMPACT,tick):null;
-            boolean known=reading!=null && reading.risk()!=TransportEvaluator.Risk.UNKNOWN && structure.velocityChange()!=null;
-            out.add(Line.of("hud.velocity_change",known?number(structure.velocityChange()):"---",number(TransportAbilityResponse.impactTolerance(session.rules()))));
-        }
-        if(session.rules().properties().tilt()!=null) {
-            var reading=active?session.report().current(TransportState.Factor.TILT,tick):null;
-            boolean known=reading!=null && reading.risk()!=TransportEvaluator.Risk.UNKNOWN && structure.tiltDegrees()!=null;
-            out.add(Line.of("hud.tilt",known?number(structure.tiltDegrees()):"---",number(session.rules().properties().tilt().max())));
-        }
-        return List.copyOf(out);
+        return switch(risk) { case LOSS,EXPOSED->0; case GAP->1; case UNKNOWN->2; case SAFE->3; case PROTECTED->4; };
     }
     public static String riskKey(TransportEvaluator.Risk risk) { return PREFIX+"risk."+risk.name().toLowerCase(Locale.ROOT); }
-    public static String riskKey(TransportState.Factor factor,TransportEvaluator.Risk risk) {
-        return factor==TransportState.Factor.AGING && risk==TransportEvaluator.Risk.EXPOSED?PREFIX+"risk.aging":riskKey(risk);
-    }
     public static String number(double value) {
         if(!Double.isFinite(value)) throw new IllegalArgumentException("Unknown is not a number");
         return BigDecimal.valueOf(value).setScale(1,RoundingMode.HALF_UP).stripTrailingZeros().toPlainString();

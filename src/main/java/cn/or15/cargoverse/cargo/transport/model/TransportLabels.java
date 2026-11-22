@@ -104,10 +104,8 @@ public final class TransportLabels {
         if(description(code)==null) return null;
         String[] parts=code.substring(PREFIX.length()).split("/",-1);
         if(parts[0].equals("type")) {
-            var type=TransportTypes.require(TransportTypes.Side.ABILITY,"cargoverse:"+parts[1]);
-            int grade=abilityGrade(parts);
-            if(grade==0)return null;
-            return type.artwork(grade);
+            if(abilityGrade(parts)==0) return null;
+            return TransportTypes.require(TransportTypes.Side.ABILITY,"cargoverse:"+parts[1]).artwork();
         }
         if(parts[0].equals("capability") && parts[2].equals("0")) return null;
         String name=parts[0].equals("capability")?switch(parts[1]) {
@@ -116,7 +114,7 @@ public final class TransportLabels {
         }:parts[1];
         var types=parts[0].equals("capability")?TransportTypes.ABILITIES:TransportTypes.CONDITIONS;
         return types.stream().filter(t->t.name().equals(name))
-            .map(t->parts[0].equals("capability")?t.artwork(Integer.parseInt(parts[2])):t.artwork()).findFirst().orElse(null);
+            .map(TransportTypes.Type::artwork).findFirst().orElse(null);
     }
     /** Rotate complete lists through a fixed number of physical monitor slots, without losing hidden factors. */
     public static String visible(List<String> labels,int slot,int slots,long tick) {

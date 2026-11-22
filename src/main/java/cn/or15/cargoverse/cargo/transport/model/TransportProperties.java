@@ -14,7 +14,12 @@ public record TransportProperties(DirectRequirements direct, StateConditions con
     }
     /** Compiled cargo conditions. Endpoint-velocity events and tilt exposure are independent. */
     public record StateConditions(Range temperature, Range pressure, Light light, Aging aging,
-                                  Loss liquidWaterContact, Impact impact, Loss keepDry, Light minimumLight, Range tilt) {
+                                  Loss liquidWaterContact, Impact impact, Loss keepDry, Light minimumLight, Range tilt,
+                                  TransportTypes.Bound coldLimit, TransportTypes.Bound heatLimit, Loss frozenExposure, Loss warmExposure) {
+        public StateConditions(Range temperature,Range pressure,Light light,Aging aging,Loss water,Impact impact,Loss keepDry,
+                               Light minimumLight,Range tilt) {
+            this(temperature,pressure,light,aging,water,impact,keepDry,minimumLight,tilt,null,null,null,null);
+        }
         public StateConditions(Range temperature, Range pressure, Light light, Aging aging,
                                Loss water, Impact impact) { this(temperature,pressure,light,aging,water,impact,null,null,null); }
         public StateConditions(Range temperature,Range pressure,Light light,Aging aging,Loss water,Impact impact,Loss keepDry,Light minimumLight) {
@@ -39,19 +44,16 @@ public record TransportProperties(DirectRequirements direct, StateConditions con
     public Range temperature() { return conditions.temperature(); }
     public Range pressure() { return conditions.pressure(); }
     public Aging aging() { return conditions.aging(); }
+    public Loss frozenExposure() { return conditions.frozenExposure(); }
+    public Loss warmExposure() { return conditions.warmExposure(); }
+    public TransportTypes.Bound coldLimit() { return conditions.coldLimit(); }
+    public TransportTypes.Bound heatLimit() { return conditions.heatLimit(); }
+    public boolean hasConflictingClimateBounds() {
+        return coldLimit()!=null && heatLimit()!=null && coldLimit().value()>heatLimit().value();
+    }
     public Loss keepDry() { return conditions.keepDry(); }
     public Light minimumLight() { return conditions.minimumLight(); }
     public Range tilt() { return conditions.tilt(); }
-    /** Registered boundaries own independent schedules, but still share one observed biome climate. */
-    public Loss temperatureBoundaryLoss(boolean upper) {
-        if (temperature()==null || (upper?temperature().max():temperature().min())==null) return null;
-        if (declarations!=null) {
-            String slot=upper?"temperature.max":"temperature.min";
-            return declarations.entries().stream().filter(e->e.type().slots().contains(slot))
-                .map(e->((TransportTypes.Bound)e.parameters()).loss()).findFirst().orElseThrow();
-        }
-        return temperature().loss();
-    }
     public static final TransportProperties NONE = new TransportProperties(null, null, null, null, null, null, null, null);
     public static final long MAX_TICKS = 1_000_000_000_000L;
     public TransportProperties {
@@ -64,14 +66,11 @@ public record TransportProperties(DirectRequirements direct, StateConditions con
                 throw new IllegalArgumentException("Registered conditions and compiled requirements disagree");
         }
     }
-    public boolean needsTemperature() { return temperature() != null; }
+    public boolean needsTemperature() { return temperature()!=null || coldLimit()!=null || heatLimit()!=null; }
+    public boolean hasThermalCondition() { return needsTemperature() || aging()!=null || frozenExposure()!=null || warmExposure()!=null; }
     public boolean pressureUsesAltitude() {
         return declarations != null && declarations.entries().stream()
             .anyMatch(e -> e.parameters() instanceof TransportTypes.Pressure rule && rule.altitude());
-    }
-    public boolean isFrozenTransport() {
-        return declarations != null && declarations.entries().stream()
-            .anyMatch(e -> e.type().name().equals("frozen_transport"));
     }
     public record Loss(long graceTicks, long intervalTicks, int amount) {
         public Loss {

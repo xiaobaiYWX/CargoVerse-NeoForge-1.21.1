@@ -22,7 +22,7 @@ class TransportModelPropertyTest {
                 var next = TransportEvaluator.observe(r, settings, state, observation(tick, outside, null, false, 0, false), 1_000_000 - lost);
                 state = next.state(); lost += next.lostAmount();
             }
-            assertEquals(whole.state().exposure(),state.exposure());
+            assertEquals(whole.state().violationTimers(),state.violationTimers());
             assertEquals(whole.state().effectiveAgeTicks(), state.effectiveAgeTicks(), 1e-7, "aging trial " + trial);
             assertEquals(whole.lostAmount(), lost, "native loss trial " + trial);
         }
@@ -42,7 +42,7 @@ class TransportModelPropertyTest {
                 var next = TransportEvaluator.observe(r, OFF, state, observation(tick, null, outside, true, 0, false), 1_000_000 - lost);
                 state = next.state(); lost += next.lostAmount();
             }
-            assertEquals(whole.state().exposure(),state.exposure());
+            assertEquals(whole.state().violationTimers(),state.violationTimers());
             assertEquals(whole.lostAmount(), lost, "pressure native loss trial " + trial);
         }
     }

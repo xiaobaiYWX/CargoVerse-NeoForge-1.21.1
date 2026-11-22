@@ -13,27 +13,36 @@ class TransportEvaluatorTest {
         var state = TransportEvaluator.initialize(r, first);
         var result = TransportEvaluator.observe(r, OFF, state, observation(20, null, null, null, null, null), 50);
         assertEquals(0, result.lostAmount());
-        assertTrue(result.state().exposure().isEmpty()); assertTrue(result.risks().isEmpty());
+        assertTrue(result.state().violationTimers().isEmpty()); assertTrue(result.risks().isEmpty());
     }
     @Test void firstLossWaitsForGraceAndFullInterval() {
         var rule = new TransportProperties.Loss(10, 20, 3);
-        var counter = TransportState.Exposure.start(rule);
+        var counter = TransportState.ViolationTimer.start(rule);
         var first = counter.advance(29, rule, 100); assertEquals(0, first.lost());
-        var next = first.exposure().advance(1, rule, 100); assertEquals(3, next.lost());
-        assertEquals(0, next.exposure().remainderTicks());
-        assertEquals(3, next.exposure().advance(20, rule, 97).lost());
+        var next = first.timer().advance(1, rule, 100); assertEquals(3, next.lost());
+        assertEquals(0, next.timer().remainderTicks());
+        assertEquals(3, next.timer().advance(20, rule, 97).lost());
     }
-    @Test void exposurePausesOnASafeRouteAndRetainsTheRemainder() {
-        var p=new TransportProperties(null,null,null,loss(20,1),null,null,null,null);
+    @Test void aCompliantObservationResetsGraceAndTheNextLossInterval() {
+        var rule=new TransportProperties.Loss(10,20,1);
+        var p=new TransportProperties(null,null,null,rule,null,null,null,null);
         var r=snapshot(p);
         var wet=observation(0,null,null,true,0,false);
         var state=TransportEvaluator.initialize(r,wet);
-        var a=TransportEvaluator.observe(r,OFF,state,observation(10,null,null,false,0,false),100);
-        assertEquals(10,a.state().exposure().get(WATER).remainderTicks());
-        var b=TransportEvaluator.observe(r,OFF,a.state(),observation(20,null,null,true,0,false),100);
-        assertEquals(0,b.lostAmount());
-        var c=TransportEvaluator.observe(r,OFF,b.state(),observation(30,null,null,true,0,false),100);
-        assertEquals(1,c.lostAmount());
+        var beforeRecovery=TransportEvaluator.observe(r,OFF,state,observation(20,null,null,true,0,false),100);
+        assertEquals(new TransportState.ViolationTimer(0,10),beforeRecovery.state().violationTimers().get(WATER));
+        var recovered=TransportEvaluator.observe(r,OFF,beforeRecovery.state(),observation(30,null,null,false,0,false),100);
+        assertEquals(0,recovered.lostAmount());
+        assertFalse(recovered.state().violationTimers().containsKey(WATER));
+        var interrupted=TransportEvaluator.observe(r,OFF,recovered.state(),observation(40,null,null,true,0,false),100);
+        var dryAgain=TransportEvaluator.observe(r,OFF,interrupted.state(),observation(50,null,null,false,0,false),100);
+        assertEquals(0,dryAgain.lostAmount());
+        var nextViolation=TransportEvaluator.observe(r,OFF,dryAgain.state(),observation(60,null,null,true,0,false),100);
+        var graceUsed=TransportEvaluator.observe(r,OFF,nextViolation.state(),observation(70,null,null,true,0,false),100);
+        assertEquals(new TransportState.ViolationTimer(0,0),graceUsed.state().violationTimers().get(WATER));
+        assertEquals(0,graceUsed.lostAmount());
+        var loss=TransportEvaluator.observe(r,OFF,graceUsed.state(),observation(90,null,null,true,0,false),100);
+        assertEquals(1,loss.lostAmount());
     }
     @Test void higherContainmentCoversBothLevelsWithoutRemovingProperties() {
         for (int required = 1; required <= 2; required++) {
@@ -103,12 +112,12 @@ class TransportEvaluatorTest {
         assertEquals(0, TransportEvaluator.observe(r, OFF, a.state(), switched, 99).lostAmount());
     }
     @Test void appendAndPartialWithdrawalPreserveTheExactState() {
-        var s = new TransportState(TransportInteriorState.UNKNOWN, 1234.5, Map.of(AGING, new TransportState.Exposure(0, 12.3)), 0, false, null);
+        var s = new TransportState(TransportInteriorState.UNKNOWN, 1234.5, Map.of(AGING, new TransportState.ViolationTimer(0, 12.3)), 0, false, null);
         assertSame(s, s.afterAppend()); assertSame(s, s.afterPartialWithdrawal());
     }
     @Test void largeExposureUsesBoundedArithmeticBeforeMultiplication() {
         var l = loss(1, Integer.MAX_VALUE);
-        assertEquals(Integer.MAX_VALUE, TransportState.Exposure.start(l).advance(TransportProperties.MAX_TICKS, l, Integer.MAX_VALUE).lost());
+        assertEquals(Integer.MAX_VALUE, TransportState.ViolationTimer.start(l).advance(TransportProperties.MAX_TICKS, l, Integer.MAX_VALUE).lost());
     }
     @Test void impactPeakMayGrowButEachEventDamagesAtMostOnce() {
         var p = new TransportProperties(null, null, new TransportProperties.Impact(3, 10), null, null, null, null, null);

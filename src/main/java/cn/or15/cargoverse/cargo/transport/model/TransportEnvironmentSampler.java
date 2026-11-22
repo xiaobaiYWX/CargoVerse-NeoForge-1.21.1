@@ -14,11 +14,11 @@ public final class TransportEnvironmentSampler {
         public static Inputs forRules(TransportSnapshot rules) {
             var properties=rules.properties();
             var equipment=rules.capabilities();
-            boolean dry=properties.keepDry()!=null && !equipment.hasWaterproofBody();
-            return new Inputs(properties.needsTemperature() && !equipment.hasVacuumInsulation(),
+            boolean observesWetness=properties.keepDry()!=null;
+            return new Inputs(properties.hasThermalCondition(),
                 rules.needsPressure() && !properties.pressureUsesAltitude() && !equipment.hasPressureControl(),
-                dry, properties.lightExposure()!=null || properties.minimumLight()!=null,
-                dry || properties.waterExposure()!=null && equipment.sealingLevel()==0);
+                observesWetness, properties.lightExposure()!=null || properties.minimumLight()!=null,
+                observesWetness || properties.waterExposure()!=null);
         }
     }
     public record Readings(Double climate, Double legacyPressure, Boolean raining, Integer brightness) {

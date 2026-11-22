@@ -75,15 +75,15 @@ class TransportLabelsTest {
     }
     @Test void existingAndRegisteredAbilityTokensUseTheSameCustomArtwork() {
         var cushioning=TransportTypes.require(TransportTypes.Side.ABILITY,"cargoverse:cushioning").artwork();
-        assertEquals(TransportTypes.require(TransportTypes.Side.ABILITY,"cargoverse:cushioning").artwork(3),TransportLabels.artwork("cargoverse:transport/capability/cushioning/3"));
+        assertEquals(TransportTypes.require(TransportTypes.Side.ABILITY,"cargoverse:cushioning").artwork(),TransportLabels.artwork("cargoverse:transport/capability/cushioning/3"));
         assertEquals(cushioning,TransportLabels.artwork("cargoverse:transport/type/cushioning/37"));
         var insulation=TransportTypes.require(TransportTypes.Side.ABILITY,"cargoverse:vacuum_insulation").artwork();
-        assertEquals(TransportTypes.require(TransportTypes.Side.ABILITY,"cargoverse:vacuum_insulation").artwork(2),TransportLabels.artwork("cargoverse:transport/capability/insulation/2"));
+        assertEquals(TransportTypes.require(TransportTypes.Side.ABILITY,"cargoverse:vacuum_insulation").artwork(),TransportLabels.artwork("cargoverse:transport/capability/insulation/2"));
         assertEquals(insulation,TransportLabels.artwork("cargoverse:transport/type/vacuum_insulation"));
         assertNull(TransportLabels.artwork("cargoverse:transport/type/unknown/1"));
         assertNull(TransportLabels.artwork("cargoverse:transport/type/containment/0"));
         assertNull(TransportLabels.artwork("cargoverse:transport/capability/sealing/0"));
-        assertEquals(TransportTypes.require(TransportTypes.Side.ABILITY,"cargoverse:containment").artwork(2),
+        assertEquals(TransportTypes.require(TransportTypes.Side.ABILITY,"cargoverse:containment").artwork(),
             TransportLabels.artwork("cargoverse:transport/type/containment/2"));
         assertEquals(TransportTypes.require(TransportTypes.Side.ABILITY,"cargoverse:light_blocking").artwork(),
             TransportLabels.artwork("cargoverse:transport/capability/light_blocking/3"));

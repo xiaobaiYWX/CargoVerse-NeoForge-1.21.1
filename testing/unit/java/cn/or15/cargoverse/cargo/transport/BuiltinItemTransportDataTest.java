@@ -2,6 +2,9 @@ package cn.or15.cargoverse.cargo.transport;
 
 import static org.junit.jupiter.api.Assertions.*;
 import cn.or15.cargoverse.cargo.CargoContainerSnapshot;
+import cn.or15.cargoverse.cargo.CargoDecalPresentation;
+import cn.or15.cargoverse.cargo.transport.model.TransportPresentation;
+import cn.or15.cargoverse.cargo.transport.model.TransportTypes;
 import cn.or15.cargoverse.test.CargoVerseTestKit;
 import cn.or15.cargoverse.trade.CargoClass;
 import com.google.gson.JsonParser;
@@ -34,6 +37,16 @@ class BuiltinItemTransportDataTest {
         var c=catalog();assertFalse(c.properties.isEmpty());assertEquals(c.properties.size(),c.rules.classifiedItemCount());
         for(var p:c.properties){assertEquals(CargoClass.SOLID,p.form());assertEquals(p.snapshot(),c.rules.resolve(p.item()));}
         assertEquals(ItemPropertyDefinition.fallback(),c.rules.resolve(id("addon:unconfigured")));
+    }
+    @Test void transportTestCargoDeclaresEveryCurrentCondition() throws Exception {
+        var path=DATA.resolve("cargoverse/cargoverse_item_properties/solid/transport_test_cargo.json");
+        var json=JsonParser.parseString(Files.readString(path)).getAsJsonObject();
+        var cargo=ItemPropertyDefinition.fromJson(id("cargoverse:solid/transport_test_cargo"),json).snapshot();
+        var names=TransportTypes.CONDITIONS.stream().map(TransportTypes.Type::name).sorted().toList();
+        var traits=TransportPresentation.traitKeys(TransportPresentation.traits(cargo.properties()));
+        assertEquals(names,traits.stream().map(key->key.substring((TransportPresentation.PREFIX+"property.").length())).sorted().toList());
+        assertEquals(names,CargoDecalPresentation.of(cargo).conditions());
+        assertEquals(ItemAdmissionPolicy.STANDARD,cargo.admissionPolicy());
     }
     @Test void powdersAndGranulesAreSolidsButUnsafeContentsRemainBlocked() throws Exception {
         var r=catalog().rules;var box=new CargoContainerSnapshot("","","","","S",1,100,5,List.of("solid"),List.of(),"",0);
@@ -73,8 +86,8 @@ class BuiltinItemTransportDataTest {
     }
     @Test void solidConditionsUseTheNewEngineAndDoNotChangeTheCargoMedium() throws Exception {
         var r=catalog().rules;
-        assertNotNull(r.resolve(id("minecraft:beef")).properties().aging());
-        assertNull(r.resolve(id("minecraft:potato")).properties().aging());
+        assertNotNull(r.resolve(id("minecraft:beef")).properties().frozenExposure());
+        assertNull(r.resolve(id("minecraft:potato")).properties().frozenExposure());
         var glass=r.resolve(id("minecraft:glass"));
         assertEquals(10,glass.properties().impact().tolerance());
         assertEquals(1,glass.properties().impact().damageAmount());

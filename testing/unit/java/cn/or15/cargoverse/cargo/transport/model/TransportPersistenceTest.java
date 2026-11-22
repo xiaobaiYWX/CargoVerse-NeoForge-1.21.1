@@ -31,7 +31,7 @@ class TransportPersistenceTest {
         var p = new TransportProperties(null, null, new TransportProperties.Impact(3, 10), null, null, null, null,
             new TransportProperties.Aging(100, new TransportProperties.Rates(List.of(), List.of(.5)), loss(20, 1)));
         var rules = snapshot(p);
-        var state = new TransportState(TransportInteriorState.UNKNOWN, 50.5, Map.of(AGING, new TransportState.Exposure(49.5, 0)), 42, true, at(100));
+        var state = new TransportState(TransportInteriorState.UNKNOWN, 50.5, Map.of(AGING, new TransportState.ViolationTimer(49.5, 0)), 42, true, at(100));
         var sampler = new TransportImpactSampler.State(42, 5, true, true);
         var session = new TransportSession(rules, OFF, state, sampler);
         var raw = TransportJson.writeSession(session);
@@ -104,7 +104,7 @@ class TransportPersistenceTest {
         var r = snapshot(p); var first = TransportEvaluator.observe(r, OFF, TransportEvaluator.initialize(r, at(0)), at(10), 100);
         var restored = TransportJson.restoreState(TransportJson.writeState(first.state()), r, "saved-state");
         assertFalse(restored.quarantined()); assertNull(restored.value().previous());
-        assertEquals(10, restored.value().exposure().get(SEALING).remainderTicks());
+        assertEquals(10, restored.value().violationTimers().get(SEALING).remainderTicks());
         var baseline = TransportEvaluator.observe(r, OFF, restored.value(), at(1_000_000), 100); assertEquals(0, baseline.lostAmount());
         var next = TransportEvaluator.observe(r, OFF, baseline.state(), at(1_000_010), 100); assertEquals(1, next.lostAmount());
     }
@@ -120,7 +120,7 @@ class TransportPersistenceTest {
     @Test void badRemainderOrStateFromDifferentRulesIsQuarantined() {
         var p = new TransportProperties(null, new TransportProperties.LevelLoss(2, loss(20, 1)), null, null, null, null, null, null);
         var r = snapshot(p);
-        var state = new TransportState(TransportInteriorState.UNKNOWN, 0, Map.of(SEALING, new TransportState.Exposure(0, 20)), 0, false, null);
+        var state = new TransportState(TransportInteriorState.UNKNOWN, 0, Map.of(SEALING, new TransportState.ViolationTimer(0, 20)), 0, false, null);
         var raw = TransportJson.writeState(state);
         assertTrue(TransportJson.restoreState(raw, r, "bad").quarantined());
         var other = snapshot(TransportProperties.NONE);
@@ -131,7 +131,7 @@ class TransportPersistenceTest {
     @Test void identityPresentationAndReloadAreNotAllowedToRejuvenateTheModel() {
         var p = new TransportProperties(null, null, null, null, null, null, null,
             new TransportProperties.Aging(100, new TransportProperties.Rates(List.of(), List.of(.5)), loss(20, 1)));
-        var r = snapshot(p); var state = new TransportState(TransportInteriorState.UNKNOWN, 50.5, Map.of(AGING, new TransportState.Exposure(49.5, 0)), 0, false, null);
+        var r = snapshot(p); var state = new TransportState(TransportInteriorState.UNKNOWN, 50.5, Map.of(AGING, new TransportState.ViolationTimer(49.5, 0)), 0, false, null);
         var copy = TransportJson.state(TransportJson.writeState(state), r, "reload");
         assertEquals(state, copy); assertEquals(copy, copy.afterAppend()); assertEquals(copy, copy.afterPartialWithdrawal());
         assertEquals(r, TransportJson.snapshot(TransportJson.writeSnapshot(r), "reload"));
