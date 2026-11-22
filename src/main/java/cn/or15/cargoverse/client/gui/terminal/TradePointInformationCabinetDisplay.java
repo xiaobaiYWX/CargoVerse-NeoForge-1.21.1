@@ -2,6 +2,7 @@ package cn.or15.cargoverse.client.gui.terminal;
 
 import cn.or15.cargoverse.client.ClientTerminalClock;
 import cn.or15.cargoverse.client.gui.CargoUiPalette;
+import cn.or15.cargoverse.client.gui.ProsperityArtwork;
 import cn.or15.cargoverse.client.gui.instrument.DeltaIndicator;
 import cn.or15.cargoverse.client.gui.instrument.IconMonitor;
 import cn.or15.cargoverse.client.gui.instrument.InstrumentStateCache;
@@ -20,7 +21,7 @@ import java.util.Objects;
 
 /** Composes the information cabinet exclusively from reusable surface instruments. */
 public final class TradePointInformationCabinetDisplay {
-    static final int PROSPERITY_LEVEL_COUNT = 6;
+    static final int PROSPERITY_LEVEL_COUNT = ProsperityArtwork.LEVEL_COUNT;
     static final int COUNTDOWN_SLOTS = 5;
     static final int TRADE_VALUE_SLOTS = 6;
 
@@ -48,8 +49,6 @@ public final class TradePointInformationCabinetDisplay {
     private static final SurfaceRect ACTIVITY_BOUNDS = new SurfaceRect(9, 102, 110, 45);
     private static final SurfaceRect TRADE_ICON_BOUNDS = new SurfaceRect(10, 154, 21, 20);
     private static final SurfaceRect TRADE_VALUE_BOUNDS = new SurfaceRect(10, 174, 108, 40);
-    private static final int[] PROSPERITY_SOURCE_WIDTH = {17, 26, 37, 35, 35, 64};
-    private static final int[] PROSPERITY_SOURCE_HEIGHT = {21, 33, 30, 30, 43, 44};
     private static final IconMonitor.Icon[] PROSPERITY_ICONS = createProsperityIcons();
 
     private final InstrumentStateCache<AnimationState> animations =
@@ -207,19 +206,17 @@ public final class TradePointInformationCabinetDisplay {
 
     private static IconMonitor.Icon[] createProsperityIcons() {
         IconMonitor.Icon[] icons = new IconMonitor.Icon[PROSPERITY_LEVEL_COUNT];
-        java.util.Arrays.setAll(icons, level -> new IconMonitor.Icon(prosperity(level),
-            PROSPERITY_SOURCE_WIDTH[level], PROSPERITY_SOURCE_HEIGHT[level]));
+        for (int level = 0; level < icons.length; level++) {
+            var region = ProsperityArtwork.level(level);
+            icons[level] = IconMonitor.Icon.region(ProsperityArtwork.ATLAS, region.u(), region.v(),
+                region.width(), region.height(), ProsperityArtwork.ATLAS_SIZE, ProsperityArtwork.ATLAS_SIZE);
+        }
         return icons;
     }
 
     private static ResourceLocation element(String name) {
         return ResourceLocation.fromNamespaceAndPath("cargoverse",
             "textures/gui/elements/" + name + ".png");
-    }
-
-    private static ResourceLocation prosperity(int level) {
-        return ResourceLocation.fromNamespaceAndPath("cargoverse",
-            "textures/gui/prosperity/level_" + level + ".png");
     }
 
     private static final class AnimationState {

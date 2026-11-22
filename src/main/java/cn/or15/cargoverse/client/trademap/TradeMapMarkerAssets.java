@@ -69,19 +69,6 @@ final class TradeMapMarkerAssets {
     private static final int NAVIGATION_MINIMUM_SIDE_WIDTH = 18;
     static final int MARKER_INK = 0xFF4B3425;
 
-    private static final int[] PROSPERITY_WIDTHS = {17, 26, 37, 35, 35, 64};
-    private static final int[] PROSPERITY_HEIGHTS = {21, 33, 30, 30, 43, 44};
-
-    static ProsperityIcon prosperity(int prosperityLevel) {
-        int level = Math.max(0, Math.min(5, prosperityLevel));
-        return new ProsperityIcon(ResourceLocation.fromNamespaceAndPath("cargoverse",
-            "textures/gui/prosperity/level_" + level + ".png"),
-            PROSPERITY_WIDTHS[level], PROSPERITY_HEIGHTS[level]);
-    }
-
-    record ProsperityIcon(ResourceLocation texture, int width, int height) {
-    }
-
     static NavigationLabelLayout navigationLabelLayout(int textWidth) {
         int remaining = Math.max(NAVIGATION_MINIMUM_SIDE_WIDTH * 2,
             Math.max(0, textWidth) + NAVIGATION_TEXT_PADDING * 2

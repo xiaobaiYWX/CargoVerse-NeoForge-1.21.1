@@ -1,5 +1,6 @@
 package cn.or15.cargoverse.client.trademap;
 
+import cn.or15.cargoverse.client.gui.ProsperityArtwork;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -14,10 +15,8 @@ class TradeMapMarkerAssetsTest {
 
     @Test
     void prosperityLevelIsClampedToRegisteredArtwork() {
-        assertEquals(TradeMapMarkerAssets.prosperity(0),
-            TradeMapMarkerAssets.prosperity(-1));
-        assertEquals(TradeMapMarkerAssets.prosperity(5),
-            TradeMapMarkerAssets.prosperity(6));
+        assertEquals(ProsperityArtwork.level(0), ProsperityArtwork.level(-1));
+        assertEquals(ProsperityArtwork.level(5), ProsperityArtwork.level(6));
     }
 
 }

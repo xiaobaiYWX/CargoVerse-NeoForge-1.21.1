@@ -3,6 +3,8 @@ package cn.or15.cargoverse.client.renderer;
 import cn.or15.cargoverse.block.TradePointProsperityPanelBlock;
 import cn.or15.cargoverse.blockentity.TradePointProsperityPanelBlockEntity;
 import cn.or15.cargoverse.blockentity.TradePointProsperityPanelBlockEntity.Display;
+import cn.or15.cargoverse.client.gui.ProsperityArtwork;
+import cn.or15.cargoverse.client.gui.ProsperityArtwork.Region;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
@@ -24,9 +26,8 @@ public final class TradePointProsperityScreenRenderer implements BlockEntityRend
     private static final int TUBE_COUNT = 10;
     private static final int WHITE = 0xFFF7EDDA;
     private static final String KEY = "world_ui.cargoverse.prosperity_screen.";
-    private static final ResourceLocation SHARED = texture("shared");
     private static final ResourceLocation DEFAULT_BACKGROUND = texture("default");
-    private static final Sprite BACKGROUND_REGION = new Sprite(0, 0, WIDTH, HEIGHT);
+    private static final Region BACKGROUND_REGION = new Region(0, 0, WIDTH, HEIGHT);
     private static final Map<ResourceLocation, ResourceLocation> BACKGROUNDS = Map.of(
         ResourceLocation.fromNamespaceAndPath("cargoverse", "aui"), texture("aui"),
         ResourceLocation.fromNamespaceAndPath("cargoverse", "spl"), texture("spl"),
@@ -36,20 +37,16 @@ public final class TradePointProsperityScreenRenderer implements BlockEntityRend
         ResourceLocation.fromNamespaceAndPath("cargoverse", "hec"), texture("hec"),
         ResourceLocation.fromNamespaceAndPath("cargoverse", "rex"), texture("rex")
     );
-    private static final List<Sprite> LEVEL_ICONS = List.of(
-        new Sprite(1, 45, 58, 52), new Sprite(60, 45, 59, 52), new Sprite(120, 45, 59, 52),
-        new Sprite(180, 45, 58, 52), new Sprite(1, 98, 58, 52), new Sprite(60, 98, 58, 52)
-    );
-    private static final List<Sprite> LEVEL_DIGITS = List.of(
-        new Sprite(0, 0, 11, 17), new Sprite(12, 0, 11, 17), new Sprite(24, 0, 11, 17),
-        new Sprite(36, 0, 11, 17), new Sprite(48, 0, 11, 17), new Sprite(60, 0, 11, 17)
+    private static final List<Region> LEVEL_DIGITS = List.of(
+        new Region(0, 0, 11, 17), new Region(12, 0, 11, 17), new Region(24, 0, 11, 17),
+        new Region(36, 0, 11, 17), new Region(48, 0, 11, 17), new Region(60, 0, 11, 17)
     );
     // Each tube strip has a left end, a repeatable middle and a right end.
-    private static final List<Sprite> UNLIT_TUBES = List.of(
-        new Sprite(0, 18, 15, 26), new Sprite(16, 18, 14, 26), new Sprite(31, 18, 16, 26)
+    private static final List<Region> UNLIT_TUBES = List.of(
+        new Region(0, 18, 15, 26), new Region(16, 18, 14, 26), new Region(31, 18, 16, 26)
     );
-    private static final List<Sprite> LIT_TUBES = List.of(
-        new Sprite(48, 18, 15, 26), new Sprite(64, 18, 14, 26), new Sprite(79, 18, 16, 26)
+    private static final List<Region> LIT_TUBES = List.of(
+        new Region(48, 18, 15, 26), new Region(64, 18, 14, 26), new Region(79, 18, 16, 26)
     );
     private final Font font;
 
@@ -82,13 +79,14 @@ public final class TradePointProsperityScreenRenderer implements BlockEntityRend
     private void renderDisplay(Display display, ResourceLocation background, PoseStack pose, MultiBufferSource buffers) {
         blit(buffers.getBuffer(RenderType.text(background)), pose, 0, 0, 0, BACKGROUND_REGION, WIDTH, HEIGHT);
 
-        var sprites = buffers.getBuffer(RenderType.text(SHARED));
+        var sprites = buffers.getBuffer(RenderType.text(ProsperityArtwork.ATLAS));
+        int atlasSize = ProsperityArtwork.ATLAS_SIZE;
         int litTubes = display.bound() ? (int) (display.progress() * TUBE_COUNT) : 0;
         for (int tube = 0; tube < TUBE_COUNT; tube++) {
             int variant = tube == 0 ? 0 : tube == TUBE_COUNT - 1 ? 2 : 1;
             int x = tube == 0 ? 97 : 98 + 14 * tube;
-            Sprite sprite = (tube < litTubes ? LIT_TUBES : UNLIT_TUBES).get(variant);
-            blit(sprites, pose, x, 81, -0.12F, sprite, 256, 256);
+            Region sprite = (tube < litTubes ? LIT_TUBES : UNLIT_TUBES).get(variant);
+            blit(sprites, pose, x, 81, -0.12F, sprite, atlasSize, atlasSize);
         }
 
         Component name = display.bound() ? Component.literal(display.name()) : Component.translatable(KEY + "unbound");
@@ -98,11 +96,11 @@ public final class TradePointProsperityScreenRenderer implements BlockEntityRend
         }
 
         int level = display.prosperity();
-        int stage = Math.clamp(level, 0, LEVEL_ICONS.size() - 1);
-        Sprite icon = LEVEL_ICONS.get(stage);
-        blit(sprites, pose, (90 - icon.width()) / 2, 21, -0.12F, icon, 256, 256);
+        int stage = Math.clamp(level, 0, ProsperityArtwork.LEVEL_COUNT - 1);
+        var icon = ProsperityArtwork.level(stage);
+        blit(sprites, pose, (90 - icon.width()) / 2, 21, -0.12F, icon, atlasSize, atlasSize);
         if (level >= 0 && level < LEVEL_DIGITS.size()) {
-            blit(sprites, pose, 51, 79, -0.12F, LEVEL_DIGITS.get(level), 256, 256);
+            blit(sprites, pose, 51, 79, -0.12F, LEVEL_DIGITS.get(level), atlasSize, atlasSize);
         }
         if (level >= LEVEL_DIGITS.size()) {
             center(Component.literal(Integer.toString(level)), 59, 87, 19, 1.4F, pose, buffers);
@@ -133,7 +131,7 @@ public final class TradePointProsperityScreenRenderer implements BlockEntityRend
         pose.popPose();
     }
 
-    private static void blit(VertexConsumer vertices, PoseStack pose, int x, int y, float z, Sprite sprite,
+    private static void blit(VertexConsumer vertices, PoseStack pose, int x, int y, float z, Region sprite,
                              int textureWidth, int textureHeight) {
         var matrix = pose.last().pose();
         float u1 = (float) sprite.u() / textureWidth;
@@ -151,8 +149,6 @@ public final class TradePointProsperityScreenRenderer implements BlockEntityRend
     private static ResourceLocation texture(String name) {
         return ResourceLocation.fromNamespaceAndPath("cargoverse", "textures/gui/world_ui/prosperity_screen/" + name + ".png");
     }
-
-    private record Sprite(int u, int v, int width, int height) {}
 
     @Override public AABB getRenderBoundingBox(TradePointProsperityPanelBlockEntity panel) {
         var pos = panel.getBlockPos();
