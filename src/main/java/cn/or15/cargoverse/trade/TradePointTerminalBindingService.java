@@ -8,6 +8,7 @@ import cn.or15.cargoverse.block.ContainerLoaderBlock;
 import cn.or15.cargoverse.block.ItemVendingMachineBlock;
 import cn.or15.cargoverse.block.LicenseRegistrationTerminalPlaceholderBlock;
 import cn.or15.cargoverse.block.TradePointInformationCabinetBlock;
+import cn.or15.cargoverse.block.TradePointProsperityPanelBlock;
 import cn.or15.cargoverse.block.WarehouseInformationCabinetBlock;
 import cn.or15.cargoverse.blockentity.TradePointInformationCabinetBlockEntity;
 import cn.or15.cargoverse.terminalconnection.TerminalConnectionSessionService;
@@ -22,6 +23,7 @@ import net.minecraft.world.level.block.state.BlockState;
 public final class TradePointTerminalBindingService {
     public static boolean recognizes(BlockState state) {
         return state.getBlock() instanceof TradePointInformationCabinetBlock
+            || state.getBlock() instanceof TradePointProsperityPanelBlock
             || state.getBlock() instanceof ContainerLoaderBlock
             || state.getBlock() instanceof CargoUnloaderBlock
             || state.getBlock() instanceof CargoLocatorBlock
@@ -151,6 +153,8 @@ public final class TradePointTerminalBindingService {
         BlockPos controller = switch (state.getBlock()) {
             case TradePointInformationCabinetBlock ignored ->
                 TradePointInformationCabinetBlock.controllerPosition(pos, state);
+            case TradePointProsperityPanelBlock ignored ->
+                TradePointProsperityPanelBlock.findController(level, pos, state);
             case ContainerLoaderBlock ignored ->
                 ContainerLoaderBlock.controllerPosition(pos, state);
             case CargoUnloaderBlock ignored ->

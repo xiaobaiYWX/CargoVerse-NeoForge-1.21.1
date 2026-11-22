@@ -1,0 +1,223 @@
+package cn.or15.cargoverse.trade;
+
+import cn.or15.cargoverse.block.TradePointProsperityPanelBlock;
+import cn.or15.cargoverse.blockentity.TradePointInformationCabinetBlockEntity;
+import cn.or15.cargoverse.blockentity.TradePointProsperityPanelBlockEntity;
+import cn.or15.cargoverse.registry.ModBlocks;
+import cn.or15.cargoverse.registry.ModItems;
+import cn.or15.cargoverse.trade.resource.TradePointResourceCatalog;
+import java.util.List;
+import java.util.Map;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.gametest.framework.GameTest;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.NbtUtils;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.MapItem;
+import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.StructureManager;
+import net.minecraft.world.level.WorldGenLevel;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.chunk.ChunkGenerator;
+import net.minecraft.world.level.levelgen.structure.BoundingBox;
+import net.minecraft.world.level.levelgen.structure.StructurePiece;
+import net.minecraft.world.level.levelgen.structure.StructureStart;
+import net.minecraft.world.level.levelgen.structure.pieces.PiecesContainer;
+import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceSerializationContext;
+import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceType;
+import net.minecraft.world.phys.AABB;
+import net.neoforged.neoforge.gametest.GameTestHolder;
+import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
+
+@GameTestHolder("cargoverse_station")
+@PrefixGameTestTemplate(false)
+public final class TradePointProsperityScreenGameTests {
+    private static final String LEGACY_ID = "cargoverse:trade_map_table";
+    private static final String PANEL_ID = "cargoverse:trade_point_prosperity_panel";
+
+    @GameTest(template = "rail_empty", timeoutTicks = 60, batch = "prosperity_screen")
+    public static void formsSupportedSizesAndUsesOneController(GameTestHelper helper) {
+        BlockPos small = new BlockPos(2, 2, 14);
+        BlockPos medium = new BlockPos(4, 2, 3);
+        BlockPos large = new BlockPos(16, 2, 5);
+        buildScreen(helper, small, Direction.SOUTH, ProsperityScreenSize.SMALL);
+        buildScreen(helper, medium, Direction.WEST, ProsperityScreenSize.MEDIUM);
+        buildScreen(helper, large, Direction.NORTH, ProsperityScreenSize.LARGE);
+        helper.runAfterDelay(3, () -> {
+            assertScreen(helper, small, Direction.SOUTH, ProsperityScreenSize.SMALL);
+            assertScreen(helper, medium, Direction.WEST, ProsperityScreenSize.MEDIUM);
+            assertScreen(helper, large, Direction.NORTH, ProsperityScreenSize.LARGE);
+            helper.succeed();
+        });
+    }
+
+    @GameTest(template = "rail_empty", timeoutTicks = 90, batch = "prosperity_screen")
+    public static void disassemblesOnRemovalOrExtensionAndReformsAfterRepair(GameTestHelper helper) {
+        BlockPos anchor = new BlockPos(10, 2, 10);
+        BlockPos missing = anchor.west().above();
+        BlockPos extra = anchor.east();
+        buildScreen(helper, anchor, Direction.NORTH, ProsperityScreenSize.SMALL);
+        helper.setBlock(missing, Blocks.AIR);
+        helper.runAfterDelay(3, () -> {
+            helper.assertTrue(entityAt(helper, anchor) == null, "An incomplete rectangle formed");
+            placePanel(helper, missing, Direction.NORTH);
+        });
+        helper.runAfterDelay(6, () -> {
+            assertScreen(helper, anchor, Direction.NORTH, ProsperityScreenSize.SMALL);
+            placePanel(helper, extra, Direction.NORTH);
+        });
+        helper.runAfterDelay(30, () -> {
+            helper.assertTrue(entityAt(helper, anchor) == null, "An extra panel did not break the screen");
+            helper.assertTrue(helper.getBlockState(missing).is(ModBlocks.TRADE_POINT_PROSPERITY_PANEL.get()),
+                "Disassembly removed a tile");
+            helper.setBlock(extra, Blocks.AIR);
+        });
+        helper.runAfterDelay(34, () -> {
+            assertScreen(helper, anchor, Direction.NORTH, ProsperityScreenSize.SMALL);
+            helper.setBlock(missing, Blocks.AIR);
+        });
+        helper.runAfterDelay(58, () -> {
+            helper.assertTrue(entityAt(helper, anchor) == null, "Breaking a member left a controller");
+            helper.succeed();
+        });
+    }
+
+    @GameTest(template = "rail_empty", timeoutTicks = 90, batch = "prosperity_screen")
+    public static void generatedPanelsBindAndRefreshFromTheirStation(GameTestHelper helper) {
+        var level = helper.getLevel();
+        BlockPos relativeCabinet = new BlockPos(3, 1, 3);
+        helper.setBlock(relativeCabinet, ModBlocks.TRADE_POINT_INFORMATION_CABINET.get());
+        var cabinet = (TradePointInformationCabinetBlockEntity) helper.getBlockEntity(relativeCabinet);
+        // Offset the screen to cross a chunk boundary regardless of the test origin.
+        int column = Math.floorMod(9 - helper.absolutePos(BlockPos.ZERO).getX(), 16);
+        BlockPos anchor = new BlockPos(column, 1, 12);
+        var size = ProsperityScreenSize.LARGE;
+        buildScreen(helper, anchor, Direction.SOUTH, size);
+        BlockPos upperCorner = helper.absolutePos(size.upperRight(anchor, Direction.SOUTH));
+        BoundingBox pieceBox = BoundingBox.fromCorners(cabinet.getBlockPos(), upperCorner);
+        var structure = level.registryAccess().registryOrThrow(Registries.STRUCTURE)
+            .get(ResourceLocation.parse("cargoverse:trade_point/factory/sky_station/airship_yard"));
+        var start = new StructureStart(structure, new ChunkPos(cabinet.getBlockPos()), 0,
+            new PiecesContainer(List.of(new TestStructurePiece(pieceBox))));
+        for (int chunkX = pieceBox.minX() >> 4; chunkX <= pieceBox.maxX() >> 4; chunkX++) {
+            int x = chunkX << 4;
+            TradePointStructureGenerationBridge.afterChunkPlaced(start, level,
+                new BoundingBox(x, pieceBox.minY(), pieceBox.minZ(), x + 15, pieceBox.maxY(), pieceBox.maxZ()));
+        }
+        String id = cabinet.effectiveTradePointId();
+        var definition = TradePointDefinitionResolver.resolve(level, id);
+        helper.runAfterDelay(3, () -> {
+            var panel = assertScreen(helper, anchor, Direction.SOUTH, size);
+            helper.assertTrue(panel.boundTradePointInstanceId().equals(id), "Screen did not pick up the structure instance");
+            helper.assertTrue(panel.display().bound() && panel.display().name().equals(definition.displayName())
+                && panel.display().prosperity() == definition.initialProsperityLevel(),
+                "Screen did not read the registered station name and initial level");
+            var clientPanel = new TradePointProsperityPanelBlockEntity(panel.getBlockPos(), panel.getBlockState());
+            clientPanel.handleUpdateTag(panel.getUpdateTag(level.registryAccess()), level.registryAccess());
+            helper.assertTrue(ResourceLocation.parse("cargoverse:aui").equals(clientPanel.display().manufacturer()),
+                "The bound AUI manufacturer was missing from the client snapshot");
+            TradePointEconomySavedData.get(level).put(new TradePointState(id, 0, 12, 0, 0, 0, 0, 0, 0, 0,
+                0, TradePointResourceCatalog.EMPTY, Map.of(), Map.of(), Map.of(), Map.of()));
+        });
+        helper.runAfterDelay(27, () -> {
+            var display = assertScreen(helper, anchor, Direction.SOUTH, size).display();
+            helper.assertTrue(display.prosperity() == 0 && display.experience() == 12
+                && display.nextRequirement() == definition.prosperityRequirementForNextLevel(0),
+                "Screen did not reflect the station's updated progression");
+            helper.succeed();
+        });
+    }
+
+    @GameTest(template = "rail_empty", timeoutTicks = 40, batch = "prosperity_screen")
+    public static void loadsTheOldChartTableAndWritesTheNewId(GameTestHelper helper) {
+        var level = helper.getLevel();
+        BlockPos relative = new BlockPos(5, 1, 5);
+        BlockPos pos = helper.absolutePos(relative);
+        var oldBlockTag = new CompoundTag();
+        oldBlockTag.putString("Name", LEGACY_ID);
+        var oldBlockState = NbtUtils.readBlockState(level.holderLookup(Registries.BLOCK), oldBlockTag);
+        helper.assertTrue(oldBlockState.is(ModBlocks.TRADE_POINT_PROSPERITY_PANEL.get()), "Old block ID did not resolve");
+        helper.assertTrue(NbtUtils.writeBlockState(oldBlockState).getString("Name").equals(PANEL_ID),
+            "Block state did not save the new ID");
+        helper.setBlock(relative, oldBlockState);
+
+        var oldItemTag = new CompoundTag();
+        oldItemTag.putString("id", LEGACY_ID);
+        oldItemTag.putInt("count", 1);
+        var oldItem = ItemStack.parseOptional(level.registryAccess(), oldItemTag);
+        helper.assertTrue(oldItem.is(ModItems.TRADE_POINT_PROSPERITY_PANEL.get()), "Old item ID did not resolve");
+        helper.assertTrue(((CompoundTag) oldItem.save(level.registryAccess())).getString("id").equals(PANEL_ID),
+            "Item stack did not save the new ID");
+
+        var tag = new CompoundTag();
+        tag.putString("id", LEGACY_ID);
+        tag.putInt("x", pos.getX());
+        tag.putInt("y", pos.getY());
+        tag.putInt("z", pos.getZ());
+        ItemStack map = MapItem.create(level, 0, 0, (byte) 0, true, false);
+        tag.put("Map", map.save(level.registryAccess()));
+        var loaded = BlockEntity.loadStatic(pos, helper.getBlockState(relative), tag, level.registryAccess());
+        helper.assertTrue(loaded instanceof TradePointProsperityPanelBlockEntity, "Could not read the old chart table");
+        helper.assertTrue(loaded.saveWithFullMetadata(level.registryAccess()).getString("id").equals(PANEL_ID),
+            "Block entity did not save the new ID");
+        level.setBlockEntity(loaded);
+        helper.runAfterDelay(3, () -> {
+            helper.assertTrue(entityAt(helper, relative) == null, "Loose panel kept the legacy block entity");
+            var drops = level.getEntitiesOfClass(ItemEntity.class, new AABB(pos).inflate(2),
+                drop -> ItemStack.isSameItemSameComponents(drop.getItem(), map));
+            helper.assertTrue(drops.size() == 1 && drops.getFirst().getItem().getCount() == 1,
+                "Old chart table did not return exactly one map");
+            helper.succeed();
+        });
+    }
+
+    private static void buildScreen(GameTestHelper helper, BlockPos anchor, Direction facing, ProsperityScreenSize size) {
+        for (int col = 0; col < size.width(); col++) {
+            for (int row = 0; row < size.height(); row++) {
+                placePanel(helper, anchor.relative(facing.getCounterClockWise(), col).above(row), facing);
+            }
+        }
+    }
+
+    private static void placePanel(GameTestHelper helper, BlockPos pos, Direction facing) {
+        helper.setBlock(pos, ModBlocks.TRADE_POINT_PROSPERITY_PANEL.get().defaultBlockState()
+            .setValue(TradePointProsperityPanelBlock.FACING, facing));
+    }
+
+    private static TradePointProsperityPanelBlockEntity assertScreen(GameTestHelper helper, BlockPos anchor,
+                                                                     Direction facing, ProsperityScreenSize size) {
+        var entity = entityAt(helper, anchor);
+        helper.assertTrue(entity instanceof TradePointProsperityPanelBlockEntity panel && panel.size() == size,
+            "Controller missing or wrong screen size at " + anchor);
+        BlockPos corner = size.upperRight(anchor, facing);
+        helper.assertTrue(entityAt(helper, corner) == null, "A member kept a block entity");
+        helper.assertTrue(helper.absolutePos(anchor).equals(TradePointProsperityPanelBlock.findController(
+            helper.getLevel(), helper.absolutePos(corner), helper.getBlockState(corner))),
+            "Corner did not resolve to the controller");
+        return (TradePointProsperityPanelBlockEntity) entity;
+    }
+
+    private static BlockEntity entityAt(GameTestHelper helper, BlockPos relative) {
+        return helper.getLevel().getBlockEntity(helper.absolutePos(relative));
+    }
+
+    private static final class TestStructurePiece extends StructurePiece {
+        private TestStructurePiece(BoundingBox bounds) {
+            super(StructurePieceType.JIGSAW, 0, bounds);
+        }
+
+        @Override protected void addAdditionalSaveData(StructurePieceSerializationContext context, CompoundTag tag) {}
+
+        @Override public void postProcess(WorldGenLevel level, StructureManager manager, ChunkGenerator generator,
+            RandomSource random, BoundingBox bounds, ChunkPos chunk, BlockPos position) {}
+    }
+
+    private TradePointProsperityScreenGameTests() {}
+}

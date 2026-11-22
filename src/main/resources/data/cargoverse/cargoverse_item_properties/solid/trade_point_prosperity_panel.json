@@ -3,6 +3,5 @@
   "form": "solid",
   "unit_mass": 3,
   "decal": "cargoverse:decal_none",
-  "admission_policy": "standard",
-  "transport_conditions": {}
+  "admission_policy": "standard"
 }

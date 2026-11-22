@@ -1,0 +1,8 @@
+{
+  "variants": {
+    "facing=north": { "model": "cargoverse:block/trade_point_prosperity_panel" },
+    "facing=east": { "model": "cargoverse:block/trade_point_prosperity_panel", "y": 90 },
+    "facing=south": { "model": "cargoverse:block/trade_point_prosperity_panel", "y": 180 },
+    "facing=west": { "model": "cargoverse:block/trade_point_prosperity_panel", "y": 270 }
+  }
+}

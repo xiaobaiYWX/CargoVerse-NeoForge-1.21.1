@@ -2,10 +2,10 @@
   "parent": "minecraft:block/block",
   "texture_size": [29, 32],
   "textures": {
-    "north": "cargoverse:block/trade_map_table/map_block_north",
-    "south": "cargoverse:block/trade_map_table/map_block_south",
-    "side": "cargoverse:block/trade_map_table/map_block_side",
-    "particle": "cargoverse:block/trade_map_table/map_block_side"
+    "north": "cargoverse:block/trade_point_prosperity_panel/north",
+    "south": "cargoverse:block/trade_point_prosperity_panel/south",
+    "side": "cargoverse:block/trade_point_prosperity_panel/side",
+    "particle": "cargoverse:block/trade_point_prosperity_panel/side"
   },
   "elements": [
     {

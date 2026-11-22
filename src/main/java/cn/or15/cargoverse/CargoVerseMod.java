@@ -14,6 +14,7 @@ import cn.or15.cargoverse.registry.ModParticles;
 import cn.or15.cargoverse.system.CargoVerseSystems;
 import cn.or15.cargoverse.worldui.WorldUiBootstrap;
 import cn.or15.cargoverse.worldui.slider.WorldUiSliderSessionService;
+import net.minecraft.resources.ResourceLocation;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
@@ -31,6 +32,11 @@ public class CargoVerseMod {
 
     public CargoVerseMod(IEventBus modBus, ModContainer modContainer) {
         modContainer.registerConfig(ModConfig.Type.SERVER, CargoVerseConfig.SPEC);
+        var legacyChartTable = ResourceLocation.fromNamespaceAndPath(MOD_ID, "trade_map_table");
+        ModBlocks.BLOCKS.addAlias(legacyChartTable, ModBlocks.TRADE_POINT_PROSPERITY_PANEL.getId());
+        ModItems.ITEMS.addAlias(legacyChartTable, ModItems.TRADE_POINT_PROSPERITY_PANEL.getId());
+        ModBlockEntities.BLOCK_ENTITY_TYPES.addAlias(
+            legacyChartTable, ModBlockEntities.TRADE_POINT_PROSPERITY_PANEL.getId());
         ModDataComponents.DATA_COMPONENT_TYPES.register(modBus);
         ModBlocks.BLOCKS.register(modBus);
         ModItems.ITEMS.register(modBus);

@@ -5,7 +5,7 @@ import cn.or15.cargoverse.blockentity.CargoRailTrolleyBlockEntity;
 import cn.or15.cargoverse.blockentity.CargoDockingPortBlockEntity;
 import cn.or15.cargoverse.blockentity.CargoMassPlaceholderBlockEntity;
 import cn.or15.cargoverse.blockentity.FreightMagnetBlockEntity;
-import cn.or15.cargoverse.blockentity.TradeMapTableBlockEntity;
+import cn.or15.cargoverse.blockentity.TradePointProsperityPanelBlockEntity;
 import cn.or15.cargoverse.blockentity.InstrumentTestBlockEntity;
 import cn.or15.cargoverse.blockentity.VehicleInstrumentTestBlockEntity;
 import cn.or15.cargoverse.blockentity.VehicleInstrumentBlockEntity;
@@ -54,12 +54,12 @@ public final class ModBlockEntities {
                 cn.or15.cargoverse.blockentity.LicenseRegistrationTerminalBlockEntity::new,
                 ModBlocks.LICENSE_REGISTRATION_TERMINAL_PLACEHOLDER.get()).build(null));
 
-    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<TradeMapTableBlockEntity>> TRADE_MAP_TABLE =
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<TradePointProsperityPanelBlockEntity>> TRADE_POINT_PROSPERITY_PANEL =
         BLOCK_ENTITY_TYPES.register(
-            "trade_map_table",
+            "trade_point_prosperity_panel",
             () -> BlockEntityType.Builder.of(
-                TradeMapTableBlockEntity::new,
-                ModBlocks.TRADE_MAP_TABLE.get()
+                TradePointProsperityPanelBlockEntity::new,
+                ModBlocks.TRADE_POINT_PROSPERITY_PANEL.get()
             ).build(null)
         );
 

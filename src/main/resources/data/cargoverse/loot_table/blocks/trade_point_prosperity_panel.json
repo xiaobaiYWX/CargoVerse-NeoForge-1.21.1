@@ -6,7 +6,7 @@
       "entries": [
         {
           "type": "minecraft:item",
-          "name": "cargoverse:trade_map_table"
+          "name": "cargoverse:trade_point_prosperity_panel"
         }
       ],
       "conditions": [
@@ -16,5 +16,5 @@
       ]
     }
   ],
-  "random_sequence": "cargoverse:blocks/trade_map_table"
+  "random_sequence": "cargoverse:blocks/trade_point_prosperity_panel"
 }

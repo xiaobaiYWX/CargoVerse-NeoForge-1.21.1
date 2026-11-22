@@ -37,8 +37,8 @@ public final class ModItems {
         ITEMS.register("player_trade_point_connector",
             () -> new TerminalConnectionToolItem(new Item.Properties()));
 
-    public static final DeferredHolder<Item, Item> TRADE_MAP_TABLE =
-        registerBlockItem("trade_map_table", ModBlocks.TRADE_MAP_TABLE);
+    public static final DeferredHolder<Item, Item> TRADE_POINT_PROSPERITY_PANEL =
+        registerBlockItem("trade_point_prosperity_panel", ModBlocks.TRADE_POINT_PROSPERITY_PANEL);
 
     public static final DeferredHolder<Item, Item> MASS_TRIM_BLOCK =
         registerBlockItem("mass_trim_block", ModBlocks.MASS_TRIM_BLOCK);

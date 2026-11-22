@@ -184,8 +184,8 @@ public final class CargoVerseClient {
     public static void onRegisterRenderers(EntityRenderersEvent.RegisterRenderers event) {
         event.registerBlockEntityRenderer(ModBlockEntities.CARGO_BUILDER.get(),cn.or15.cargoverse.client.renderer.CargoBuilderRenderer::new);
         WorldUiClientBootstrap.bootstrap();
-        event.registerBlockEntityRenderer(ModBlockEntities.TRADE_MAP_TABLE.get(),
-            cn.or15.cargoverse.client.renderer.TradeMapTableRenderer::new);
+        event.registerBlockEntityRenderer(ModBlockEntities.TRADE_POINT_PROSPERITY_PANEL.get(),
+            cn.or15.cargoverse.client.renderer.TradePointProsperityScreenRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.CARGO_DOCKING_PORT.get(), CargoDockingConnectorRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.AUTOMATIC_CARGO_UNLOADER.get(),
             cn.or15.cargoverse.client.renderer.AutomaticCargoMachineRenderer::new);

@@ -43,6 +43,10 @@ public final class TradePointEconomySavedData extends SavedData {
         if (this.states.put(state)) setDirty();
     }
 
+    public TradePointState currentState(String tradePointId) {
+        return this.states.current(tradePointId);
+    }
+
     public String definitionIdFor(String tradePointId) {
         TradePointRegistration registration = this.registrations.get(tradePointId);
         return registration == null ? "" : registration.definitionId();

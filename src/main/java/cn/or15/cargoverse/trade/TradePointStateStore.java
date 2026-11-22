@@ -24,6 +24,10 @@ final class TradePointStateStore {
         return this.states.containsKey(TradePointStateSupport.safe(id));
     }
 
+    TradePointState current(String id) {
+        return this.states.get(TradePointStateSupport.safe(id));
+    }
+
     boolean put(TradePointState state) {
         if (state == null) return false;
         String key = TradePointStateSupport.safe(state.tradePointId());

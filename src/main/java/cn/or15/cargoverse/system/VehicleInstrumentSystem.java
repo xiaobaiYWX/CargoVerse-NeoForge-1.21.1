@@ -9,7 +9,6 @@ public final class VehicleInstrumentSystem {
         gameBus.register(cn.or15.cargoverse.navigation.NavigationGuideInteractionHandler.class);
     }
     public static void addCreativeItems(CreativeModeTab.Output output) {
-        output.accept(ModItems.TRADE_MAP_TABLE.get());
         output.accept(ModItems.MASS_TRIM_BLOCK.get());
         output.accept(ModItems.PLAYER_TRADE_BEACON.get());
         output.accept(ModItems.VEHICLE_INSTRUMENT_BASE.get());
