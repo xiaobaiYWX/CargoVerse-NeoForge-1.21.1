@@ -87,7 +87,8 @@ public final class BuiltinItemTransportGameTests {
                 property = ItemPropertyDefinition.fromJson(profileId,json);
                 helper.assertTrue(json.get("schema_version").getAsInt()==3,"Old schema: "+profileId);
                 int stack=BuiltInRegistries.ITEM.get(property.item()).getDefaultInstance().getMaxStackSize();
-                for(var condition:json.getAsJsonObject("transport_conditions").entrySet()) {
+                var authored=json.has("transport_conditions")?json.getAsJsonObject("transport_conditions"):new com.google.gson.JsonObject();
+                for(var condition:authored.entrySet()) {
                     var parameters=condition.getValue().getAsJsonObject();
                     if(!parameters.has("loss")) continue; // Mechanical events remain indivisible.
                     var loss=parameters.getAsJsonObject("loss");

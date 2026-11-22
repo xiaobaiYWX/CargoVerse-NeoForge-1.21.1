@@ -11,12 +11,12 @@ class TransportLabelsTest {
         var codes = java.util.Map.ofEntries(
             java.util.Map.entry("containment/1", "1"),
             java.util.Map.entry("sealing/2", "2"),
-            java.util.Map.entry("pressure_control/20/60/1", "1"),
-            java.util.Map.entry("humidity_control/20/60/1/grade/2", "2"),
+            java.util.Map.entry("pressure_control", "1"),
+            java.util.Map.entry("waterproof_body", "1"),
             java.util.Map.entry("cushioning/37/grade/3", "3"),
             java.util.Map.entry("orientation_control", "1"),
-            java.util.Map.entry("vacuum_insulation/240", "1"),
-            java.util.Map.entry("thermal_control/-20/60/2/grade/3", "3"),
+            java.util.Map.entry("vacuum_insulation", "1"),
+            java.util.Map.entry("thermal_control/grade/3", "3"),
             java.util.Map.entry("light_blocking/15", "1"),
             java.util.Map.entry("internal_lighting/12", "1"));
         for (var entry : codes.entrySet()) {
@@ -79,7 +79,7 @@ class TransportLabelsTest {
         assertEquals(cushioning,TransportLabels.artwork("cargoverse:transport/type/cushioning/37"));
         var insulation=TransportTypes.require(TransportTypes.Side.ABILITY,"cargoverse:vacuum_insulation").artwork();
         assertEquals(TransportTypes.require(TransportTypes.Side.ABILITY,"cargoverse:vacuum_insulation").artwork(2),TransportLabels.artwork("cargoverse:transport/capability/insulation/2"));
-        assertEquals(insulation,TransportLabels.artwork("cargoverse:transport/type/vacuum_insulation/123.4"));
+        assertEquals(insulation,TransportLabels.artwork("cargoverse:transport/type/vacuum_insulation"));
         assertNull(TransportLabels.artwork("cargoverse:transport/type/unknown/1"));
         assertNull(TransportLabels.artwork("cargoverse:transport/type/containment/0"));
         assertNull(TransportLabels.artwork("cargoverse:transport/capability/sealing/0"));
@@ -92,23 +92,23 @@ class TransportLabelsTest {
         assertEquals(TransportTypes.require(TransportTypes.Side.CONDITION,"cargoverse:fragile").artwork(),
             TransportLabels.artwork("cargoverse:transport/property/fragile"));
         var pressure=TransportTypes.require(TransportTypes.Side.CONDITION,"cargoverse:pressure_sensitive").artwork();
-        for(String name:List.of("low_pressure","high_pressure","pressure_sensitive"))
+        for(String name:List.of("pressure_sensitive"))
             assertEquals(pressure,TransportLabels.artwork("cargoverse:transport/property/"+name));
-        assertEquals(TransportTypes.require(TransportTypes.Side.CONDITION,"cargoverse:perishable").artwork(),
-            TransportLabels.artwork("cargoverse:transport/property/perishable_refrigerate"));
+        assertEquals(TransportTypes.require(TransportTypes.Side.CONDITION,"cargoverse:warm_transport").artwork(),
+            TransportLabels.artwork("cargoverse:transport/property/warm_transport"));
         // Direct liquid-water damage is not the new humidity condition; keep its existing fallback picture.
         assertNull(TransportLabels.artwork("cargoverse:transport/property/water_sensitive"));
         assertEquals("fragile",TransportLabels.decalArtwork("cargoverse:transport/property/fragile"));
         for(String name:List.of("keep_upright","keep_dry","frozen_transport","cold_sensitive","heat_sensitive",
             "light_sensitive","requires_light"))
             assertEquals(name,TransportLabels.decalArtwork("cargoverse:transport/property/"+name));
-        for(String name:List.of("fragments","powder","volatile"))
+        for(String name:List.of("powder","volatile"))
             assertEquals(name,TransportLabels.decalArtwork("cargoverse:transport/property/"+name));
         for(String name:List.of("scattering","liquid_tight","gas_tight","containment_required","sealing_required"))
             assertNull(TransportLabels.description("cargoverse:transport/property/"+name));
-        for(String name:List.of("low_pressure","high_pressure","pressure_sensitive"))
+        for(String name:List.of("pressure_sensitive"))
             assertEquals("pressure_sensitive",TransportLabels.decalArtwork("cargoverse:transport/property/"+name));
-        assertEquals("perishable",TransportLabels.decalArtwork("cargoverse:transport/property/perishable_refrigerate"));
+        assertEquals("warm_transport",TransportLabels.decalArtwork("cargoverse:transport/property/warm_transport"));
         assertEquals("",TransportLabels.decalArtwork("cargoverse:transport/capability/containment/2"));
         assertEquals("",TransportLabels.decalArtwork("cargoverse:transport/type/cushioning/12"));
         assertEquals("",TransportLabels.decalArtwork("cargoverse:transport/property/temperature_sensitive"));

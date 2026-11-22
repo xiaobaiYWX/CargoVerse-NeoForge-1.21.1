@@ -103,6 +103,29 @@ public final class TransportWorldSampler {
                 needTilt?tilt(frame.pose.orientation().transform(new Vector3d(0,1,0)),gravity):null);
         } catch(RuntimeException unavailable) { return null; }
     }
+    private static final int[][] FACE_PROBES = {{0,0},{-1,-1},{-1,1},{1,-1},{1,1}};
+
+    /** Inspect points inside the cargo footprint, including both horizontal faces on tilted carriers. */
+    static Boolean touchesWater(ServerLevel level, CargoPhysicalState physical, Sample sample) {
+        var at = cn.or15.cargoverse.cargo.transport.model.TransportEnvironmentSampler.waterAt(level,sample.point());
+        if (Boolean.TRUE.equals(at)) return true;
+        boolean known = at != null;
+        var orientation = physical.physicsProvider().equals("sable")
+            ? CACHES.get(level).bodies.get(UUID.fromString(physical.physicsId())).pose().orientation() : null;
+        double halfX = Math.max(0, physical.sizeX()/2.0 - .05);
+        double halfY = Math.max(0, physical.sizeY()/2.0 - .05);
+        double halfZ = Math.max(0, physical.sizeZ()/2.0 - .05);
+        var probe = new Vector3d();
+        for (int face=-1;face<=1;face+=2) for (var corner : FACE_PROBES) {
+            probe.set(corner[0]*halfX,face*halfY,corner[1]*halfZ);
+            if (orientation != null) orientation.transform(probe);
+            var wet = cn.or15.cargoverse.cargo.transport.model.TransportEnvironmentSampler.waterAt(level,probe.add(sample.point()));
+            if (Boolean.TRUE.equals(wet)) return true;
+            known &= wet != null;
+        }
+        return known ? Boolean.FALSE : null;
+    }
+
     private static Vector3d gravity(ServerLevel level,Vector3d point) {
         try { var g=new Vector3d(DimensionPhysicsData.getGravity(level,point)); return finite(g)?g:null; }
         catch(RuntimeException unavailable) { return null; }

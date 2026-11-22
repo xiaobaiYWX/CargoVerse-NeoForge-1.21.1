@@ -10,14 +10,12 @@ class TransportArchitectureTest {
         var capabilities = new TransportCapabilities(2, 2, 2, 3, 1, 2);
         var rules = snapshot(TransportProperties.NONE, capabilities);
         assertEquals(new TransportAbilityResponse.DirectProtection(2,2),TransportAbilityResponse.direct(capabilities));
-        assertEquals(new TransportAbilityResponse.Thermal(9600,.1),TransportAbilityResponse.thermal(capabilities,rules.calibration()));
         assertEquals(TransportProperties.NONE, rules.properties());
         assertTrue(TransportPresentation.factors(rules.properties()).isEmpty());
     }
 
-    @Test void zeroCapabilitiesStillHavePassiveHeatExchangeButNoActiveProtection() {
+    @Test void zeroCapabilitiesDoNotChangeCushioningOrLight() {
         var c=TransportCapabilities.NONE; var k=TransportCalibration.DEFAULT;
-        assertEquals(new TransportAbilityResponse.Thermal(1200,0),TransportAbilityResponse.thermal(c,k));
         assertEquals(0,TransportAbilityResponse.velocityToleranceBonus(c,k));
         assertEquals(15,TransportAbilityResponse.internalLight(c,k,15));
     }
@@ -31,7 +29,6 @@ class TransportArchitectureTest {
             new TransportCapabilities(1, 2, 3, 2, 0, 2), null, custom);
         var restored = TransportJson.snapshot(TransportJson.writeSnapshot(rules), "test");
         assertEquals(6,TransportAbilityResponse.velocityToleranceBonus(restored.capabilities(),restored.calibration()));
-        assertEquals(new TransportAbilityResponse.Thermal(2400,0),TransportAbilityResponse.thermal(restored.capabilities(),restored.calibration()));
     }
 
     @Test void cushioningIncreasesToleranceNotTheMeasuredVelocityOrAnImmunityFlag() {
@@ -49,32 +46,16 @@ class TransportArchitectureTest {
             new TransportObservation.ImpactEvent(1, 20), 100).lostAmount());
     }
 
-    @Test void finePowderUsesContainmentTwoNotAContainerSeriesOrItemName() {
-        var properties = new TransportProperties(new TransportProperties.LevelLoss(2, loss(20, 1)),
+    @Test void finePowderUsesBinaryContainment() {
+        var properties = new TransportProperties(new TransportProperties.LevelLoss(1, loss(20, 1)),
             null, null, null, null, null, null, null);
-        for (int level : new int[]{1, 2}) {
+        for (int level : new int[]{0, 1}) {
             var rules = snapshot(properties, new TransportCapabilities(level, 0, 0, 0, 0, 0));
             var first = observation(0, null, null, false, 0, true);
             var result = TransportEvaluator.observe(rules, OFF, TransportEvaluator.initialize(rules, first),
                 observation(20, null, null, false, 0, true), 100);
-            assertEquals(level == 1 ? 1 : 0, result.lostAmount());
+            assertEquals(level == 0 ? 1 : 0, result.lostAmount());
         }
-    }
-
-    @Test void coldLoadingAndInsulationSlowAgingWithoutRefrigerationButDoNotFreezeTime() {
-        var properties = new TransportProperties(null, null, null, null, null,
-            new TransportProperties.Range(10.0, 60.0, loss(20, 1)), null,
-            new TransportProperties.Aging(1000, new TransportProperties.Rates(List.of(20.0), List.of(.2, 1.0)), loss(20, 1)));
-        var cold = observation(0, 15.0, null, false, 0, false);
-        var rules = snapshot(properties, new TransportCapabilities(0, 0, 0, 3, 0, 0));
-        var state = TransportEvaluator.initialize(rules, cold);
-        var next = TransportEvaluator.observe(rules, OFF, state, observation(20, 40.0, null, false, 0, false), 100);
-        var warm = TransportEvaluator.observe(rules, OFF, next.state(), observation(40, 40.0, null, false, 0, false), 100);
-        assertEquals(0, TransportAbilityResponse.thermal(rules.capabilities(),rules.calibration()).activeSpeedPerSecond());
-        assertTrue(warm.state().internalTemperature() > 15);
-        assertTrue(warm.state().internalTemperature() < 20);
-        assertEquals(8, warm.state().effectiveAgeTicks(), 1e-9);
-        assertEquals(properties, rules.properties());
     }
 
     @Test void requirementsAreGroupedWithoutDuplicatingRules() {
@@ -87,25 +68,25 @@ class TransportArchitectureTest {
 
     @Test void fiveInteriorGroupsDoNotConfuseUnknownWithZero() {
         var unknown=TransportInteriorState.UNKNOWN;
-        assertNull(unknown.humidity()); assertNull(unknown.light());
+        assertNull(unknown.light());
         assertNull(unknown.structure().velocityChange()); assertNull(unknown.structure().tiltDegrees());
-        var known=new TransportInteriorState(0.0,0.0,0.0,0,new TransportInteriorState.Structure(0.0,0.0));
+        var known=new TransportInteriorState(0,new TransportInteriorState.Structure(0.0,0.0));
         assertNotEquals(unknown,known);
-        assertThrows(IllegalArgumentException.class,()->new TransportInteriorState(null,null,101.0,null,TransportInteriorState.Structure.UNKNOWN));
+        assertThrows(IllegalArgumentException.class,()->new TransportInteriorState(16,TransportInteriorState.Structure.UNKNOWN));
         assertThrows(IllegalArgumentException.class,()->new TransportInteriorState.Structure(-1.0,0.0));
         assertThrows(IllegalArgumentException.class,()->new TransportInteriorState.Structure(0.0,181.0));
     }
 
-    @Test void persistentInteriorSurvivesButInstantaneousReadingsCannotSurviveRestart() {
+    @Test void previousClimateAndInstantaneousReadingsAreNotPersisted() {
         var p=new TransportProperties(null,null,null,null,null,new TransportProperties.Range(0.0,60.0,loss(20,1)),new TransportProperties.Range(.5,1.5,loss(20,1)),null);
         var r=snapshot(p,new TransportCapabilities(0,2,0,1,0,1));
-        var interior=new TransportInteriorState(20.0,1.0,35.0,5,new TransportInteriorState.Structure(4.0,30.0));
+        var interior=new TransportInteriorState(5,new TransportInteriorState.Structure(4.0,30.0));
         var s=new TransportState(interior,0,java.util.Map.of(),0,false,at(0));
         var raw=TransportJson.writeState(s);
-        assertEquals(3,raw.get("format_version").getAsInt());
+        assertEquals(4,raw.get("format_version").getAsInt());
         var restored=TransportJson.restoreState(raw,r,"interior");
-        assertFalse(restored.quarantined()); assertEquals(s.paused(),restored.value());
-        assertEquals(35,restored.value().interior().humidity());
+        assertFalse(restored.quarantined()); assertNull(restored.value().previous());
+        assertFalse(raw.has("internal_humidity"));
         assertNull(restored.value().interior().light());
         assertEquals(TransportInteriorState.Structure.UNKNOWN,restored.value().interior().structure());
         raw.addProperty("format_version",1);
@@ -119,7 +100,6 @@ class TransportArchitectureTest {
         var initial=observation(0,null,null,false,15,false);
         var result=TransportEvaluator.observe(r,OFF,TransportEvaluator.initialize(r,initial),observation(20,null,null,false,15,false),100);
         assertEquals(5,result.state().interior().light()); assertEquals(0,result.lostAmount());
-        assertNull(result.state().interior().humidity());
     }
 
     @Test void velocityChangeAndTiltAreIndependent() {

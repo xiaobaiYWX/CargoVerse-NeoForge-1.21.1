@@ -17,25 +17,17 @@ class TransportPresentationTest {
             new TransportProperties.Range(.5,1.5,loss(20,1)),
             new TransportProperties.Aging(100,new TransportProperties.Rates(List.of(20.0,40.0),List.of(.2,.5,1.0)),loss(20,1)));
         int mask=TransportPresentation.traits(p);
-        assertEquals(4095 ^ TransportPresentation.Trait.FRAGMENTS.bit(),mask);
+        assertEquals(9, TransportPresentation.traitKeys(mask).size());
         var rules=snapshot(p,new TransportCapabilities(2,2,3,3,2,3));
         var state=TransportEvaluator.initialize(rules,at(0));
         var result=TransportEvaluator.observe(rules,OFF,state,at(20),100);
-        assertEquals(SAFE,result.risks().get(CONTAINMENT));
+        assertEquals(PROTECTED,result.risks().get(CONTAINMENT));
         assertEquals(mask,TransportPresentation.traits(rules.properties()));
         var compact=TransportPresentation.compactTraitKeys(p);
         assertTrue(compact.contains(TransportPresentation.PREFIX+"property.temperature_sensitive"));
         assertTrue(compact.contains(TransportPresentation.PREFIX+"property.pressure_sensitive"));
-        assertTrue(compact.contains(TransportPresentation.PREFIX+"property.perishable_refrigerate"));
+        assertTrue(compact.contains(TransportPresentation.PREFIX+"property.warm_transport"));
         assertEquals(8,compact.size());
-    }
-    @Test void refrigerationRequiresARealSlowerSectionInsideTheSafeTemperatureBand() {
-        var aging=new TransportProperties.Aging(100,new TransportProperties.Rates(List.of(20.0),List.of(.2,1.0)),loss(20,1));
-        var unsafeCold=new TransportProperties(null,null,null,null,null,new TransportProperties.Range(20.0,60.0,loss(20,1)),null,aging);
-        assertEquals(0,TransportPresentation.traits(unsafeCold)&TransportPresentation.Trait.REFRIGERATE.bit());
-        var sameRates=new TransportProperties(null,null,null,null,null,null,null,
-            new TransportProperties.Aging(100,new TransportProperties.Rates(List.of(20.0),List.of(.5,.5)),loss(20,1)));
-        assertEquals(0,TransportPresentation.traits(sameRates)&TransportPresentation.Trait.REFRIGERATE.bit());
     }
     @Test void reportsSeparateMotionAndEnvironmentAndNeverRefreshEmptyOrUnrelatedReadings() {
         var state=TransportState.EMPTY;

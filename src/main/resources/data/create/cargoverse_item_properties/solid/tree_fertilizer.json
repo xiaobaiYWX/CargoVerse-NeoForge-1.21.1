@@ -4,13 +4,5 @@
   "unit_mass": 0.1,
   "decal": "cargoverse:decal_agriculture",
   "admission_policy": "standard",
-  "transport_conditions": {
-    "cargoverse:fragments": {
-      "loss": {
-        "grace_ticks": 0,
-        "interval_ticks": 1200,
-        "amount": 8
-      }
-    }
-  }
+  "transport_conditions": {}
 }

@@ -28,7 +28,7 @@ class AquariumContainerDataTest {
             assertEquals(id,recipe.container());
             var abilities=json.getAsJsonObject("abilities");
             assertEquals(15,abilities.getAsJsonObject("cargoverse:light_blocking").get("reduction").getAsInt());
-            assertEquals(2,abilities.getAsJsonObject("cargoverse:sealing").get("level").getAsInt());
+            assertEquals(1,abilities.getAsJsonObject("cargoverse:sealing").get("level").getAsInt());
             assertEquals(5,abilities.getAsJsonObject("cargoverse:cushioning").get("velocity_change_bonus").getAsDouble());
         }
     }

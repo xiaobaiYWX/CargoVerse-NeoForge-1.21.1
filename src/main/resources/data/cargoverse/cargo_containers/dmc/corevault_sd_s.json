@@ -18,23 +18,15 @@
   "cargo_class_capacity_modifiers": {},
   "abilities": {
     "cargoverse:containment": {
-      "level": 2
+      "level": 1
     },
     "cargoverse:sealing": {
       "level": 1
     },
-    "cargoverse:humidity_control": {
-      "level": 1,
-      "target_min": 20,
-      "target_max": 60,
-      "rate_per_second": 1,
-      "supported_modes": [
-        "dehumidifying"
-      ]
-    },
     "cargoverse:light_blocking": {
       "level": 1,
       "reduction": 15
-    }
+    },
+    "cargoverse:waterproof_body": {}
   }
 }

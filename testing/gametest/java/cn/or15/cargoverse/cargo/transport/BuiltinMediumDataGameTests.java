@@ -110,7 +110,7 @@ public final class BuiltinMediumDataGameTests {
 
     private static TransportSession initializedSession(TransportProperties properties) {
         var draft = TransportSession.draft(properties);
-        var observation = new TransportObservation(0, "station", 20.0, 1.0, false, 0, false, null, 0.0, 50.0);
+        var observation = new TransportObservation(0, "station", 20.0, 1.0, false, 0, null, 0.0, 0.0, false);
         var state = TransportEvaluator.initialize(draft.rules(), draft.settings(), observation);
         return new TransportSession(draft.rules(), draft.settings(), state, draft.impactSampler());
     }

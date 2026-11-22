@@ -13,58 +13,44 @@ import org.joml.Vector3d;
 @PrefixGameTestTemplate(false)
 public final class TransportModelGameTests {
     private TransportModelGameTests() {}
+    private static final TransportEnvironmentSampler.Inputs READOUT =
+        new TransportEnvironmentSampler.Inputs(true,true,true,true,false);
+
     @GameTest(template="rail_empty", timeoutTicks=30, batch="transport_model")
-    public static void actualStaticWorldInputsSeparateLightWaterAndHeat(GameTestHelper helper) {
-        BlockPos p = new BlockPos(5, 2, 5);
-        for (var direction : net.minecraft.core.Direction.values()) helper.setBlock(p.relative(direction), Blocks.AIR);
-        helper.setBlock(p, Blocks.AIR); helper.setBlock(p.east(), Blocks.SEA_LANTERN);
-        var point = center(helper, p);
-        var dry = TransportEnvironmentSampler.sample(helper.getLevel(), point);
-        helper.assertTrue(Boolean.FALSE.equals(dry.heatContact()), "A lamp became a fire source");
-        helper.assertTrue(dry.temperature(TransportCalibration.DEFAULT) != null, "Loaded static probe has no TU input");
-        helper.setBlock(p.west(), Blocks.WATER);
-        var wet = TransportEnvironmentSampler.sample(helper.getLevel(), point);
-        helper.assertTrue(Boolean.TRUE.equals(wet.waterContact()), "Near-field water was not observed");
-        double base = 20 + 20 * Math.clamp(wet.biomeTemperature(), -.5, 2);
-        helper.assertTrue(Math.abs(wet.temperature(TransportCalibration.DEFAULT) - base) < 1e-8, "Water did not override solar contribution");
-        helper.setBlock(p.north(), Blocks.LAVA);
-        var heated = TransportEnvironmentSampler.sample(helper.getLevel(), point);
-        helper.assertTrue(Boolean.TRUE.equals(heated.heatContact()) && heated.temperature(TransportCalibration.DEFAULT) == 100, "Direct heat did not take precedence");
+    public static void biomeClimateIgnoresAdjacentLightAndFluids(GameTestHelper helper) {
+        var p=new BlockPos(5,2,5);
+        helper.setBlock(p,Blocks.AIR);
+        var point=center(helper,p);
+        var base=TransportEnvironmentSampler.sample(helper.getLevel(),point,READOUT,TransportCalibration.DEFAULT);
+        helper.setBlock(p.east(),Blocks.SEA_LANTERN);
+        helper.setBlock(p.west(),Blocks.WATER);
+        helper.setBlock(p.north(),Blocks.LAVA);
+        var changed=TransportEnvironmentSampler.sample(helper.getLevel(),point,READOUT,TransportCalibration.DEFAULT);
+        helper.assertTrue(base.climate()!=null && base.climate().equals(changed.climate()),"Nearby blocks changed biome climate");
+        helper.assertTrue(Boolean.FALSE.equals(TransportEnvironmentSampler.waterAt(helper.getLevel(),point)),"Adjacent water counted as immersion");
+        helper.setBlock(p,Blocks.WATER);
+        helper.assertTrue(Boolean.TRUE.equals(TransportEnvironmentSampler.waterAt(helper.getLevel(),point)),"Water inside the probe was missed");
         helper.succeed();
     }
+
     @GameTest(template="rail_empty", timeoutTicks=30, batch="transport_model")
     public static void unreadableProbeDoesNotLoadAChunkOrInventAnEnvironment(GameTestHelper helper) {
-        var point = new Vector3d(29_000_000.5, 100, 29_000_000.5);
-        var pos = BlockPos.containing(point.x, point.y, point.z);
-        helper.assertTrue(!helper.getLevel().getChunkSource().hasChunk(pos.getX() >> 4, pos.getZ() >> 4), "Probe fixture unexpectedly loaded");
-        var raw = TransportEnvironmentSampler.sample(helper.getLevel(), point);
-        helper.assertTrue(raw.temperature(TransportCalibration.DEFAULT) == null && raw.pressure() == null
-            && raw.waterContact() == null && raw.brightness() == null, "Missing environment became a safe/default reading");
-        helper.assertTrue(!helper.getLevel().getChunkSource().hasChunk(pos.getX() >> 4, pos.getZ() >> 4), "Observation force-loaded a chunk");
+        var point=new Vector3d(29_000_000.5,100,29_000_000.5);
+        var pos=BlockPos.containing(point.x,point.y,point.z);
+        var raw=TransportEnvironmentSampler.sample(helper.getLevel(),point,READOUT,TransportCalibration.DEFAULT);
+        helper.assertTrue(raw.climate()==null && raw.legacyPressure()==null && raw.raining()==null && raw.brightness()==null,
+            "An unloaded chunk supplied a reading");
+        helper.assertTrue(!helper.getLevel().getChunkSource().hasChunk(pos.getX()>>4,pos.getZ()>>4),"Observation loaded a chunk");
         helper.succeed();
     }
+
     @GameTest(template="rail_empty", timeoutTicks=30, batch="transport_model")
-    public static void pressureUsesTheExactParentWorldPointWithoutDisplayRounding(GameTestHelper helper) {
-        var point = center(helper, new BlockPos(5, 2, 5));
-        double expected = dev.ryanhcode.sable.physics.config.dimension_physics.DimensionPhysicsData.getAirPressure(helper.getLevel(), point);
-        var raw = TransportEnvironmentSampler.sample(helper.getLevel(), point);
-        helper.assertTrue(Double.isFinite(expected) && expected >= 0 && raw.pressure() != null && raw.pressure() == expected,
-            "Pressure was rounded, inferred from height or discarded");
-        helper.succeed();
-    }
-    @GameTest(template="rail_empty",timeoutTicks=30,batch="transport_model")
-    public static void inputMasksOnlyReadTheFactorsRequestedByTheCargo(GameTestHelper helper) {
+    public static void legacyPressureUsesTheExactParentWorldPoint(GameTestHelper helper) {
         var point=center(helper,new BlockPos(5,2,5));
-        var pressure=TransportEnvironmentSampler.sample(helper.getLevel(),point,new TransportEnvironmentSampler.Inputs(false,true,false,false,false));
-        helper.assertTrue(pressure.pressure()!=null && pressure.biomeTemperature()==null && pressure.brightness()==null
-            && pressure.waterContact()==null && pressure.heatContact()==null && pressure.precipitation()==null,
-            "Pressure-only sampling still queried unrelated environment factors");
-        var humidity=TransportEnvironmentSampler.sample(helper.getLevel(),point,new TransportEnvironmentSampler.Inputs(false,false,true,false,false));
-        helper.assertTrue(humidity.humidity()!=null && humidity.pressure()==null && humidity.effectiveSkyLight()==null
-            && humidity.biomeTemperature()==null && humidity.heatContact()==null,"Humidity-only sampling fetched temperature or pressure");
-        var empty=TransportEnvironmentSampler.sample(helper.getLevel(),point,new TransportEnvironmentSampler.Inputs(false,false,false,false,false));
-        helper.assertTrue(empty.temperature(TransportCalibration.DEFAULT)==null && empty.pressure()==null && empty.humidity()==null
-            && empty.waterContact()==null && empty.brightness()==null,"Empty input mask invented readings");
+        double expected=dev.ryanhcode.sable.physics.config.dimension_physics.DimensionPhysicsData.getAirPressure(helper.getLevel(),point);
+        var raw=TransportEnvironmentSampler.sample(helper.getLevel(),point,new TransportEnvironmentSampler.Inputs(false,true,false,false,false),TransportCalibration.DEFAULT);
+        helper.assertTrue(raw.legacyPressure()!=null && raw.legacyPressure()==expected &&
+            raw.climate()==null && raw.raining()==null && raw.brightness()==null,"Legacy pressure sampling read the wrong inputs");
         helper.succeed();
     }
     private static Vector3d center(GameTestHelper helper, BlockPos p) {

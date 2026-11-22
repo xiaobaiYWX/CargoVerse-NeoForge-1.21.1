@@ -13,20 +13,8 @@
         "amount": 1
       }
     },
-    "cargoverse:perishable": {
+    "cargoverse:frozen_transport": {
       "budget_ticks": 36000,
-      "temperature_rates": {
-        "breakpoints": [
-          10,
-          30
-        ],
-        "rates": [
-          0.25,
-          1,
-          2
-        ]
-      },
-      "preferred_temperature": 8,
       "loss": {
         "interval_ticks": 9600,
         "amount": 1

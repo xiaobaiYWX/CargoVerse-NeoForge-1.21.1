@@ -8,19 +8,8 @@ public final class TransportAbilityResponse {
     private TransportAbilityResponse() {}
 
     public record DirectProtection(int containmentLevel, int sealingLevel) {}
-    public record Thermal(double exchangeTauTicks, double activeSpeedPerSecond) {}
     public static DirectProtection direct(TransportCapabilities c) {
         return new DirectProtection(c.containmentLevel(), c.sealingLevel());
-    }
-    public static Thermal thermal(TransportCapabilities c, TransportCalibration k) {
-        double shellTau=k.thermalTauTicks().getFirst()*k.exchange().containmentThermalMultipliers().get(c.containmentLevel());
-        if (c.declarations() != null) {
-            var device=c.declarations().get("thermal_control");
-            return new Thermal(Math.max(shellTau,c.declarations().scalar("vacuum_insulation",0)*20),
-                device==null?0:((TransportTypes.Control)device.parameters()).rate());
-        }
-        return new Thermal(Math.max(shellTau,k.thermalTauTicks().get(c.insulationLevel())),
-            k.thermalSpeedPerSecond().get(c.thermalControlLevel()));
     }
 
     public static int internalLight(TransportCapabilities c, TransportCalibration k, int outsideLight) {

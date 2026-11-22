@@ -25,7 +25,7 @@ public final class TransportJson {
         return checked(path, () -> {
             if (json.has("registered_conditions")) {
                 fields(json,path,"registered_conditions");
-                return TransportConfiguration.conditions(json.get("registered_conditions"),path+".registered_conditions").compile();
+                return TransportConfiguration.frozenConditions(json.get("registered_conditions"),path+".registered_conditions").compile();
             }
             fields(json, path, "containment", "sealing", "impact", "water_exposure", "light_exposure", "temperature", "pressure", "aging");
             var impact = demand(json, "impact", path);
@@ -63,7 +63,10 @@ public final class TransportJson {
     private static Range range(JsonObject parent, String name, String path) {
         JsonObject o = demand(parent, name, path); if (o == null) return null;
         String p = path + "." + name; fields(o, p, "min", "max", "loss");
-        return new Range(optionalNumber(o, "min", p), optionalNumber(o, "max", p), loss(object(o, "loss", p), p + ".loss", false));
+        var result=new Range(optionalNumber(o, "min", p), optionalNumber(o, "max", p), loss(object(o, "loss", p), p + ".loss", false));
+        if(name.equals("pressure") && (result.min()!=null && result.min()<0 || result.max()!=null && result.max()<0))
+            throw error(p,"Negative pressure");
+        return result;
     }
     static Loss loss(JsonObject o, String path, boolean aging) {
         if (aging) fields(o, path, "interval_ticks", "amount"); else fields(o, path, "grace_ticks", "interval_ticks", "amount");
@@ -161,7 +164,7 @@ public final class TransportJson {
             if(integer(o,"format_version",path)!=6) throw error(path,"Unsupported transport snapshot format");
             if(o.has("abilities")) {
                 if(o.has("transport_capabilities") || o.has("thermal_control")) throw error(path,"Choose abilities OR legacy capability fields, not both");
-                var compiled=TransportConfiguration.abilities(o.get("abilities"),path+".abilities").compile();
+                var compiled=TransportConfiguration.frozenAbilities(o.get("abilities"),path+".abilities").compile();
                 return new TransportSnapshot(intValue(o,"semantics_version",path),properties(object(o,"transport",path),path+".transport"),
                     compiled.capabilities(),compiled.thermalControl(),calibration(object(o,"calibration",path),path+".calibration"));
             }
@@ -190,10 +193,7 @@ public final class TransportJson {
     }
 
     public static JsonObject writeState(TransportState state) {
-        var o = new JsonObject(); o.addProperty("format_version", 3);
-        if (state.internalTemperature() != null) o.addProperty("internal_temperature", state.internalTemperature());
-        if (state.internalPressure() != null) o.addProperty("internal_pressure", state.internalPressure());
-        if (state.interior().humidity() != null) o.addProperty("internal_humidity", state.interior().humidity());
+        var o = new JsonObject(); o.addProperty("format_version", 4);
         o.addProperty("effective_age_ticks", state.effectiveAgeTicks());
         o.addProperty("impact_sequence", state.impactSequence()); o.addProperty("impact_settled", state.impactSettled());
         var counters = new JsonObject(); state.exposure().forEach((factor, counter) -> {
@@ -206,7 +206,10 @@ public final class TransportJson {
     public static TransportState state(JsonObject o, TransportSnapshot snapshot, String path) {
         return checked(path, () -> {
             fields(o, path, "format_version", "internal_temperature", "internal_pressure", "internal_humidity", "effective_age_ticks", "impact_sequence", "impact_settled", "exposure_ticks");
-            if (integer(o,"format_version",path) != 3) throw error(path,"Unsupported interior state save format");
+            long format=integer(o,"format_version",path);
+            if (format != 3 && format != 4) throw error(path,"Unsupported transport state save format");
+            double elapsed = number(o,"effective_age_ticks",path);
+            var properties = snapshot.properties();
             Map<TransportState.Factor, TransportState.Exposure> counters = new EnumMap<>(TransportState.Factor.class);
             var source = object(o, "exposure_ticks", path);
             for (var entry : source.entrySet()) {
@@ -214,19 +217,24 @@ public final class TransportJson {
                 if (!entry.getKey().equals(factor.name().toLowerCase(Locale.ROOT))) throw error(path, "Non-canonical exposure key");
                 var c = requireObject(entry.getValue(), path); fields(c, path, "grace_remaining", "remainder_ticks");
                 var counter = new TransportState.Exposure(number(c, "grace_remaining", path), number(c, "remainder_ticks", path));
-                Loss rule = lossFor(snapshot.properties(), factor);
+                Loss rule = lossFor(properties, factor);
+                if (format == 3 && rule == null) {
+                    if (factor == TransportState.Factor.CONTAINMENT) continue; // retired fragments
+                    if (factor == TransportState.Factor.TEMPERATURE_UPPER && properties.isFrozenTransport() && elapsed == 0) {
+                        factor = TransportState.Factor.AGING;
+                        rule = properties.aging().schedule();
+                        double grace = Math.min(counter.graceRemaining(),rule.graceTicks());
+                        elapsed = rule.graceTicks() - grace + counter.remainderTicks();
+                        counter = new TransportState.Exposure(grace,counter.remainderTicks());
+                    } else if (factor == TransportState.Factor.TEMPERATURE_UPPER && properties.isFrozenTransport()) {
+                        continue; // the old spoilage clock already represents this designated thermal shipment
+                    }
+                }
                 if (rule == null) throw error(path, "Counter without a material property: " + factor);
                 counter.advance(0, rule, 0); counters.put(factor, counter);
             }
-            var interior = new TransportInteriorState(optionalNumber(o,"internal_temperature",path),
-                optionalNumber(o,"internal_pressure",path),optionalNumber(o,"internal_humidity",path),
-                null,TransportInteriorState.Structure.UNKNOWN);
-            var result = new TransportState(interior, number(o, "effective_age_ticks", path), counters, integer(o, "impact_sequence", path), bool(o, "impact_settled", path), null);
-            if (result.internalTemperature() != null != snapshot.properties().needsTemperature()
-                || result.internalPressure() != null != snapshot.needsPressure()
-                || snapshot.properties().needsHumidity() && result.interior().humidity()==null
-                || snapshot.properties().aging() == null && result.effectiveAgeTicks() != 0
-                || snapshot.properties().impact() == null && result.impactSequence() != 0)
+            var result = new TransportState(TransportInteriorState.UNKNOWN,elapsed,counters,integer(o,"impact_sequence",path),bool(o,"impact_settled",path),null);
+            if (properties.aging() == null && elapsed != 0 || properties.impact() == null && result.impactSequence() != 0)
                 throw error(path, "Saved state does not match frozen rules");
             return result;
         });
@@ -240,7 +248,7 @@ public final class TransportJson {
             case TEMPERATURE_LOWER -> p.declarations()==null?null:p.temperatureBoundaryLoss(false);
             case TEMPERATURE_UPPER -> p.declarations()==null?null:p.temperatureBoundaryLoss(true);
             case PRESSURE -> p.pressure() == null ? null : p.pressure().loss();
-            case HUMIDITY -> p.humidity()==null?null:p.humidity().loss();
+            case HUMIDITY -> p.keepDry();
             case LIGHT_LOWER -> p.minimumLight()==null?null:p.minimumLight().loss();
             case TILT -> p.tilt()==null?null:p.tilt().loss();
             case AGING -> p.aging() == null ? null : p.aging().schedule(); case IMPACT -> null;
@@ -266,8 +274,9 @@ public final class TransportJson {
             var settings = object(raw, "settings", path); fields(settings, path + ".settings", "mode", "target");
             var motion = restoreImpactState(object(raw, "impact_sampler", path), path + ".impact_sampler");
             if (motion.quarantined()) throw error(path, motion.error());
-            return new TransportSession(rules, new Settings(mode(text(settings, "mode", path), path), number(settings, "target", path)),
-                state(object(raw, "state", path), rules, path + ".state"), motion.value());
+            var savedMode = mode(text(settings, "mode", path), path);
+            double savedTarget = number(settings, "target", path);
+            return new TransportSession(rules,new Settings(savedMode,savedTarget),state(object(raw,"state",path),rules,path+".state"),motion.value());
         }));
     }
     public static JsonObject writeImpactState(TransportImpactSampler.State state) {

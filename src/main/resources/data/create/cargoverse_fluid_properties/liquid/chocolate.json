@@ -4,20 +4,8 @@
   "mass_per_bucket": 1,
   "decal": "cargoverse:decal_food",
   "transport_conditions": {
-    "cargoverse:perishable": {
+    "cargoverse:warm_transport": {
       "budget_ticks": 54000,
-      "temperature_rates": {
-        "breakpoints": [
-          10,
-          30
-        ],
-        "rates": [
-          0.25,
-          1,
-          2
-        ]
-      },
-      "preferred_temperature": 8,
       "loss": {
         "interval_ticks": 1200,
         "amount": 125

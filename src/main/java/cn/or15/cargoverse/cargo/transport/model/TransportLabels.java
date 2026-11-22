@@ -13,7 +13,7 @@ public final class TransportLabels {
         "thermal_control","light_blocking");
     private static final java.util.Set<String> PROPERTY_KEYS=java.util.stream.Stream.concat(
         TransportPresentation.traitKeys(TransportPresentation.ALL_TRAITS).stream(),
-        java.util.stream.Stream.of("temperature_sensitive","pressure_sensitive","perishable_refrigerate")
+        java.util.stream.Stream.of("temperature_sensitive")
             .map(name->TransportPresentation.PREFIX+"property."+name)).collect(java.util.stream.Collectors.toUnmodifiableSet());
 
     public static List<String> properties(TransportProperties properties) {
@@ -51,8 +51,10 @@ public final class TransportLabels {
             if(type==null) return null;
             if(explicitGrade>1 && (typeName.equals("containment")||typeName.equals("sealing")||typeName.equals("light_blocking")
                 || typeName.equals("internal_lighting")||typeName.equals("orientation_control"))) return null;
-            int count=type.name().equals("orientation_control")?0:type.process()==TransportTypes.Process.CONTROL
-                && !type.name().equals("internal_lighting")?3:1;
+            int count=switch(typeName) {
+                case "orientation_control", "waterproof_body", "pressure_control", "thermal_control", "vacuum_insulation" -> 0;
+                default -> 1;
+            };
             if(parts.length!=count+2) return null;
             if((type.name().equals("containment")||type.name().equals("sealing")) && !parts[2].matches("[0-2]")) return null;
             for(int i=2;i<parts.length;i++) {
@@ -111,11 +113,7 @@ public final class TransportLabels {
         String name=parts[0].equals("capability")?switch(parts[1]) {
             case "insulation"->"vacuum_insulation";
             default->parts[1];
-        }:switch(parts[1]) {
-            case "perishable_refrigerate"->"perishable";
-            case "low_pressure","high_pressure"->"pressure_sensitive";
-            default->parts[1];
-        };
+        }:parts[1];
         var types=parts[0].equals("capability")?TransportTypes.ABILITIES:TransportTypes.CONDITIONS;
         return types.stream().filter(t->t.name().equals(name))
             .map(t->parts[0].equals("capability")?t.artwork(Integer.parseInt(parts[2])):t.artwork()).findFirst().orElse(null);

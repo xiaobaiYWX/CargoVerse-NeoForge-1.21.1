@@ -22,7 +22,7 @@
       "level": 1
     },
     "cargoverse:sealing": {
-      "level": 2
+      "level": 1
     },
     "cargoverse:cushioning": {
       "level": 2,
@@ -31,42 +31,19 @@
     "cargoverse:orientation_control": {
       "level": 1
     },
-    "cargoverse:humidity_control": {
-      "level": 1,
-      "target_min": 20,
-      "target_max": 60,
-      "rate_per_second": 1,
-      "supported_modes": [
-        "dehumidifying"
-      ]
-    },
     "cargoverse:vacuum_insulation": {
-      "level": 1,
-      "exchange_time_seconds": 240
+      "level": 1
     },
     "cargoverse:thermal_control": {
-      "level": 2,
-      "target_min": 0,
-      "target_max": 60,
-      "rate_per_second": 0.3,
-      "supported_modes": [
-        "cooling",
-        "heating"
-      ]
+      "level": 2
     },
     "cargoverse:pressure_control": {
-      "level": 1,
-      "target_min": 0.5,
-      "target_max": 1.5,
-      "rate_per_second": 0.02,
-      "supported_modes": [
-        "pressurizing",
-        "depressurizing"
-      ]
+      "level": 1
     },
     "cargoverse:light_blocking": {
       "level": 1,
       "reduction": 15
-    }
+    },
+    "cargoverse:waterproof_body": {}
   }
 }

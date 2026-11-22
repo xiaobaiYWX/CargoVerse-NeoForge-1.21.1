@@ -42,7 +42,7 @@ class BuiltinContainerTemplatesTest {
         assertEquals(0,partial.sealingLevel()); assertEquals(0,partial.containmentLevel());
         for(String file:java.util.List.of("hri/crucible_si_m","hri/crucible_si_l","spl/cistern_sd_m","spl/cistern_sd_l")) {
             var liquid=json(DATA.resolve("cargo_containers/"+file+".json"));
-            assertEquals(file.startsWith("hri/") ? 2 : 1,CargoContainerDefinition.fromJson(id,liquid).transportCapabilities().sealingLevel());
+            assertEquals(1,CargoContainerDefinition.fromJson(id,liquid).transportCapabilities().sealingLevel());
             liquid.remove("abilities");
             assertThrows(IllegalArgumentException.class,()->CargoContainerDefinition.fromJson(id,liquid));
         }

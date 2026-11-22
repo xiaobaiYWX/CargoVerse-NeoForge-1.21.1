@@ -15,8 +15,8 @@ CargoVerse 的业务内容统一归入五个一级系统。整理不修改有效
 | 数据定义 | `ItemPropertyDefinition`／`FluidPropertyDefinition`、`CargoContainerDefinition`，分别声明货物属性与柜体能力 |
 | 严格编译 | `TransportTypes`／`TransportConfiguration` 注册强类型参数、校验组合并编译共用过程，不创建逐 ID 损耗 Handler |
 | 装载冻结 | `TransportSnapshot` 冻结实际货物条件、柜体能力与完整校准值；`TransportCalibration.DEFAULT` 只影响新批次 |
-| 持久会话 | `TransportSession` 保存工作设置、内部状态、累计暴露与已提交事件检查点；不拥有另一份货物数量 |
-| 环境与控制 | `TransportEnvironmentSampler` 按需读环境；`TransportAbilityResponse`、`TransportControls`、`TransportDynamics` 负责能力响应、需求目标与状态演化 |
+| 持久会话 | `TransportSession` 保存运输计时、累计暴露和已提交撞击检查点。数量由货柜账本持有 |
+| 环境与防护 | `TransportEnvironmentSampler` 按条件读取群系、天气与光照。`TransportEvaluator` 组合实际世界 Y、浸水、柜体防护和在途时间求值 |
 | 瞬时运动 | `TransportWorldSampler` 共享物理基础帧与点速度；`TransportImpactSampler.Samples` 每 10 tick 比较相邻两端点速度 |
 | 运行缓存 | `CargoTransportMotionCache` 仅保存当前批次的瞬时端点样本，不写入存档、不充当损耗账本 |
 | 业务提交 | `TransportEvaluator` 生成不可变扣量提案，`CargoTransportService` 协调采样及提案，沿既有 Repository／装卸事务提交 |
@@ -94,7 +94,7 @@ Sable 原生 `physics_block_properties/mass_trim_block.json` 通过 `overrides` 
 
 运行时查看由独立物品 `cargo_information_pda` 提供，航运手册不再启用准星 HUD。主手或副手持有 PDA 时，第一人称在其模型的四处屏幕区域显示货柜名称、实际货物图标与数量、货物名称及归属玩家。`CargoInfoAccess` 共用于客户端和服务端校验，回复绑定维度/点击位置，不将迟到的旧目标显示到新目标上。PDA 的第一人称渲染复用现有摘要缓存和表面仪表图标缓存。机身、握持手臂及屏幕共享模型变换，俯仰曲线负责平滑抬起和收起。摘要请求只返回屏幕字段。切换目标优先查询，已显示目标每 10 tick 更新、未取得信息每 4 tick 重试，客户端保留 2 tick 最小发送间隔；`CargoInspectionQueryGate` 仅记录已接受请求，拒绝请求不刷新限频时间。只读查看不重复服务端射线，避免延迟/物理坐标差异误拒绝。
 
-右键目标打开 `CargoInspectionScreen`，入口由 `CargoProtectionHandler` 在拒绝普通货柜交互前处理，避免同优先级事件注册顺序使 PDA 被跳过；物品保留 `useOn/use` 回退。界面从 256×256 图集中拼接顶部信息、运输损耗、内部状态、清空按钮和能力标签。精确货名、货物取得成本、总质量、能力及适用条件移至详情；能力沿侧边压缩重叠，状态槽位按数量拼接，溢出屏幕时可滚动。`CargoInspectionGauges` 从冻结规则与已有内部状态生成有界 `CargoInspectionGauge`：类型、刻度、允许上下限、可空当前值、单位，随 Entry 同步，不解析显示字符串或传输完整规则。左侧对应仪表条以金色端点表示允许范围，白色箭头表示当前值；右侧直接显示数值并按范围着色，未知无指针。完整刻度固定为温度 -100～100 TU、气压 0～100%、湿度 0～100%、光照 0～15、密封/围护 0～2、历史撞击 0～50 m/s、倾角 0～180°；等级仍按三格中心定位，货物边界和实际数值不改变刻度，超出刻度仅夹紧指针。温压的显示窗口不限制模拟实际值。剩余寿命大于零才符合要求。悬停时才构建详细边界说明。`CargoInspectionProjection` 仅消费冻结规则、已提交近期报告和历史峰值；通过 repository 的 `peekAt` 查找而不顺带推进模拟。详情每秒刷新、服务端限频，实时读数过期不续命，历史峰值不因暂停变未知。
+右键目标打开 `CargoInspectionScreen`。状态行显示实际高度限制、柜体防护、群系气候或是否暴露。光照、历史撞击、倾角和剩余运输时间使用数值条。投影读取冻结条件、已提交的近期报告和历史峰值。详情每秒刷新，读取不推进运输或重复扣损。
 
 实现分层：`CargoInspectionService` 只负责访问、会话和操作，`CargoInspectionProjection` 统一生成简短 HUD 与详情 DTO，`CargoInspectionGauges` 生成数值投影；授权由 `CargoInfoAccess` 共用于服务端及展示，避免无效货柜的按钮显示为可操作。客户端 `CargoInspectionScreen` 管理交互生命周期，`client.gui.cargo.CargoInspectionAtlas` 集中管理所有裁剪矩形；`CargoInspectionLayout` 从同一图块元数据推导拼接、滚动和按钮命中范围，`CargoInspectionRenderer` 管理仪表及能力绘制。能力图案和说明在 DTO 能力条目变化时准备，不逐帧查找类型；详细数值提示只在悬停时生成，使用单个提示对象而非回调队列。调整图集裁剪和按钮源矩形后，绘制、布局、命中与资源测试沿同一元数据更新。
 
@@ -449,7 +449,7 @@ PID 与坐标数学为每引导台 `O(1)`，不做物理碰撞查询、射线或
 
 `MonitorIconSource` 区分纹理、物品、流体与静态生物来源；`MonitorIconTextures` 每帧最多创建2张64px平面图像、最多缓存256张，退出世界或资源重载释放。所有来源使用同一扫描动画，不再在监视器表面绘制立体物品模型。单位由 `CargoKind` 提供 pcs/mB/mob；装卸终端快照保存 Medium，空柜不猜单位。生物沿用静态物种图标，不向客户端同步原生个体NBT。
 
-运输条件与货柜能力的 GUI 图案统一使用 `textures/gui/transport/icons.png`（252×254）；`TransportTypes.Artwork` 与 `IconMonitor.Icon` 显式携带源区域和整图尺寸，扫描裁剪同时合成区域 UV，区域变化也参与动画身份。能力等级由冻结 `Entry.level` 提供：围护／密封为 0～2，缓冲、真空隔层及温压湿调节可配置 1～3；遮光、补光、朝向保持固定 1。等级不替代独立的实际响应参数。各等级行间隔 64 像素，PDA、档案与表面仪表读取相同展示 token。13 种条件的世界贴花通过 `Type.decalArtwork` 引用 `textures/block/decal/transport/` 下的独立 PNG，由默认方块图集收录；只注册条件贴花，货柜能力不注册贴花。碎料、粉料分别固定要求围护≥1、≥2，易挥发固定要求密封≥2；类型只配置损耗，不配置任意 required_level。同步特性位的含义随材料条件更新，网络协议见[当前契约](<../CargoVerse-Docs/docs/02系统规则/货物与货柜/07_运行时与存档.md#当前数据契约>)。
+运输条件与货柜能力的 GUI 图案统一使用 `textures/gui/transport/icons.png`（252×254）。`TransportTypes.Artwork` 与 `IconMonitor.Icon` 携带源区域和整图尺寸。能力等级由冻结 `Entry.level` 提供。粉料要求一级围护，易挥发要求一级密封，保持干燥可由防水柜体保护。12 种现行条件的世界贴花使用 `textures/block/decal/transport/` 下的独立 PNG，旧碎料与易腐坏贴花方块保留给已有结构。网络协议见[当前契约](<../CargoVerse-Docs/docs/02系统规则/货物与货柜/07_运行时与存档.md#当前数据契约>)。
 
 ## 原生气态流体
 

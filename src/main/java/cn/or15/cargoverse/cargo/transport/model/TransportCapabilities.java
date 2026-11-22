@@ -22,9 +22,12 @@ public record TransportCapabilities(int containmentLevel, int sealingLevel, int 
         }
     }
     public boolean hasThermalControl() { return declarations == null ? thermalControlLevel > 0 : declarations.get("thermal_control") != null; }
-    public boolean hasEnvironmentControl() { return hasThermalControl() || declarations!=null
-        && (declarations.get("pressure_control")!=null || declarations.get("humidity_control")!=null || declarations.get("internal_lighting")!=null
-            || declarations.get("orientation_control")!=null); }
+    public boolean hasPressureControl() { return has("pressure_control"); }
+    public boolean hasWaterproofBody() { return has("waterproof_body"); }
+    public boolean hasVacuumInsulation() { return declarations == null ? insulationLevel > 0 : has("vacuum_insulation"); }
+    public boolean hasEnvironmentControl() { return hasThermalControl() || hasPressureControl()
+        || has("internal_lighting") || has("orientation_control"); }
+    private boolean has(String name) { return declarations != null && declarations.get(name) != null; }
     public void requireLiquidChamber() {
         if (sealingLevel < 1) throw new IllegalArgumentException("Liquid chamber must be at least liquid-tight");
     }

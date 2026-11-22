@@ -29,7 +29,7 @@ class ItemCargoClassificationTooltipTest {
 
     @Test void numericalTraitsOnlyPassTheirNamesWithoutOldProtectionBitsOrTruncation() {
         var lines = lines(new ItemCargoClassifications.Detail(ItemAdmissionPolicy.STANDARD, 4095));
-        assertEquals(12, lines.size());
+        assertEquals(9, lines.size());
         var names = cn.or15.cargoverse.cargo.transport.model.TransportPresentation.traitKeys(4095);
         for (int i = 0; i < names.size(); i++) {
             var line = (TranslatableContents) lines.get(i).getContents();

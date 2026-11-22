@@ -64,10 +64,19 @@ public final class CargoInspectionRenderer {
         Boolean compliant=gauge.compliant();
         return compliant==null?0xFFAAAAAA:compliant?0xFF88D87A:0xFFE06C75;
     }
+    public static int statusColor(String key) {
+        return switch(key.substring(key.lastIndexOf('.')+1)) {
+            case "protected","safe" -> 0xFF88D87A;
+            case "exposed","aging","gap","loss" -> 0xFFE06C75;
+            default -> 0xFFAAAAAA;
+        };
+    }
     public static Component readingTooltip(CargoInspectionView.Entry row) {
         var gauge=row.gauge();
+        var text=Component.translatable(row.key());
+        if(!row.value().isBlank()) text.append(" · ").append(row.value());
+        if(gauge==null)return text.append("\n").append(Component.translatable(row.state()));
         String unbounded=Component.translatable(LANG+"unbounded").getString();
-        var text=Component.translatable(row.key()).append(": ").append(row.value());
         text.append("\n").append(Component.translatable(LANG+"range",
             gauge.lower()==null?unbounded:number(gauge.lower()),gauge.upper()==null?unbounded:number(gauge.upper()),gauge.unit()));
         text.append("\n").append(Component.translatable(LANG+"axis",number(gauge.axisMin()),number(gauge.axisMax()),gauge.unit()));

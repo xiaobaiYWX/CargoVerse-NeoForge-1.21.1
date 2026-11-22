@@ -12,8 +12,8 @@ class TransportEvaluatorTest {
         var first = observation(0, null, null, null, null, null);
         var state = TransportEvaluator.initialize(r, first);
         var result = TransportEvaluator.observe(r, OFF, state, observation(20, null, null, null, null, null), 50);
-        assertEquals(0, result.lostAmount()); assertNull(result.state().internalTemperature());
-        assertNull(result.state().internalPressure()); assertTrue(result.state().exposure().isEmpty()); assertTrue(result.risks().isEmpty());
+        assertEquals(0, result.lostAmount());
+        assertTrue(result.state().exposure().isEmpty()); assertTrue(result.risks().isEmpty());
     }
     @Test void firstLossWaitsForGraceAndFullInterval() {
         var rule = new TransportProperties.Loss(10, 20, 3);
@@ -23,16 +23,17 @@ class TransportEvaluatorTest {
         assertEquals(0, next.exposure().remainderTicks());
         assertEquals(3, next.exposure().advance(20, rule, 97).lost());
     }
-    @Test void safeIntervalsRetainTheExposureRemainder() {
-        var p = new TransportProperties(new TransportProperties.LevelLoss(2, loss(20, 1)), null, null, null, null, null, null, null);
-        var r = snapshot(p); var first = observation(0, null, null, false, 0, true);
-        var state = TransportEvaluator.initialize(r, first);
-        var a = TransportEvaluator.observe(r, OFF, state, observation(10, null, null, false, 0, false), 100);
-        assertEquals(10, a.state().exposure().get(CONTAINMENT).remainderTicks());
-        var b = TransportEvaluator.observe(r, OFF, a.state(), observation(20, null, null, false, 0, true), 100);
-        assertEquals(0, b.lostAmount()); assertEquals(10, b.state().exposure().get(CONTAINMENT).remainderTicks());
-        var c = TransportEvaluator.observe(r, OFF, b.state(), observation(30, null, null, false, 0, true), 100);
-        assertEquals(1, c.lostAmount()); assertEquals(TransportEvaluator.Risk.LOSS, c.risks().get(CONTAINMENT));
+    @Test void exposurePausesOnASafeRouteAndRetainsTheRemainder() {
+        var p=new TransportProperties(null,null,null,loss(20,1),null,null,null,null);
+        var r=snapshot(p);
+        var wet=observation(0,null,null,true,0,false);
+        var state=TransportEvaluator.initialize(r,wet);
+        var a=TransportEvaluator.observe(r,OFF,state,observation(10,null,null,false,0,false),100);
+        assertEquals(10,a.state().exposure().get(WATER).remainderTicks());
+        var b=TransportEvaluator.observe(r,OFF,a.state(),observation(20,null,null,true,0,false),100);
+        assertEquals(0,b.lostAmount());
+        var c=TransportEvaluator.observe(r,OFF,b.state(),observation(30,null,null,true,0,false),100);
+        assertEquals(1,c.lostAmount());
     }
     @Test void higherContainmentCoversBothLevelsWithoutRemovingProperties() {
         for (int required = 1; required <= 2; required++) {
@@ -74,14 +75,14 @@ class TransportEvaluatorTest {
             assertEquals(shade < 2 ? 1 : 0, TransportEvaluator.observe(r, OFF, TransportEvaluator.initialize(r, first), observation(20, null, null, false, 15, false), 100).lostAmount());
         }
     }
-    @Test void missingTemperatureOnlyPausesTemperatureAndAgingNotLight() {
+    @Test void missingClimatePausesOnlyItsCondition() {
         var p = new TransportProperties(null, null, null, null, new TransportProperties.Light(0, loss(20, 1)),
             new TransportProperties.Range(10.0, 60.0, loss(20, 1)), null,
             new TransportProperties.Aging(100, new TransportProperties.Rates(List.of(), List.of(1.0)), loss(20, 1)));
         var r = snapshot(p); var first = observation(0, 40.0, null, false, 15, false);
         var result = TransportEvaluator.observe(r, OFF, TransportEvaluator.initialize(r, first), observation(20, null, null, false, 15, false), 100);
-        assertEquals(1, result.lostAmount()); assertEquals(40, result.state().internalTemperature()); assertEquals(0, result.state().effectiveAgeTicks());
-        assertEquals(TransportEvaluator.Risk.UNKNOWN, result.risks().get(TEMPERATURE)); assertEquals(TransportEvaluator.Risk.UNKNOWN, result.risks().get(AGING));
+        assertEquals(1, result.lostAmount()); assertEquals(20, result.state().effectiveAgeTicks());
+        assertEquals(TransportEvaluator.Risk.UNKNOWN, result.risks().get(TEMPERATURE)); assertEquals(TransportEvaluator.Risk.SAFE, result.risks().get(AGING));
     }
     @Test void missingEndpointAndLongGapsDoNotInventOfflineExposure() {
         var p = new TransportProperties(null, null, null, null, new TransportProperties.Light(0, loss(20, 1)), null, null, null);
@@ -98,11 +99,11 @@ class TransportEvaluatorTest {
         var r = snapshot(p); var a = TransportEvaluator.observe(r, OFF, TransportEvaluator.initialize(r, at(0)), at(20), 100);
         assertEquals(1, a.lostAmount());
         assertEquals(0, TransportEvaluator.observe(r, OFF, a.state(), at(20), 99).lostAmount());
-        var switched = new TransportObservation(40, "other-carrier", 40.0, 1.0, false, 0, false, null);
+        var switched = new TransportObservation(40, "other-carrier", 40.0, 1.0, false, 0, null, null, null, null);
         assertEquals(0, TransportEvaluator.observe(r, OFF, a.state(), switched, 99).lostAmount());
     }
     @Test void appendAndPartialWithdrawalPreserveTheExactState() {
-        var s = new TransportState(15.0, null, 1234.5, Map.of(AGING, new TransportState.Exposure(0, 12.3)), 0, false, null);
+        var s = new TransportState(TransportInteriorState.UNKNOWN, 1234.5, Map.of(AGING, new TransportState.Exposure(0, 12.3)), 0, false, null);
         assertSame(s, s.afterAppend()); assertSame(s, s.afterPartialWithdrawal());
     }
     @Test void largeExposureUsesBoundedArithmeticBeforeMultiplication() {
@@ -119,7 +120,7 @@ class TransportEvaluatorTest {
         var d = TransportEvaluator.observe(r, OFF, c.state(), impact(4, 2, 20), 90); assertEquals(10, d.lostAmount());
     }
     private static TransportObservation impact(long tick, long sequence, double peak) {
-        return new TransportObservation(tick, "test-world:vehicle-1", 40.0, 1.0, false, 0, false, new TransportObservation.ImpactEvent(sequence, peak));
+        return new TransportObservation(tick, "test-world:vehicle-1", 40.0, 1.0, false, 0, new TransportObservation.ImpactEvent(sequence, peak), null, null, null);
     }
     @Test void perTickImpactCallsNeverConsumeTheSeparateEnvironmentWindow() {
         var p = new TransportProperties(null, null, new TransportProperties.Impact(3, 1), null, null, null, null,

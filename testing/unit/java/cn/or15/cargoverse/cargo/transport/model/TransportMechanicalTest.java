@@ -16,7 +16,7 @@ class TransportMechanicalTest {
     private static final String FRAGILE="\"cargoverse:fragile\":{\"max_velocity_change\":10,\"damage_amount\":1}";
     private static final String UPRIGHT="\"cargoverse:keep_upright\":{\"max_tilt_degrees\":15,\"loss\":{\"grace_ticks\":60,\"interval_ticks\":100,\"amount\":2}}";
     private static TransportObservation tilt(long tick,Double angle) {
-        return new TransportObservation(tick,"body",null,null,false,0,false,null,angle);
+        return new TransportObservation(tick,"body",null,null,false,0,null,angle,null,null);
     }
     private static void velocity(TransportImpactSampler.Samples w,long tick,double x) { w.sample(tick,tick,"body",x,0,0); }
     @Test void cushioningAddsTwoOrEightToTheCargoTenWithoutChangingItsIntrinsicRule() {

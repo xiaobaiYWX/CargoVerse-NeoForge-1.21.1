@@ -14,17 +14,16 @@ public record TransportProperties(DirectRequirements direct, StateConditions con
     }
     /** Compiled cargo conditions. Endpoint-velocity events and tilt exposure are independent. */
     public record StateConditions(Range temperature, Range pressure, Light light, Aging aging,
-                                  Loss liquidWaterContact, Impact impact, Range humidity, Light minimumLight, Range tilt) {
+                                  Loss liquidWaterContact, Impact impact, Loss keepDry, Light minimumLight, Range tilt) {
         public StateConditions(Range temperature, Range pressure, Light light, Aging aging,
                                Loss water, Impact impact) { this(temperature,pressure,light,aging,water,impact,null,null,null); }
-        public StateConditions(Range temperature,Range pressure,Light light,Aging aging,Loss water,Impact impact,Range humidity,Light minimumLight) {
-            this(temperature,pressure,light,aging,water,impact,humidity,minimumLight,null);
+        public StateConditions(Range temperature,Range pressure,Light light,Aging aging,Loss water,Impact impact,Loss keepDry,Light minimumLight) {
+            this(temperature,pressure,light,aging,water,impact,keepDry,minimumLight,null);
         }
         public StateConditions {
             if (light != null && light.max() == 15) light = null;
             if (minimumLight != null && minimumLight.max() == 0) minimumLight = null;
-            if (pressure != null && (pressure.min() != null && pressure.min() < 0
-                || pressure.max() != null && pressure.max() < 0)) throw new IllegalArgumentException("Negative pressure boundary");
+
         }
     }
     public TransportProperties(LevelLoss containment, LevelLoss sealing, Impact impact, Loss waterExposure,
@@ -40,11 +39,10 @@ public record TransportProperties(DirectRequirements direct, StateConditions con
     public Range temperature() { return conditions.temperature(); }
     public Range pressure() { return conditions.pressure(); }
     public Aging aging() { return conditions.aging(); }
-    public Range humidity() { return conditions.humidity(); }
+    public Loss keepDry() { return conditions.keepDry(); }
     public Light minimumLight() { return conditions.minimumLight(); }
-    public boolean needsHumidity() { return humidity() != null; }
     public Range tilt() { return conditions.tilt(); }
-    /** Registered boundaries own independent schedules, but still share ONE physical temperature. */
+    /** Registered boundaries own independent schedules, but still share one observed biome climate. */
     public Loss temperatureBoundaryLoss(boolean upper) {
         if (temperature()==null || (upper?temperature().max():temperature().min())==null) return null;
         if (declarations!=null) {
@@ -66,7 +64,15 @@ public record TransportProperties(DirectRequirements direct, StateConditions con
                 throw new IllegalArgumentException("Registered conditions and compiled requirements disagree");
         }
     }
-    public boolean needsTemperature() { return temperature() != null || aging() != null; }
+    public boolean needsTemperature() { return temperature() != null; }
+    public boolean pressureUsesAltitude() {
+        return declarations != null && declarations.entries().stream()
+            .anyMatch(e -> e.parameters() instanceof TransportTypes.Pressure rule && rule.altitude());
+    }
+    public boolean isFrozenTransport() {
+        return declarations != null && declarations.entries().stream()
+            .anyMatch(e -> e.type().name().equals("frozen_transport"));
+    }
     public record Loss(long graceTicks, long intervalTicks, int amount) {
         public Loss {
             if (graceTicks < 0 || graceTicks > MAX_TICKS || intervalTicks <= 0 || intervalTicks > MAX_TICKS || amount <= 0)
@@ -94,6 +100,7 @@ public record TransportProperties(DirectRequirements direct, StateConditions con
         public boolean safe(double value) { return (min == null || value >= min) && (max == null || value <= max); }
     }
     public record Rates(List<Double> breakpoints, List<Double> rates) {
+        public static final Rates CONSTANT = new Rates(List.of(), List.of(1.0));
         public Rates {
             breakpoints = List.copyOf(breakpoints); rates = List.copyOf(rates);
             if (breakpoints.size() > 32 || rates.size() != breakpoints.size() + 1)

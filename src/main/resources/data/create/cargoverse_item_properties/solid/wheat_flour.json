@@ -6,8 +6,6 @@
   "admission_policy": "standard",
   "transport_conditions": {
     "cargoverse:keep_dry": {
-      "max_humidity": 60,
-      "preferred_target": 40,
       "loss": {
         "grace_ticks": 2400,
         "interval_ticks": 1200,

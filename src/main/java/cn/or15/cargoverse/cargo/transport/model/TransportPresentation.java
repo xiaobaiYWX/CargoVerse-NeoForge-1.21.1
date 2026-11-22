@@ -13,11 +13,11 @@ public final class TransportPresentation {
 
     /** Stable wire bits for names, deliberately unrelated to model factor ordinals or old affix IDs. */
     public enum Trait {
-        FRAGMENTS(1,"fragments"), POWDER(2,"powder"), VOLATILE(4,"volatile"),
+        POWDER(2,"powder"), VOLATILE(4,"volatile"),
         FRAGILE(8,"fragile"), WATER_SENSITIVE(16,"water_sensitive"), LIGHT_SENSITIVE(32,"light_sensitive"),
         COLD_SENSITIVE(64,"cold_sensitive"), HEAT_SENSITIVE(128,"heat_sensitive"),
-        PERISHABLE(256,"perishable"), REFRIGERATE(512,"refrigerate"),
-        LOW_PRESSURE(1024,"low_pressure"), HIGH_PRESSURE(2048,"high_pressure"), FROZEN(4096,"frozen_transport"),
+        WARM(256,"warm_transport"),
+        PRESSURE(1024,"pressure_sensitive"), FROZEN(4096,"frozen_transport"),
         KEEP_DRY(8192,"keep_dry"), REQUIRES_LIGHT(16384,"requires_light"), KEEP_UPRIGHT(32768,"keep_upright");
         private final int bit;
         private final String id;
@@ -34,42 +34,21 @@ public final class TransportPresentation {
 
     public static int traits(TransportProperties p) {
         int mask=0;
-        if(p.containment()!=null) mask|=p.containment().requiredLevel()>=2?Trait.POWDER.bit:Trait.FRAGMENTS.bit;
-        if(p.sealing()!=null && p.sealing().requiredLevel()==2) mask|=Trait.VOLATILE.bit;
+        if(p.containment()!=null) mask|=Trait.POWDER.bit;
+        if(p.sealing()!=null) mask|=Trait.VOLATILE.bit;
         if(p.impact()!=null) mask|=Trait.FRAGILE.bit;
         if(p.waterExposure()!=null) mask|=Trait.WATER_SENSITIVE.bit;
         if(p.lightExposure()!=null) mask|=Trait.LIGHT_SENSITIVE.bit;
-        if(p.humidity()!=null) mask|=Trait.KEEP_DRY.bit;
+        if(p.keepDry()!=null) mask|=Trait.KEEP_DRY.bit;
         if(p.minimumLight()!=null) mask|=Trait.REQUIRES_LIGHT.bit;
         if(p.tilt()!=null) mask|=Trait.KEEP_UPRIGHT.bit;
         if(p.temperature()!=null) {
             if(p.temperature().min()!=null) mask|=Trait.COLD_SENSITIVE.bit;
-            if(p.temperature().max()!=null) mask|=p.declarations()!=null && p.declarations().entries().stream().anyMatch(e->e.type().name().equals("frozen_transport"))
-                ?Trait.FROZEN.bit:Trait.HEAT_SENSITIVE.bit;
+            if(p.temperature().max()!=null) mask|=Trait.HEAT_SENSITIVE.bit;
         }
-        if(p.aging()!=null) { mask|=Trait.PERISHABLE.bit; if(refrigerationHelps(p)) mask|=Trait.REFRIGERATE.bit; }
-        if(p.pressure()!=null) {
-            if(p.pressure().min()!=null) mask|=Trait.LOW_PRESSURE.bit;
-            if(p.pressure().max()!=null) mask|=Trait.HIGH_PRESSURE.bit;
-        }
+        if(p.aging()!=null) mask|=p.isFrozenTransport()?Trait.FROZEN.bit:Trait.WARM.bit;
+        if(p.pressure()!=null) mask|=Trait.PRESSURE.bit;
         return mask;
-    }
-
-    /** A colder, reachable safe curve section must actually age more slowly. */
-    private static boolean refrigerationHelps(TransportProperties p) {
-        var curve=p.aging().temperatureRates();
-        double min=p.temperature()==null || p.temperature().min()==null?Double.NEGATIVE_INFINITY:p.temperature().min();
-        double max=p.temperature()==null || p.temperature().max()==null?Double.POSITIVE_INFINITY:p.temperature().max();
-        double best=Double.POSITIVE_INFINITY;
-        for(int i=0;i<curve.rates().size();i++) {
-            double low=i==0?Double.NEGATIVE_INFINITY:curve.breakpoints().get(i-1);
-            double high=i==curve.breakpoints().size()?Double.POSITIVE_INFINITY:curve.breakpoints().get(i);
-            if(Math.max(low,min)>=Math.min(high,max)) continue;
-            double rate=curve.rates().get(i);
-            if(best<rate) return true;
-            best=Math.min(best,rate);
-        }
-        return false;
     }
 
     public static List<String> traitKeys(int mask) {
@@ -81,11 +60,6 @@ public final class TransportPresentation {
     public static List<String> compactTraitKeys(TransportProperties p) {
         var keys=new ArrayList<>(traitKeys(traits(p)));
         combine(keys,Trait.COLD_SENSITIVE,Trait.HEAT_SENSITIVE,"temperature_sensitive");
-        combine(keys,Trait.LOW_PRESSURE,Trait.HIGH_PRESSURE,"pressure_sensitive");
-        if(keys.contains(Trait.REFRIGERATE.key())) {
-            keys.remove(Trait.REFRIGERATE.key());
-            keys.set(keys.indexOf(Trait.PERISHABLE.key()),PREFIX+"property.perishable_refrigerate");
-        }
         return List.copyOf(keys);
     }
     private static void combine(List<String> keys,Trait first,Trait second,String combined) {
@@ -109,9 +83,17 @@ public final class TransportPresentation {
             lines.add(Line.of("gap.containment",Integer.toString(p.containment().requiredLevel()),Integer.toString(c.containmentLevel())));
         if(p.sealing()!=null && c.sealingLevel()<p.sealing().requiredLevel())
             lines.add(Line.of("gap.sealing",Integer.toString(p.sealing().requiredLevel()),Integer.toString(c.sealingLevel())));
-        if(p.waterExposure()!=null && c.sealingLevel()<1) lines.add(Line.of("gap.water"));
+        if(p.keepDry()!=null && !c.hasWaterproofBody()) lines.add(Line.of("gap.water"));
+        if(p.waterExposure()!=null && c.sealingLevel()==0) lines.add(Line.of("gap.legacy_water"));
+        if(p.pressure()!=null && !c.hasPressureControl() && p.pressureUsesAltitude())
+            lines.add(Line.of("gap.altitude",bound(p.pressure().min()),bound(p.pressure().max())));
+        if(p.temperature()!=null && !c.hasVacuumInsulation()) lines.add(Line.of("gap.climate"));
+        if(p.aging()!=null && !c.hasThermalControl())
+            lines.add(Line.of("gap.thermal_time",number(p.aging().budgetTicks()/20.0)));
         return List.copyOf(lines);
     }
+
+    private static String bound(Double value) { return value==null?"—":number(value); }
 
     public static List<TransportState.Factor> factors(TransportProperties p) {
         var out=new ArrayList<TransportState.Factor>();
@@ -120,7 +102,7 @@ public final class TransportPresentation {
         if(p.impact()!=null) out.add(TransportState.Factor.IMPACT);
         if(p.waterExposure()!=null) out.add(TransportState.Factor.WATER);
         if(p.lightExposure()!=null || p.minimumLight()!=null) out.add(TransportState.Factor.LIGHT);
-        if(p.humidity()!=null) out.add(TransportState.Factor.HUMIDITY);
+        if(p.keepDry()!=null) out.add(TransportState.Factor.HUMIDITY);
         if(p.tilt()!=null) out.add(TransportState.Factor.TILT);
         if(p.temperature()!=null) out.add(TransportState.Factor.TEMPERATURE);
         if(p.pressure()!=null) out.add(TransportState.Factor.PRESSURE);
@@ -137,7 +119,7 @@ public final class TransportPresentation {
         }).sorted(java.util.Comparator.comparingInt(s->priority(s.risk()))).toList();
     }
     private static int priority(TransportEvaluator.Risk risk) {
-        return switch(risk) { case LOSS->0; case EXPOSED->1; case GAP->2; case UNKNOWN->3; case SAFE->4; };
+        return switch(risk) { case LOSS->0; case EXPOSED->1; case GAP->2; case UNKNOWN->3; case SAFE->4; case PROTECTED->5; };
     }
     public static String factorKey(TransportState.Factor factor) { return PREFIX+"factor."+factor.name().toLowerCase(Locale.ROOT); }
     /** Current mechanical values only, respecting each report channel's freshness. Never resample for UI. */

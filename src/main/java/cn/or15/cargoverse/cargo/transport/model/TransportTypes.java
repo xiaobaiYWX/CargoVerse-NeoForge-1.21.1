@@ -49,26 +49,25 @@ public final class TransportTypes {
     public static final List<Type> CONDITIONS = List.of(
         condition("fragile", Process.MECHANICAL_EVENT, 0,195,28,27, "structure.velocity_change.max"),
         condition("keep_upright", Process.EXPOSURE, 32,227,28,27, "structure.tilt.max"),
-        condition("keep_dry", Process.EXPOSURE, 0,227,28,27, "humidity.max"),
-        condition("perishable", Process.AGING, 224,195,28,27, "temperature.aging"),
-        condition("frozen_transport", Process.EXPOSURE, 192,195,28,27, "temperature.max"),
+        condition("keep_dry", Process.EXPOSURE, 0,227,28,27, "weather.wet"),
+        condition("warm_transport", Process.AGING, 224,195,28,27, "thermal.duration"),
+        condition("frozen_transport", Process.AGING, 192,195,28,27, "thermal.duration"),
         condition("cold_sensitive", Process.EXPOSURE, 160,195,28,27, "temperature.min"),
         condition("heat_sensitive", Process.EXPOSURE, 128,195,28,27, "temperature.max"),
         condition("light_sensitive", Process.EXPOSURE, 96,194,28,28, "light.max"),
         condition("requires_light", Process.EXPOSURE, 64,195,28,27, "light.min"),
         condition("pressure_sensitive", Process.EXPOSURE, 32,195,28,27, "pressure.range"),
-        condition("fragments", Process.DIRECT, 128,227,28,27, "containment.required"),
         condition("powder", Process.DIRECT, 96,227,28,27, "containment.required"),
         condition("volatile", Process.DIRECT, 64,227,28,27, "sealing.required"));
     public static final List<Type> ABILITIES = List.of(
         ability("containment", Process.DIRECT, 1,36,27,25, "containment.level"),
         ability("sealing", Process.PASSIVE, 31,35,31,25, "sealing.level"),
-        ability("pressure_control", Process.CONTROL, 0,4,29,22, "pressure.control"),
-        ability("humidity_control", Process.CONTROL, 194,1,24,30, "humidity.control"),
+        ability("pressure_control", Process.CONTROL, 0,4,29,22, "altitude.protection"),
+        ability("waterproof_body", Process.DIRECT, 194,1,24,30, "weather.wet"),
         ability("cushioning", Process.PASSIVE, 127,3,30,27, "structure.velocity_change.bonus"),
         ability("orientation_control", Process.CONTROL, 226,3,25,30, "structure.orientation"),
-        ability("vacuum_insulation", Process.PASSIVE, 96,2,29,28, "temperature.exchange"),
-        ability("thermal_control", Process.CONTROL, 62,4,32,23, "temperature.control"),
+        ability("vacuum_insulation", Process.PASSIVE, 96,2,29,28, "climate.insulation"),
+        ability("thermal_control", Process.CONTROL, 62,4,32,23, "thermal.protection"),
         ability("light_blocking", Process.PASSIVE, 31,0,31,29, "light.reduction"),
         ability("internal_lighting", Process.CONTROL, 160,2,28,29, "light.lighting"));
     public static Type require(Side side, String id) {
@@ -78,27 +77,32 @@ public final class TransportTypes {
 
     public static int requiredLevel(Type type) {
         return switch(type.name()) {
-            case "fragments"->1;
-            case "powder","volatile"->2;
+            case "powder","volatile"->1;
             default->throw new IllegalArgumentException("Not a material requirement: "+type.id());
         };
     }
-    public sealed interface Parameters permits MaterialLoss, Bound, Pressure, Perishable, Fragile, Level, Scalar, Integral, Control, Flag {}
+    public sealed interface Parameters permits MaterialLoss, ExposureLoss, Bound, Pressure, Timed, Fragile, Level, Scalar, Integral, Flag {}
     public record MaterialLoss(Loss loss) implements Parameters {
         public MaterialLoss { Objects.requireNonNull(loss); }
+    }
+    public record ExposureLoss(Loss loss) implements Parameters {
+        public ExposureLoss { Objects.requireNonNull(loss); }
     }
     public record Bound(double value, Double preferred, Loss loss) implements Parameters {
         public Bound { finite(value); if (preferred != null) finite(preferred); Objects.requireNonNull(loss); }
     }
-    public record Pressure(Double min, Double max, Double preferred, Loss loss) implements Parameters {
+    public record Pressure(Double min, Double max, Double preferred, Loss loss, boolean altitude) implements Parameters {
+        public Pressure(Double min, Double max, Double preferred, Loss loss) {
+            this(min,max,preferred,loss,false);
+        }
         public Pressure {
             new Range(min, max, loss);
-            if (min != null && min < 0 || max != null && max < 0) throw new IllegalArgumentException("Negative pressure");
-            if (preferred != null) { finite(preferred); if (preferred < 0) throw new IllegalArgumentException("Negative preferred pressure"); }
+            if (!altitude && (min != null && min < 0 || max != null && max < 0)) throw new IllegalArgumentException("Negative pressure");
+            if (preferred != null) finite(preferred);
         }
     }
-    public record Perishable(Aging aging, Double preferred) implements Parameters {
-        public Perishable { Objects.requireNonNull(aging); if (preferred != null) finite(preferred); }
+    public record Timed(long budgetTicks, Loss loss) implements Parameters {
+        public Timed { new Aging(budgetTicks, Rates.CONSTANT, loss); }
     }
     public record Fragile(double maximumVelocityChange, int damageAmount) implements Parameters {
         public Fragile { positive(maximumVelocityChange); if (damageAmount <= 0) throw new IllegalArgumentException("Invalid damage amount"); }
@@ -112,12 +116,6 @@ public final class TransportTypes {
     public record Integral(int value) implements Parameters {
         public Integral { TransportProperties.level(value, 0, 15); }
     }
-    public record Control(Set<String> directions, double minimum, double maximum, double rate) implements Parameters {
-        public Control {
-            directions = Set.copyOf(directions); finite(minimum); finite(maximum); positive(rate);
-            if (directions.isEmpty() || minimum > maximum) throw new IllegalArgumentException("Invalid device support");
-        }
-    }
     public record Flag() implements Parameters {}
     public record Entry(Type type, Parameters parameters,int level) {
         public Entry(Type type,Parameters parameters) { this(type,parameters,parameters instanceof Level l?l.value():1); }
@@ -127,7 +125,7 @@ public final class TransportTypes {
                 (parameters instanceof Level l?level!=l.value():level<1 || level>3))
                 throw new IllegalArgumentException("Ability grade must match its declaration");
             if(type.side()==Side.ABILITY && (type.name().equals("light_blocking")||type.name().equals("internal_lighting")
-                || type.name().equals("orientation_control")) && level!=1)
+                || type.name().equals("orientation_control")|| type.name().equals("waterproof_body")) && level!=1)
                 throw new IllegalArgumentException("Single-grade ability requires level 1");
         }
     }
@@ -137,15 +135,15 @@ public final class TransportTypes {
         if(p instanceof MaterialLoss) args.add(Integer.toString(requiredLevel(e.type())));
         else if(p instanceof Bound b) args.add(TransportPresentation.number(b.value()));
         else if(p instanceof Pressure r) { args.add(r.min()==null?"---":TransportPresentation.number(r.min())); args.add(r.max()==null?"---":TransportPresentation.number(r.max())); }
-        else if(p instanceof Perishable a) args.add(Long.toString(a.aging().budgetTicks()));
+        else if(p instanceof Timed a) args.add(TransportPresentation.number(a.budgetTicks()/20.0));
         else if(p instanceof Fragile f) { args.add(TransportPresentation.number(f.maximumVelocityChange())); args.add(Integer.toString(f.damageAmount())); args.add(nativeUnit); }
         else if(p instanceof Level l) args.add(Integer.toString(l.value()));
         else if(p instanceof Scalar s) args.add(TransportPresentation.number(s.value()));
         else if(p instanceof Integral i) args.add(Integer.toString(i.value()));
-        else if(p instanceof Control c) { args.add(TransportPresentation.number(c.minimum())); args.add(TransportPresentation.number(c.maximum())); args.add(TransportPresentation.number(c.rate())); }
-        Loss loss=p instanceof MaterialLoss r?r.loss():p instanceof Bound b?b.loss():p instanceof Pressure r?r.loss():p instanceof Perishable a?a.aging().loss():null;
+        Loss loss=p instanceof MaterialLoss r?r.loss():p instanceof Bound b?b.loss():p instanceof Pressure r?r.loss():p instanceof Timed a?a.loss():p instanceof ExposureLoss wet?wet.loss():null;
         if(loss!=null) { args.add(Long.toString(loss.graceTicks())); args.add(Long.toString(loss.intervalTicks())); args.add(Integer.toString(loss.amount())); args.add(nativeUnit); }
-        return new TransportPresentation.Line(e.type().descriptionKey(),args);
+        return new TransportPresentation.Line(p instanceof Pressure r && !r.altitude()
+            ? e.type().descriptionKey().replace(".description",".legacy.description") : e.type().descriptionKey(),args);
     }
     public record Conditions(List<Entry> entries) {
         public Conditions { entries = canonical(entries, Side.CONDITION); TransportConfiguration.validateConditions(entries); }

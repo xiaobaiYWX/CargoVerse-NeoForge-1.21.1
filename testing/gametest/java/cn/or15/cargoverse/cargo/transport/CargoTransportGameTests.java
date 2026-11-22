@@ -157,8 +157,8 @@ public final class CargoTransportGameTests {
             var updated=CargoTransportService.environment(level,current); repo.save(updated);
             helper.assertTrue(CargoTransportMotionCache.peek(level,updated)==initial,"Environment commit discarded continuous motion samples");
             var view=inspectionView(level,updated);
-            helper.assertTrue(view.readings().stream().anyMatch(row->row.gauge().kind()==CargoInspectionGauge.Kind.TEMPERATURE
-                && row.gauge().current()!=null),"Inspection lost the committed environment reading");
+            helper.assertTrue(view.readings().stream().anyMatch(row->row.key().equals(TransportPresentation.factorKey(TransportState.Factor.TEMPERATURE))
+                && row.state().equals(TransportPresentation.riskKey(TransportEvaluator.Risk.SAFE))),"Inspection lost the committed environment reading");
             var moved=updated.withPhysical(new CargoPhysicalState(updated.physical().dimensionId(),"","",0,"test:box",
                 updated.physical().origin().east(),1,1,1,1));
             repo.save(moved);
@@ -229,7 +229,7 @@ public final class CargoTransportGameTests {
     @GameTest(template="rail_empty",timeoutTicks=40,batch="numeric_transport")
     public static void nativeItemLossIsOnceAndAppendWithdrawalAndReloadKeepState(GameTestHelper helper) {
         var level=helper.getLevel(); var p=helper.absolutePos(new BlockPos(6,2,6));
-        level.setBlockAndUpdate(p.west(),Blocks.WATER.defaultBlockState());
+        level.setBlockAndUpdate(p,Blocks.WATER.defaultBlockState());
         var empty=empty(helper,false,p);
         var rules=itemRules("{\"water_exposure\":{\"loss\":{\"grace_ticks\":0,\"interval_ticks\":1,\"amount\":2}}}");
         var identity=ItemCargoIdentity.capture(new ItemStack(Items.IRON_INGOT),level.registryAccess());
@@ -295,7 +295,7 @@ public final class CargoTransportGameTests {
     @GameTest(template="rail_empty",timeoutTicks=65,batch="numeric_transport_scheduler")
     public static void schedulerCommitsToTheExistingAuthorityAndUnavailablePathsPause(GameTestHelper helper) {
         var level=helper.getLevel(); var repo=CargoInstanceRepository.get(level);
-        var p=helper.absolutePos(new BlockPos(6,2,6)); level.setBlockAndUpdate(p.west(),Blocks.WATER.defaultBlockState());
+        var p=helper.absolutePos(new BlockPos(6,2,6)); level.setBlockAndUpdate(p,Blocks.WATER.defaultBlockState());
         var asset=empty(helper,false,p);
         var rules=itemRules("{\"water_exposure\":{\"loss\":{\"grace_ticks\":0,\"interval_ticks\":1,\"amount\":1}}}");
         var identity=ItemCargoIdentity.capture(new ItemStack(Items.IRON_INGOT),level.registryAccess());
@@ -316,14 +316,14 @@ public final class CargoTransportGameTests {
     }
 
     @GameTest(template="rail_empty",timeoutTicks=30,batch="numeric_transport")
-    public static void missingInitialTemperatureFailsWithoutCreatingAValidLoad(GameTestHelper helper) {
+    public static void unavailableEnvironmentPausesShippingTimeWithoutBlockingLoad(GameTestHelper helper) {
         var asset=empty(helper,false,new BlockPos(29_000_000,100,29_000_000));
         var rules=itemRules("{\"aging\":{\"budget_ticks\":100,\"temperature_rates\":{\"breakpoints\":[],\"rates\":[1]},\"loss\":{\"interval_ticks\":20,\"amount\":1}}}");
         var identity=ItemCargoIdentity.capture(new ItemStack(Items.IRON_INGOT),helper.getLevel().registryAccess());
-        boolean rejected=false;
-        try { load(helper,asset,ItemCargoLoad.load(new ItemCargoPayload(identity,20),rules,asset.container(),0),false); }
-        catch(IllegalArgumentException expected) { rejected=true; }
-        helper.assertTrue(rejected && !asset.hasCargo(),"Unknown initial temperature became a valid transport batch");
+        var loaded=load(helper,asset,ItemCargoLoad.load(new ItemCargoPayload(identity,20),rules,asset.container(),0),false);
+        var updated=CargoTransportService.environment(helper.getLevel(),loaded);
+        helper.assertTrue(updated.load().units()==20 && updated.load().content().session().state().effectiveAgeTicks()==0,
+            "Unavailable carrier advanced the transport allowance");
         helper.succeed();
     }
 

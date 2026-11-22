@@ -18,10 +18,10 @@
   "cargo_class_capacity_modifiers": {},
   "abilities": {
     "cargoverse:containment": {
-      "level": 2
+      "level": 1
     },
     "cargoverse:sealing": {
-      "level": 2
+      "level": 1
     },
     "cargoverse:cushioning": {
       "level": 3,

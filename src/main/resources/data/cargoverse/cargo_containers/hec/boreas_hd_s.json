@@ -18,21 +18,13 @@
   "capacity": 60,
   "abilities": {
     "cargoverse:sealing": {
-      "level": 2
+      "level": 1
     },
     "cargoverse:vacuum_insulation": {
-      "level": 2,
-      "exchange_time_seconds": 480
+      "level": 2
     },
     "cargoverse:thermal_control": {
-      "level": 3,
-      "target_min": -20,
-      "target_max": 80,
-      "rate_per_second": 0.6,
-      "supported_modes": [
-        "cooling",
-        "heating"
-      ]
+      "level": 3
     },
     "cargoverse:light_blocking": {
       "level": 1,

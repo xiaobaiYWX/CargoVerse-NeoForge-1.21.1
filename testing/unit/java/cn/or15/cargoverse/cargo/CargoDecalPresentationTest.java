@@ -24,7 +24,7 @@ class CargoDecalPresentationTest {
     @Test void independentBoundsAndMoreThanFiveConditionsNeverReadMergedGuiLabels() {
         var p=CargoDecalPresentation.of(rules("""
             {"fragile":{"max_velocity_change":10,"damage_amount":1},
-             "keep_dry":{"max_humidity":50,"loss":{"grace_ticks":20,"interval_ticks":20,"amount":1}},
+             "keep_dry":{"loss":{"grace_ticks":20,"interval_ticks":20,"amount":1}},
              "cold_sensitive":{"min_temperature":0,"loss":{"grace_ticks":20,"interval_ticks":20,"amount":1}},
              "heat_sensitive":{"max_temperature":30,"loss":{"grace_ticks":20,"interval_ticks":20,"amount":1}},
              "keep_upright":{"max_tilt_degrees":15,"loss":{"grace_ticks":20,"interval_ticks":20,"amount":1}},

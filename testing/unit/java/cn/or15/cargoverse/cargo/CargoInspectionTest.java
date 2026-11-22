@@ -67,10 +67,13 @@ class CargoInspectionTest {
             assertThrows(IllegalArgumentException.class,()->CargoInspectionView.read(b));
         } finally{b.release();}
     }
-    @Test void capabilityArgumentsAreBoundedAndReadingsRequireNumericMetadata() {
+    @Test void capabilityArgumentsAreBoundedAndStatusReadingsRoundTrip() {
         assertThrows(IllegalArgumentException.class,()->CargoInspectionView.Entry.ability("type","key",java.util.Collections.nCopies(17,"x"),"icon"));
-        assertThrows(IllegalArgumentException.class,()->new CargoInspectionView(1,"","","","","","","",0,false,List.of(),
-            List.of(new CargoInspectionView.Entry("reading","value","state",null))));
+        var view=new CargoInspectionView(1,"","","","","","","",0,false,List.of(),
+            List.of(new CargoInspectionView.Entry("reading","value","state",null)));
+        var encoded=new FriendlyByteBuf(Unpooled.buffer());
+        try { view.write(encoded); assertEquals(view,CargoInspectionView.read(encoded)); }
+        finally { encoded.release(); }
         var b=new FriendlyByteBuf(Unpooled.buffer());
         try {
             b.writeVarLong(1);for(int i=0;i<8;i++)b.writeUtf("");

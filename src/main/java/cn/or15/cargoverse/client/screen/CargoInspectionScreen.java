@@ -141,8 +141,15 @@ public final class CargoInspectionScreen extends CargoScreen {
         for(int i=0;i<layout.visibleRows();i++) {
             var row=view.readings().get(i+scroll);
             int rowTop=layout.readingTop(i);
-            CargoInspectionRenderer.gauge(g,row.gauge(),x,y+rowTop);
-            text(g,Component.literal(row.value()),183,rowTop+8,19,0.65F,CargoInspectionRenderer.color(row.gauge()),false);
+            if(row.gauge()==null) {
+                var label=Component.translatable(row.key());
+                if(!row.value().isBlank()) label.append(" · ").append(row.value());
+                text(g,label,134,rowTop+8,72,0.6F,INK,false);
+                text(g,Component.translatable(row.state()+".short"),183,rowTop+8,32,0.65F,CargoInspectionRenderer.statusColor(row.state()),false);
+            } else {
+                CargoInspectionRenderer.gauge(g,row.gauge(),x,y+rowTop);
+                text(g,Component.literal(row.value()),183,rowTop+8,19,0.65F,CargoInspectionRenderer.color(row.gauge()),false);
+            }
             if(pendingTooltip==null&&layout.contains(mx,my,READINGS_X,rowTop+2,117,ROW_HEIGHT))
                 pendingTooltip=CargoInspectionRenderer.readingTooltip(row);
         }

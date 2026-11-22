@@ -95,7 +95,7 @@ class ItemCargoLoadTest {
     @Test void appendAndPartialWithdrawalKeepNumericalAgeAndExposure() {
         var transport=profile(2,true);
         var draft=ItemCargoLoad.load(new ItemCargoPayload(IRON,80),transport,CONTAINER,0);
-        var state=new TransportState(40.0,null,90,java.util.Map.of(
+        var state=new TransportState(TransportInteriorState.UNKNOWN,90,java.util.Map.of(
             TransportState.Factor.AGING,new TransportState.Exposure(10,0)),0,false,null);
         var session=new TransportSession(draft.session().rules(),draft.session().settings(),state,TransportImpactSampler.State.INITIAL);
         var original=draft.withSession(session);
@@ -121,7 +121,7 @@ class ItemCargoLoadTest {
         var loaded=ItemCargoLoad.load(new ItemCargoPayload(IRON,100),profile(2,true),CONTAINER,0);
         var session=loaded.session();
         loaded=loaded.withSession(new TransportSession(session.rules(),session.settings(),
-            TransportEvaluator.initialize(session.rules(),new TransportObservation(0,"test",40.0,1.0,false,0,false,null)),session.impactSampler()));
+            TransportEvaluator.initialize(session.rules(),new TransportObservation(0,"test",40.0,1.0,false,0,null,null,null,null)),session.impactSampler()));
         var encoded=ItemCargoLoadCodec.encode(loaded);
         var decoded=ItemCargoLoadCodec.decodeEnvelope(encoded);
         assertEquals(loaded.payload(),decoded.payload());

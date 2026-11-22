@@ -79,7 +79,7 @@ public final class CargoTransportService {
     public static boolean needsEnvironmentUpdates(CargoContainerInstance asset) {
         if(!needsUpdates(asset)) return false;
         var r=asset.load().content().session().rules(); var p=r.properties();
-        return p.needsTemperature() || p.needsHumidity() || r.needsPressure() || p.containment()!=null || p.sealing()!=null
+        return p.needsTemperature() || p.aging()!=null || p.keepDry()!=null || r.needsPressure() || p.containment()!=null || p.sealing()!=null
             || p.waterExposure()!=null || p.lightExposure()!=null || p.minimumLight()!=null || p.tilt()!=null;
     }
     public static void onSaved(ServerLevel level,CargoContainerInstance asset) { CargoTransportMotionCache.saved(level,asset); }
@@ -109,8 +109,12 @@ public final class CargoTransportService {
     }
     private static TransportObservation observe(ServerLevel level,CargoContainerInstance asset,TransportSnapshot rules,TransportWorldSampler.Sample sample) {
         long tick=level.getServer().overworld().getGameTime();
-        if(sample==null) return new TransportObservation(tick,level.dimension().location()+"/unavailable/"+asset.containerId(),null,null,null,null,null,null);
-        var raw=TransportEnvironmentSampler.sample(level,sample.point(),TransportEnvironmentSampler.Inputs.forRules(rules));
-        return raw.observation(sample.key(),rules.calibration(),sample.moving(),null,sample.supportTiltDegrees());
+        if(sample==null) return new TransportObservation(tick,level.dimension().location()+"/unavailable/"+asset.containerId(),null,null,null,null,null,null,null,null);
+        var inputs=TransportEnvironmentSampler.Inputs.forRules(rules);
+        var readings=TransportEnvironmentSampler.sample(level,sample.point(),inputs,rules.calibration());
+        Boolean immersed=inputs.waterContact() && !Boolean.TRUE.equals(readings.raining())
+            ? TransportWorldSampler.touchesWater(level,asset.physical(),sample) : null;
+        return new TransportObservation(tick,sample.key(),readings.climate(),readings.legacyPressure(),
+            immersed,readings.brightness(),null,sample.supportTiltDegrees(),sample.point().y(),readings.raining());
     }
 }

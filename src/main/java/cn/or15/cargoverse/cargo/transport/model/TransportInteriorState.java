@@ -1,20 +1,10 @@
 package cn.or15.cargoverse.cargo.transport.model;
 
-/** Actual cargo-facing conditions, not a fixed list of container ability grades. Null means unknown. */
-public record TransportInteriorState(Double temperature, Double pressure, Double humidity,
-                                     Integer light, Structure structure) {
-    public static final TransportInteriorState UNKNOWN = new TransportInteriorState(null, null, null, null, Structure.UNKNOWN);
+/** Readings still used by mechanical and light conditions. Null means unknown. */
+public record TransportInteriorState(Integer light, Structure structure) {
+    public static final TransportInteriorState UNKNOWN = new TransportInteriorState(null, Structure.UNKNOWN);
 
     public TransportInteriorState {
-        if (temperature != null) TransportProperties.finite(temperature);
-        if (pressure != null) {
-            TransportProperties.finite(pressure);
-            if (pressure < 0) throw new IllegalArgumentException("Negative internal pressure");
-        }
-        if (humidity != null) {
-            TransportProperties.finite(humidity);
-            if (humidity < 0 || humidity > 100) throw new IllegalArgumentException("Humidity outside 0..100");
-        }
         if (light != null) TransportProperties.level(light, 0, 15);
         java.util.Objects.requireNonNull(structure);
     }
@@ -34,8 +24,4 @@ public record TransportInteriorState(Double temperature, Double pressure, Double
         }
     }
 
-    /** Instantaneous light/mechanical data cannot survive a pause as current observations. */
-    public TransportInteriorState paused() {
-        return new TransportInteriorState(temperature, pressure, humidity, null, Structure.UNKNOWN);
-    }
 }

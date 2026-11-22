@@ -18,35 +18,20 @@
   "capacity": 96,
   "abilities": {
     "cargoverse:sealing": {
-      "level": 2
+      "level": 1
     },
     "cargoverse:cushioning": {
       "level": 2,
       "velocity_change_bonus": 5
     },
     "cargoverse:vacuum_insulation": {
-      "level": 1,
-      "exchange_time_seconds": 240
+      "level": 1
     },
     "cargoverse:thermal_control": {
-      "level": 1,
-      "target_min": 5,
-      "target_max": 45,
-      "rate_per_second": 0.3,
-      "supported_modes": [
-        "cooling",
-        "heating"
-      ]
+      "level": 1
     },
     "cargoverse:pressure_control": {
-      "level": 1,
-      "target_min": 0.5,
-      "target_max": 1.5,
-      "rate_per_second": 0.02,
-      "supported_modes": [
-        "pressurizing",
-        "depressurizing"
-      ]
+      "level": 1
     },
     "cargoverse:light_blocking": {
       "level": 1,

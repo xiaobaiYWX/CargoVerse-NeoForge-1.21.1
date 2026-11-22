@@ -21,7 +21,7 @@
       "level": 1
     },
     "cargoverse:sealing": {
-      "level": 2
+      "level": 1
     },
     "cargoverse:cushioning": {
       "level": 3,
@@ -31,8 +31,7 @@
       "level": 1
     },
     "cargoverse:vacuum_insulation": {
-      "level": 2,
-      "exchange_time_seconds": 480
+      "level": 2
     },
     "cargoverse:light_blocking": {
       "level": 1,

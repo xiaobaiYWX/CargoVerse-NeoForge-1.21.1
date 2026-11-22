@@ -70,11 +70,8 @@ public record TransportCalibration(String version, List<Double> velocityChangeBo
             }
         }
         /** Already-observed inputs; no dimension-name guessing, light-as-fire or world access here. */
-        public double temperature(double biome, int effectiveSkyLight, boolean water, boolean fire, Double dimensionBase) {
-            TransportProperties.finite(biome); TransportProperties.level(effectiveSkyLight, 0, 15);
-            if (dimensionBase != null) TransportProperties.finite(dimensionBase);
-            double localBase = dimensionBase != null ? dimensionBase : base + biomeScale * Math.clamp(biome, biomeMin, biomeMax);
-            return fire ? contactHeat : water ? localBase : localBase + solarGain * effectiveSkyLight / 15.0;
+        public double biomeTemperature(double biome) {
+            return base + biomeScale * Math.clamp(biome,biomeMin,biomeMax);
         }
     }
     public record Motion(int sampleIntervalTicks) {

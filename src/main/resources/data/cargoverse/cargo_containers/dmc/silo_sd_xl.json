@@ -18,7 +18,7 @@
   "capacity": 915,
   "abilities": {
     "cargoverse:containment": {
-      "level": 2
+      "level": 1
     },
     "cargoverse:sealing": {
       "level": 1

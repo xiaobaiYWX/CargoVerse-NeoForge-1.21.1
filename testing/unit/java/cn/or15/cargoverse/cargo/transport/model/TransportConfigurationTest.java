@@ -22,10 +22,10 @@ class TransportConfigurationTest {
     private static String condition(String id,String parameters) { return "{\"cargoverse:"+id+"\":{"+parameters+"}}"; }
     private static TransportConfiguration.CompiledAbilities customAbilities() {
         return abilities("""
-            {"cargoverse:containment":{"level":2},"cargoverse:sealing":{"level":2},
+            {"cargoverse:containment":{"level":1},"cargoverse:sealing":{"level":1},
              "cargoverse:cushioning":{"velocity_change_bonus":0.37},
-             "cargoverse:vacuum_insulation":{"exchange_time_seconds":123.4},
-             "cargoverse:thermal_control":{"supported_modes":["cooling"],"target_min":0,"target_max":80,"rate_per_second":0.27},
+             "cargoverse:vacuum_insulation":{"level":2},
+             "cargoverse:thermal_control":{"level":3},
              "cargoverse:light_blocking":{"reduction":7}}
             """).compile();
     }
@@ -34,10 +34,10 @@ class TransportConfigurationTest {
         assertThrows(IllegalArgumentException.class,()->TransportJson.capabilities(json("{\"pressure_resistance_level\":1}"),"retired"));
     }
     @Test void materialConditionsHaveFixedProtectionThresholdsAndShareTheEvaluator() {
-        for(String name:List.of("fragments","powder","volatile")) {
+        for(String name:List.of("powder","volatile")) {
             var declaration=conditions(condition(name,LOSS));
             var p=declaration.compile();
-            int required=name.equals("fragments")?1:2;
+            int required=1;
             assertEquals(required,name.equals("volatile")?p.sealing().requiredLevel():p.containment().requiredLevel());
             assertEquals(declaration,conditions(TransportConfiguration.write(declaration).toString()));
             assertThrows(IllegalArgumentException.class,()->conditions(condition(name,"\"required_level\":1,"+LOSS)));
@@ -69,7 +69,7 @@ class TransportConfigurationTest {
             assertThrows(IllegalArgumentException.class,()->abilities(value));
     }
     @Test void codeOwnsAllDocumentedTypesAndMetadata() {
-        assertEquals(13,TransportTypes.CONDITIONS.size()); assertEquals(10,TransportTypes.ABILITIES.size());
+        assertEquals(12,TransportTypes.CONDITIONS.size()); assertEquals(10,TransportTypes.ABILITIES.size());
         for(var type:java.util.stream.Stream.concat(TransportTypes.CONDITIONS.stream(),TransportTypes.ABILITIES.stream()).toList()) {
             assertSame(type,TransportTypes.require(type.side(),type.id()));
             assertFalse(type.slots().isEmpty()); assertFalse(type.icon().getPath().isEmpty());
@@ -91,15 +91,19 @@ class TransportConfigurationTest {
             assertThrows(IllegalArgumentException.class,()->abilities("{\"cargoverse:cushioning\":"+value+"}"));
     }
     @Test void sameSemanticSlotCannotBeBilledTwiceEvenWithDifferentNames() {
-        var error=assertThrows(IllegalArgumentException.class,()->conditions("{\"cargoverse:frozen_transport\":{\"max_temperature\":20,"+LOSS+"},\"cargoverse:heat_sensitive\":{\"max_temperature\":40,"+LOSS+"}}"));
-        assertTrue(error.getMessage().contains("temperature.max"));
+        String timed="\"budget_ticks\":20,\"loss\":{\"interval_ticks\":20,\"amount\":1}";
+        var error=assertThrows(IllegalArgumentException.class,()->conditions(
+            "{\"cargoverse:frozen_transport\":{"+timed+"},\"cargoverse:warm_transport\":{"+timed+"}}"));
+        assertTrue(error.getMessage().contains("thermal.duration"));
     }
-    @Test void lowerAndUpperBoundsComposeAndRetainDistinctFrozenDisplayName() {
-        var c=conditions("{\"cargoverse:cold_sensitive\":{\"min_temperature\":0,"+LOSS+"},\"cargoverse:frozen_transport\":{\"max_temperature\":20,"+LOSS+"}}");
-        var p=c.compile(); assertTrue(p.temperature().safe(0)); assertTrue(p.temperature().safe(20));
+    @Test void coldAndHeatBoundsComposeSeparatelyFromTimedTransport() {
+        var c=conditions("{\"cargoverse:cold_sensitive\":{\"min_temperature\":0,"+LOSS
+            +"},\"cargoverse:heat_sensitive\":{\"max_temperature\":20,"+LOSS
+            +"},\"cargoverse:frozen_transport\":{\"budget_ticks\":20,\"loss\":{\"interval_ticks\":20,\"amount\":1}}}");
+        var p=c.compile();
+        assertTrue(p.temperature().safe(0)); assertTrue(p.temperature().safe(20));
         assertFalse(p.temperature().safe(-0.01));
         assertTrue(TransportPresentation.compactTraitKeys(p).contains("transport.cargoverse.property.frozen_transport"));
-        assertFalse(TransportPresentation.compactTraitKeys(p).contains("transport.cargoverse.property.heat_sensitive"));
         assertEquals(p,TransportJson.properties(TransportJson.writeProperties(p),"frozen"));
         assertEquals(c,conditions(TransportConfiguration.write(c).toString()));
     }
@@ -148,16 +152,11 @@ class TransportConfigurationTest {
         var parsed=customAbilities(); var c=parsed.capabilities(); var k=TransportCalibration.DEFAULT;
         assertEquals(0,c.cushioningLevel());
         assertEquals(0.37,TransportAbilityResponse.velocityToleranceBonus(c,k));
-        assertEquals(2468,TransportAbilityResponse.thermal(c,k).exchangeTauTicks(),1e-8);
-        assertEquals(.27,TransportAbilityResponse.thermal(c,k).activeSpeedPerSecond());
         assertEquals(8,TransportAbilityResponse.internalLight(c,k,15));
         c.requireLiquidChamber();
-        assertEquals(TransportCapabilities.Mode.AUTOMATIC,parsed.thermalControl().defaults().mode());
-        assertThrows(IllegalArgumentException.class,()->parsed.thermalControl().validate(new TransportCapabilities.Settings(TransportCapabilities.Mode.HEATING,20)));
     }
     @Test void ordinaryShellBaselineExistsWithoutClaimingAnUnconfiguredAbility() {
         var c=abilities("{}").compile().capabilities();
-        assertEquals(TransportCalibration.DEFAULT.thermalTauTicks().get(0),TransportAbilityResponse.thermal(c,TransportCalibration.DEFAULT).exchangeTauTicks());
         assertEquals(0,TransportAbilityResponse.velocityToleranceBonus(c,TransportCalibration.DEFAULT));
         assertTrue(TransportLabels.capabilities(c,true).isEmpty());
     }
@@ -170,15 +169,16 @@ class TransportConfigurationTest {
     }
     @Test void freezesCanonicalDeclarationsAndUsesOnePhysicalCalculationPath() {
         var a=customAbilities();
-        var p=conditions(condition("frozen_transport","\"max_temperature\":20,"+LOSS)).compile();
+        var p=conditions(condition("frozen_transport","\"budget_ticks\":20,\"loss\":{\"interval_ticks\":20,\"amount\":1}")).compile();
         var rules=new TransportSnapshot(1,p,a.capabilities(),a.thermalControl(),TransportCalibration.DEFAULT);
         var frozen=TransportJson.writeSnapshot(rules);
         assertTrue(frozen.has("abilities")); assertFalse(frozen.has("transport_capabilities")); assertFalse(frozen.has("thermal_control"));
         assertEquals(rules,TransportJson.snapshot(frozen,"saved"));
         var initial=TransportEvaluator.initialize(rules,at(0));
-        var settings=a.thermalControl().defaults();
+        var settings=rules.defaultSettings();
         var result=TransportEvaluator.observe(rules,settings,initial,at(20),100);
-        assertEquals(1,result.lostAmount());
+        assertEquals(0,result.lostAmount());
+        assertEquals(TransportEvaluator.Risk.PROTECTED,result.risks().get(TransportState.Factor.AGING));
         var session=new TransportSession(rules,settings,result.state(),TransportImpactSampler.State.INITIAL);
         var restored=TransportJson.restoreSession(TransportJson.writeSession(session),"saved");
         assertFalse(restored.quarantined()); assertEquals(rules,restored.value().rules());
@@ -189,7 +189,7 @@ class TransportConfigurationTest {
         var c=customAbilities().capabilities(); var labels=TransportLabels.capabilities(c,false);
         assertEquals(6,labels.size());
         assertTrue(labels.stream().anyMatch(l->l.endsWith("cushioning/0.4")));
-        assertTrue(labels.stream().anyMatch(l->l.endsWith("thermal_control/0/80/0.3")));
+        assertTrue(labels.stream().anyMatch(l->l.endsWith("thermal_control/grade/3")));
         for(var label:labels) assertNotNull(TransportLabels.description(label));
         assertEquals(labels,TransportLabels.parse(String.join(",",labels)));
         assertNull(TransportLabels.description("cargoverse:transport/type/thermal_control/NaN/80/0.3"));
@@ -197,10 +197,10 @@ class TransportConfigurationTest {
     }
     @Test void explanationUsesNativeUnitsAndFrozenParameters() {
         var c=conditions(condition("volatile","\"loss\":{\"grace_ticks\":20,\"interval_ticks\":100,\"amount\":1000}"));
-        assertEquals(List.of("2","20","100","1000","mB"),TransportTypes.explanation(c.entries().getFirst(),"mB").arguments());
+        assertEquals(List.of("1","20","100","1000","mB"),TransportTypes.explanation(c.entries().getFirst(),"mB").arguments());
     }
     @Test void registeredAgingCompilesIntoTheExistingBudgetAndKeepsRawParameters() {
-        var c=conditions(condition("perishable","\"budget_ticks\":20,\"temperature_rates\":{\"breakpoints\":[20],\"rates\":[0.5,1]},\"loss\":{\"interval_ticks\":20,\"amount\":1}"));
+        var c=conditions(condition("warm_transport","\"budget_ticks\":20,\"loss\":{\"interval_ticks\":20,\"amount\":1}"));
         var p=c.compile(); assertEquals(c,conditions(TransportConfiguration.write(c).toString()));
         var rules=snapshot(p); var initial=TransportEvaluator.initialize(rules,at(0));
         var first=TransportEvaluator.observe(rules,OFF,initial,at(20),100);
@@ -210,20 +210,20 @@ class TransportConfigurationTest {
         assertEquals(p,TransportJson.properties(TransportJson.writeProperties(p),"saved"));
     }
     @Test void registeredZeroPhysicalBoundariesAreActiveAndUseTheCommonSnapshotAdapter() {
-        var p=conditions("{\"cargoverse:light_sensitive\":{\"max_light\":0,"+LOSS+"},\"cargoverse:pressure_sensitive\":{\"max_pressure\":0,"+LOSS+"}}").compile();
+        var p=conditions("{\"cargoverse:light_sensitive\":{\"max_light\":0,"+LOSS+"},\"cargoverse:pressure_sensitive\":{\"max_y\":0,"+LOSS+"}}").compile();
         assertFalse(p.equals(TransportProperties.NONE)); assertEquals(0,p.pressure().max()); assertEquals(0,p.lightExposure().max());
         var id=ResourceLocation.parse("test:solid/sample");
         var frozen=json("{\"schema_version\":3,\"cargo_class\":\"solid\",\"unit_mass\":0.1,\"decal\":\"cargoverse:decal_none\",\"admission_policy\":\"standard\",\"transport_requirements\":[]}");
         frozen.add("transport",TransportJson.writeProperties(p));
         var profile=cn.or15.cargoverse.cargo.transport.ItemTransportProfile.fromSnapshot(id,frozen);
         assertEquals(p,profile.snapshot().properties());
-        var rules=snapshot(p); var first=TransportEvaluator.initialize(rules,at(0));
-        assertEquals(1,TransportEvaluator.observe(rules,OFF,first,at(20),100).lostAmount());
+        var rules=snapshot(p); var first=TransportEvaluator.initialize(rules,observation(0,null,null,false,1,false));
+        assertEquals(1,TransportEvaluator.observe(rules,OFF,first,observation(20,null,null,false,1,false),100).lostAmount());
     }
     @Test void sourceSchemaIsExplicitAndOldAndNewPropertiesCannotStack() {
         var o=json("{\"schema_version\":3,\"form\":\"solid\",\"unit_mass\":0.1,\"decal\":\"cargoverse:none\",\"admission_policy\":\"standard\",\"transport_conditions\":"+condition("powder",""+LOSS)+"}");
         var item=ItemPropertyDefinition.fromJson(ResourceLocation.parse("minecraft:solid/stone"),o);
-        assertEquals(2,item.properties().containment().requiredLevel());
+        assertEquals(1,item.properties().containment().requiredLevel());
         o.add("transport",new JsonObject()); assertThrows(IllegalArgumentException.class,()->ItemPropertyDefinition.fromJson(ResourceLocation.parse("minecraft:solid/stone"),o));
         o.remove("transport"); o.addProperty("schema_version",2);
         assertThrows(IllegalArgumentException.class,()->ItemPropertyDefinition.fromJson(ResourceLocation.parse("minecraft:solid/stone"),o));
@@ -231,7 +231,7 @@ class TransportConfigurationTest {
     @Test void fluidPropertiesShareExactlyTheSameTypedCompiler() {
         var o=json("{\"schema_version\":3,\"form\":\"liquid\",\"mass_per_bucket\":1,\"decal\":\"cargoverse:none\",\"transport_conditions\":"+condition("volatile",""+LOSS)+"}");
         var fluid=FluidPropertyDefinition.fromJson(ResourceLocation.parse("minecraft:liquid/water"),o);
-        assertEquals(2,fluid.snapshot().properties().sealing().requiredLevel());
+        assertEquals(1,fluid.snapshot().properties().sealing().requiredLevel());
     }
     @Test void containerAuthoringCannotSilentlyIgnoreNewFieldsOrMergeWithOldOnes() throws Exception {
         var path=Path.of("src/main/resources/data/cargoverse/cargo_containers/aui/atlas_sd_s.json");

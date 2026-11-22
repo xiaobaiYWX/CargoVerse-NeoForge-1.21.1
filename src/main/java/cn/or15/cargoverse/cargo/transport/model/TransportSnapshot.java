@@ -7,10 +7,9 @@ public record TransportSnapshot(int semanticsVersion, TransportProperties proper
     public TransportSnapshot {
         if (semanticsVersion != SEMANTICS_VERSION) throw new IllegalArgumentException("Unsupported transport semantics " + semanticsVersion);
         java.util.Objects.requireNonNull(properties); java.util.Objects.requireNonNull(capabilities); java.util.Objects.requireNonNull(calibration);
-        if (capabilities.hasThermalControl() != (thermalControl != null))
-            throw new IllegalArgumentException("Thermal support must match the capability");
-        if (capabilities.declarations()!=null && !java.util.Objects.equals(thermalControl,capabilities.declarations().compile().thermalControl()))
-            throw new IllegalArgumentException("Thermal support must come from the registered ability, not another configuration");
+        if (capabilities.declarations() == null && capabilities.hasThermalControl() != (thermalControl != null)
+            || capabilities.declarations() != null && thermalControl != null)
+            throw new IllegalArgumentException("Legacy thermal settings must match the saved capabilities");
     }
     public boolean needsPressure() { return properties.pressure() != null; }
     public TransportCapabilities.Settings defaultSettings() {
@@ -25,9 +24,9 @@ public record TransportSnapshot(int semanticsVersion, TransportProperties proper
             && thermalControl.targetMin() == other.thermalControl.targetMin() && thermalControl.targetMax() == other.thermalControl.targetMax();
     }
     public void validate(TransportCapabilities.Settings settings) {
+        if (capabilities.declarations() != null) return; // Only OFF matters for lighting and orientation.
         if (thermalControl != null) thermalControl.validate(settings);
-        else if (settings.mode() != TransportCapabilities.Mode.OFF
-            && !(settings.mode()==TransportCapabilities.Mode.AUTOMATIC && capabilities.hasEnvironmentControl()))
+        else if (settings.mode() != TransportCapabilities.Mode.OFF)
             throw new IllegalArgumentException("No active environment control");
     }
 }

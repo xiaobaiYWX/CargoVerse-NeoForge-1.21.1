@@ -37,7 +37,7 @@ public record CargoInspectionView(long id, String name, String cargoName, String
     public CargoInspectionView {
         abilities = List.copyOf(abilities); readings = List.copyOf(readings);
         if(abilities.size()>MAX_ROWS||readings.size()>MAX_ROWS)throw new IllegalArgumentException("Too many inspection rows");
-        if(abilities.stream().anyMatch(e->e.gauge()!=null)||readings.stream().anyMatch(e->e.gauge()==null||!e.arguments().isEmpty()))
+        if(abilities.stream().anyMatch(e->e.gauge()!=null)||readings.stream().anyMatch(e->!e.arguments().isEmpty()))
             throw new IllegalArgumentException("Inspection abilities and readings have different presentation contracts");
     }
     public void write(FriendlyByteBuf b) {

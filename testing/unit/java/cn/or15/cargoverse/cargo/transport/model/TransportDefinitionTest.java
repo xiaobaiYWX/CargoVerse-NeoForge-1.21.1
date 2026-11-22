@@ -100,7 +100,7 @@ class TransportDefinitionTest {
     @Test void nonfiniteValuesAndEmptyRangesAreRejected() {
         assertThrows(IllegalArgumentException.class, () -> new TransportProperties.Range(Double.POSITIVE_INFINITY, null, loss(20, 1)));
         assertThrows(IllegalArgumentException.class, () -> new TransportProperties.Range(null, null, loss(20, 1)));
-        assertThrows(IllegalArgumentException.class, () -> new TransportObservation(0, "world", null, -1.0, null, null, null, null));
+        assertThrows(IllegalArgumentException.class, () -> new TransportObservation(0, "world", null, -1.0, null, null, null, null, null, null));
         assertThrows(IllegalArgumentException.class, () -> new TransportProperties.Loss(-1, 20, 1));
         assertThrows(IllegalArgumentException.class, () -> new TransportProperties.Loss(0, 0, 1));
     }

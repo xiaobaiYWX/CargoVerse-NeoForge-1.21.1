@@ -34,7 +34,7 @@ class BuiltinFluidTransportDataTest {
         return new TransportSnapshot(1, fluid(id).properties(), abilities.capabilities(), abilities.thermalControl(), TransportCalibration.DEFAULT);
     }
     private static TransportObservation at(long tick, double temperature, int light) {
-        return new TransportObservation(tick, "fluid-data-test", temperature, 1.0, false, light, false, null, 0.0, 50.0);
+        return new TransportObservation(tick, "fluid-data-test", temperature, 1.0, false, light, null, 0.0, 0.0, false);
     }
     private static int loss(TransportSnapshot rules, double temperature, int light, long ticks, int amount) {
         var settings = rules.defaultSettings();
@@ -85,17 +85,16 @@ class BuiltinFluidTransportDataTest {
             assertEquals(TransportProperties.NONE, fluid(id).properties(), id);
     }
 
-    @Test void foodBudgetsAndLossIntervalsBothUseEffectiveAge() throws Exception {
+    @Test void foodBudgetsAndLossIntervalsBothUseLoadedTime() throws Exception {
         var budgets = Map.of("minecraft:milk", 18000L, "create:tea", 36000L, "create:chocolate", 54000L);
         for (var entry : budgets.entrySet()) {
             var r = rules(entry.getKey());
             assertEquals(entry.getValue().longValue(), r.properties().aging().budgetTicks());
             for (double temperature : new double[]{8, 10, 20, 30, 40}) {
-                double rate = temperature < 10 ? .25 : temperature < 30 ? 1 : 2;
-                long first = (long)((entry.getValue() + 1200) / rate);
+                long first = entry.getValue() + 1200;
                 assertEquals(0, loss(r, temperature, 0, first - 20, 1000), entry.getKey());
                 assertEquals(125, loss(r, temperature, 0, first, 1000), entry.getKey());
-                assertEquals(250, loss(r, temperature, 0, first + (long)(1200 / rate), 1000));
+                assertEquals(250, loss(r, temperature, 0, first + 1200, 1000));
             }
         }
     }
@@ -111,12 +110,12 @@ class BuiltinFluidTransportDataTest {
         assertEquals(0, loss(rules("create:potion", "hec/boreas_hd_m"), 20, 15, 6000, 1000));
     }
 
-    @Test void existingTemperatureControlExtendsMilkTransportWithoutMakingItImmortal() throws Exception {
+    @Test void activeThermalControlPausesMilkTransportClock() throws Exception {
         assertEquals(125, loss(rules("minecraft:milk", "spl/cistern_sd_m"), 20, 0, 19200, 1000));
         for (String container : List.of("hri/crucible_si_m", "hec/boreas_hd_m")) {
             var r = rules("minecraft:milk", container);
             assertEquals(0, loss(r, 20, 0, 19200, 1000));
-            assertTrue(loss(r, 20, 0, 80000, 1000) > 0, container);
+            assertEquals(0,loss(r, 20, 0, 80000, 1000), container);
         }
     }
 }

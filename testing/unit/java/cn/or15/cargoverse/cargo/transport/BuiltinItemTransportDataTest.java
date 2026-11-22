@@ -21,7 +21,8 @@ class BuiltinItemTransportDataTest {
             try(var files=Files.walk(root)){for(Path file:files.filter(f->f.toString().endsWith(".json")).toList()){
                 String relative=root.relativize(file).toString().replace('\\','/').replace(".json","");var json=JsonParser.parseString(Files.readString(file)).getAsJsonObject();
                 assertEquals(3,json.get("schema_version").getAsInt());
-                assertEquals(Set.of("schema_version","form","unit_mass","decal","admission_policy","transport_conditions"),json.keySet());
+                assertTrue(Set.of("schema_version","form","unit_mass","decal","admission_policy","transport_conditions").containsAll(json.keySet()));
+                assertTrue(json.keySet().containsAll(Set.of("schema_version","form","unit_mass","decal","admission_policy")));
                 var property=ItemPropertyDefinition.fromJson(id(namespace.getFileName()+":"+relative),json);assertTrue(items.add(property.item()),property.item().toString());properties.add(property);
                 assertTrue(property.decal().getNamespace().equals("cargoverse"));
                 assertTrue(Files.exists(DATA.getParent().resolve("assets/cargoverse/blockstates/"+property.decal().getPath()+".json")),property.decal().toString());

@@ -47,13 +47,13 @@ public final class CargoInspectionProjection {
             long tick=level.getServer().overworld().getGameTime();
             for(var status:TransportPresentation.statuses(s,tick,asset.isActive())) {
                 var factor=status.factor();
-                boolean known=status.risk()!=TransportEvaluator.Risk.UNKNOWN;
-                var gauge=CargoInspectionGauges.create(s,factor,known,asset.peakImpactSpeed());
-                String value=number(gauge.current(),gauge.unit().isBlank()?"":" "+gauge.unit());
                 var risk=status.risk();
+                var gauge=risk==TransportEvaluator.Risk.PROTECTED?null:CargoInspectionGauges.create(s,factor,
+                    risk!=TransportEvaluator.Risk.UNKNOWN,asset.peakImpactSpeed());
                 if(factor==Factor.IMPACT)risk=Boolean.TRUE.equals(gauge.compliant())?TransportEvaluator.Risk.SAFE:TransportEvaluator.Risk.EXPOSED;
-                if(factor==Factor.AGING&&known)risk=s.state().effectiveAgeTicks()<s.rules().properties().aging().budgetTicks()
-                    ?TransportEvaluator.Risk.SAFE:TransportEvaluator.Risk.LOSS;
+                String value=gauge==null
+                    ? routeRequirement(s.rules().properties(),factor)
+                    : number(gauge.current(),gauge.unit().isBlank()?"":" "+gauge.unit());
                 rows.add(new CargoInspectionView.Entry(factor==Factor.IMPACT?"screen.cargoverse.cargo_pda.peak_impact":TransportPresentation.factorKey(factor),value,
                     TransportPresentation.riskKey(factor,risk),gauge));
             }
@@ -62,6 +62,13 @@ public final class CargoInspectionProjection {
             load.goodId(),quantity(load),CargoOwnerNameResolver.resolve(level,asset.ownerId().toString()),
             String.format(java.util.Locale.ROOT,"%,d VB",load.acquisitionCost()),CargoMassFormatter.format(asset.totalMass()),
             asset.transportLoss(),CargoInfoAccess.canClear(viewer.getUUID(),asset),abilities,rows,livingSummary);
+    }
+    private static String routeRequirement(TransportProperties properties,Factor factor) {
+        if(factor!=Factor.PRESSURE || !properties.pressureUsesAltitude()) return "";
+        var range=properties.pressure();
+        if(range.min()==null) return "Y ≤ "+TransportPresentation.number(range.max());
+        if(range.max()==null) return "Y ≥ "+TransportPresentation.number(range.min());
+        return TransportPresentation.number(range.min())+" ≤ Y ≤ "+TransportPresentation.number(range.max());
     }
     private static String number(Double value,String unit) {return value==null?"---":TransportPresentation.number(value)+unit;}
     private static String cargoName(CargoLoad load) {return load.isQuarantined()?"???":load.displayName();}

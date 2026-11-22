@@ -6,10 +6,8 @@
   "admission_policy": "standard",
   "transport_conditions": {
     "cargoverse:frozen_transport": {
-      "max_temperature": 10,
-      "preferred_target": 5,
+      "budget_ticks": 3600,
       "loss": {
-        "grace_ticks": 3600,
         "interval_ticks": 1200,
         "amount": 8
       }

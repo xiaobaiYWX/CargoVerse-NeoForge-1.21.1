@@ -9,15 +9,8 @@ public record TransportState(TransportInteriorState interior,
     public enum Factor { CONTAINMENT, SEALING, IMPACT, WATER, LIGHT, TEMPERATURE, PRESSURE, AGING,
                          TEMPERATURE_LOWER, TEMPERATURE_UPPER, HUMIDITY, LIGHT_LOWER, TILT }
     public static final TransportState EMPTY = new TransportState(TransportInteriorState.UNKNOWN, 0, Map.of(), 0, false, null);
-    public TransportState(Double temperature, Double pressure, double age,
-                          Map<Factor, Exposure> exposure, long sequence, boolean settled, TransportObservation previous) {
-        this(new TransportInteriorState(temperature, pressure, null, null, TransportInteriorState.Structure.UNKNOWN),
-            age, exposure, sequence, settled, previous);
-    }
-    public Double internalTemperature() { return interior.temperature(); }
-    public Double internalPressure() { return interior.pressure(); }
     public TransportState withStructure(TransportInteriorState.Structure structure) {
-        var next = new TransportInteriorState(interior.temperature(), interior.pressure(), interior.humidity(), interior.light(), structure);
+        var next = new TransportInteriorState(interior.light(), structure);
         return new TransportState(next, effectiveAgeTicks, exposure, impactSequence, impactSettled, previous);
     }
     public TransportState {
@@ -31,7 +24,7 @@ public record TransportState(TransportInteriorState interior,
     public TransportState afterAppend() { return this; }
     public TransportState afterPartialWithdrawal() { return this; }
     public TransportState paused() {
-        return new TransportState(interior.paused(), effectiveAgeTicks, exposure, impactSequence, impactSettled, null);
+        return new TransportState(TransportInteriorState.UNKNOWN, effectiveAgeTicks, exposure, impactSequence, impactSettled, null);
     }
     public record Exposure(double graceRemaining, double remainderTicks) {
         public Exposure {
