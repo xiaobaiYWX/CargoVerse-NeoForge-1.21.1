@@ -1,6 +1,6 @@
 package cn.or15.cargoverse.client.renderer;
 
-import cn.or15.cargoverse.block.TradePointProsperityPanelBlock;
+import cn.or15.cargoverse.block.TradePointDisplayPanelBlock;
 import cn.or15.cargoverse.blockentity.TradePointProsperityPanelBlockEntity;
 import cn.or15.cargoverse.blockentity.TradePointProsperityPanelBlockEntity.Display;
 import cn.or15.cargoverse.client.gui.ProsperityArtwork;
@@ -58,8 +58,8 @@ public final class TradePointProsperityScreenRenderer implements BlockEntityRend
                                  MultiBufferSource buffers, int light, int overlay) {
         var state = panel.getBlockState();
         var size = panel.size();
-        if (size == null || panel.getLevel() == null || !state.getValue(TradePointProsperityPanelBlock.CONTROLLER)) return;
-        var facing = state.getValue(TradePointProsperityPanelBlock.FACING);
+        if (size == null || panel.getLevel() == null || !state.getValue(TradePointDisplayPanelBlock.CONTROLLER)) return;
+        var facing = state.getValue(TradePointDisplayPanelBlock.FACING);
         if (!size.isLoaded(panel.getLevel(), panel.getBlockPos(), facing)) return;
 
         pose.pushPose();
@@ -154,7 +154,7 @@ public final class TradePointProsperityScreenRenderer implements BlockEntityRend
         var pos = panel.getBlockPos();
         return panel.size() == null ? new AABB(pos)
             : new AABB(pos).minmax(new AABB(panel.size().upperRight(pos,
-                panel.getBlockState().getValue(TradePointProsperityPanelBlock.FACING))));
+                panel.getBlockState().getValue(TradePointDisplayPanelBlock.FACING))));
     }
 
     @Override public int getViewDistance() {

@@ -42,6 +42,8 @@ public final class ModItems {
 
     public static final DeferredHolder<Item, Item> TRADE_POINT_PROSPERITY_PANEL =
         registerBlockItem("trade_point_prosperity_panel", ModBlocks.TRADE_POINT_PROSPERITY_PANEL);
+    public static final DeferredHolder<Item, Item> TRADE_POINT_COMMODITY_PANEL =
+        registerBlockItem("trade_point_commodity_panel", ModBlocks.TRADE_POINT_COMMODITY_PANEL);
 
     public static final DeferredHolder<Item, Item> MASS_TRIM_BLOCK =
         registerBlockItem("mass_trim_block", ModBlocks.MASS_TRIM_BLOCK);

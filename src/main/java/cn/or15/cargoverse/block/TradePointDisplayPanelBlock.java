@@ -1,8 +1,9 @@
 package cn.or15.cargoverse.block;
 
 import cn.or15.cargoverse.blockentity.TradePointProsperityPanelBlockEntity;
+import cn.or15.cargoverse.blockentity.TradePointDisplayPanelBlockEntity;
 import cn.or15.cargoverse.registry.ModBlockEntities;
-import cn.or15.cargoverse.trade.ProsperityScreenSize;
+import cn.or15.cargoverse.trade.TradePointScreenSize;
 import com.mojang.serialization.MapCodec;
 import java.util.ArrayDeque;
 import java.util.HashSet;
@@ -34,22 +35,24 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 /** Matching panels in one plane form a screen only when their whole island is a supported rectangle. */
-public final class TradePointProsperityPanelBlock extends BaseEntityBlock {
+public final class TradePointDisplayPanelBlock extends BaseEntityBlock {
     public static final DirectionProperty FACING = BlockStateProperties.HORIZONTAL_FACING;
     public static final BooleanProperty CONTROLLER = BooleanProperty.create("controller");
     private static final VoxelShape NORTH = box(0, 0, 3, 16, 16, 16);
     private static final VoxelShape EAST = box(0, 0, 0, 13, 16, 16);
     private static final VoxelShape SOUTH = box(0, 0, 0, 16, 16, 13);
     private static final VoxelShape WEST = box(3, 0, 0, 16, 16, 16);
+    private final Kind kind;
 
-    public TradePointProsperityPanelBlock() {
+    public TradePointDisplayPanelBlock(Kind kind) {
         super(Properties.of().mapColor(MapColor.METAL).strength(2.5F, 10.0F)
             .sound(SoundType.METAL).noOcclusion().pushReaction(PushReaction.BLOCK));
+        this.kind = kind;
         registerDefaultState(stateDefinition.any().setValue(FACING, Direction.NORTH).setValue(CONTROLLER, false));
     }
 
     @Override protected MapCodec<? extends BaseEntityBlock> codec() {
-        return simpleCodec(properties -> new TradePointProsperityPanelBlock());
+        return simpleCodec(properties -> new TradePointDisplayPanelBlock(kind));
     }
 
     @Override protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
@@ -94,8 +97,8 @@ public final class TradePointProsperityPanelBlock extends BaseEntityBlock {
                                       boolean movedByPiston) {
         if (level instanceof ServerLevel server
             && (!newState.is(this) || state.getValue(FACING) != newState.getValue(FACING))) {
-            if (server.getBlockEntity(pos) instanceof TradePointProsperityPanelBlockEntity panel) {
-                popResource(server, pos, panel.takeLegacyMap());
+            if (server.getBlockEntity(pos) instanceof TradePointDisplayPanelBlockEntity panel) {
+                recoverLegacyMap(server, pos, panel);
                 panel.detachManualBinding(server);
             }
             for (Direction side : connections(state.getValue(FACING))) {
@@ -107,23 +110,30 @@ public final class TradePointProsperityPanelBlock extends BaseEntityBlock {
     }
 
     @Override protected void tick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
-        if (level.getBlockEntity(pos) instanceof TradePointProsperityPanelBlockEntity panel) {
-            ItemStack oldMap = panel.takeLegacyMap();
-            popResource(level, pos, oldMap);
+        if (level.getBlockEntity(pos) instanceof TradePointDisplayPanelBlockEntity panel) {
+            recoverLegacyMap(level, pos, panel);
             if (!state.getValue(CONTROLLER) && panel.generatedInstanceId().isBlank()) {
                 removePanelEntity(level, pos);
-            } else if (!oldMap.isEmpty()) {
-                panel.setChanged();
             }
         }
         assemble(level, pos, state.getValue(FACING));
+    }
+
+    private static void recoverLegacyMap(ServerLevel level, BlockPos pos, TradePointDisplayPanelBlockEntity panel) {
+        if (panel instanceof TradePointProsperityPanelBlockEntity prosperity) {
+            ItemStack oldMap = prosperity.takeLegacyMap();
+            if (!oldMap.isEmpty()) {
+                popResource(level, pos, oldMap);
+                panel.setChanged();
+            }
+        }
     }
 
     public void stageStructurePanel(WorldGenLevel level, BlockPos pos, BlockState state, String instanceId) {
         // Generation only writes to its current chunk. Assembly waits for normal server ticks.
         BlockState loose = state.setValue(CONTROLLER, false);
         if (state != loose) level.setBlock(pos, loose, Block.UPDATE_CLIENTS);
-        var panel = new TradePointProsperityPanelBlockEntity(pos, loose);
+        var panel = createPanelEntity(pos, loose);
         panel.stageGeneratedBinding(instanceId);
         var chunk = level.getChunk(pos);
         // WorldGenRegion may have left a DUMMY tag for the loose block.
@@ -152,18 +162,18 @@ public final class TradePointProsperityPanelBlock extends BaseEntityBlock {
             for (Direction side : sides) {
                 BlockPos neighbor = pos.relative(side);
                 if (matches(level, neighbor, facing) && visited.add(neighbor)) {
-                    if (visited.size() > ProsperityScreenSize.MAX_AREA) return;
+                    if (visited.size() > TradePointScreenSize.MAX_AREA) return;
                     pending.add(neighbor);
                 }
             }
         }
 
-        ProsperityScreenSize size = ProsperityScreenSize.of(maxColumn - minColumn + 1, maxY - minY + 1);
+        TradePointScreenSize size = sizeOf(maxColumn - minColumn + 1, maxY - minY + 1);
         if (size == null || visited.size() != size.area()) return;
         BlockPos anchor = seed.relative(right, minColumn).above(minY - seed.getY());
         Set<String> generatedInstances = new HashSet<>();
         for (BlockPos pos : visited) {
-            String generatedId = level.getBlockEntity(pos) instanceof TradePointProsperityPanelBlockEntity panel
+            String generatedId = level.getBlockEntity(pos) instanceof TradePointDisplayPanelBlockEntity panel
                 ? panel.generatedInstanceId() : "";
             if (!generatedId.isBlank()) generatedInstances.add(generatedId);
             if (pos.equals(anchor)) continue;
@@ -175,13 +185,13 @@ public final class TradePointProsperityPanelBlock extends BaseEntityBlock {
         if (!anchorState.getValue(CONTROLLER)) {
             level.setBlock(anchor, anchorState.setValue(CONTROLLER, true), Block.UPDATE_CLIENTS);
         }
-        if (level.getBlockEntity(anchor) instanceof TradePointProsperityPanelBlockEntity panel) {
+        if (level.getBlockEntity(anchor) instanceof TradePointDisplayPanelBlockEntity panel) {
             panel.finishAssembly(size, generatedInstances.size() == 1 ? generatedInstances.iterator().next() : "");
         }
     }
 
     public static void dismantle(ServerLevel level, BlockPos pos, BlockState state) {
-        if (level.getBlockEntity(pos) instanceof TradePointProsperityPanelBlockEntity panel) {
+        if (level.getBlockEntity(pos) instanceof TradePointDisplayPanelBlockEntity panel) {
             panel.detachManualBinding(level);
         }
         level.setBlock(pos, state.setValue(CONTROLLER, false), Block.UPDATE_CLIENTS);
@@ -194,24 +204,30 @@ public final class TradePointProsperityPanelBlock extends BaseEntityBlock {
     }
 
     public static BlockPos findController(ServerLevel level, BlockPos clicked, BlockState state) {
+        if (!(state.getBlock() instanceof TradePointDisplayPanelBlock block)) return null;
         Direction facing = state.getValue(FACING);
-        for (int row = 0; row < ProsperityScreenSize.MAX_HEIGHT; row++) {
-            for (int column = 0; column < ProsperityScreenSize.MAX_WIDTH; column++) {
+        for (int row = 0; row < TradePointScreenSize.MAX_HEIGHT; row++) {
+            for (int column = 0; column < TradePointScreenSize.MAX_WIDTH; column++) {
                 BlockPos candidate = clicked.relative(facing.getClockWise(), column).below(row);
-                if (!matches(level, candidate, facing) || !level.getBlockState(candidate).getValue(CONTROLLER)) continue;
-                if (level.getBlockEntity(candidate) instanceof TradePointProsperityPanelBlockEntity panel
+                if (!block.matches(level, candidate, facing) || !level.getBlockState(candidate).getValue(CONTROLLER)) continue;
+                if (level.getBlockEntity(candidate) instanceof TradePointDisplayPanelBlockEntity panel
                     && panel.size() != null && column < panel.size().width() && row < panel.size().height()
                     && panel.size().isLoaded(level, candidate, facing)
-                    && panel.size().isIntact(level, candidate, facing)) return candidate;
+                    && panel.size().isIntact(level, candidate, facing, block)) return candidate;
             }
         }
         return null;
     }
 
-    public static boolean matches(ServerLevel level, BlockPos pos, Direction facing) {
+    public boolean matches(ServerLevel level, BlockPos pos, Direction facing) {
         if (!level.getChunkSource().hasChunk(pos.getX() >> 4, pos.getZ() >> 4)) return false;
         BlockState state = level.getBlockState(pos);
-        return state.getBlock() instanceof TradePointProsperityPanelBlock && state.getValue(FACING) == facing;
+        return state.is(this) && state.getValue(FACING) == facing;
+    }
+
+    public TradePointScreenSize sizeOf(int width, int height) {
+        TradePointScreenSize size = TradePointScreenSize.of(width, height);
+        return size != null && kind.sizes.contains(size) ? size : null;
     }
 
     private static Direction[] connections(Direction facing) {
@@ -219,13 +235,35 @@ public final class TradePointProsperityPanelBlock extends BaseEntityBlock {
     }
 
     @Override public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
-        return state.getValue(CONTROLLER) ? new TradePointProsperityPanelBlockEntity(pos, state) : null;
+        return state.getValue(CONTROLLER) ? createPanelEntity(pos, state) : null;
+    }
+
+    private TradePointDisplayPanelBlockEntity createPanelEntity(BlockPos pos, BlockState state) {
+        return switch (kind) {
+            case PROSPERITY -> new TradePointProsperityPanelBlockEntity(pos, state);
+            case COMMODITY -> new TradePointDisplayPanelBlockEntity(ModBlockEntities.TRADE_POINT_COMMODITY_PANEL.get(), pos, state);
+        };
     }
 
     @Override public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level, BlockState state,
                                                                            BlockEntityType<T> type) {
-        return !level.isClientSide && state.getValue(CONTROLLER)
-            ? createTickerHelper(type, ModBlockEntities.TRADE_POINT_PROSPERITY_PANEL.get(), TradePointProsperityPanelBlockEntity::serverTick)
-            : null;
+        if (level.isClientSide || !state.getValue(CONTROLLER)) return null;
+        return switch (kind) {
+            case PROSPERITY -> createTickerHelper(type, ModBlockEntities.TRADE_POINT_PROSPERITY_PANEL.get(),
+                TradePointDisplayPanelBlockEntity::serverTick);
+            case COMMODITY -> createTickerHelper(type, ModBlockEntities.TRADE_POINT_COMMODITY_PANEL.get(),
+                TradePointDisplayPanelBlockEntity::serverTick);
+        };
+    }
+
+    public enum Kind {
+        PROSPERITY(Set.of(TradePointScreenSize.SMALL, TradePointScreenSize.MEDIUM, TradePointScreenSize.LARGE)),
+        COMMODITY(Set.of(TradePointScreenSize.COMMODITY_SMALL, TradePointScreenSize.COMMODITY_LARGE));
+
+        private final Set<TradePointScreenSize> sizes;
+
+        Kind(Set<TradePointScreenSize> sizes) {
+            this.sizes = sizes;
+        }
     }
 }

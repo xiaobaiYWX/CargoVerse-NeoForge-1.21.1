@@ -1,0 +1,9 @@
+{
+  "parent": "cargoverse:block/trade_point_display_panel",
+  "textures": {
+    "north": "cargoverse:block/trade_point_commodity_panel/north",
+    "south": "cargoverse:block/trade_point_commodity_panel/south",
+    "side": "cargoverse:block/trade_point_commodity_panel/side",
+    "particle": "cargoverse:block/trade_point_commodity_panel/side"
+  }
+}

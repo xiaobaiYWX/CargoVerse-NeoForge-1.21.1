@@ -1,6 +1,7 @@
 package cn.or15.cargoverse.trade;
 
-import cn.or15.cargoverse.block.TradePointProsperityPanelBlock;
+import cn.or15.cargoverse.block.TradePointDisplayPanelBlock;
+import cn.or15.cargoverse.blockentity.TradePointDisplayPanelBlockEntity;
 import cn.or15.cargoverse.blockentity.TradePointInformationCabinetBlockEntity;
 import cn.or15.cargoverse.blockentity.TradePointProsperityPanelBlockEntity;
 import cn.or15.cargoverse.registry.ModBlocks;
@@ -23,6 +24,7 @@ import net.minecraft.world.item.MapItem;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.StructureManager;
 import net.minecraft.world.level.WorldGenLevel;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.chunk.ChunkGenerator;
@@ -47,13 +49,41 @@ public final class TradePointProsperityScreenGameTests {
         BlockPos small = new BlockPos(2, 2, 14);
         BlockPos medium = new BlockPos(4, 2, 3);
         BlockPos large = new BlockPos(16, 2, 5);
-        buildScreen(helper, small, Direction.SOUTH, ProsperityScreenSize.SMALL);
-        buildScreen(helper, medium, Direction.WEST, ProsperityScreenSize.MEDIUM);
-        buildScreen(helper, large, Direction.NORTH, ProsperityScreenSize.LARGE);
+        buildScreen(helper, small, Direction.SOUTH, TradePointScreenSize.SMALL);
+        buildScreen(helper, medium, Direction.WEST, TradePointScreenSize.MEDIUM);
+        buildScreen(helper, large, Direction.NORTH, TradePointScreenSize.LARGE);
         helper.runAfterDelay(3, () -> {
-            assertScreen(helper, small, Direction.SOUTH, ProsperityScreenSize.SMALL);
-            assertScreen(helper, medium, Direction.WEST, ProsperityScreenSize.MEDIUM);
-            assertScreen(helper, large, Direction.NORTH, ProsperityScreenSize.LARGE);
+            assertScreen(helper, small, Direction.SOUTH, TradePointScreenSize.SMALL);
+            assertScreen(helper, medium, Direction.WEST, TradePointScreenSize.MEDIUM);
+            assertScreen(helper, large, Direction.NORTH, TradePointScreenSize.LARGE);
+            helper.succeed();
+        });
+    }
+
+    @GameTest(template = "rail_empty", timeoutTicks = 60, batch = "prosperity_screen")
+    public static void commodityScreensUseTheirOwnSizesAndPanels(GameTestHelper helper) {
+        BlockPos small = new BlockPos(5, 1, 5);
+        BlockPos large = new BlockPos(15, 1, 12);
+        var commodity = ModBlocks.TRADE_POINT_COMMODITY_PANEL.get();
+        var smallSize = TradePointScreenSize.COMMODITY_SMALL;
+        var largeSize = TradePointScreenSize.COMMODITY_LARGE;
+        var missing = smallSize.upperRight(small, Direction.NORTH);
+        buildScreen(helper, small, Direction.NORTH, smallSize, commodity);
+        buildScreen(helper, large, Direction.EAST, largeSize, commodity);
+        placePanel(helper, missing, Direction.NORTH);
+        placePanel(helper, small.east(), Direction.NORTH);
+        helper.runAfterDelay(3, () -> {
+            helper.assertTrue(entityAt(helper, small) == null, "A prosperity tile completed a commodity screen");
+            assertScreen(helper, large, Direction.EAST, largeSize);
+            helper.setBlock(missing, commodity.defaultBlockState());
+        });
+        helper.runAfterDelay(6, () -> {
+            assertScreen(helper, small, Direction.NORTH, smallSize);
+            helper.setBlock(missing, Blocks.AIR);
+        });
+        helper.runAfterDelay(28, () -> {
+            helper.assertTrue(entityAt(helper, small) == null, "Breaking a commodity tile left its controller");
+            assertScreen(helper, large, Direction.EAST, largeSize);
             helper.succeed();
         });
     }
@@ -63,14 +93,14 @@ public final class TradePointProsperityScreenGameTests {
         BlockPos anchor = new BlockPos(10, 2, 10);
         BlockPos missing = anchor.west().above();
         BlockPos extra = anchor.east();
-        buildScreen(helper, anchor, Direction.NORTH, ProsperityScreenSize.SMALL);
+        buildScreen(helper, anchor, Direction.NORTH, TradePointScreenSize.SMALL);
         helper.setBlock(missing, Blocks.AIR);
         helper.runAfterDelay(3, () -> {
             helper.assertTrue(entityAt(helper, anchor) == null, "An incomplete rectangle formed");
             placePanel(helper, missing, Direction.NORTH);
         });
         helper.runAfterDelay(6, () -> {
-            assertScreen(helper, anchor, Direction.NORTH, ProsperityScreenSize.SMALL);
+            assertScreen(helper, anchor, Direction.NORTH, TradePointScreenSize.SMALL);
             placePanel(helper, extra, Direction.NORTH);
         });
         helper.runAfterDelay(30, () -> {
@@ -80,7 +110,7 @@ public final class TradePointProsperityScreenGameTests {
             helper.setBlock(extra, Blocks.AIR);
         });
         helper.runAfterDelay(34, () -> {
-            assertScreen(helper, anchor, Direction.NORTH, ProsperityScreenSize.SMALL);
+            assertScreen(helper, anchor, Direction.NORTH, TradePointScreenSize.SMALL);
             helper.setBlock(missing, Blocks.AIR);
         });
         helper.runAfterDelay(58, () -> {
@@ -98,7 +128,7 @@ public final class TradePointProsperityScreenGameTests {
         // Offset the screen to cross a chunk boundary regardless of the test origin.
         int column = Math.floorMod(9 - helper.absolutePos(BlockPos.ZERO).getX(), 16);
         BlockPos anchor = new BlockPos(column, 1, 12);
-        var size = ProsperityScreenSize.LARGE;
+        var size = TradePointScreenSize.LARGE;
         buildScreen(helper, anchor, Direction.SOUTH, size);
         BlockPos upperCorner = helper.absolutePos(size.upperRight(anchor, Direction.SOUTH));
         BoundingBox pieceBox = BoundingBox.fromCorners(cabinet.getBlockPos(), upperCorner);
@@ -114,7 +144,7 @@ public final class TradePointProsperityScreenGameTests {
         String id = cabinet.effectiveTradePointId();
         var definition = TradePointDefinitionResolver.resolve(level, id);
         helper.runAfterDelay(3, () -> {
-            var panel = assertScreen(helper, anchor, Direction.SOUTH, size);
+            var panel = (TradePointProsperityPanelBlockEntity) assertScreen(helper, anchor, Direction.SOUTH, size);
             helper.assertTrue(panel.boundTradePointInstanceId().equals(id), "Screen did not pick up the structure instance");
             helper.assertTrue(panel.display().bound() && panel.display().name().equals(definition.displayName())
                 && panel.display().prosperity() == definition.initialProsperityLevel(),
@@ -127,7 +157,8 @@ public final class TradePointProsperityScreenGameTests {
                 0, TradePointResourceCatalog.EMPTY, Map.of(), Map.of(), Map.of(), Map.of()));
         });
         helper.runAfterDelay(27, () -> {
-            var display = assertScreen(helper, anchor, Direction.SOUTH, size).display();
+            var panel = (TradePointProsperityPanelBlockEntity) assertScreen(helper, anchor, Direction.SOUTH, size);
+            var display = panel.display();
             helper.assertTrue(display.prosperity() == 0 && display.experience() == 12
                 && display.nextRequirement() == definition.prosperityRequirementForNextLevel(0),
                 "Screen did not reflect the station's updated progression");
@@ -178,30 +209,36 @@ public final class TradePointProsperityScreenGameTests {
         });
     }
 
-    private static void buildScreen(GameTestHelper helper, BlockPos anchor, Direction facing, ProsperityScreenSize size) {
+    private static void buildScreen(GameTestHelper helper, BlockPos anchor, Direction facing, TradePointScreenSize size) {
+        buildScreen(helper, anchor, facing, size, ModBlocks.TRADE_POINT_PROSPERITY_PANEL.get());
+    }
+
+    private static void buildScreen(GameTestHelper helper, BlockPos anchor, Direction facing,
+                                    TradePointScreenSize size, Block block) {
+        var state = block.defaultBlockState().setValue(TradePointDisplayPanelBlock.FACING, facing);
         for (int col = 0; col < size.width(); col++) {
             for (int row = 0; row < size.height(); row++) {
-                placePanel(helper, anchor.relative(facing.getCounterClockWise(), col).above(row), facing);
+                helper.setBlock(anchor.relative(facing.getCounterClockWise(), col).above(row), state);
             }
         }
     }
 
     private static void placePanel(GameTestHelper helper, BlockPos pos, Direction facing) {
         helper.setBlock(pos, ModBlocks.TRADE_POINT_PROSPERITY_PANEL.get().defaultBlockState()
-            .setValue(TradePointProsperityPanelBlock.FACING, facing));
+            .setValue(TradePointDisplayPanelBlock.FACING, facing));
     }
 
-    private static TradePointProsperityPanelBlockEntity assertScreen(GameTestHelper helper, BlockPos anchor,
-                                                                     Direction facing, ProsperityScreenSize size) {
+    private static TradePointDisplayPanelBlockEntity assertScreen(GameTestHelper helper, BlockPos anchor,
+                                                                     Direction facing, TradePointScreenSize size) {
         var entity = entityAt(helper, anchor);
-        helper.assertTrue(entity instanceof TradePointProsperityPanelBlockEntity panel && panel.size() == size,
+        helper.assertTrue(entity instanceof TradePointDisplayPanelBlockEntity panel && panel.size() == size,
             "Controller missing or wrong screen size at " + anchor);
         BlockPos corner = size.upperRight(anchor, facing);
         helper.assertTrue(entityAt(helper, corner) == null, "A member kept a block entity");
-        helper.assertTrue(helper.absolutePos(anchor).equals(TradePointProsperityPanelBlock.findController(
+        helper.assertTrue(helper.absolutePos(anchor).equals(TradePointDisplayPanelBlock.findController(
             helper.getLevel(), helper.absolutePos(corner), helper.getBlockState(corner))),
             "Corner did not resolve to the controller");
-        return (TradePointProsperityPanelBlockEntity) entity;
+        return (TradePointDisplayPanelBlockEntity) entity;
     }
 
     private static BlockEntity entityAt(GameTestHelper helper, BlockPos relative) {

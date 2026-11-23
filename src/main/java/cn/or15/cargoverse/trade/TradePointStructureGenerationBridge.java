@@ -1,6 +1,6 @@
 package cn.or15.cargoverse.trade;
 
-import cn.or15.cargoverse.block.TradePointProsperityPanelBlock;
+import cn.or15.cargoverse.block.TradePointDisplayPanelBlock;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceLocation;
@@ -82,7 +82,7 @@ public final class TradePointStructureGenerationBridge {
                         }
                         var state = level.getBlockState(cursor);
                         if (!state.hasBlockEntity()) continue;
-                        if (state.getBlock() instanceof TradePointProsperityPanelBlock panel) {
+                        if (state.getBlock() instanceof TradePointDisplayPanelBlock panel) {
                             panel.stageStructurePanel(level, cursor.immutable(), state, instanceId);
                             continue;
                         }

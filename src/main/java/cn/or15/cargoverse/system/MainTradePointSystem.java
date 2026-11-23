@@ -21,6 +21,7 @@ public final class MainTradePointSystem {
         output.accept(ModItems.TERMINAL_CONNECTION_TOOL.get());
         output.accept(ModItems.TRADE_POINT_INFORMATION_CABINET.get());
         output.accept(ModItems.TRADE_POINT_PROSPERITY_PANEL.get());
+        output.accept(ModItems.TRADE_POINT_COMMODITY_PANEL.get());
         output.accept(ModItems.WAREHOUSE_INPUT_INFORMATION_CABINET.get());
         output.accept(ModItems.WAREHOUSE_OUTPUT_INFORMATION_CABINET.get());
         output.accept(ModItems.CONTAINER_LOADER.get());

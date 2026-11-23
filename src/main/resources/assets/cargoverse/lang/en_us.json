@@ -443,6 +443,7 @@
   "block.cargoverse.cargo_perforated_plate_black": "Black Vertical Cargo Perforated Plate",
   "block.cargoverse.cargo_perforated_shelf_black": "Black Horizontal Cargo Perforated Plate",
   "block.cargoverse.trade_point_prosperity_panel": "Trade Point Prosperity Panel",
+  "block.cargoverse.trade_point_commodity_panel": "Trade Point Commodity Panel",
   "world_ui.cargoverse.prosperity_screen.unbound": "No Trade Point Linked",
   "world_ui.cargoverse.prosperity_screen.max_level_short": "MAX",
   "world_ui.cargoverse.prosperity_screen.stage.0": "Remote Outpost",

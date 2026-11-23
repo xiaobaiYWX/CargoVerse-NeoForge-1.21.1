@@ -16,7 +16,7 @@ import cn.or15.cargoverse.block.MagneticBoardBlock;
 import cn.or15.cargoverse.block.CargoRailBlock;
 import cn.or15.cargoverse.block.CargoRailStopBlock;
 import cn.or15.cargoverse.block.CargoRailInterfaceBlock;
-import cn.or15.cargoverse.block.TradePointProsperityPanelBlock;
+import cn.or15.cargoverse.block.TradePointDisplayPanelBlock;
 import cn.or15.cargoverse.block.InstrumentTestBlock;
 import cn.or15.cargoverse.block.VehicleInstrumentTestBlock;
 import cn.or15.cargoverse.block.VehicleInstrumentBlock;
@@ -84,7 +84,11 @@ public final class ModBlocks {
         BLOCKS.register("cargo_rail_interface", CargoRailInterfaceBlock::new);
 
     public static final DeferredHolder<Block, Block> TRADE_POINT_PROSPERITY_PANEL =
-        BLOCKS.register("trade_point_prosperity_panel", TradePointProsperityPanelBlock::new);
+        BLOCKS.register("trade_point_prosperity_panel",
+            () -> new TradePointDisplayPanelBlock(TradePointDisplayPanelBlock.Kind.PROSPERITY));
+    public static final DeferredHolder<Block, Block> TRADE_POINT_COMMODITY_PANEL =
+        BLOCKS.register("trade_point_commodity_panel",
+            () -> new TradePointDisplayPanelBlock(TradePointDisplayPanelBlock.Kind.COMMODITY));
 
     public static final DeferredHolder<Block, Block> MASS_TRIM_BLOCK =
         BLOCKS.register("mass_trim_block", MassTrimBlock::new);

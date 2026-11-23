@@ -443,6 +443,7 @@
   "block.cargoverse.cargo_perforated_plate_black": "黑色货柜竖向打孔板",
   "block.cargoverse.cargo_perforated_shelf_black": "黑色货柜横向打孔板",
   "block.cargoverse.trade_point_prosperity_panel": "贸易点繁荣度屏板",
+  "block.cargoverse.trade_point_commodity_panel": "贸易点商品展示屏板",
   "world_ui.cargoverse.prosperity_screen.unbound": "未绑定贸易点",
   "world_ui.cargoverse.prosperity_screen.max_level_short": "满级",
   "world_ui.cargoverse.prosperity_screen.stage.0": "荒僻站点",

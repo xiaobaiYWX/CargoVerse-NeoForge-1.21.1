@@ -5,6 +5,7 @@ import cn.or15.cargoverse.blockentity.CargoRailTrolleyBlockEntity;
 import cn.or15.cargoverse.blockentity.CargoDockingPortBlockEntity;
 import cn.or15.cargoverse.blockentity.CargoMassPlaceholderBlockEntity;
 import cn.or15.cargoverse.blockentity.FreightMagnetBlockEntity;
+import cn.or15.cargoverse.blockentity.TradePointDisplayPanelBlockEntity;
 import cn.or15.cargoverse.blockentity.TradePointProsperityPanelBlockEntity;
 import cn.or15.cargoverse.blockentity.InstrumentTestBlockEntity;
 import cn.or15.cargoverse.blockentity.VehicleInstrumentTestBlockEntity;
@@ -19,7 +20,9 @@ import cn.or15.cargoverse.blockentity.CargoLocatorBlockEntity;
 import cn.or15.cargoverse.blockentity.PlayerTradePointBlockEntity;
 import cn.or15.cargoverse.blockentity.PlayerCargoTerminalBlockEntity;
 import cn.or15.cargoverse.blockentity.PlayerTradePointAuxiliaryBlockEntity;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
@@ -62,6 +65,14 @@ public final class ModBlockEntities {
                 ModBlocks.TRADE_POINT_PROSPERITY_PANEL.get()
             ).build(null)
         );
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<TradePointDisplayPanelBlockEntity>> TRADE_POINT_COMMODITY_PANEL =
+        BLOCK_ENTITY_TYPES.register("trade_point_commodity_panel", () -> BlockEntityType.Builder.of(
+            ModBlockEntities::newCommodityPanel, ModBlocks.TRADE_POINT_COMMODITY_PANEL.get()).build(null));
+
+    private static TradePointDisplayPanelBlockEntity newCommodityPanel(BlockPos pos, BlockState state) {
+        return new TradePointDisplayPanelBlockEntity(TRADE_POINT_COMMODITY_PANEL.get(), pos, state);
+    }
 
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<InstrumentTestBlockEntity>> INSTRUMENT_TEST =
         BLOCK_ENTITY_TYPES.register(
