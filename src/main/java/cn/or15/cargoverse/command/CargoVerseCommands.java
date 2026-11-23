@@ -297,12 +297,12 @@ public final class CargoVerseCommands {
         if (targets.size() == 1) {
             ServerPlayer player = targets.iterator().next();
             source.sendSuccess(
-                () -> Component.literal("已为 " + player.getDisplayName().getString() + " " + state + "通商惠工管理员模式"),
+                () -> Component.literal("已为 " + player.getDisplayName().getString() + " " + state + "万物在途管理员模式"),
                 true
             );
         } else {
             source.sendSuccess(
-                () -> Component.literal("已为 " + targets.size() + " 名玩家" + state + "通商惠工管理员模式"),
+                () -> Component.literal("已为 " + targets.size() + " 名玩家" + state + "万物在途管理员模式"),
                 true
             );
         }

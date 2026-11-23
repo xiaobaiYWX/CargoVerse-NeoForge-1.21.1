@@ -323,7 +323,7 @@
   "message.cargoverse.cargo_spawn.spawn_area_out_of_bounds": "货柜生成范围超出世界边界。",
   "message.cargoverse.cargo_spawn.spawn_area_invalid": "货柜生成范围配置无效。",
   "message.cargoverse.cargo_spawn.purchased": "已制造空货柜：%s（CargoBoxId=%s）",
-  "itemGroup.cargoverse.main": "通商惠工",
+  "itemGroup.cargoverse.main": "万物在途",
   "affix.cargoverse.time_limit.name": "限时运输",
   "affix.cargoverse.time_limit.description": "保护期结束后，每隔设定周期损失固定数量货物；成功补货会刷新保护期。",
   "affix.cargoverse.moisture_proof.name": "保持干燥",

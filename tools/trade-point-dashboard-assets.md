@@ -1,6 +1,6 @@
 # 贸易点经济仪表板历史素材来源
 
-来源：`D:\仓库\天空遗民整合包\自制MOD工程\美术资产\通商惠工\GUI\通用素材\元素`。
+来源：`D:\仓库\天空遗民整合包\自制MOD工程\美术资产\万物在途\GUI\98-通用素材\元素`。
 
 以下文件原样复制到 `src/main/resources/assets/cargoverse/textures/gui/elements/`，未改画或重采样：
 
