@@ -9,7 +9,8 @@
     "2": "cargoverse:block/enclosure/terminal_components",
     "3": "cargoverse:block/enclosure/enclosure_fence",
     "4": "cargoverse:block/enclosure/instrument_base",
-    "particle": "cargoverse:block/enclosure/turnover_box"
+    "particle": "cargoverse:block/enclosure/turnover_box",
+    "interior": "minecraft:block/black_concrete"
   },
   "elements": [
     {
@@ -22,7 +23,7 @@
       "to": [
         26,
         32,
-        32
+        29
       ],
       "rotation": {
         "angle": 0,
@@ -48,15 +49,6 @@
             4.5,
             4,
             8.5,
-            8
-          ],
-          "texture": "#0"
-        },
-        "south": {
-          "uv": [
-            0,
-            4,
-            4.5,
             8
           ],
           "texture": "#0"
@@ -941,6 +933,29 @@
             8
           ],
           "texture": "#3"
+        }
+      }
+    },
+    {
+      "from": [
+        -10,
+        0.1,
+        26.4
+      ],
+      "to": [
+        26,
+        32,
+        26.5
+      ],
+      "faces": {
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#interior"
         }
       }
     }

@@ -35,8 +35,36 @@ for (let index = 1; index <= 4; index++) {
   if (!core.elements.some(element => element.name === String(index)))
     throw new Error('Missing instrument base ' + index + '; check the surface anchors before importing');
 }
-write('block/enclosure_core/body', model(core));
-write('item/enclosure_core', model(core, core.elements, true));
+const body = model(core);
+const turnoverBox = body.elements.find(element => element.name === 'turnover_box');
+if (!turnoverBox) throw new Error('Missing turnover_box in the enclosure body');
+turnoverBox.to[2] = 29;
+delete turnoverBox.faces.south;
+body.textures.interior = 'minecraft:block/black_concrete';
+body.elements.push({
+  // The closing leaves overtravel into the housing before settling.
+  from: [-10, 0.1, 26.4], to: [26, 32, 26.5],
+  faces: {south: {uv: [0, 0, 16, 16], texture: '#interior'}},
+});
+write('block/enclosure_core/body', body);
+const coreDisplay = read('enclosure_core_display');
+const doorTexture = 'enclosure_core_door';
+const doorKey = Object.keys(coreDisplay.textures).find(key => coreDisplay.textures[key] === doorTexture);
+if (!doorKey) throw new Error('Missing door texture in the assembled enclosure model');
+const doorElements = coreDisplay.elements.filter(element =>
+  Object.values(element.faces).some(face => face.texture === '#' + doorKey));
+for (const [side, isLeft] of [['left', true], ['right', false]]) {
+  // Use the assembled coordinates directly: translating the standalone hinges puts them past Z=32.
+  const leaf = doorElements.filter(element => (element.from[0] < 8) === isLeft);
+  if (leaf.length === 0) throw new Error('Missing ' + side + ' door in the assembled enclosure model');
+  for (const element of leaf) {
+    if ([...element.from, ...element.to].some(value => value < -16 || value > 32))
+      throw new Error('Door element exceeds Minecraft model bounds: ' + side);
+  }
+  write('block/enclosure_core/door_' + side,
+    model({textures: {[doorKey]: doorTexture, particle: doorTexture}, elements: leaf}));
+}
+write('item/enclosure_core', model(coreDisplay, coreDisplay.elements, true));
 const fence = read('enclosure_fence');
 for (const name of ['core', 'north', 'east', 'south', 'west'])
   write('block/enclosure_fence/' + name, model(fence, fence.elements.filter(element => element.name === name)));
@@ -76,4 +104,4 @@ const shapePath = path.join(project, 'src/main/java/cn/or15/cargoverse/block/Enc
 const shape = fs.readFileSync(shapePath, 'utf8');
 const rows = solids.map(box => '        {' + box.map(value => value.toFixed(8)).join(', ') + '}').join(',\n');
 fs.writeFileSync(shapePath, shape.replace(/(private static final double\[\]\[\] SOLIDS = \{)[\s\S]*?(\n    \};)/, '$1\n' + rows + '$2'));
-console.log('Imported enclosure body, four bases, fence, boundary markings, item displays and collision hull.');
+console.log('Imported enclosure body, doors, four bases, fence, boundary markings, item displays and collision hull.');

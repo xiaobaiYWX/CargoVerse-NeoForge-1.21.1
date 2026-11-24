@@ -140,7 +140,8 @@ public final class LivingCargoService {
 
     public static boolean commit(ServerLevel level,ServerPlayer player,cn.or15.cargoverse.playertrade.PlayerTradeContext core,Preview preview) {
         if(!preview.allowed()||preview.amount()==0) return false;
-        var reachable=cn.or15.cargoverse.playertrade.PlayerTradeLivingInventory.transferRegions(core.inventory());
+        var enclosures=PlayerTradeLivingInventory.enclosures(core.inventory(),true);
+        var reachable=enclosures.stream().map(PlayerTradeStorageAccess.EnclosureStorage::region).distinct().toList();
         if(preview.unloading()?preview.releases().stream().anyMatch(r->reachable.stream().noneMatch(region->region.contains(r.bounds())))
             :preview.sources().stream().anyMatch(m->reachable.stream().noneMatch(b->b.contains(m.position()))))return false;
         if(preview.unloading()) {
@@ -196,6 +197,7 @@ public final class LivingCargoService {
                 var sourceChunks=preview.sources().stream().map(Mob::blockPosition).toList();
                 for(var mob:preview.sources()) mob.discard();
                 LivingTransferDurability.flush(level,sourceChunks);
+                EnclosureCargoIntake.animate(enclosures,preview.sources());
             }
             core.refreshVaultStock();CargoPhysicalRefreshService.scheduleAfterTransaction(level,updated);return true;
         } catch(RuntimeException failure) {

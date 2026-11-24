@@ -155,7 +155,7 @@ public final class EnclosureGameTests {
         PlayerTradeLogisticsNetwork.get(level).reachable(level,inventory.getBlockPos());
         helper.runAfterDelay(5,()->{
             helper.assertTrue(enclosure.tradePointId()==null&&inventory.livingWarehouseAvailable()
-                &&!PlayerTradeLivingInventory.transferRegions(inventory).isEmpty(),"Independent enclosure adapter did not provide stock and transfer access");
+                &&!PlayerTradeLivingInventory.enclosures(inventory, true).isEmpty(),"Independent enclosure adapter did not provide stock and transfer access");
             entrance.configure(UUID.randomUUID());
             helper.assertTrue(!inventory.livingWarehouseAvailable(),"Different frequency retained living warehouse access");
             var wrong=root.east(2);
@@ -166,9 +166,9 @@ public final class EnclosureGameTests {
             helper.assertTrue(PlayerTradeLogisticsTestFixture.link(terminal,entrance),"Could not restore enclosure entrance route");
             PlayerTradeLogisticsNetwork.get(level).reachable(level,inventory.getBlockPos());
             helper.runAfterDelay(5,()->{
-                helper.assertTrue(!PlayerTradeLivingInventory.transferRegions(inventory).isEmpty(),"Restored entrance route remained blocked");
+                helper.assertTrue(!PlayerTradeLivingInventory.enclosures(inventory, true).isEmpty(),"Restored entrance route remained blocked");
                 level.removeBlock(inlet.west(),false);
-                helper.assertTrue(inventory.livingWarehouseAvailable()&&PlayerTradeLivingInventory.transferRegions(inventory).isEmpty(),"Disconnected tunnel either hid linked stock or allowed a transfer");
+                helper.assertTrue(inventory.livingWarehouseAvailable()&&PlayerTradeLivingInventory.enclosures(inventory, true).isEmpty(),"Disconnected tunnel either hid linked stock or allowed a transfer");
                 helper.succeed();
             });
         });

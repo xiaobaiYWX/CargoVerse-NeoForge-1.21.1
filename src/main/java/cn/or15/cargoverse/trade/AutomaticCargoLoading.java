@@ -152,7 +152,8 @@ public final class AutomaticCargoLoading {
                 int space = equipment.capacityForForm(living.kind().form()) / properties.spaceUnits() - current;
                 if (space <= 0) return false;
                 int limit = settings.fixed() ? Math.min(space, settings.amount()) : space;
-                var regions = PlayerTradeStorageAccess.enclosures(level, origin, true).stream()
+                var enclosures = PlayerTradeStorageAccess.enclosures(level, origin, true);
+                var regions = enclosures.stream()
                     .map(PlayerTradeStorageAccess.EnclosureStorage::region).distinct().toList();
                 var mobs = new ArrayList<Mob>();
                 var individuals = new ArrayList<LivingCargoEntity>();
@@ -179,6 +180,7 @@ public final class AutomaticCargoLoading {
                         journal.afterCommit(() -> {
                             captured.forEach(Mob::discard);
                             LivingTransferDurability.flush(level, positions);
+                            EnclosureCargoIntake.animate(enclosures, captured);
                         });
                     }, units -> {
                         var added = individuals.subList(0, units);

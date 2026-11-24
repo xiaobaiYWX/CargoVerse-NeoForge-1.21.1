@@ -253,6 +253,69 @@ public final class LivingCargoGameTests {
             h.assertTrue(!repo.findById(asset.containerId()).hasCargo()&&level.getEntity(first.getUUID())!=null,"Final cargo not emptied");h.succeed();
         });
     }
+    @GameTest(template="rail_empty",timeoutTicks=120,batch="living_batch_ejection")
+    public static void batchEjectsTogetherAfterTheDoorsOpen(GameTestHelper h) {
+        var setup = setup(h);
+        var level = h.getLevel();
+        var player = fundedCourier(level, setup.core(), "EjectionOwner");
+        var asset = asset(h, player.getUUID());
+        var first = sheep(h, setup, 1, false, 8);
+        var second = sheep(h, setup, 2, false, 8);
+        var pen = setup.packer();
+
+        h.runAfterDelay(5, () -> {
+            listSpecies(setup, "sheep");
+            first.setNoAi(false);
+            second.setNoAi(false);
+            var species = new LivingCargoIdentity(ResourceLocation.parse("minecraft:sheep"));
+            var capture = LivingCargoService.preview(level, player, context(setup), asset, species, false, 2);
+            h.assertTrue(capture.amount() == 2 && pen.doorOpening(0) == 0
+                && LivingCargoService.commit(level, player, context(setup), capture),
+                "Could not prepare a two-creature batch");
+            h.assertTrue(first.isRemoved() && second.isRemoved(), "Intake animation delayed native capture");
+            h.runAfterDelay(3, () -> {
+                h.assertTrue(pen.doorOpening(0) > 0 && pen.doorOpening(0) < 1, "Doors did not open for intake");
+            });
+            h.runAfterDelay(30, () -> ejectBatch(h, setup, player, asset, species, first.getUUID(), second.getUUID()));
+        });
+    }
+
+    private static void ejectBatch(GameTestHelper h, Setup setup, net.minecraft.server.level.ServerPlayer player,
+                                  CargoContainerInstance asset, LivingCargoIdentity species, UUID first, UUID second) {
+        var level = h.getLevel();
+        var pen = setup.packer();
+        h.assertTrue(pen.doorOpening(0) == 0, "Doors did not close after intake");
+        var repository = CargoInstanceRepository.get(level);
+        var release = LivingCargoService.preview(level, player, context(setup),
+            repository.findById(asset.containerId()), species, true, 2);
+        h.assertTrue(release.amount() == 2 && LivingCargoService.commit(level, player, context(setup), release),
+            "Batch did not commit");
+        var one = (Sheep) level.getEntity(first);
+        var two = (Sheep) level.getEntity(second);
+        h.assertTrue(one != null && two != null && !repository.peekById(asset.containerId()).hasCargo(),
+            "Batch did not restore both original entities");
+        var oneOrigin = one.position();
+        var twoOrigin = two.position();
+        h.runAfterDelay(3, () -> {
+            h.assertTrue(pen.doorOpening(0) > 0 && pen.doorOpening(0) < 1, "Doors did not open gradually");
+            h.assertTrue(one.position().equals(oneOrigin) && two.position().equals(twoOrigin),
+                "One of the creatures moved before the doors opened");
+        });
+        h.runAfterDelay(8, () -> {
+            h.assertTrue(pen.doorOpening(0) > 1, "Doors stopped rebounding before the batch cleared");
+            h.assertTrue(one.getY() > oneOrigin.y && two.getY() > twoOrigin.y
+                && one.getZ() > oneOrigin.z && two.getZ() > twoOrigin.z,
+                "The batch did not move up and out together: " + one.position() + " / " + two.position());
+        });
+        h.runAfterDelay(14, () -> {
+            h.assertTrue(pen.doorOpening(0) == 1, "Doors did not settle open before closing");
+        });
+        h.runAfterDelay(30, () -> {
+            h.assertTrue(pen.doorOpening(0) == 0, "Doors did not close after release");
+            h.succeed();
+        });
+    }
+
     @GameTest(template="rail_empty",timeoutTicks=120,batch="living_recovery")
     public static void pendingReleaseRecoversOnceAndKeepsUuidConflicts(GameTestHelper h) {
         var setup=setup(h);var level=h.getLevel();var live=sheep(h,setup,1,false,5);

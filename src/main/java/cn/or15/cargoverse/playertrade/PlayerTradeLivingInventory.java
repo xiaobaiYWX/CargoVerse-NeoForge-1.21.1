@@ -49,12 +49,12 @@ public final class PlayerTradeLivingInventory {
             if(BuiltInRegistries.ENTITY_TYPE.getKey(mob.getType()).equals(species))seen.putIfAbsent(mob.getUUID(),mob);
         return seen.values().stream().sorted(Comparator.comparing(mob->mob.getUUID().toString())).toList();
     }
-    public static List<EnclosureRegion> transferRegions(PlayerTradeInventory core) { return areas(core,true); }
-    private static List<EnclosureRegion> areas(PlayerTradeInventory core) { return areas(core,false); }
-    private static List<EnclosureRegion> areas(PlayerTradeInventory core,boolean transfer) {
+    private static List<EnclosureRegion> areas(PlayerTradeInventory core) {
+        return enclosures(core, false).stream().map(PlayerTradeStorageAccess.EnclosureStorage::region).distinct().toList();
+    }
+    public static List<PlayerTradeStorageAccess.EnclosureStorage> enclosures(PlayerTradeInventory core, boolean transfer) {
         if (!(core.getLevel() instanceof ServerLevel level) || !core.isAvailable()) return List.of();
-        return PlayerTradeStorageAccess.enclosures(level, core.getBlockPos(), transfer).stream()
-            .map(PlayerTradeStorageAccess.EnclosureStorage::region).distinct().toList();
+        return PlayerTradeStorageAccess.enclosures(level, core.getBlockPos(), transfer);
     }
     public boolean available(PlayerTradeInventory core) { return !areas(core).isEmpty(); }
     public List<PlayerWarehouseRow> snapshot(PlayerTradeInventory core) {

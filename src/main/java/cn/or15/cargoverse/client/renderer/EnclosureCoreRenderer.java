@@ -18,6 +18,10 @@ import net.minecraft.world.phys.*;
 
 public final class EnclosureCoreRenderer implements BlockEntityRenderer<EnclosureCoreBlockEntity> {
     private static final PartialModel BODY=ModPartialModels.block("enclosure_core/body");
+    private static final PartialModel LEFT_DOOR=ModPartialModels.block("enclosure_core/door_left");
+    private static final PartialModel RIGHT_DOOR=ModPartialModels.block("enclosure_core/door_right");
+    private static final float MAX_DOOR_ANGLE = 100;
+    private static final double HINGE_Z = 30.5 / 16;
     private static final SplitFlapDisplay PERIMETER=new SplitFlapDisplay(8,SplitFlapDisplay.Alignment.RIGHT,InstrumentInfo.localized("enclosure_perimeter"));
     private static final SplitFlapDisplay STATUS=new SplitFlapDisplay(10,SplitFlapDisplay.Alignment.LEFT,InstrumentInfo.localized("enclosure_status"));
     private static final SplitFlapDisplay AREA=new SplitFlapDisplay(10,SplitFlapDisplay.Alignment.RIGHT,InstrumentInfo.localized("enclosure_area"));
@@ -43,12 +47,32 @@ public final class EnclosureCoreRenderer implements BlockEntityRenderer<Enclosur
         pose.pushPose();pose.translate(.5,0,.5);
         pose.mulPose(Axis.YP.rotationDegrees(switch(facing){case EAST->270;case SOUTH->180;case WEST->90;default->0;}));
         pose.translate(-.5,0,-.5);
-        CachedBuffers.partial(BODY,state).light(light).renderInto(pose,buffers.getBuffer(RenderType.cutout()));pose.popPose();
+        var cutout = buffers.getBuffer(RenderType.cutout());
+        CachedBuffers.partial(BODY,state).light(light).renderInto(pose,cutout);
+        float swing = core.doorOpening(partial) * MAX_DOOR_ANGLE;
+        renderDoor(LEFT_DOOR, -9.5 / 16, -swing, state, pose, cutout, light);
+        renderDoor(RIGHT_DOOR, 25.5 / 16, swing, state, pose, cutout, light);
+        pose.popPose();
         var target=core.worldUiTargetSnapshot();
         WorldUiWorldRenderer.render(target,new View(target.revision(),core.displayPerimeter(),core.displayArea(),core.displayCapacity(),core.displayComplete(),core.getBlockPos().asLong()),
             partial,pose,buffers,font,Vec3.atLowerCornerOf(core.getBlockPos()),light,overlay);
     }
-    @Override public AABB getRenderBoundingBox(EnclosureCoreBlockEntity core) { return new AABB(core.getBlockPos()).inflate(1.1,1.1,1.1); }
+    private static void renderDoor(PartialModel model, double hingeX, float angle,
+                                   net.minecraft.world.level.block.state.BlockState state,
+                                   PoseStack pose, com.mojang.blaze3d.vertex.VertexConsumer buffer, int light) {
+        pose.pushPose();
+        pose.translate(hingeX, 0, HINGE_Z);
+        pose.mulPose(Axis.YP.rotationDegrees(angle));
+        pose.translate(-hingeX, 0, -HINGE_Z);
+        CachedBuffers.partial(model, state).light(light).renderInto(pose, buffer);
+        pose.popPose();
+    }
+
+    @Override public AABB getRenderBoundingBox(EnclosureCoreBlockEntity core) {
+        var rear = core.getBlockState().getValue(EnclosureCoreBlock.FACING).getOpposite();
+        return new AABB(core.getBlockPos()).inflate(1.1, 1.1, 1.1)
+            .expandTowards(Vec3.atLowerCornerOf(rear.getNormal()).scale(1.1));
+    }
     private record View(long revision,int perimeter,int area,int capacity,boolean complete,long key) implements WorldUiViewState {}
     private static final class Animations {
         final SplitFlapDisplay.AnimationState perimeter=PERIMETER.createAnimationState(),status=STATUS.createAnimationState(),

@@ -1,13 +1,15 @@
 package cn.or15.cargoverse.trade;
 
 import cn.or15.cargoverse.block.EnclosureCoreBlock;
+import cn.or15.cargoverse.blockentity.EnclosureCoreBlockEntity;
 import cn.or15.cargoverse.cargo.CargoInstanceRepository;
 import cn.or15.cargoverse.cargo.entity.LivingCargoEntity;
 import cn.or15.cargoverse.cargo.entity.LivingTransferDurability;
 import cn.or15.cargoverse.playertrade.PlayerTradeStorageAccess.EnclosureStorage;
 import cn.or15.cargoverse.playertrade.enclosure.EnclosureAdmission;
+import cn.or15.cargoverse.playertrade.enclosure.EnclosureEjection;
 import java.util.ArrayList;
-import java.util.LinkedHashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.UUID;
 import java.util.function.Predicate;
@@ -24,7 +26,8 @@ import net.minecraft.world.phys.Vec3;
 public final class EnclosureCargoRelease {
     private static final int MAX_PLACEMENT_CHECKS = 4096;
 
-    public record Release(LivingCargoEntity individual, Vec3 position, AABB bounds) {}
+    public record Release(LivingCargoEntity individual, Vec3 position, AABB bounds, EnclosureCoreBlockEntity core) {}
+    private record ReleasePoint(BlockPos pos, EnclosureStorage enclosure) {}
     record Plan(List<Release> releases, String reason) {}
     private EnclosureCargoRelease() {}
 
@@ -64,8 +67,8 @@ public final class EnclosureCargoRelease {
         return new Plan(List.copyOf(releases), null);
     }
 
-    private static List<BlockPos> releasePositions(ServerLevel level, List<EnclosureStorage> enclosures) {
-        var positions = new LinkedHashSet<BlockPos>();
+    private static List<ReleasePoint> releasePositions(ServerLevel level, List<EnclosureStorage> enclosures) {
+        var positions = new ArrayList<ReleasePoint>();
         // Fixed 3 x 3 drop-off pad, two to four blocks behind each linked core.
         for (var enclosure : enclosures) {
             var core = enclosure.core();
@@ -73,26 +76,26 @@ public final class EnclosureCargoRelease {
             for (int depth = 2; depth <= 4; depth++) {
                 for (int side : new int[]{0, 1, -1}) {
                     var pos = core.getBlockPos().relative(facing.getOpposite(), depth).relative(facing.getClockWise(), side);
-                    if (level.areEntitiesLoaded(ChunkPos.asLong(pos))) positions.add(pos);
+                    if (level.areEntitiesLoaded(ChunkPos.asLong(pos))) positions.add(new ReleasePoint(pos, enclosure));
                 }
             }
         }
         return List.copyOf(positions);
     }
 
-    private static Release locate(ServerLevel level, EnclosureAdmission admission, List<BlockPos> positions,
+    private static Release locate(ServerLevel level, EnclosureAdmission admission, List<ReleasePoint> positions,
                                   LivingCargoEntity individual, List<Release> planned, int[] budget) {
         if (positions.isEmpty() || budget[0] <= 0) return null;
         for (var world : level.getServer().getAllLevels()) if (world.getEntity(individual.uuid()) != null) return null;
         var probe = LivingTransferDurability.restore(level, individual, Vec3.ZERO, UUID.randomUUID());
-        for (var pos : positions) {
+        for (var point : positions) {
             if (budget[0]-- <= 0) return null;
-            var position = Vec3.atBottomCenterOf(pos);
+            var position = Vec3.atBottomCenterOf(point.pos());
             probe.setPos(position);
             var bounds = probe.getBoundingBox();
-            if (!level.getWorldBorder().isWithinBounds(bounds) || planned.stream().anyMatch(r -> bounds.intersects(r.bounds()))
-                || !level.noCollision(probe, bounds)) continue;
-            if (admission.reserve(position, bounds)) return new Release(individual, position, bounds);
+            if (!point.enclosure().region().contains(bounds) || !level.getWorldBorder().isWithinBounds(bounds)
+                || planned.stream().anyMatch(r -> bounds.intersects(r.bounds())) || !level.noCollision(probe, bounds)) continue;
+            if (admission.reserve(position, bounds)) return new Release(individual, position, bounds, point.enclosure().core());
         }
         return null;
     }
@@ -120,6 +123,7 @@ public final class EnclosureCargoRelease {
                 repository.persistLivingTransfer();
                 persisted = true;
                 var positions = new ArrayList<BlockPos>(releases.size());
+                var batches = new LinkedHashMap<EnclosureCoreBlockEntity, List<Mob>>();
                 for (int i = 0; i < releases.size(); i++) {
                     var release = releases.get(i);
                     var mob = LivingTransferDurability.restore(level, release.individual(), release.position(), tokens.get(i));
@@ -128,12 +132,14 @@ public final class EnclosureCargoRelease {
                             throw new IllegalStateException("Native entity release rejected");
                     }, mob::discard);
                     positions.add(mob.blockPosition());
+                    batches.computeIfAbsent(release.core(), ignored -> new ArrayList<>()).add(mob);
                 }
                 LivingTransferDurability.flush(level, positions);
                 journal.afterCommit(() -> {
                     tokens.forEach(repository::completeLivingRelease);
                     repository.persistLivingTransfer();
                 });
+                journal.afterCommit(() -> batches.forEach((core, mobs) -> EnclosureEjection.begin(level, core, mobs)));
             }
         };
     }

@@ -2,6 +2,7 @@ package cn.or15.cargoverse.cargo.entity;
 
 import cn.or15.cargoverse.cargo.*;
 import cn.or15.cargoverse.mixin.minecraft.*;
+import cn.or15.cargoverse.playertrade.enclosure.EnclosureEjection;
 import java.util.*;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
@@ -46,12 +47,19 @@ public final class LivingTransferDurability {
         if(event.getLevel() instanceof ServerLevel level && CargoInstanceRepository.get(level).livingOwner(event.getEntity().getUUID())!=null) event.setCanceled(true);
     }
     @SubscribeEvent public static void removeStaleCapturedEntity(net.neoforged.neoforge.event.tick.EntityTickEvent.Pre event) {
-        if(event.getEntity() instanceof Mob mob && mob.level() instanceof ServerLevel level
-            && CargoInstanceRepository.get(level).livingOwner(mob.getUUID())!=null) { event.setCanceled(true);mob.discard(); }
+        if (!(event.getEntity() instanceof Mob mob) || !(mob.level() instanceof ServerLevel level)) return;
+        if (CargoInstanceRepository.get(level).livingOwner(mob.getUUID()) != null) {
+            event.setCanceled(true);
+            mob.discard();
+        } else if (EnclosureEjection.waiting(mob)) {
+            event.setCanceled(true);
+        }
     }
     /** No force-loading or replacement UUIDs. A rejected spawn leaves its durable recovery data intact. */
     @SubscribeEvent public static void recover(ServerTickEvent.Post event) {
-        var server=event.getServer();var data=CargoInstanceRepository.get(server.overworld());
+        var server=event.getServer();
+        EnclosureEjection.tick(server);
+        var data=CargoInstanceRepository.get(server.overworld());
         int budget=4;
         for(var entry:data.livingReleases(4).entrySet()) {
             if(budget--<=0) break;

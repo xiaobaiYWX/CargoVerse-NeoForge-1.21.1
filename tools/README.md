@@ -8,6 +8,6 @@
 
 ## 围场模型资源
 
-`node tools/import-enclosure-models.cjs <生物围场目录>` 读取目录内的`二进制模型`导出及根目录PNG，导入核心本体、围栏柱体与侧栏、有效标识、物品display，并重建`EnclosureCoreShapes`碰撞数据。核心保留1～4号仪表基座；有效标识自动移到18px高的围栏柱顶。
+`node tools/import-enclosure-models.cjs <生物围场目录>` 读取目录内的`二进制模型`导出及根目录PNG，导入核心本体、左右门、围栏柱体与侧栏、有效标识、物品 display，并重建`EnclosureCoreShapes`碰撞数据。核心保留1～4号仪表基座；有效标识自动移到18px高的围栏柱顶。
 
 更新基座布局时还应同步核对`EnclosureCoreWorldUi`的表面锚点；围栏接点对应5、6号部件，独立隧道入口只接左侧底层中部。生成的碰撞体和贴图使用现有模型目录。
