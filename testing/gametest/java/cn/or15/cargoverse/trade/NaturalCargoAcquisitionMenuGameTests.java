@@ -31,12 +31,14 @@ public class NaturalCargoAcquisitionMenuGameTests {
             {"schema_version":3,"sales":[{"rule_id":"stone","item":"minecraft:stone","unit_price":1}],"acquisitions":[
               {"rule_id":"apple","item":"minecraft:apple","unit_price":10,"daily_limit":1},
               {"rule_id":"bread","item":"minecraft:bread","unit_price":20},
+              {"rule_id":"carrot","item":"minecraft:carrot","unit_price":15,"min_prosperity_level":1},
               {"rule_id":"water","type":"liquid","fluid":"minecraft:water","unit_price":3,"daily_limit":1},
               {"rule_id":"sheep","type":"living","entity":"minecraft:sheep","unit_price":5,"daily_limit":2}
             ]}
             """).getAsJsonObject());
         var economy=TradePointEconomySavedData.get(level);
-        var initial=TradePointState.initial(point,level.getGameTime(),definition,table.catalog());economy.put(initial);
+        var initial=TradePointState.initial(point,level.getGameTime(),definition,table.catalog()).withSupply(0,TradePointSupplyProgress.EMPTY);
+        economy.put(initial);
         var pos=h.absolutePos(new BlockPos(10,1,10));
         level.setBlock(pos,ModBlocks.CARGO_UNLOADER.get().defaultBlockState(),3);
         h.assertTrue(CargoUnloaderBlock.placeMissingParts(level,pos,Direction.NORTH),"Acquisition footprint blocked");
@@ -47,9 +49,12 @@ public class NaturalCargoAcquisitionMenuGameTests {
         var second=new NaturalCargoAcquisitionMenu(82,other.getInventory(),terminal);
         var display=terminal.display();long revision=terminal.uiRevision();double amount=terminal.requestedUnits();
         first.broadcastChanges();second.broadcastChanges();
-        h.assertTrue(first.slots.isEmpty() && first.rows().size()==4 && first.rows().equals(second.rows()),"Catalogue needs cargo, contains item slots or exposes sale-only entries");
+        h.assertTrue(first.slots.isEmpty() && first.rows().size()==5 && first.rows().equals(second.rows()),"Catalogue needs cargo, contains item slots or exposes sale-only entries");
+        var locked=first.rows().stream().filter(row->row.key().equals("minecraft:carrot")).findFirst().orElseThrow();
+        h.assertTrue(locked.unlockProsperityLevel()==1 && initial.acquisition(locked.key()).isEmpty(),
+            "The catalogue omitted the locked acquisition requirement or exposed a live quote");
         for(int button:new int[]{-1,0,1,4,513})h.assertTrue(!first.clickMenuButton(viewer,button),"Read-only menu accepted a surface selection packet");
-        first.acceptSnapshot(List.of());h.assertTrue(first.rows().size()==4,"Server accepted a client-style snapshot overwrite");
+        first.acceptSnapshot(List.of());h.assertTrue(first.rows().size()==5,"Server accepted a client-style snapshot overwrite");
         h.assertTrue(economy.getOrCreate(point,level.getGameTime(),definition).equals(initial),"Browsing changed stock, quota or trade statistics");
         h.assertTrue(display.equals(terminal.display()) && revision==terminal.uiRevision() && amount==terminal.requestedUnits()
             && CargoTransferTestAccess.pendingToken(viewer)==null && !terminal.transferFlight().playing(level.getGameTime(),1),
@@ -59,13 +64,15 @@ public class NaturalCargoAcquisitionMenuGameTests {
         var updated=TradePointTransactionService.applyCargoTrade(initial,definition,"minecraft:apple",10,0,64,true,level.getGameTime(),CargoMeasure.items(64));
         updated=TradePointTransactionService.applyCargoTrade(updated,definition,water.key(),3,0,500,true,level.getGameTime(),CargoMeasure.LIQUID);
         updated=TradePointTransactionService.applyCargoTrade(updated,definition,sheep.key(),5,0,1,true,level.getGameTime(),CargoMeasure.ENTITIES);
-        economy.put(updated);
+        economy.put(updated.withSupply(1,TradePointSupplyProgress.EMPTY));
         h.runAfterDelay(11,()->{
             first.broadcastChanges();second.broadcastChanges();
             var apple=first.rows().stream().filter(row->row.key().equals("minecraft:apple")).findFirst().orElseThrow();
             var bread=first.rows().stream().filter(row->row.key().equals("minecraft:bread")).findFirst().orElseThrow();
             h.assertTrue(apple.soldOut() && apple.remaining()==0,"Exhausted acquisition quota was not marked sold out");
             h.assertTrue(bread.unlimited() && !bread.soldOut(),"Unlimited acquisition was marked sold out");
+            h.assertTrue(first.rows().stream().anyMatch(row->row.key().equals(locked.key()) && !row.locked()),
+                "The open catalogue did not unlock when prosperity rose");
             h.assertTrue(first.rows().stream().filter(row->row.key().equals(water.key())).findFirst().orElseThrow().remaining()==500,"Fluid tail quota was rounded to a full bucket");
             h.assertTrue(first.rows().stream().filter(row->row.key().equals(sheep.key())).findFirst().orElseThrow().remaining()==1,"Living acquisition quota did not count individuals");
             h.assertTrue(first.rows().equals(second.rows()) && terminal.display().equals(display) && terminal.uiRevision()==revision,"Open catalogues desynchronised or mutated the terminal");

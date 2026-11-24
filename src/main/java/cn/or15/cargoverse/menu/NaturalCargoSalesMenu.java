@@ -3,6 +3,7 @@ package cn.or15.cargoverse.menu;
 import cn.or15.cargoverse.blockentity.ContainerLoaderBlockEntity;
 import cn.or15.cargoverse.network.NaturalCargoSalesSnapshotPacket;
 import cn.or15.cargoverse.registry.ModMenus;
+import cn.or15.cargoverse.trade.TradePointDayProcessor;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.server.level.ServerPlayer;
@@ -29,7 +30,8 @@ public final class NaturalCargoSalesMenu extends AbstractContainerMenu {
     public NaturalCargoSalesMenu(int id,Inventory inventory,ContainerLoaderBlockEntity terminal) {
         super(ModMenus.NATURAL_CARGO_SALES.get(),id);
         this.terminal=terminal;pos=terminal.getBlockPos();viewer=inventory.player;point=terminal.tradePointId();
-        keys=terminal.selectableCargoKeys(((ServerPlayer)viewer).serverLevel()).stream().limit(NaturalCargoSalesSnapshotPacket.MAX_ROWS).toList();
+        keys=TradePointDayProcessor.recoveredState(((ServerPlayer)viewer).serverLevel(),point)
+            .resourceCatalog().saleGoods().stream().sorted().limit(NaturalCargoSalesSnapshotPacket.MAX_ROWS).toList();
     }
     public List<NaturalCargoSalesRow> rows() {return rows;}
     public String selected() {return selected;}

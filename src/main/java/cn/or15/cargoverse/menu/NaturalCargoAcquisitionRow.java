@@ -19,12 +19,13 @@ import java.util.UUID;
 
 /** Read-only acquisition quotations, with remaining quota in native cargo units. */
 public record NaturalCargoAcquisitionRow(String key, int remaining, int operationStep,
-                                         int marketPrice, int acquisitionPrice, boolean unlimited) {
+                                         int marketPrice, int acquisitionPrice, boolean unlimited, int unlockProsperityLevel) {
     public NaturalCargoAcquisitionRow {
         if (ResourceLocation.tryParse(key)==null || remaining<0 || operationStep<1
-            || marketPrice<0 || acquisitionPrice<0) throw new IllegalArgumentException("Invalid acquisition row");
+            || marketPrice<0 || acquisitionPrice<0 || unlockProsperityLevel<0) throw new IllegalArgumentException("Invalid acquisition row");
     }
-    public boolean soldOut() { return !unlimited && remaining==0; }
+    public boolean locked() { return unlockProsperityLevel>0; }
+    public boolean soldOut() { return !locked() && !unlimited && remaining==0; }
 
     public static List<NaturalCargoAcquisitionRow> projectAll(ServerLevel level,String point,UUID seller) {
         var data=CargoDataReloadListener.INSTANCE.get();
@@ -32,7 +33,7 @@ public record NaturalCargoAcquisitionRow(String key, int remaining, int operatio
         var definition=TradePointDefinitionResolver.resolve(level,point);
         double signed=ManufacturerTradeService.signedSellModifier(level,point,seller);
         var result=new ArrayList<NaturalCargoAcquisitionRow>();
-        for(var entry:state.acquisitions().stream()
+        for(var entry:state.resourceCatalog().acquisitions().stream()
             .sorted(Comparator.comparing(row->row.cargoGood().toString())).toList()) {
             String key=entry.cargoGood().toString();
             var kind=CargoSelectors.kind(key);
@@ -43,16 +44,17 @@ public record NaturalCargoAcquisitionRow(String key, int remaining, int operatio
             int price;
             try { price=measure.priceFor(step,entry.unitPrice(),TradePointPricingService.currentSellModifier(state,definition,key),signed); }
             catch(ArithmeticException overflow) { price=Integer.MAX_VALUE; }
-            result.add(new NaturalCargoAcquisitionRow(key,remaining,step,entry.unitPrice(),price,!entry.dailyLimitEnabled()));
+            int unlockLevel=entry.minProsperityLevel()>state.prosperityLevel()?entry.minProsperityLevel():0;
+            result.add(new NaturalCargoAcquisitionRow(key,remaining,step,entry.unitPrice(),price,!entry.dailyLimitEnabled(),unlockLevel));
         }
         return List.copyOf(result);
     }
     public void write(FriendlyByteBuf buffer) {
         buffer.writeUtf(key,256).writeVarInt(remaining).writeVarInt(operationStep)
-            .writeVarInt(marketPrice).writeVarInt(acquisitionPrice).writeBoolean(unlimited);
+            .writeVarInt(marketPrice).writeVarInt(acquisitionPrice).writeBoolean(unlimited).writeVarInt(unlockProsperityLevel);
     }
     public static NaturalCargoAcquisitionRow read(FriendlyByteBuf buffer) {
         return new NaturalCargoAcquisitionRow(buffer.readUtf(256),buffer.readVarInt(),buffer.readVarInt(),
-            buffer.readVarInt(),buffer.readVarInt(),buffer.readBoolean());
+            buffer.readVarInt(),buffer.readVarInt(),buffer.readBoolean(),buffer.readVarInt());
     }
 }

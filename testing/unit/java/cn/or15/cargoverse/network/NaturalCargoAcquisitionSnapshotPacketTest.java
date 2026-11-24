@@ -11,9 +11,9 @@ import static org.junit.jupiter.api.Assertions.*;
 class NaturalCargoAcquisitionSnapshotPacketTest {
     @Test void quotaSnapshotsRoundTripWithoutASelectedCargoOrTransactionAction() {
         var packet=new NaturalCargoAcquisitionSnapshotPacket(31,List.of(
-            new NaturalCargoAcquisitionRow("minecraft:apple",0,64,10,8,false),
-            new NaturalCargoAcquisitionRow("minecraft:bread",0,64,20,18,true),
-            new NaturalCargoAcquisitionRow("minecraft:water",500,1000,3,4,false)));
+            new NaturalCargoAcquisitionRow("minecraft:apple",0,64,10,8,false,0),
+            new NaturalCargoAcquisitionRow("minecraft:bread",0,64,20,18,true,2),
+            new NaturalCargoAcquisitionRow("minecraft:water",500,1000,3,4,false,0)));
         var buffer=new RegistryFriendlyByteBuf(Unpooled.buffer(),RegistryAccess.EMPTY);
         try {
             NaturalCargoAcquisitionSnapshotPacket.STREAM_CODEC.encode(buffer,packet);
@@ -29,7 +29,7 @@ class NaturalCargoAcquisitionSnapshotPacketTest {
                 assertThrows(IllegalArgumentException.class,()->NaturalCargoAcquisitionSnapshotPacket.STREAM_CODEC.decode(buffer));
             } finally {buffer.release();}
         }
-        assertThrows(IllegalArgumentException.class,()->new NaturalCargoAcquisitionRow("minecraft:apple",-1,64,1,1,false));
-        assertThrows(IllegalArgumentException.class,()->new NaturalCargoAcquisitionRow("minecraft:apple",1,0,1,1,false));
+        assertThrows(IllegalArgumentException.class,()->new NaturalCargoAcquisitionRow("minecraft:apple",-1,64,1,1,false,0));
+        assertThrows(IllegalArgumentException.class,()->new NaturalCargoAcquisitionRow("minecraft:apple",1,0,1,1,false,0));
     }
 }

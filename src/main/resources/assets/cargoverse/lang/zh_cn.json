@@ -1098,6 +1098,7 @@
   "screen.cargoverse.cargo_sales.empty": "暂无出售商品",
   "screen.cargoverse.cargo_sales.unit": "每份：%s",
   "screen.cargoverse.cargo_sales.available": "可售：%s",
+  "screen.cargoverse.natural_cargo.unlock_prosperity": "繁荣度达到 %s 级解锁",
   "screen.cargoverse.cargo_sales.unlimited": "不限量",
   "instrument.cargoverse.info.unloading_mass.title": "计划卸载质量",
   "instrument.cargoverse.info.loaded_cargo_amount.title": "柜内货物数量",

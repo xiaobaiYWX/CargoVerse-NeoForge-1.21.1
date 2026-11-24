@@ -140,7 +140,7 @@ public final class ContainerLoaderBlockEntity extends BlockEntity
         uiRevision++;refreshDisplay();markUpdated();return true;
     }
 
-    /** Browse the complete sale table independently of the loading area and current container. */
+    /** Surface controls select unlocked offers independently of the loading area and current container. */
     public List<String> selectableCargoKeys(ServerLevel level) {
         return TradePointDayProcessor.recoveredState(level,tradePointId()).saleGoods().stream().sorted().toList();
     }

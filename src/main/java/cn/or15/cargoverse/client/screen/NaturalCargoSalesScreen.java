@@ -1,21 +1,20 @@
 package cn.or15.cargoverse.client.screen;
 
 import cn.or15.cargoverse.client.ItemCargoNames;
-import cn.or15.cargoverse.client.gui.ItemCargoIcon;
 import cn.or15.cargoverse.cargo.content.CargoSelectors;
 import cn.or15.cargoverse.menu.*;
 import cn.or15.cargoverse.client.gui.CargoGuiButton;
 import cn.or15.cargoverse.client.gui.GuiButtonFeedback;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Inventory;
 import java.math.*;
 import java.util.*;
 
+import static cn.or15.cargoverse.client.screen.NaturalCargoCatalogueCard.ATLAS;
+
 /** Authored read-only product cards; selection is acknowledged by the server. */
 public final class NaturalCargoSalesScreen extends CargoMenuScreen<NaturalCargoSalesMenu> {
-    private static final ResourceLocation ATLAS=ResourceLocation.parse("cargoverse:textures/gui/natural_cargo_sales.png");
     private int scrollRow;
     public NaturalCargoSalesScreen(NaturalCargoSalesMenu menu,Inventory inventory,Component title) {
         super(menu,inventory,title);imageWidth=227;imageHeight=208;inventoryLabelY=-10000;
@@ -28,11 +27,12 @@ public final class NaturalCargoSalesScreen extends CargoMenuScreen<NaturalCargoS
             addRenderableWidget(new CargoGuiButton(leftPos+4+(cell%5)*44,topPos+68+(cell/5)*36,40,33,
                 Component.empty(),button->{
                     int index=scrollRow*5+offset;
-                    if(index<menu.rows().size())minecraft.gameMode.handleInventoryButtonClick(menu.containerId,index+1);
+                    if(index<menu.rows().size() && !menu.rows().get(index).locked())
+                        minecraft.gameMode.handleInventoryButtonClick(menu.containerId,index+1);
                 }) {
                     @Override protected void renderFace(GuiGraphics g,int mx,int my,float partial) {
                         int index=scrollRow*5+offset;
-                        active=index<menu.rows().size();
+                        active=index<menu.rows().size() && !menu.rows().get(index).locked();
                         if(!active)return;
                         setMessage(ItemCargoNames.name(menu.rows().get(index).key()));
                     }
@@ -52,7 +52,7 @@ public final class NaturalCargoSalesScreen extends CargoMenuScreen<NaturalCargoS
         g.blit(ATLAS,leftPos,topPos,0,0,227,208,227,256);
         g.drawString(font,title,leftPos+4,topPos+3,0xff333333,false);
         scrollRow=Math.min(scrollRow,maxScroll());
-        var selected=menu.rows().stream().filter(row->row.key().equals(menu.selected())).findFirst().orElse(null);
+        var selected=menu.rows().stream().filter(row->!row.locked() && row.key().equals(menu.selected())).findFirst().orElse(null);
         header(g,8,"market",selected==null?"---":selected.marketPrice()+" VB");
         header(g,82,"current",selected==null?"---":selected.currentPrice()+" VB");
         header(g,156,"change",change(selected));
@@ -61,25 +61,8 @@ public final class NaturalCargoSalesScreen extends CargoMenuScreen<NaturalCargoS
         for(int i=0;i<15;i++) {
             int index=scrollRow*5+i;if(index>=menu.rows().size())break;
             var row=menu.rows().get(index);int x=leftPos+4+(i%5)*44,y=topPos+68+(i/5)*36;
-            g.blit(ATLAS,x,y,0,223,40,33,227,256);
-            ItemCargoIcon.render(g,row.key(),x+10,y+3,20);
-            if(row.key().equals(menu.selected())) {
-                g.fill(x+1,y+1,x+39,y+32,0x22ffffff);
-                g.renderOutline(x,y,40,33,0xffffffff);
-                g.blit(ATLAS,x+15,y-2,40,234,10,7,227,256);
-            }
-            String amount=quantity(row);
-            float scale=Math.min(.7f,30f/Math.max(1,font.width(amount)));
-            g.pose().pushPose();g.pose().translate(x+20,y+26,0);g.pose().scale(scale,scale,1);
-            g.drawString(font,amount,-font.width(amount)/2,0,0xffffffff,false);g.pose().popPose();
-            if(row.soldOut()) {
-                // Vanilla item rendering uses a raised GUI depth; draw the stamp
-                // above both the item model and the card's selection highlight.
-                g.pose().pushPose();
-                g.pose().translate(0,0,200);
-                g.blit(ATLAS,x,y+5,40,14,40,241,44,15,227,256);
-                g.pose().popPose();
-            }
+            NaturalCargoCatalogueCard.render(g,font,x,y,row.key(),quantity(row),
+                row.key().equals(menu.selected()),row.locked(),row.soldOut());
         }
         if(maxScroll()>0) {
             int h=Math.max(8,108*3/((menu.rows().size()+4)/5));
@@ -112,6 +95,10 @@ public final class NaturalCargoSalesScreen extends CargoMenuScreen<NaturalCargoS
             int index=scrollRow*5+cell;if(index>=menu.rows().size())break;
             if(GuiButtonFeedback.contains(leftPos+4+(cell%5)*44,topPos+68+(cell/5)*36,40,33,mx,my)) {
                 var row=menu.rows().get(index);
+                if(row.locked()) {
+                    g.renderComponentTooltip(font,NaturalCargoCatalogueCard.lockTooltip(row.key(),row.unlockProsperityLevel()),mx,my);
+                    break;
+                }
                 String unit=CargoSelectors.kind(row.key()).unit();
                 g.renderComponentTooltip(font,List.of(ItemCargoNames.name(row.key()),
                     Component.literal(row.key()).withStyle(net.minecraft.ChatFormatting.DARK_GRAY),

@@ -31,11 +31,14 @@ public class NaturalCargoSalesMenuGameTests {
             {"schema_version":3,"sales":[
               {"rule_id":"apple","item":"minecraft:apple","unit_price":10,"stock":{"initial":0,"capacity":10}},
               {"rule_id":"bread","item":"minecraft:bread","unit_price":20,"stock":{"initial":2,"capacity":10}},
+              {"rule_id":"carrot","item":"minecraft:carrot","unit_price":15,"stock":{"initial":0,"capacity":10},"min_prosperity_level":1},
               {"rule_id":"water","type":"liquid","fluid":"minecraft:water","unit_price":3,"stock":{"initial":0,"capacity":10}},
               {"rule_id":"sheep","type":"living","entity":"minecraft:sheep","unit_price":5,"stock":{"initial":0,"capacity":10}}
             ],"acquisitions":[]}
             """).getAsJsonObject());
-        TradePointEconomySavedData.get(level).put(TradePointState.initial(point,level.getGameTime(),definition,table.catalog()));
+        var economy=TradePointEconomySavedData.get(level);
+        var initial=TradePointState.initial(point,level.getGameTime(),definition,table.catalog()).withSupply(0,TradePointSupplyProgress.EMPTY);
+        economy.put(initial);
         var pos=h.absolutePos(new BlockPos(10,1,10));
         level.setBlock(pos,ModBlocks.CONTAINER_LOADER.get().defaultBlockState(),3);
         h.assertTrue(ContainerLoaderBlock.placeMissingParts(level,pos,Direction.NORTH),"Loader footprint blocked");
@@ -50,9 +53,18 @@ public class NaturalCargoSalesMenuGameTests {
         player.setPos(pos.getCenter());
         var menu=new NaturalCargoSalesMenu(71,player.getInventory(),terminal);
         menu.broadcastChanges();
-        h.assertTrue(menu.rows().size()==4 && menu.slots.isEmpty(),"Missing sold-out card or unexpected item slots");
+        h.assertTrue(menu.rows().size()==5 && menu.slots.isEmpty(),"Missing locked or sold-out card or unexpected item slots");
+        int lockedButton=0;
         for(int i=0;i<menu.rows().size();i++) {
-            String key=menu.rows().get(i).key();
+            var offer=menu.rows().get(i);
+            String key=offer.key();
+            if(key.equals("minecraft:carrot")) {
+                lockedButton=i+1;
+                h.assertTrue(offer.unlockProsperityLevel()==1 && !offer.soldOut(),"Locked card lost its requirement or showed sold out");
+                h.assertTrue(!menu.clickMenuButton(player,lockedButton) && !terminal.display().cargoGood().equals(key),
+                    "The server allowed selecting a locked sale");
+                continue;
+            }
             h.assertTrue(menu.clickMenuButton(player,i+1),"A transport medium was hidden without a container: "+key);
             h.assertTrue(terminal.display().cargoGood().equals(key),"Surface selected a different product");
         }
@@ -65,7 +77,18 @@ public class NaturalCargoSalesMenuGameTests {
         h.assertTrue(!menu.clickMenuButton(player,0)&&!menu.clickMenuButton(player,513),"Invalid index accepted");
         player.setPos(pos.getCenter().add(100,0,0));
         h.assertTrue(!menu.stillValid(player)&&!menu.clickMenuButton(player,1),"Remote selector action accepted");
-        h.succeed();
+        int carrotButton=lockedButton;
+        economy.put(initial.withSupply(1,TradePointSupplyProgress.EMPTY));
+        player.setPos(pos.getCenter());
+        h.runAfterDelay(11,()->{
+            menu.broadcastChanges();
+            var carrot=menu.rows().get(carrotButton-1);
+            h.assertTrue(carrot.key().equals("minecraft:carrot") && !carrot.locked() && carrot.soldOut(),
+                "Unlock did not refresh the open catalogue at the same position");
+            h.assertTrue(menu.clickMenuButton(player,carrotButton) && terminal.display().cargoGood().equals(carrot.key()),
+                "An unlocked sale could not be selected");
+            h.succeed();
+        });
     }
     @GameTest(template="rail_empty",timeoutTicks=25,batch="natural_sales_capacity_status")
     public static void fullContainerAndEmptyStationHaveDistinctConfirmationMessages(GameTestHelper h) {

@@ -6,18 +6,18 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class NaturalCargoAcquisitionScreenTest {
     @Test void remainingQuotaUsesTheQuoteOperationSizeIncludingNativeRemainders() {
-        assertEquals("0.515625",NaturalCargoAcquisitionScreen.quantity(new NaturalCargoAcquisitionRow("minecraft:apple",33,64,10,10,false)));
-        assertEquals("0.5",NaturalCargoAcquisitionScreen.quantity(new NaturalCargoAcquisitionRow("minecraft:water",500,1000,10,10,false)));
-        var exhausted=new NaturalCargoAcquisitionRow("minecraft:apple",0,64,10,10,false);
+        assertEquals("0.515625",NaturalCargoAcquisitionScreen.quantity(new NaturalCargoAcquisitionRow("minecraft:apple",33,64,10,10,false,0)));
+        assertEquals("0.5",NaturalCargoAcquisitionScreen.quantity(new NaturalCargoAcquisitionRow("minecraft:water",500,1000,10,10,false,0)));
+        var exhausted=new NaturalCargoAcquisitionRow("minecraft:apple",0,64,10,10,false,0);
         assertEquals("0",NaturalCargoAcquisitionScreen.quantity(exhausted));assertTrue(exhausted.soldOut());
-        var unlimited=new NaturalCargoAcquisitionRow("minecraft:bread",0,64,10,10,true);
+        var unlimited=new NaturalCargoAcquisitionRow("minecraft:bread",0,64,10,10,true,0);
         assertEquals("∞",NaturalCargoAcquisitionScreen.quantity(unlimited));assertFalse(unlimited.soldOut());
     }
     @Test void acquisitionPriceChangesDoNotUseSalePricesAndHandleZeroBases() {
-        assertEquals("-20%",NaturalCargoAcquisitionScreen.change(new NaturalCargoAcquisitionRow("minecraft:apple",0,64,10,8,false)));
-        assertEquals("+8.3%",NaturalCargoAcquisitionScreen.change(new NaturalCargoAcquisitionRow("minecraft:apple",0,64,12,13,false)));
-        assertEquals("0%",NaturalCargoAcquisitionScreen.change(new NaturalCargoAcquisitionRow("minecraft:apple",0,64,0,0,false)));
-        assertEquals("---",NaturalCargoAcquisitionScreen.change(new NaturalCargoAcquisitionRow("minecraft:apple",0,64,0,1,false)));
+        assertEquals("-20%",NaturalCargoAcquisitionScreen.change(new NaturalCargoAcquisitionRow("minecraft:apple",0,64,10,8,false,0)));
+        assertEquals("+8.3%",NaturalCargoAcquisitionScreen.change(new NaturalCargoAcquisitionRow("minecraft:apple",0,64,12,13,false,0)));
+        assertEquals("0%",NaturalCargoAcquisitionScreen.change(new NaturalCargoAcquisitionRow("minecraft:apple",0,64,0,0,false,0)));
+        assertEquals("---",NaturalCargoAcquisitionScreen.change(new NaturalCargoAcquisitionRow("minecraft:apple",0,64,0,1,false,0)));
         assertEquals("---",NaturalCargoAcquisitionScreen.change(null));
     }
 }

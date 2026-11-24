@@ -1098,6 +1098,7 @@
   "screen.cargoverse.cargo_sales.empty": "No products available",
   "screen.cargoverse.cargo_sales.unit": "Per operation: %s",
   "screen.cargoverse.cargo_sales.available": "Available: %s",
+  "screen.cargoverse.natural_cargo.unlock_prosperity": "Unlocks at Prosperity Level %s",
   "screen.cargoverse.cargo_sales.unlimited": "Unlimited",
   "instrument.cargoverse.info.unloading_mass.title": "Planned unloading mass",
   "instrument.cargoverse.info.loaded_cargo_amount.title": "Loaded cargo amount",
