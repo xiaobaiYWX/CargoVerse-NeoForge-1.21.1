@@ -3,6 +3,7 @@
   "sales": [
     {
       "rule_id": "sell_minecraft_bread",
+      "min_prosperity_level": 1,
       "item": "minecraft:bread",
       "unit_price": 5,
       "stock": {
@@ -23,6 +24,7 @@
     },
     {
       "rule_id": "sell_minecraft_fishing_rod",
+      "min_prosperity_level": 3,
       "item": "minecraft:fishing_rod",
       "unit_price": 24,
       "stock": {
@@ -48,64 +50,60 @@
       "item": "minecraft:paper",
       "unit_price": 6,
       "daily_limit": 64,
-      "license_experience_per_item": 2,
-      "prosperity_experience_per_item": 2
+      "license_experience_per_item": 2
     },
     {
       "rule_id": "buy_minecraft_barrel",
+      "min_prosperity_level": 3,
       "item": "minecraft:barrel",
       "unit_price": 45,
       "daily_limit": 8,
-      "license_experience_per_item": 3,
-      "prosperity_experience_per_item": 3
+      "license_experience_per_item": 3
     },
     {
       "rule_id": "buy_create_belt_connector",
+      "min_prosperity_level": 1,
       "item": "create:belt_connector",
       "unit_price": 30,
       "daily_limit": 16,
-      "license_experience_per_item": 3,
-      "prosperity_experience_per_item": 3
+      "license_experience_per_item": 3
     },
     {
       "rule_id": "buy_minecraft_compass",
+      "min_prosperity_level": 4,
       "item": "minecraft:compass",
       "unit_price": 90,
       "daily_limit": 4,
-      "license_experience_per_item": 4,
-      "prosperity_experience_per_item": 3
+      "license_experience_per_item": 4
     },
     {
       "rule_id": "buy_minecraft_honey_bottle",
       "item": "minecraft:honey_bottle",
       "unit_price": 16,
       "daily_limit": 32,
-      "license_experience_per_item": 3,
-      "prosperity_experience_per_item": 2
+      "license_experience_per_item": 3
     },
     {
       "rule_id": "buy_minecraft_leather",
       "item": "minecraft:leather",
       "unit_price": 14,
       "daily_limit": 32,
-      "license_experience_per_item": 3,
-      "prosperity_experience_per_item": 3
+      "license_experience_per_item": 3
     },
     {
       "rule_id": "buy_minecraft_cooked_beef",
       "item": "minecraft:cooked_beef",
       "unit_price": 15,
       "daily_limit": 64,
-      "license_experience_per_item": 3,
-      "prosperity_experience_per_item": 2
+      "license_experience_per_item": 3
     },
     {
       "rule_id": "buy_aeronautics_white_envelope",
+      "min_prosperity_level": 2,
       "item": "aeronautics:white_envelope",
       "unit_price": 38,
       "daily_limit": 16,
-      "license_experience_per_item": 4,
-      "prosperity_experience_per_item": 3
+      "license_experience_per_item": 4
     }
   ]
 }

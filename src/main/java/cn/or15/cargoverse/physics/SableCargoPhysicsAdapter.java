@@ -19,7 +19,10 @@ import net.minecraft.core.Vec3i;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -28,6 +31,7 @@ import java.util.UUID;
 final class SableCargoPhysicsAdapter implements CargoPhysicsAdapter {
     static final SableCargoPhysicsAdapter INSTANCE = new SableCargoPhysicsAdapter();
     private static final String PROVIDER = "sable";
+    private static final String CARGO_ID_TAG = "VsTradeCargoBoxId";
     private final java.util.Set<ServerSubLevel> pendingMassPublications=java.util.Collections.newSetFromMap(new java.util.WeakHashMap<>());
 
     private SableCargoPhysicsAdapter() {
@@ -120,6 +124,27 @@ final class SableCargoPhysicsAdapter implements CargoPhysicsAdapter {
             return null;
         }
         return PROVIDER.equals(staticMatch.getValue().physicsProvider()) ? null : staticMatch;
+    }
+
+    @Override
+    public Vec3 containerCenter(ServerLevel level, CargoPhysicalState entry) {
+        if (entry.physicsProvider().isBlank()) return CargoPhysicsAdapter.super.containerCenter(level, entry);
+        var subLevel = findSubLevel(level, entry).orElse(null);
+        if (subLevel == null) return null;
+        var position = subLevel.logicalPose().position();
+        return new Vec3(position.x(), position.y(), position.z());
+    }
+
+    @Override
+    public List<Long> containersIntersecting(ServerLevel level, AABB bounds) {
+        var region = new BoundingBox3d(bounds.minX, bounds.minY, bounds.minZ, bounds.maxX, bounds.maxY, bounds.maxZ);
+        var ids = new ArrayList<Long>();
+        for (var subLevel : SubLevelContainer.getContainer(level).queryIntersecting(region)) {
+            if (!(subLevel instanceof ServerSubLevel serverSubLevel) || serverSubLevel.isRemoved()) continue;
+            var data = serverSubLevel.getUserDataTag();
+            if (data != null && data.contains(CARGO_ID_TAG)) ids.add(data.getLong(CARGO_ID_TAG));
+        }
+        return ids;
     }
 
     @Override
@@ -274,10 +299,10 @@ final class SableCargoPhysicsAdapter implements CargoPhysicsAdapter {
                 return null;
             }
             CompoundTag userData = serverSubLevel.getUserDataTag();
-            if (userData == null || !userData.contains("VsTradeCargoBoxId")) {
+            if (userData == null || !userData.contains(CARGO_ID_TAG)) {
                 return null;
             }
-            long cargoBoxId = userData.getLong("VsTradeCargoBoxId");
+            long cargoBoxId = userData.getLong(CARGO_ID_TAG);
             CargoContainerInstance asset = metadata.get(cargoBoxId);
             CargoPhysicalState entry = asset == null ? null : asset.physical();
             return entry == null ? null : Map.entry(cargoBoxId, entry);
@@ -305,7 +330,7 @@ final class SableCargoPhysicsAdapter implements CargoPhysicsAdapter {
         } else {
             tag = tag.copy();
         }
-        tag.putLong("VsTradeCargoBoxId", cargoBoxId);
+        tag.putLong(CARGO_ID_TAG, cargoBoxId);
         subLevel.setUserDataTag(tag);
     }
 

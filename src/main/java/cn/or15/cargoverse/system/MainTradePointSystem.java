@@ -26,6 +26,7 @@ public final class MainTradePointSystem {
         output.accept(ModItems.WAREHOUSE_OUTPUT_INFORMATION_CABINET.get());
         output.accept(ModItems.CONTAINER_LOADER.get());
         output.accept(ModItems.CARGO_UNLOADER.get());
+        output.accept(ModItems.MATERIAL_SUPPLY_TERMINAL.get());
         output.accept(ModItems.CARGO_MANUFACTURING_PLATFORM.get());
         output.accept(ModItems.CONTAINER_LOADING_POINT.get());
         output.accept(ModItems.CONTAINER_UNLOADING_POINT.get());

@@ -7,6 +7,7 @@ import cn.or15.cargoverse.trade.TradePointDefinitionReloadListener;
 import cn.or15.cargoverse.trade.TradePointStructureBindingReloadListener;
 import cn.or15.cargoverse.trade.resource.ResourceTableDefinition;
 import cn.or15.cargoverse.trade.resource.ResourceTables;
+import cn.or15.cargoverse.trade.resource.TradePointSupplyTable;
 import cn.or15.cargoverse.registration.RegistrationPointDefinition;
 import com.google.gson.JsonElement;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -85,8 +86,10 @@ public final class CargoDataReloadListener extends SimplePreparableReloadListene
                 definition.displayName().toComponent();
                 definition.validateIngredients();
             });
+            var supplyTables = TradePointSupplyTable.parse(loadDirectory(resourceManager,
+                TradePointSupplyTable.DIRECTORY), prepared);
             var tradePoints = TradePointDefinitionReloadListener.parseDefinitions(loadDirectory(resourceManager,
-                cn.or15.cargoverse.trade.TradePointDefinition.DIRECTORY), resourceTables);
+                cn.or15.cargoverse.trade.TradePointDefinition.DIRECTORY), resourceTables, supplyTables);
             for (var definition : tradePoints.values()) {
                 if (definition.manufacturer() != null
                     && prepared.manufacturer(definition.manufacturer()).isEmpty()) {

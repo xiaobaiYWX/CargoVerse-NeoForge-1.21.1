@@ -13,6 +13,7 @@
     },
     {
       "rule_id": "sell_minecraft_salmon",
+      "min_prosperity_level": 1,
       "item": "minecraft:salmon",
       "unit_price": 6,
       "stock": {
@@ -38,40 +39,37 @@
       "item": "minecraft:bread",
       "unit_price": 6,
       "daily_limit": 64,
-      "license_experience_per_item": 2,
-      "prosperity_experience_per_item": 2
+      "license_experience_per_item": 2
     },
     {
       "rule_id": "buy_minecraft_fishing_rod",
+      "min_prosperity_level": 1,
       "item": "minecraft:fishing_rod",
       "unit_price": 30,
       "daily_limit": 4,
-      "license_experience_per_item": 3,
-      "prosperity_experience_per_item": 3
+      "license_experience_per_item": 3
     },
     {
       "rule_id": "buy_minecraft_coal",
       "item": "minecraft:coal",
       "unit_price": 9,
       "daily_limit": 64,
-      "license_experience_per_item": 2,
-      "prosperity_experience_per_item": 2
+      "license_experience_per_item": 2
     },
     {
       "rule_id": "buy_minecraft_glass_bottle",
       "item": "minecraft:glass_bottle",
       "unit_price": 4,
       "daily_limit": 64,
-      "license_experience_per_item": 1,
-      "prosperity_experience_per_item": 1
+      "license_experience_per_item": 1
     },
     {
       "rule_id": "buy_simulated_rope_connector",
+      "min_prosperity_level": 3,
       "item": "simulated:rope_connector",
       "unit_price": 50,
       "daily_limit": 8,
-      "license_experience_per_item": 4,
-      "prosperity_experience_per_item": 3
+      "license_experience_per_item": 4
     }
   ]
 }

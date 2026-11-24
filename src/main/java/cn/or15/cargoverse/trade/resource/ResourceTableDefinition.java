@@ -25,11 +25,18 @@ public record ResourceTableDefinition(ResourceLocation id, List<Sale> sales, Lis
         catalog(sales, acquisitions);
     }
     public record Sale(String ruleId, CargoIdentity identity, int unitPrice,
-                       boolean tracked, int initial, int capacity, int dailyRestock) {
+                       boolean tracked, int initial, int capacity, int dailyRestock, int minProsperityLevel) {
+        public Sale(String ruleId, CargoIdentity identity, int unitPrice, boolean tracked, int initial, int capacity, int dailyRestock) {
+            this(ruleId, identity, unitPrice, tracked, initial, capacity, dailyRestock, 0);
+        }
         public CargoKey subject() { return identity.typedKey(); }
     }
     public record Acquisition(String ruleId, CargoIdentity identity, int unitPrice, int dailyLimit,
-                              int licenseExperiencePerItem, int prosperityExperiencePerItem) {
+                              int licenseExperiencePerItem, int prosperityExperiencePerItem, int minProsperityLevel) {
+        public Acquisition(String ruleId, CargoIdentity identity, int unitPrice, int dailyLimit,
+                           int licenseExperiencePerItem, int prosperityExperiencePerItem) {
+            this(ruleId, identity, unitPrice, dailyLimit, licenseExperiencePerItem, prosperityExperiencePerItem, 0);
+        }
         public CargoKey subject() { return identity.typedKey(); }
     }
 
@@ -42,30 +49,30 @@ public record ResourceTableDefinition(ResourceLocation id, List<Sale> sales, Lis
         for (var value : entries(json, "sales")) {
             if (!value.isJsonObject()) throw new IllegalArgumentException("Sale must be an object: " + id);
             var row = value.getAsJsonObject();
-            fields(row, Set.of("rule_id", "type", "item", "fluid", "entity", "components", "unit_price", "stock"), context);
+            fields(row, Set.of("rule_id", "type", "item", "fluid", "entity", "components", "unit_price", "stock", "min_prosperity_level"), context);
             var stock = CargoDataJson.optionalObject(row, "stock", context);
             fields(stock, Set.of("initial", "capacity", "daily_restock"), context);
             sales.add(new Sale(rule(row, context), CargoQuoteIdentities.decode(row, context), price(row, context), row.has("stock"),
                 optionalInt(stock, "initial", context), optionalInt(stock, "capacity", context),
-                optionalInt(stock, "daily_restock", context)));
+                optionalInt(stock, "daily_restock", context), optionalInt(row, "min_prosperity_level", context)));
         }
         var acquisitions = new ArrayList<Acquisition>();
         for (var value : entries(json, "acquisitions")) {
             if (!value.isJsonObject()) throw new IllegalArgumentException("Acquisition must be an object: " + id);
             var row = value.getAsJsonObject();
             fields(row, Set.of("rule_id", "type", "item", "fluid", "entity", "components", "unit_price", "daily_limit",
-                "license_experience_per_item", "prosperity_experience_per_item"), context);
+                "license_experience_per_item", "prosperity_experience_per_item", "min_prosperity_level"), context);
             acquisitions.add(new Acquisition(rule(row, context), CargoQuoteIdentities.decode(row, context), price(row, context),
                 optionalInt(row, "daily_limit", context), optionalInt(row, "license_experience_per_item", context),
-                optionalInt(row, "prosperity_experience_per_item", context)));
+                optionalInt(row, "prosperity_experience_per_item", context), optionalInt(row, "min_prosperity_level", context)));
         }
         return new ResourceTableDefinition(id, sales, acquisitions);
     }
     public ResourceTableDefinition mapIdentities(UnaryOperator<CargoIdentity> mapper) {
         return new ResourceTableDefinition(id, sales.stream().map(row -> new Sale(row.ruleId(), mapper.apply(row.identity()),
-            row.unitPrice(), row.tracked(), row.initial(), row.capacity(), row.dailyRestock())).toList(),
+            row.unitPrice(), row.tracked(), row.initial(), row.capacity(), row.dailyRestock(), row.minProsperityLevel())).toList(),
             acquisitions.stream().map(row -> new Acquisition(row.ruleId(), mapper.apply(row.identity()), row.unitPrice(),
-                row.dailyLimit(), row.licenseExperiencePerItem(), row.prosperityExperiencePerItem())).toList());
+                row.dailyLimit(), row.licenseExperiencePerItem(), row.prosperityExperiencePerItem(), row.minProsperityLevel())).toList());
     }
     public TradePointResourceCatalog catalog() { return catalog(sales, acquisitions); }
     private static TradePointResourceCatalog catalog(List<Sale> sales, List<Acquisition> acquisitions) {
@@ -76,10 +83,10 @@ public record ResourceTableDefinition(ResourceLocation id, List<Sale> sales, Lis
         for (var row : sales) if (!saleIds.add(row.ruleId())) throw new IllegalArgumentException("Duplicate sale rule ID");
         for (var row : acquisitions) if (!acquisitionIds.add(row.ruleId())) throw new IllegalArgumentException("Duplicate acquisition rule ID");
         return new TradePointResourceCatalog(sales.stream().map(row -> new TradePointResourceCatalog.SaleEntry(
-            row.ruleId(), row.identity().key(), row.tracked(), row.initial(), row.capacity(), row.dailyRestock(), 1, row.unitPrice())).toList(),
+            row.ruleId(), row.identity().key(), row.tracked(), row.initial(), row.capacity(), row.dailyRestock(), 1, row.unitPrice(), row.minProsperityLevel())).toList(),
             acquisitions.stream().map(row -> new TradePointResourceCatalog.AcquisitionEntry(row.ruleId(), row.identity().key(),
                 row.dailyLimit() > 0, row.dailyLimit(), 1, row.unitPrice(), row.licenseExperiencePerItem(),
-                row.prosperityExperiencePerItem())).toList());
+                row.prosperityExperiencePerItem(), row.minProsperityLevel())).toList());
     }
     private static com.google.gson.JsonArray entries(JsonObject json, String name) {
         if (!json.has(name) || !json.get(name).isJsonArray()) throw new IllegalArgumentException("Missing quote list " + name);

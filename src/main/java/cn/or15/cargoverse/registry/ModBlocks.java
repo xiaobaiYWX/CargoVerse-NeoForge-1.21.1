@@ -141,7 +141,9 @@ public final class ModBlocks {
     public static final DeferredHolder<Block, Block> AUTOMATIC_CARGO_LOADER = BLOCKS.register(
         "automatic_cargo_loader", () -> new cn.or15.cargoverse.block.AutomaticCargoMachineBlock(true));
     public static final DeferredHolder<Block, Block> CARGO_UNLOADER =
-        BLOCKS.register("cargo_unloader", CargoUnloaderBlock::new);
+        BLOCKS.register("cargo_unloader", () -> new CargoUnloaderBlock());
+    public static final DeferredHolder<Block, Block> MATERIAL_SUPPLY_TERMINAL =
+        BLOCKS.register("material_supply_terminal", () -> new CargoUnloaderBlock(true));
 
     public static final DeferredHolder<Block, Block> CARGO_MANUFACTURING_PLATFORM =
         BLOCKS.register("cargo_manufacturing_platform",

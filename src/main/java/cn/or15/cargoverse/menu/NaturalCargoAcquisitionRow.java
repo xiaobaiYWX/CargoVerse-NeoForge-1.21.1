@@ -32,7 +32,7 @@ public record NaturalCargoAcquisitionRow(String key, int remaining, int operatio
         var definition=TradePointDefinitionResolver.resolve(level,point);
         double signed=ManufacturerTradeService.signedSellModifier(level,point,seller);
         var result=new ArrayList<NaturalCargoAcquisitionRow>();
-        for(var entry:state.resourceCatalog().acquisitions().stream()
+        for(var entry:state.acquisitions().stream()
             .sorted(Comparator.comparing(row->row.cargoGood().toString())).toList()) {
             String key=entry.cargoGood().toString();
             var kind=CargoSelectors.kind(key);

@@ -1,0 +1,90 @@
+{
+  "schema_version": 1,
+  "stages": [
+    [
+      {
+        "id": "coal",
+        "item": "minecraft:coal",
+        "quantity": 2,
+        "reputation": 8
+      },
+      {
+        "id": "charcoal",
+        "item": "minecraft:charcoal",
+        "quantity": 1,
+        "reputation": 6
+      }
+    ],
+    [
+      {
+        "id": "charcoal",
+        "item": "minecraft:charcoal",
+        "quantity": 3,
+        "reputation": 14
+      },
+      {
+        "id": "water",
+        "type": "liquid",
+        "fluid": "minecraft:water",
+        "quantity": 4,
+        "reputation": 12
+      }
+    ],
+    [
+      {
+        "id": "copper_ingot",
+        "item": "minecraft:copper_ingot",
+        "quantity": 4,
+        "reputation": 18
+      },
+      {
+        "id": "redstone",
+        "item": "minecraft:redstone",
+        "quantity": 2,
+        "reputation": 16
+      }
+    ],
+    [
+      {
+        "id": "glass",
+        "item": "minecraft:glass",
+        "quantity": 3,
+        "reputation": 24
+      },
+      {
+        "id": "quartz",
+        "item": "minecraft:quartz",
+        "quantity": 2,
+        "reputation": 18
+      }
+    ],
+    [
+      {
+        "id": "blaze_powder",
+        "item": "minecraft:blaze_powder",
+        "quantity": 2,
+        "reputation": 34
+      },
+      {
+        "id": "redstone",
+        "item": "minecraft:redstone",
+        "quantity": 4,
+        "reputation": 22
+      }
+    ]
+  ],
+  "repeatable": [
+    {
+      "id": "coal",
+      "item": "minecraft:coal",
+      "quantity": 2,
+      "reputation": 8
+    },
+    {
+      "id": "charcoal",
+      "item": "minecraft:charcoal",
+      "quantity": 2,
+      "reputation": 8
+    }
+  ]
+}

@@ -121,14 +121,14 @@ final class TradePointStateCodec {
             tag.contains("CurrentDayShopSales", Tag.TAG_LIST)
                 ? decodeDailyShopSales(tag.getList(
                     "CurrentDayShopSales", Tag.TAG_COMPOUND))
-                : Map.of(), economy);
+                : Map.of(), economy, TradePointSupplyProgress.load(tag.getCompound("Supply")));
     }
 
     private static CompoundTag encodeState(TradePointState state) {
         CompoundTag tag = new CompoundTag();
         tag.putString("TradePointId", TradePointStateSupport.safe(state.tradePointId()));
         tag.putInt("ProsperityLevel", state.prosperityLevel());
-        tag.putDouble("ProsperityExperience", state.prosperityExperience());
+        if (!TradePointSupplyProgress.EMPTY.equals(state.supply())) tag.put("Supply", state.supply().save());
         tag.putDouble("Activity", state.activity());
         tag.putLong("TotalTradeValue", state.totalTradeValue());
         tag.putInt("TotalCargoBought", state.totalCargoBought());

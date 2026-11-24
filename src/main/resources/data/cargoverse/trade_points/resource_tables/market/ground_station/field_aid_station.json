@@ -3,6 +3,7 @@
   "sales": [
     {
       "rule_id": "sell_minecraft_honey_bottle",
+      "min_prosperity_level": 1,
       "item": "minecraft:honey_bottle",
       "unit_price": 12,
       "stock": {
@@ -38,64 +39,60 @@
       "item": "minecraft:apple",
       "unit_price": 5,
       "daily_limit": 64,
-      "license_experience_per_item": 1,
-      "prosperity_experience_per_item": 1
+      "license_experience_per_item": 1
     },
     {
       "rule_id": "buy_minecraft_glass_bottle",
       "item": "minecraft:glass_bottle",
       "unit_price": 4,
       "daily_limit": 64,
-      "license_experience_per_item": 1,
-      "prosperity_experience_per_item": 1
+      "license_experience_per_item": 1
     },
     {
       "rule_id": "buy_minecraft_bread",
       "item": "minecraft:bread",
       "unit_price": 6,
       "daily_limit": 64,
-      "license_experience_per_item": 2,
-      "prosperity_experience_per_item": 2
+      "license_experience_per_item": 2
     },
     {
       "rule_id": "buy_minecraft_paper",
       "item": "minecraft:paper",
       "unit_price": 6,
       "daily_limit": 64,
-      "license_experience_per_item": 2,
-      "prosperity_experience_per_item": 2
+      "license_experience_per_item": 2
     },
     {
       "rule_id": "buy_create_builders_tea",
+      "min_prosperity_level": 1,
       "item": "create:builders_tea",
       "unit_price": 18,
       "daily_limit": 32,
-      "license_experience_per_item": 3,
-      "prosperity_experience_per_item": 2
+      "license_experience_per_item": 3
     },
     {
       "rule_id": "buy_minecraft_golden_carrot",
+      "min_prosperity_level": 4,
       "item": "minecraft:golden_carrot",
       "unit_price": 35,
       "daily_limit": 16,
-      "license_experience_per_item": 3,
-      "prosperity_experience_per_item": 3
+      "license_experience_per_item": 3
     },
     {
       "rule_id": "buy_minecraft_book",
+      "min_prosperity_level": 3,
       "item": "minecraft:book",
       "unit_price": 20,
       "daily_limit": 8,
-      "license_experience_per_item": 3,
-      "prosperity_experience_per_item": 3
+      "license_experience_per_item": 3
     },
     {
       "rule_id": "buy_create_honeyed_apple",
+      "min_prosperity_level": 2,
       "item": "create:honeyed_apple",
       "unit_price": 18,
       "daily_limit": 32,
-      "license_experience_per_item": 3,
-      "prosperity_experience_per_item": 2
+      "license_experience_per_item": 3
     }
   ]
 }

@@ -26,8 +26,8 @@ public record CargoTransferOrderPacket(
     double marketModifier, double signedModifier,
     int licenseCurrent, int licenseDelta, int licenseMaximum,
     double tradePointContribution,
-    boolean confirmable, Component status
-, int operationStep
+    boolean confirmable, Component status, int operationStep,
+    ManufacturerExperience manufacturerExperience
 ) implements CustomPacketPayload {
     public CargoTransferOrderPacket(
     BlockPos terminalPos, UUID token, Operation operation, Phase phase,
@@ -41,10 +41,14 @@ public record CargoTransferOrderPacket(
     double tradePointContribution,
     boolean confirmable, Component status
 ) {
-        this(terminalPos, token, operation, phase, cargoGood, cargoName, transferredUnits, mass, containerCurrent, containerMaximum, containerDelta, walletCurrent, walletDelta, currencyName, thirdMetric, thirdCurrent, thirdDelta, thirdMaximum, marketModifier, signedModifier, licenseCurrent, licenseDelta, licenseMaximum, tradePointContribution, confirmable, status, cn.or15.cargoverse.cargo.content.CargoSelectors.kind(cargoGood).measure().transferStep());
+        this(terminalPos, token, operation, phase, cargoGood, cargoName, transferredUnits, mass, containerCurrent, containerMaximum, containerDelta, walletCurrent, walletDelta, currencyName, thirdMetric, thirdCurrent, thirdDelta, thirdMaximum, marketModifier, signedModifier, licenseCurrent, licenseDelta, licenseMaximum, tradePointContribution, confirmable, status, cn.or15.cargoverse.cargo.content.CargoSelectors.kind(cargoGood).measure().transferStep(), ManufacturerExperience.NONE);
     }
     public CargoTransferOrderPacket withOperationStep(int step) {
-        return new CargoTransferOrderPacket(terminalPos, token, operation, phase, cargoGood, cargoName, transferredUnits, mass, containerCurrent, containerMaximum, containerDelta, walletCurrent, walletDelta, currencyName, thirdMetric, thirdCurrent, thirdDelta, thirdMaximum, marketModifier, signedModifier, licenseCurrent, licenseDelta, licenseMaximum, tradePointContribution, confirmable, status,step);
+        return new CargoTransferOrderPacket(terminalPos, token, operation, phase, cargoGood, cargoName,
+            transferredUnits, mass, containerCurrent, containerMaximum, containerDelta, walletCurrent, walletDelta,
+            currencyName, thirdMetric, thirdCurrent, thirdDelta, thirdMaximum, marketModifier, signedModifier,
+            licenseCurrent, licenseDelta, licenseMaximum, tradePointContribution, confirmable, status,
+            step, manufacturerExperience);
     }
     private static final int MAX_TEXT = 256;
     private static final int MAX_COMPONENT_JSON = 4096;
@@ -82,6 +86,8 @@ public record CargoTransferOrderPacket(
         licenseMaximum = Math.max(0, licenseMaximum);
         tradePointContribution = finite(tradePointContribution);
         status = status == null ? Component.empty() : status;
+        manufacturerExperience = operation == Operation.SUPPLY && manufacturerExperience != null
+            ? manufacturerExperience : ManufacturerExperience.NONE;
     }
 
     @Override
@@ -118,12 +124,14 @@ public record CargoTransferOrderPacket(
         buffer.writeBoolean(packet.confirmable);
         writeComponent(buffer, packet.status);
         buffer.writeVarInt(packet.operationStep);
+        if (packet.operation == Operation.SUPPLY) packet.manufacturerExperience.write(buffer);
     }
 
     private static CargoTransferOrderPacket decode(FriendlyByteBuf buffer) {
-        return new CargoTransferOrderPacket(buffer.readBlockPos(),
-            buffer.readUUID(), buffer.readEnum(Operation.class),
-            buffer.readEnum(Phase.class), buffer.readUtf(MAX_TEXT),
+        BlockPos pos = buffer.readBlockPos();
+        UUID token = buffer.readUUID();
+        Operation operation = buffer.readEnum(Operation.class);
+        return new CargoTransferOrderPacket(pos, token, operation, buffer.readEnum(Phase.class), buffer.readUtf(MAX_TEXT),
             buffer.readUtf(MAX_TEXT), buffer.readVarInt(), buffer.readDouble(),
             buffer.readVarLong(), buffer.readVarLong(), buffer.readLong(),
             buffer.readVarLong(), buffer.readLong(), buffer.readUtf(MAX_TEXT),
@@ -131,7 +139,8 @@ public record CargoTransferOrderPacket(
             buffer.readDouble(), buffer.readDouble(), buffer.readDouble(),
             buffer.readDouble(), buffer.readVarInt(),
             buffer.readVarInt(), buffer.readVarInt(), buffer.readDouble(),
-            buffer.readBoolean(), readComponent(buffer), buffer.readVarInt());
+            buffer.readBoolean(), readComponent(buffer), buffer.readVarInt(),
+            operation == Operation.SUPPLY ? ManufacturerExperience.read(buffer) : ManufacturerExperience.NONE);
     }
 
     private static void writeComponent(FriendlyByteBuf buffer,
@@ -163,14 +172,42 @@ public record CargoTransferOrderPacket(
             ClientPacketDispatcher.openCargoTransferOrder(packet));
     }
 
-    public enum Operation { LOAD, UNLOAD }
+    public record ManufacturerExperience(String code, double current, double gain, double nextLevel) {
+        public static final ManufacturerExperience NONE = new ManufacturerExperience("", 0, 0, 0);
+
+        public ManufacturerExperience {
+            code = safe(code);
+            if (code.length() > 8) throw new IllegalArgumentException("Invalid manufacturer code");
+            current = finite(current);
+            gain = finite(gain);
+            nextLevel = finite(nextLevel);
+        }
+
+        public boolean available() { return !code.isEmpty(); }
+
+        private void write(FriendlyByteBuf buffer) {
+            buffer.writeUtf(code, 8);
+            if (!available()) return;
+            buffer.writeDouble(current).writeDouble(gain).writeDouble(nextLevel);
+        }
+
+        private static ManufacturerExperience read(FriendlyByteBuf buffer) {
+            String code = buffer.readUtf(8);
+            return code.isEmpty() ? NONE : new ManufacturerExperience(code, buffer.readDouble(),
+                buffer.readDouble(), buffer.readDouble());
+        }
+    }
+
+    public enum Operation { LOAD, UNLOAD, SUPPLY }
     public enum Phase { PREVIEW, RESULT, FAILURE }
     public enum Metric {
         STOCK,
         UNLIMITED_STOCK,
         REPUTATION,
         TRADE_POINT_CONTRIBUTION,
-        PLAYER_STOCK
+        PLAYER_STOCK,
+        SUPPLY_REMAINING,
+        ACQUISITION_REMAINING
     }
 
     public static CargoTransferOrderPacket unavailable(BlockPos pos, UUID token,

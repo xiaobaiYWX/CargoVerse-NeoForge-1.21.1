@@ -19,7 +19,7 @@ public final class TradePointAcquisitionLimit {
     }
 
     public static int remainingNative(TradePointState state, String good, CargoMeasure measure) {
-        var entry = state == null ? null : state.resourceCatalog().acquisition(good).orElse(null);
+        var entry = state == null ? null : state.acquisition(good).orElse(null);
         return remainingNative(state, entry, measure);
     }
 
@@ -36,7 +36,7 @@ public final class TradePointAcquisitionLimit {
     }
 
     static Map<String, Integer> record(TradePointState state, String good, int amount, CargoMeasure measure) {
-        var entry = state.resourceCatalog().acquisition(good).orElse(null);
+        var entry = state.acquisition(good).orElse(null);
         if (entry == null || amount <= 0 || !entry.dailyLimitEnabled()) return state.currentDayAcquisitionUnits();
         if (!accepts(state, good, amount, measure)) {
             throw new IllegalStateException("Daily acquisition limit exceeded for " + good);

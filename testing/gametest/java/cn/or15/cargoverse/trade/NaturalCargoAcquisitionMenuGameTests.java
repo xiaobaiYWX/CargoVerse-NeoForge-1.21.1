@@ -56,9 +56,9 @@ public class NaturalCargoAcquisitionMenuGameTests {
             "Catalogue browsing changed the surface, created a confirmation or started a flight");
         var water=first.rows().stream().filter(row->CargoSelectors.kind(row.key()).isFluid()).findFirst().orElseThrow();
         var sheep=first.rows().stream().filter(row->CargoSelectors.kind(row.key())==cn.or15.cargoverse.cargo.content.CargoKind.LIVING).findFirst().orElseThrow();
-        var updated=TradePointTransactionService.applyCargoTrade(initial,definition,"minecraft:apple",10,0,0,64,true,level.getGameTime(),CargoMeasure.items(64));
-        updated=TradePointTransactionService.applyCargoTrade(updated,definition,water.key(),3,0,0,500,true,level.getGameTime(),CargoMeasure.LIQUID);
-        updated=TradePointTransactionService.applyCargoTrade(updated,definition,sheep.key(),5,0,0,1,true,level.getGameTime(),CargoMeasure.ENTITIES);
+        var updated=TradePointTransactionService.applyCargoTrade(initial,definition,"minecraft:apple",10,0,64,true,level.getGameTime(),CargoMeasure.items(64));
+        updated=TradePointTransactionService.applyCargoTrade(updated,definition,water.key(),3,0,500,true,level.getGameTime(),CargoMeasure.LIQUID);
+        updated=TradePointTransactionService.applyCargoTrade(updated,definition,sheep.key(),5,0,1,true,level.getGameTime(),CargoMeasure.ENTITIES);
         economy.put(updated);
         h.runAfterDelay(11,()->{
             first.broadcastChanges();second.broadcastChanges();

@@ -1,0 +1,89 @@
+{
+  "schema_version": 1,
+  "stages": [
+    [
+      {
+        "id": "oak_planks",
+        "item": "minecraft:oak_planks",
+        "quantity": 2,
+        "reputation": 8
+      },
+      {
+        "id": "copper_ingot",
+        "item": "minecraft:copper_ingot",
+        "quantity": 1,
+        "reputation": 6
+      }
+    ],
+    [
+      {
+        "id": "copper_ingot",
+        "item": "minecraft:copper_ingot",
+        "quantity": 3,
+        "reputation": 14
+      },
+      {
+        "id": "iron_ingot",
+        "item": "minecraft:iron_ingot",
+        "quantity": 2,
+        "reputation": 12
+      }
+    ],
+    [
+      {
+        "id": "iron_ingot",
+        "item": "minecraft:iron_ingot",
+        "quantity": 4,
+        "reputation": 18
+      },
+      {
+        "id": "glass",
+        "item": "minecraft:glass",
+        "quantity": 2,
+        "reputation": 16
+      }
+    ],
+    [
+      {
+        "id": "redstone",
+        "item": "minecraft:redstone",
+        "quantity": 3,
+        "reputation": 24
+      },
+      {
+        "id": "quartz",
+        "item": "minecraft:quartz",
+        "quantity": 2,
+        "reputation": 18
+      }
+    ],
+    [
+      {
+        "id": "iron_block",
+        "item": "minecraft:iron_block",
+        "quantity": 2,
+        "reputation": 34
+      },
+      {
+        "id": "glass",
+        "item": "minecraft:glass",
+        "quantity": 4,
+        "reputation": 22
+      }
+    ]
+  ],
+  "repeatable": [
+    {
+      "id": "oak_planks",
+      "item": "minecraft:oak_planks",
+      "quantity": 2,
+      "reputation": 8
+    },
+    {
+      "id": "copper_ingot",
+      "item": "minecraft:copper_ingot",
+      "quantity": 2,
+      "reputation": 8
+    }
+  ]
+}

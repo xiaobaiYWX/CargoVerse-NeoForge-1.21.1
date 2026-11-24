@@ -1,7 +1,6 @@
 package cn.or15.cargoverse.trade;
 
 import cn.or15.cargoverse.cargo.data.CargoDataReloadListener;
-import cn.or15.cargoverse.cargo.data.ItemCargoOption;
 import cn.or15.cargoverse.cargo.data.ManufacturerDefinition;
 import cn.or15.cargoverse.player.PlayerShippingProfileSavedData;
 import net.minecraft.resources.ResourceLocation;
@@ -30,27 +29,6 @@ public final class ManufacturerTradeService {
             tradePointId, playerId);
         return reputationLevel == null ? 1.0D
             : reputationLevel.sellPriceModifier();
-    }
-
-    public static Contribution supplyContribution(ServerLevel level,
-                                                   String tradePointId,
-                                                   String cargoGoodId,
-                                                   double cargoAmount) {
-        if (level == null || cargoAmount <= 0) return Contribution.NONE;
-        TradePointDefinition tradePoint = TradePointDefinitionResolver.resolve(
-            level, tradePointId);
-        if (tradePoint.manufacturer() == null) return Contribution.NONE;
-        var data = CargoDataReloadListener.INSTANCE.get();
-        ManufacturerDefinition manufacturer = data.manufacturer(
-            tradePoint.manufacturer()).orElse(null);
-        ItemCargoOption good = data.good(ResourceLocation.tryParse(
-            cargoGoodId)).orElse(null);
-        var fluid = data.fluid(ResourceLocation.tryParse(cargoGoodId)).orElse(null);
-        if (manufacturer == null || good == null && fluid == null) return Contribution.NONE;
-        double points = manufacturer.reputation().tradeContribution()
-            .reputationFor(cargoAmount, TradePointPricingService.baseUnitPrice(level, tradePointId, cargoGoodId, true), good != null ? good.cargoClass() : CargoClass.LIQUID);
-        return points <= 0.0D ? Contribution.NONE
-            : new Contribution(manufacturer.id(), points);
     }
 
     static void recordDiscovery(CargoTradeTransaction transaction,
@@ -107,13 +85,5 @@ public final class ManufacturerTradeService {
         double reputation = PlayerShippingProfileSavedData.get(level)
             .manufacturerReputation(playerId, manufacturer.id());
         return manufacturer.reputation().levelFor(reputation);
-    }
-
-    public record Contribution(ResourceLocation manufacturer, double points) {
-        public static final Contribution NONE = new Contribution(null, 0.0D);
-
-        public boolean awarded() {
-            return manufacturer != null && points > 0.0D;
-        }
     }
 }

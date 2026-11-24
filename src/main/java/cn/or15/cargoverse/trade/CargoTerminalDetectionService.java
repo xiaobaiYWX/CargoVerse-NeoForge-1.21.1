@@ -1,78 +1,86 @@
 package cn.or15.cargoverse.trade;
 
-import cn.or15.cargoverse.blockentity.PlayerCargoTerminalBlockEntity;
 import cn.or15.cargoverse.cargo.CargoContainerInstance;
 import cn.or15.cargoverse.cargo.CargoInstanceRepository;
-import cn.or15.cargoverse.cargo.CargoSpatialIndex;
 import cn.or15.cargoverse.locator.CargoLocatorService;
+import cn.or15.cargoverse.physics.CargoPhysicsAdapters;
 import java.util.List;
+import java.util.function.Predicate;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
-/** Selects the single cargo container recognized by a transfer terminal. */
+/** Manual discovery and direct tracking for trade terminals. */
 public final class CargoTerminalDetectionService {
     private CargoTerminalDetectionService() {}
 
-    public static CargoContainerInstance detect(ServerLevel level,
-        PlayerCargoTerminalBlockEntity terminal) {
-        if (level == null || terminal == null || terminal.operationArea() == null) return null;
-        return detect(level, terminal.areaBounds());
+    public static boolean contains(AABB bounds, Vec3 point) {
+        return point.x >= bounds.minX && point.x <= bounds.maxX
+            && point.y >= bounds.minY && point.y <= bounds.maxY
+            && point.z >= bounds.minZ && point.z <= bounds.maxZ;
     }
 
-    /** Shared by public and management terminals; no ownership-based reselection. */
-    public static CargoContainerInstance detect(ServerLevel level, net.minecraft.world.phys.AABB bounds) {
-        if (level == null || bounds == null) return null;
-        CargoInstanceRepository repository = CargoInstanceRepository.get(level);
-        Vec3 center = bounds.getCenter();
-        CargoSpatialIndex.IndexedCargo best = null;
-        double bestDistance = Double.MAX_VALUE;
-        for (CargoSpatialIndex.IndexedCargo candidate
-            : repository.queryPhysicalBounds(bounds.minX, bounds.minY,
-                bounds.minZ, bounds.maxX, bounds.maxY, bounds.maxZ)) {
-            double distance = distanceSquared(candidate, center);
-            if (isBetter(candidate, distance, best, bestDistance)) {
-                best = candidate;
-                bestDistance = distance;
-            }
+    private static Candidate nearest(ServerLevel level, CargoInstanceRepository repository,
+                                     AABB bounds, Vec3 center, Candidate best) {
+        for (var candidate : repository.queryPhysicalBounds(bounds.minX, bounds.minY, bounds.minZ,
+            bounds.maxX, bounds.maxY, bounds.maxZ)) {
+            best = consider(level, repository, bounds, center, candidate.containerId(), best);
         }
-        return best == null ? null : repository.findById(best.containerId());
-    }
-
-    public static CargoContainerInstance detect(ServerLevel level,
-        List<CargoLocatorService.ResolvedLocator> points) {
-        if (level == null || points == null || points.isEmpty()) return null;
-        CargoInstanceRepository repository = CargoInstanceRepository.get(level);
-        CargoSpatialIndex.IndexedCargo best = null;
-        double bestDistance = Double.MAX_VALUE;
-        for (CargoLocatorService.ResolvedLocator point : points) {
-            var bounds = point.bounds();
-            for (CargoSpatialIndex.IndexedCargo candidate
-                : repository.queryPhysicalBounds(bounds.minX, bounds.minY,
-                    bounds.minZ, bounds.maxX, bounds.maxY, bounds.maxZ)) {
-                double distance = distanceSquared(candidate, point.center());
-                if (isBetter(candidate, distance, best, bestDistance)) {
-                    best = candidate;
-                    bestDistance = distance;
-                }
-            }
+        // A moving cargo may have entered the region since the spatial index last sampled it.
+        for (long id : CargoPhysicsAdapters.current().containersIntersecting(level, bounds)) {
+            best = consider(level, repository, bounds, center, id, best);
         }
-        return best == null ? null : repository.findById(best.containerId());
+        return best;
     }
 
-    private static boolean isBetter(CargoSpatialIndex.IndexedCargo candidate,
-                                    double distance,
-                                    CargoSpatialIndex.IndexedCargo current,
-                                    double currentDistance) {
-        int comparison = Double.compare(distance, currentDistance);
-        return comparison < 0 || comparison == 0 && (current == null
-            || candidate.containerId() < current.containerId());
+    private static Candidate consider(ServerLevel level, CargoInstanceRepository repository, AABB bounds,
+                                      Vec3 center, long id, Candidate best) {
+        Vec3 position = position(level, repository, repository.peekById(id));
+        if (position == null || !contains(bounds, position)) return best;
+        double distance = position.distanceToSqr(center);
+        if (best == null || distance < best.distance() || distance == best.distance() && id < best.id()) {
+            return new Candidate(id, distance);
+        }
+        return best;
     }
 
-    private static double distanceSquared(CargoSpatialIndex.IndexedCargo cargo,
-                                          Vec3 point) {
-        double dx = cargo.x() - point.x;
-        double dy = cargo.y() - point.y;
-        double dz = cargo.z() - point.z;
-        return dx * dx + dy * dy + dz * dz;
+    private static Vec3 position(ServerLevel level, CargoInstanceRepository repository, CargoContainerInstance asset) {
+        if (asset == null || asset.physical() == null || repository.isRemovalPending(asset.containerId())) return null;
+        var physical = asset.physical();
+        if (!physical.dimensionId().equals(level.dimension().location().toString())) return null;
+        return CargoPhysicsAdapters.current().containerCenter(level, physical);
+    }
+
+    private record Candidate(long id, double distance) {}
+
+    /** A terminal's runtime selection. Only a manual scan can acquire or replace it. */
+    public static final class Selection {
+        private long id;
+
+        public void scan(ServerLevel level, AABB bounds) {
+            var best = nearest(level, CargoInstanceRepository.get(level), bounds, bounds.getCenter(), null);
+            id = best == null ? 0 : best.id();
+        }
+
+        public void scan(ServerLevel level, List<CargoLocatorService.ResolvedLocator> points) {
+            var repository = CargoInstanceRepository.get(level);
+            Candidate best = null;
+            for (var point : points) best = nearest(level, repository, point.bounds(), point.center(), best);
+            id = best == null ? 0 : best.id();
+        }
+
+        public CargoContainerInstance current(ServerLevel level, Predicate<Vec3> inArea) {
+            if (id == 0) return null;
+            var repository = CargoInstanceRepository.get(level);
+            var asset = repository.peekById(id);
+            Vec3 center = position(level, repository, asset);
+            if (center != null && inArea.test(center)) return asset;
+            clear();
+            return null;
+        }
+
+        public void clear() {
+            id = 0;
+        }
     }
 }

@@ -65,6 +65,8 @@ public final class PlayerCargoAcquisitionGameTests {
                 new CargoPhysicalState(level.dimension().location().toString(),"","",-1,"",pos.east(2).south(4),1,1,1,1),"active","",0,0,pos);
             asset=CargoLoadAssembler.append(level,asset,box,good,65,"cargoverse:void_byte",0,0);repo.save(asset);
             terminal.setRequestedUnits(256);terminal.refreshDisplay();
+            h.assertTrue(!terminal.unloaderDisplay().hasContainer(), "Display refresh scanned the acquisition area");
+            h.assertTrue(terminal.scanContainer(), "Acquisition scan was rejected");
             h.assertTrue(terminal.unloaderDisplay().hasCargo() && terminal.unloaderDisplay().currentUnits()==65,
                 "Actual loaded cargo did not reach acquisition instruments");
             terminal.inventory().configureWarehouseItemOffer(good.identity(),new cn.or15.cargoverse.playertrade.item.ItemTradeOffer(0,0,false,false));

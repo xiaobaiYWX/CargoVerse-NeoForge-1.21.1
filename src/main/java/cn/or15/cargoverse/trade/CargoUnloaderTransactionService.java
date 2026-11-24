@@ -85,7 +85,7 @@ public final class CargoUnloaderTransactionService {
             TradePointDefinitionResolver.resolve(level, pointId);
         TradePointState state =
             TradePointDayProcessor.recoveredState(level, pointId);
-        var acquisition = state.resourceCatalog().acquisition(loaded.cargoGood()).orElse(null);
+        var acquisition = state.acquisition(loaded.cargoGood()).orElse(null);
         if (acquisition == null) {
             return failure("not_demanded");
         }
@@ -123,14 +123,6 @@ public final class CargoUnloaderTransactionService {
                 PlayerCareerStatisticsSavedData.get(level);
             PlayerShippingStyleSavedData.CompletedLeg completedLeg =
                 shippingStyle.completedLeg(player.getUUID(), pointId, asset);
-            PlayerShippingProfileSavedData profiles =
-                PlayerShippingProfileSavedData.get(level);
-            ManufacturerTradeService.Contribution contribution =
-                ManufacturerTradeService.supplyContribution(level, pointId,
-                    loaded.cargoGood(), loaded.content().measure().operations(units));
-            double previousReputation = contribution.awarded()
-                ? profiles.manufacturerReputation(player.getUUID(),
-                    contribution.manufacturer()) : 0.0D;
             Runnable shippingStyleRollback = shippingStyle.compensationFor(
                 player.getUUID(), asset.containerId());
             Runnable careerStatisticsRollback =
@@ -145,7 +137,7 @@ public final class CargoUnloaderTransactionService {
                 () -> repository.save(updated), () -> repository.save(asset));
             transaction.apply("unload.trade_recorded",
                 () -> TradePointTransactionService.recordSale(level, pointId,
-                    loaded.cargoGood(), payout, experience.prosperityExperience(), units),
+                    loaded.cargoGood(), payout, units),
                 () -> pointData.put(previousPoint));
             transaction.apply("unload.license_recorded",
                 () -> licenses.addExperience(player.getUUID(),
@@ -163,13 +155,6 @@ public final class CargoUnloaderTransactionService {
             ManufacturerTradeService.recordDiscovery(transaction, level,
                 pointId, player.getUUID(),
                 "unload.manufacturer_discovered");
-            if (contribution.awarded()) {
-                transaction.apply("unload.manufacturer_reputation_recorded",
-                    () -> profiles.addManufacturerReputation(player.getUUID(),
-                        contribution.manufacturer(), contribution.points()),
-                    () -> profiles.setManufacturerReputation(player.getUUID(),
-                        contribution.manufacturer(), previousReputation));
-            }
             credit.receipt().complete();
             transaction.commit();
         } catch (RuntimeException exception) {
@@ -189,8 +174,7 @@ public final class CargoUnloaderTransactionService {
 
     private static double sellModifier(ServerLevel level, String tradePointId,
                                        String cargoGood) {
-        return TradePointDayProcessor.recoveredState(level, tradePointId)
-            .resourceCatalog().acquisition(cargoGood).isPresent()
+        return TradePointDayProcessor.recoveredState(level, tradePointId).acquisition(cargoGood).isPresent()
             ? TradePointPricingService.currentSellModifier(level,
                 tradePointId, cargoGood) : 1.0D;
     }

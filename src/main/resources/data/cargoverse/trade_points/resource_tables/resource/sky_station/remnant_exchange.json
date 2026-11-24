@@ -33,6 +33,7 @@
     },
     {
       "rule_id": "sell_minecraft_prismarine_crystals",
+      "min_prosperity_level": 1,
       "item": "minecraft:prismarine_crystals",
       "unit_price": 20,
       "stock": {
@@ -43,6 +44,7 @@
     },
     {
       "rule_id": "sell_minecraft_nautilus_shell",
+      "min_prosperity_level": 3,
       "item": "minecraft:nautilus_shell",
       "unit_price": 110,
       "stock": {
@@ -58,56 +60,52 @@
       "item": "minecraft:flint",
       "unit_price": 3,
       "daily_limit": 128,
-      "license_experience_per_item": 0,
-      "prosperity_experience_per_item": 1
+      "license_experience_per_item": 0
     },
     {
       "rule_id": "buy_minecraft_charcoal",
       "item": "minecraft:charcoal",
       "unit_price": 8,
       "daily_limit": 256,
-      "license_experience_per_item": 2,
-      "prosperity_experience_per_item": 2
+      "license_experience_per_item": 2
     },
     {
       "rule_id": "buy_create_copper_diving_helmet",
+      "min_prosperity_level": 4,
       "item": "create:copper_diving_helmet",
       "unit_price": 300,
       "daily_limit": 8,
-      "license_experience_per_item": 6,
-      "prosperity_experience_per_item": 5
+      "license_experience_per_item": 6
     },
     {
       "rule_id": "buy_create_rope_pulley",
+      "min_prosperity_level": 2,
       "item": "create:rope_pulley",
       "unit_price": 170,
       "daily_limit": 16,
-      "license_experience_per_item": 6,
-      "prosperity_experience_per_item": 4
+      "license_experience_per_item": 6
     },
     {
       "rule_id": "buy_minecraft_glass_bottle",
       "item": "minecraft:glass_bottle",
       "unit_price": 4,
       "daily_limit": 128,
-      "license_experience_per_item": 1,
-      "prosperity_experience_per_item": 1
+      "license_experience_per_item": 1
     },
     {
       "rule_id": "buy_minecraft_sponge",
+      "min_prosperity_level": 1,
       "item": "minecraft:sponge",
       "unit_price": 125,
       "daily_limit": 16,
-      "license_experience_per_item": 5,
-      "prosperity_experience_per_item": 4
+      "license_experience_per_item": 5
     },
     {
       "rule_id": "buy_minecraft_bread",
       "item": "minecraft:bread",
       "unit_price": 6,
       "daily_limit": 256,
-      "license_experience_per_item": 2,
-      "prosperity_experience_per_item": 2
+      "license_experience_per_item": 2
     }
   ]
 }

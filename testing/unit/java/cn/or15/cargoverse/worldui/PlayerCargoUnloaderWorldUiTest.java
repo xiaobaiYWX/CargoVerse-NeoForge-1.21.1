@@ -13,7 +13,7 @@ class PlayerCargoUnloaderWorldUiTest {
         PlayerCargoTerminalWorldUi.bootstrap();
         for (var facing : Direction.Plane.HORIZONTAL) {
             var surfaces=PlayerCargoUnloaderSurfaces.create(BlockPos.ZERO,facing,256);
-            assertEquals(Set.of("goods_icon","goods_name","price","mass","stock","container_name","preview","amount","start","area_visibility"),
+            assertEquals(Set.of("goods_icon","goods_name","price","mass","stock","container_name","preview","amount","start","area_visibility","scan_cargo"),
                 surfaces.stream().map(SurfaceAnchor::surfaceId).collect(Collectors.toSet()));
             assertEquals(CargoUnloaderSurfaces.create(BlockPos.ZERO,facing,256).size() + 1, surfaces.size());
             var natural = CargoUnloaderSurfaces.create(BlockPos.ZERO,facing,256);

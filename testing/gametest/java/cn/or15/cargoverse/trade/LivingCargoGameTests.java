@@ -290,6 +290,7 @@ public final class LivingCargoGameTests {
             var repo=CargoInstanceRepository.get(level);var asset=asset(h,player.getUUID());
             repo.save(asset.withPhysical(new CargoPhysicalState(level.dimension().location().toString(),"","",-1,"",h.absolutePos(new BlockPos(10,1,3)),1,1,1,1)));
             player.setPos(loader.getBlockPos().getCenter());loader.setRequestedUnits(2);
+            h.assertTrue(loader.scanContainer(), "Living loader scan was rejected");
             h.assertTrue(loader.executeTransaction(player),"Living loader did not open shared confirmation");var token=CargoTransferTestAccess.pendingToken(player);
             h.assertTrue(token!=null&&!repo.findById(asset.containerId()).hasCargo()&&first.isAlive(),"Preview captured creatures");
             var draft=CargoTransferOrderDraft.forSelection(cn.or15.cargoverse.network.CargoTransferOrderPacket.Operation.LOAD,loader.getBlockPos(),core.tradePointId().toString(),asset.containerId(),key,2);
@@ -311,6 +312,7 @@ public final class LivingCargoGameTests {
             h.assertTrue(repo.findById(asset.containerId()).load().units()==2&&level.getEntity(last.getUUID())==null&&core.walletBalance()==1014
                 &&CurrencyService.availableValue(player,CurrencyService.DEFAULT_CURRENCY_ID)==986,"Public release rollback lost cargo or money");
             player.setPos(unloader.getBlockPos().getCenter());unloader.setRequestedUnits(1);
+            h.assertTrue(unloader.scanContainer(), "Living unloader scan was rejected");
             h.assertTrue(unloader.executeTransaction(player),"Living unloader did not open shared confirmation");token=CargoTransferTestAccess.pendingToken(player);
             CargoTransferOrderService.confirm(player,unloader.getBlockPos(),token);
             h.assertTrue(repo.findById(asset.containerId()).load().units()==1&&level.getEntity(last.getUUID())!=null&&core.walletBalance()==1011,"Public LIFO unload failed");

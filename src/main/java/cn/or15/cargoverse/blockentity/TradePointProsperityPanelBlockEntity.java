@@ -3,6 +3,7 @@ package cn.or15.cargoverse.blockentity;
 import cn.or15.cargoverse.registry.ModBlockEntities;
 import cn.or15.cargoverse.trade.TradePointDefinitionResolver;
 import cn.or15.cargoverse.trade.TradePointEconomySavedData;
+import cn.or15.cargoverse.trade.TradePointSupplyService;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
@@ -12,7 +13,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.state.BlockState;
 
 public final class TradePointProsperityPanelBlockEntity extends TradePointDisplayPanelBlockEntity {
-    private static final Display UNBOUND = new Display("", null, 0, 0, 0, false);
+    private static final Display UNBOUND = new Display("", null, 0, 0, false, false, false);
     private Display display = UNBOUND;
     // The aliased chart table block entity could contain a player's filled map.
     private ItemStack legacyMap = ItemStack.EMPTY;
@@ -43,9 +44,10 @@ public final class TradePointProsperityPanelBlockEntity extends TradePointDispla
         if (definition == null) return UNBOUND;
         var state = TradePointEconomySavedData.get(level).currentState(instanceId);
         int prosperity = state == null ? definition.initialProsperityLevel() : state.prosperityLevel();
-        double experience = state == null ? 0 : state.prosperityExperience();
-        return new Display(definition.displayName(), definition.manufacturer(), prosperity, experience,
-            definition.prosperityRequirementForNextLevel(prosperity), true);
+        boolean maxLevel = prosperity >= definition.maxProsperityLevel();
+        double progress = maxLevel ? 1 : state == null ? 0 : TradePointSupplyService.progress(definition, state);
+        return new Display(definition.displayName(), definition.manufacturer(), prosperity, progress,
+            maxLevel, definition.supplyTable() != null, true);
     }
 
     @Override protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
@@ -59,7 +61,7 @@ public final class TradePointProsperityPanelBlockEntity extends TradePointDispla
         String manufacturer = tag.getString("Manufacturer");
         display = tag.getBoolean("Bound")
             ? new Display(tag.getString("Name"), manufacturer.isBlank() ? null : ResourceLocation.tryParse(manufacturer),
-                tag.getInt("Prosperity"), tag.getDouble("Experience"), tag.getInt("NextRequirement"), true)
+                tag.getInt("Prosperity"), tag.getDouble("Progress"), tag.getBoolean("MaxLevel"), tag.getBoolean("Supply"), true)
             : UNBOUND;
     }
 
@@ -70,20 +72,13 @@ public final class TradePointProsperityPanelBlockEntity extends TradePointDispla
             tag.putString("Name", display.name());
             if (display.manufacturer() != null) tag.putString("Manufacturer", display.manufacturer().toString());
             tag.putInt("Prosperity", display.prosperity());
-            tag.putDouble("Experience", display.experience());
-            tag.putInt("NextRequirement", display.nextRequirement());
+            tag.putDouble("Progress", display.progress());
+            tag.putBoolean("MaxLevel", display.maxLevel());
+            tag.putBoolean("Supply", display.hasSupply());
         }
         return tag;
     }
 
-    public record Display(String name, ResourceLocation manufacturer, int prosperity, double experience,
-                          int nextRequirement, boolean bound) {
-        public boolean maxLevel() {
-            return nextRequirement == Integer.MAX_VALUE;
-        }
-
-        public double progress() {
-            return maxLevel() ? 1 : nextRequirement <= 0 ? 0 : Math.clamp(experience / nextRequirement, 0, 1);
-        }
-    }
+    public record Display(String name, ResourceLocation manufacturer, int prosperity, double progress,
+                          boolean maxLevel, boolean hasSupply, boolean bound) {}
 }

@@ -75,7 +75,8 @@ public final class CargoTransferOrderService {
                 UNLOAD_REASON + "empty"), true);
             return false;
         }
-        var draft=CargoTransferOrderDraft.forSelection(CargoTransferOrderPacket.Operation.UNLOAD,
+        var operation = unloader.isSupply() ? CargoTransferOrderPacket.Operation.SUPPLY : CargoTransferOrderPacket.Operation.UNLOAD;
+        var draft=CargoTransferOrderDraft.forSelection(operation,
             unloader.getBlockPos(),unloader.getTradePointId(),display.containerId(),display.cargoGood(),display.requestedUnits());
         var preview=CargoTransferPreviewService.create(player,level,draft);
         if(preview==null)return false;
@@ -187,6 +188,11 @@ public final class CargoTransferOrderService {
                 LANG + "expired"));
             return;
         }
+        if (session.draft().operation() == CargoTransferOrderPacket.Operation.SUPPLY
+            && !current.nativeFingerprint().equals(session.preview().nativeFingerprint())) {
+            failAndRelease(player, session, Component.translatable("trade_point.cargoverse.supply.changed"));
+            return;
+        }
         if (!current.confirmable()) {
             refresh(player, session, current);
             return;
@@ -286,24 +292,37 @@ public final class CargoTransferOrderService {
             || !canInteract(player, session.terminal())
             || !session.draft().terminalPos().equals(terminalPos)
             || session.expiresAtMillis() < System.currentTimeMillis()) return false;
-        BlockEntity blockEntity = player.serverLevel().getBlockEntity(terminalPos);
+        ServerLevel level = player.serverLevel();
+        BlockEntity blockEntity = level.getBlockEntity(terminalPos);
+        if (session.draft().operation() == CargoTransferOrderPacket.Operation.SUPPLY) {
+            return blockEntity instanceof CargoUnloaderBlockEntity terminal && terminal.isSupply()
+                && matchesSelection(session, terminal.selectedContainer(level))
+                && session.draft().tradePointId().equals(terminal.getTradePointId());
+        }
         if (blockEntity instanceof PlayerCargoTerminalBlockEntity loader) {
             return (session.draft().operation() == CargoTransferOrderPacket.Operation.LOAD
                 ? loader.terminalType() == cn.or15.cargoverse.playertrade.PlayerCargoTerminalType.LOADER
                 : loader.terminalType() == cn.or15.cargoverse.playertrade.PlayerCargoTerminalType.UNLOADER)
                 && loader.isWorldUiStructureValid() && loader.isWorldUiInteractionAllowed(player)
                 && loader.core() != null
+                && matchesSelection(session, loader.selectedContainer(level))
                 && session.draft().tradePointId().equals(loader.core().tradePointId().toString());
         }
         if (session.draft().operation()
             == CargoTransferOrderPacket.Operation.LOAD) {
             return blockEntity instanceof ContainerLoaderBlockEntity loader
+                && matchesSelection(session, loader.selectedContainer(level))
                 && session.draft().tradePointId().equals(
                     TradePointIds.normalize(loader.tradePointId()));
         }
-        return blockEntity instanceof CargoUnloaderBlockEntity unloader
+        return blockEntity instanceof CargoUnloaderBlockEntity unloader && !unloader.isSupply()
+            && matchesSelection(session, unloader.selectedContainer(level))
             && session.draft().tradePointId().equals(
                 TradePointIds.normalize(unloader.getTradePointId()));
+    }
+
+    private static boolean matchesSelection(Session session, cn.or15.cargoverse.cargo.CargoContainerInstance asset) {
+        return asset != null && session.draft().containerId() == asset.containerId();
     }
 
     private static void expire(ServerPlayer player, BlockPos terminalPos, UUID token, Session expected) {

@@ -96,7 +96,7 @@ public final class TerminalConnectionSessionService {
         }
         return core instanceof TradePointInformationCabinetBlockEntity point
             && CargoVerseAdminModeSavedData.get(level).isEnabled(player.getUUID())
-            && selection.coreId().equals(point.tradePointId()) && !point.isStructureLocked()
+            && selection.coreId().equals(point.tradePointId())
             && distanceSquared(player.position(), pos) <= REGULAR_BINDING_RANGE_SQUARED;
     }
 

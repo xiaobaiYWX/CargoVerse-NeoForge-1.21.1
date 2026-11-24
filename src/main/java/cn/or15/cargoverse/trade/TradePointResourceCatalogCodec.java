@@ -22,6 +22,7 @@ final class TradePointResourceCatalogCodec {
             row.putDouble("DailyRestock", entry.dailyRestockPerGood());
             row.putDouble("PriceMultiplier", entry.priceMultiplier());
             row.putInt("UnitPrice", entry.unitPrice());
+            row.putInt("MinProsperityLevel", entry.minProsperityLevel());
             sales.add(row);
         });
         ListTag acquisitions = new ListTag();
@@ -33,6 +34,7 @@ final class TradePointResourceCatalogCodec {
             row.putInt("DailyLimitPerGood", entry.dailyLimitPerGood());
             row.putDouble("PriceMultiplier", entry.priceMultiplier());
             row.putInt("UnitPrice", entry.unitPrice());
+            row.putInt("MinProsperityLevel", entry.minProsperityLevel());
             row.putInt("LicenseExperiencePerItem", entry.licenseExperiencePerItem());
             row.putInt("ProsperityExperiencePerItem", entry.prosperityExperiencePerItem());
             acquisitions.add(row);
@@ -51,7 +53,7 @@ final class TradePointResourceCatalogCodec {
             Base base = decodeBase(row);
             sales.add(new TradePointResourceCatalog.SaleEntry(base.ruleId, base.cargoGood, base.tracked,
                 base.initialAmount, base.capacity, requiredDouble(row, "DailyRestock"),
-                priceMultiplier(row), requiredInt(row, "UnitPrice")));
+                priceMultiplier(row), requiredInt(row, "UnitPrice"), row.getInt("MinProsperityLevel")));
         }
         List<TradePointResourceCatalog.AcquisitionEntry> acquisitions = new ArrayList<>();
         for (Tag value : tag.getList("Acquisitions", Tag.TAG_COMPOUND)) {
@@ -64,7 +66,7 @@ final class TradePointResourceCatalogCodec {
                 row.getString("RuleId"),
                 ResourceLocation.parse(row.getString("ItemCargoKey")), limited,
                 dailyLimit, priceMultiplier(row), requiredInt(row, "UnitPrice"),
-                requiredInt(row, "LicenseExperiencePerItem"), requiredInt(row, "ProsperityExperiencePerItem")));
+                requiredInt(row, "LicenseExperiencePerItem"), row.getInt("ProsperityExperiencePerItem"), row.getInt("MinProsperityLevel")));
         }
         return new TradePointResourceCatalog(sales, acquisitions);
     }

@@ -2,6 +2,7 @@ package cn.or15.cargoverse.trade;
 
 import cn.or15.cargoverse.cargo.data.CargoDataJson;
 import cn.or15.cargoverse.trade.resource.ResourceTables;
+import cn.or15.cargoverse.trade.resource.TradePointSupplyTable;
 import com.google.gson.*;
 import net.minecraft.resources.ResourceLocation;
 import java.util.*;
@@ -10,7 +11,13 @@ import java.util.*;
 public record TradePointDefinition(ResourceLocation id, ResourceLocation manufacturer, String displayName,
     String nodeRole, long ticksPerDay,
     int techLevel, Prosperity prosperityConfig, Activity activityConfig, Pricing pricing,
-    ResourceLocation resourceTable, Map<String, ModuleDefinition> modules) {
+    ResourceLocation resourceTable, Map<String, ModuleDefinition> modules, TradePointSupplyTable supplyTable) {
+    public TradePointDefinition(ResourceLocation id, ResourceLocation manufacturer, String displayName,
+        String nodeRole, long ticksPerDay, int techLevel, Prosperity prosperityConfig, Activity activityConfig,
+        Pricing pricing, ResourceLocation resourceTable, Map<String, ModuleDefinition> modules) {
+        this(id, manufacturer, displayName, nodeRole, ticksPerDay, techLevel, prosperityConfig, activityConfig,
+            pricing, resourceTable, modules, null);
+    }
     public static final String DIRECTORY = "trade_points/trade_points_definitions";
     public static final long DEFAULT_TICKS_PER_DAY = 24000;
     public TradePointDefinition {
@@ -29,12 +36,13 @@ public record TradePointDefinition(ResourceLocation id, ResourceLocation manufac
         }
         JsonObject p = object(json, "prosperity", context);
         List<Integer> requirements = new ArrayList<>();
-        for (JsonElement value : array(p, "upgrade_experience", context)) {
+        for (JsonElement value : CargoDataJson.optionalArray(p, "upgrade_experience", context)) {
             JsonObject number = new JsonObject(); number.add("value", value);
             requirements.add(integer(number, "value", 1, Integer.MAX_VALUE, context));
         }
         if (requirements.size() > 100) throw new IllegalArgumentException("Too many prosperity levels in " + context);
-        Prosperity prosperity = new Prosperity(integer(p, "initial_level", 0, requirements.size(), context), requirements);
+        int initialLevel = integer(p, "initial_level", 0, json.has("supply_table") ? 100 : requirements.size(), context);
+        Prosperity prosperity = new Prosperity(initialLevel, requirements);
         JsonObject a = object(json, "activity", context);
         for (String removed : List.of("activity_window_days", "expected_daily_trades", "activity_step", "restock_quantity_range")) {
             if (a.has(removed)) throw new IllegalArgumentException("Removed activity field " + removed + " in " + context);
@@ -56,7 +64,7 @@ public record TradePointDefinition(ResourceLocation id, ResourceLocation manufac
             optionalNumber(dynamic, "trade_step", 0.03, 0, 1000, context),
             optionalNumber(dynamic, "daily_recovery_step", 0.05, 0, 1000, context));
         ResourceLocation resourceTable = CargoDataJson.requiredResourceLocation(json, "resource_table", context);
-        Map<String, ModuleDefinition> modules = modules(object(json, "modules", context), prosperity, context);
+        Map<String, ModuleDefinition> modules = modules(object(json, "modules", context), json.has("supply_table") ? 100 : requirements.size(), context);
         return new TradePointDefinition(id,
             manufacturer(json, context),
             CargoDataJson.requiredString(json, "display_name", context),
@@ -74,10 +82,21 @@ public record TradePointDefinition(ResourceLocation id, ResourceLocation manufac
             new Pricing(false,0.7,1.3,0.03,0.05),
             null, Map.of());
     }
+    TradePointDefinition withSupplyTable(TradePointSupplyTable table) {
+        if (initialProsperityLevel() > table.stages().size()
+            || (manufacturer != null) != !table.repeatable().isEmpty()) {
+            throw new IllegalArgumentException("Supply table does not match station levels or affiliation: " + id);
+        }
+        if (modules.values().stream().anyMatch(module -> module.minProsperityLevel() > table.stages().size())) {
+            throw new IllegalArgumentException("A trade-point module cannot be reached through supply: " + id);
+        }
+        return new TradePointDefinition(id, manufacturer, displayName, nodeRole, ticksPerDay, techLevel,
+            prosperityConfig, activityConfig, pricing, resourceTable, modules, table);
+    }
     public int initialProsperityLevel() { return prosperityConfig.initialLevel(); }
     public double initialActivity() { return activityConfig.initialActivity(); }
-    public int maxProsperityLevel() { return prosperityConfig.upgradeExperience().size(); }
-    public int prosperityRequirementForNextLevel(int level) { return level >= maxProsperityLevel() ? Integer.MAX_VALUE : prosperityConfig.upgradeExperience().get(Math.max(0, level)); }
+    public int maxProsperityLevel() { return supplyTable == null ? prosperityConfig.upgradeExperience().size() : supplyTable.stages().size(); }
+    public int prosperityRequirementForNextLevel(int level) { return level >= prosperityConfig.upgradeExperience().size() ? Integer.MAX_VALUE : prosperityConfig.upgradeExperience().get(Math.max(0, level)); }
     public record Prosperity(int initialLevel, List<Integer> upgradeExperience) { public Prosperity { upgradeExperience = List.copyOf(upgradeExperience); } }
     public record Activity(double initialActivity, double expectedDailyTradeValue, double maxDailyLoad,
         double inputTradeWeight, double outputTradeWeight, double responseRate) {}
@@ -87,7 +106,7 @@ public record TradePointDefinition(ResourceLocation id, ResourceLocation manufac
         public ModuleDefinition { definitionsPool = List.copyOf(definitionsPool); }
     }
     public record DefinitionCandidate(int weight, ResourceLocation definition) {}
-    private static Map<String, ModuleDefinition> modules(JsonObject json, Prosperity prosperity, String context) {
+    private static Map<String, ModuleDefinition> modules(JsonObject json, int maxLevel, String context) {
         if (json.size() > 64) throw new IllegalArgumentException("Too many modules in " + context);
         Map<String, ModuleDefinition> result = new LinkedHashMap<>();
         for (Map.Entry<String, JsonElement> entry : json.entrySet()) {
@@ -99,7 +118,7 @@ public record TradePointDefinition(ResourceLocation id, ResourceLocation manufac
                 throw new IllegalArgumentException("Module " + moduleId + " must be an object in " + context);
             }
             JsonObject module = entry.getValue().getAsJsonObject();
-            int minLevel = integer(module, "min_prosperity_level", 0, prosperity.upgradeExperience().size(), context);
+            int minLevel = integer(module, "min_prosperity_level", 0, maxLevel, context);
             List<DefinitionCandidate> candidates = new ArrayList<>();
             Set<ResourceLocation> seen = new HashSet<>();
             long totalWeight = 0L;

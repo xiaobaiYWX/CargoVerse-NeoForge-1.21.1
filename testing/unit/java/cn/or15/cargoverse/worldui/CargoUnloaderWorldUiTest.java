@@ -11,7 +11,7 @@ import static org.junit.jupiter.api.Assertions.*;
 class CargoUnloaderWorldUiTest {
     @Test void acquisitionControlsAndFrontFacesMatchTheNewModelInAllRotations() {
         WorldUiBootstrap.bootstrap();
-        var expected=Set.of("goods_icon","goods_name","price","mass","stock","container_name","preview","amount","start");
+        var expected=Set.of("goods_icon","goods_name","price","mass","stock","container_name","preview","amount","start","scan_cargo");
         var definition=WorldUiDefinitionRegistry.GLOBAL.get(CargoUnloaderWorldUi.DEFINITION_ID).orElseThrow();
         assertEquals(expected,definition.surfaces().stream().map(WorldUiSurfaceDefinition::id).collect(java.util.stream.Collectors.toSet()));
         assertEquals(256,CargoUnloaderWorldUi.AMOUNT_SLIDER.quantize(1000));
@@ -19,7 +19,7 @@ class CargoUnloaderWorldUiTest {
         for(var facing:Direction.Plane.HORIZONTAL) {
             var surfaces=CargoUnloaderSurfaces.create(BlockPos.ZERO,facing,256);
             assertEquals(expected,surfaces.stream().map(SurfaceAnchor::surfaceId).collect(java.util.stream.Collectors.toSet()));
-            for(String id:Set.of("container_name","start")) {
+            for(String id:Set.of("container_name","start","scan_cargo")) {
                 var face=surfaces.stream().filter(a->a.surfaceId().equals(id)).findFirst().orElseThrow();
                 assertTrue(face.normal().dot(new Vec3(facing.getStepX(),0,facing.getStepZ()))>.9);
             }

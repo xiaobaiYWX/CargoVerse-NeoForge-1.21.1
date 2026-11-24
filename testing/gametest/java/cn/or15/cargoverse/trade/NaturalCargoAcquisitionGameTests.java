@@ -58,6 +58,17 @@ public class NaturalCargoAcquisitionGameTests {
         asset=CargoLoadAssembler.append(level,asset,box,good,65,"cargoverse:void_byte",0,0);
         repository.save(asset);
         terminal.bindTradePointInstance(point);terminal.setRequestedUnits(256);
+        h.assertTrue(!terminal.display().hasContainer(), "Binding scanned the acquisition area");
+        long foreignId = repository.allocateId();
+        var foreign = new CargoContainerInstance(foreignId, UUID.randomUUID(), "foreign", box.id().toString(),
+            equipment, CargoLoad.EMPTY, asset.physical(), "active", "", 0, 0, pos);
+        repository.save(asset.withPhysical(null));
+        repository.save(foreign);
+        h.assertTrue(terminal.scanContainer() && terminal.display().containerId() == foreignId,
+            "Manual scan filtered out another player's cargo");
+        repository.save(foreign.withPhysical(null));
+        repository.save(asset);
+        h.assertTrue(terminal.scanContainer(), "Acquisition scan was rejected");
         h.assertTrue(terminal.display().hasCargo() && terminal.display().cargoGood().equals(good.id().toString())
             && terminal.display().currentUnits()==65 && !terminal.display().sellable(),"Unquoted actual cargo was hidden");
         h.assertTrue(!terminal.unloadSelectedCargo(player) && CargoTransferTestAccess.pendingToken(player)==null,
@@ -108,6 +119,8 @@ public class NaturalCargoAcquisitionGameTests {
         ((CargoLocatorBlockEntity)level.getBlockEntity(loadingPos)).bindTradePointInstance(point);
         var sales=(ContainerLoaderBlockEntity)level.getBlockEntity(salesPos);
         sales.bindTradePointInstance(point);player.setPos(salesPos.getCenter());
+        h.assertTrue(!sales.display().hasContainer(), "Binding scanned the sales area");
+        h.assertTrue(sales.scanContainer(), "Sales scan was rejected");
         h.assertTrue(sales.loadSelectedCargo(player),"Sales terminal did not open confirmation");
         token=CargoTransferTestAccess.pendingToken(player);CargoTransferOrderService.confirm(player,salesPos,token);
         h.assertTrue(repository.peekById(id).load().units()==64,"Sales confirmation did not load one operation unit");

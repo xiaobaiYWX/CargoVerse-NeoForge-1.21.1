@@ -27,7 +27,7 @@ final class LivingCargoTransferBackend implements CargoTransferBackend {
                 || !terminal.core().tradePointId().toString().equals(draft.tradePointId())
                 || !terminal.isWorldUiStructureValid()
                 || !terminal.isWorldUiInteractionAllowed(player)) return null;
-        var detected = CargoTerminalDetectionService.detect(level, terminal);
+        var detected = terminal.selectedContainer(level);
         var asset = CargoInstanceRepository.get(level).findById(draft.containerId());
         if (detected == null || asset == null || detected.containerId() != asset.containerId())
             return null;
@@ -120,7 +120,7 @@ final class LivingCargoTransferBackend implements CargoTransferBackend {
                     || !core.tradePointId().toString().equals(draft.tradePointId())
                     || !terminal.isWorldUiStructureValid()
                     || !terminal.isWorldUiInteractionAllowed(player)) return null;
-            var detected = CargoTerminalDetectionService.detect(level, terminal);
+            var detected = terminal.selectedContainer(level);
             if (detected == null || asset == null || detected.containerId() != asset.containerId())
                 return null;
         } else {
@@ -162,13 +162,9 @@ final class LivingCargoTransferBackend implements CargoTransferBackend {
                                 .unitMass();
         boolean playerPoint =
                 level.getBlockEntity(draft.terminalPos()) instanceof PlayerCargoTerminalBlockEntity;
-        var acquisition =
-                playerPoint
-                        ? null
-                        : TradePointDayProcessor.recoveredState(level, draft.tradePointId())
-                                .resourceCatalog()
-                                .acquisition(p.key())
-                                .orElse(null);
+        var point = unloading && !playerPoint ? TradePointDayProcessor.recoveredState(level, draft.tradePointId()) : null;
+        var acquisition = point == null ? null : point.acquisition(p.key()).orElse(null);
+        boolean finiteQuota = acquisition != null && acquisition.dailyLimitEnabled();
         var award =
                 unloading && p.allowed() && !playerPoint
                         ? NaturalTransportExperienceService.quote(
@@ -192,11 +188,8 @@ final class LivingCargoTransferBackend implements CargoTransferBackend {
                                 true,
                                 TradePointDefinitionResolver.resolve(level, draft.tradePointId()))
                         : 0;
-        double third =
-                unloading && !playerPoint
-                        ? TradePointDayProcessor.recoveredState(level, draft.tradePointId())
-                                .currentDayTradeValue()
-                        : p.stock();
+        double third = point == null ? p.stock() : finiteQuota
+                ? TradePointAcquisitionLimit.remainingNative(point, acquisition, CargoMeasure.ENTITIES) : 0;
         return new CargoTransferPreview(
                 draft.operation(),
                 p.key(),
@@ -213,14 +206,15 @@ final class LivingCargoTransferBackend implements CargoTransferBackend {
                 playerPoint
                         ? CargoTransferOrderPacket.Metric.PLAYER_STOCK
                         : unloading
-                                ? CargoTransferOrderPacket.Metric.TRADE_POINT_CONTRIBUTION
+                                ? (finiteQuota ? CargoTransferOrderPacket.Metric.ACQUISITION_REMAINING
+                                        : CargoTransferOrderPacket.Metric.UNLIMITED_STOCK)
                                 : p.stock() == Integer.MAX_VALUE
                                         ? CargoTransferOrderPacket.Metric.UNLIMITED_STOCK
                                         : CargoTransferOrderPacket.Metric.STOCK,
                 third,
                 playerPoint
                         ? unloading ? p.amount() : -p.amount()
-                        : unloading ? activity : -p.amount(),
+                        : unloading ? (finiteQuota ? -p.amount() : 0) : -p.amount(),
                 p.stockCapacity(),
                 playerPoint ? 0 : p.market(),
                 playerPoint ? 0 : p.signed(),

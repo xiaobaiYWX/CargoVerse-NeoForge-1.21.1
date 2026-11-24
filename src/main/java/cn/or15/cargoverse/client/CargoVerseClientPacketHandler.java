@@ -83,6 +83,11 @@ final class CargoVerseClientPacketHandler implements ClientPacketDispatcher.Hand
 
 
     @Override
+    public void openSupplyCatalog(cn.or15.cargoverse.network.SupplyCatalogPacket packet) {
+        net.minecraft.client.Minecraft.getInstance().setScreen(new cn.or15.cargoverse.client.screen.SupplyCatalogScreen(packet));
+    }
+
+    @Override
     public void openCargoTransferOrder(CargoTransferOrderPacket packet) {
         Minecraft minecraft = Minecraft.getInstance();
         if (minecraft.level == null || minecraft.player == null) return;

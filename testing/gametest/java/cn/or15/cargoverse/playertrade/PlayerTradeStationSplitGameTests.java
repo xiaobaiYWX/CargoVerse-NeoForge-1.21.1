@@ -67,6 +67,7 @@ public final class PlayerTradeStationSplitGameTests {
             var repo=CargoInstanceRepository.get(level);long id=repo.allocateId();
             var asset=new CargoContainerInstance(id,owner.getUUID(),"shared-stock",definition.id().toString(),equipment,CargoLoad.EMPTY,
                 new CargoPhysicalState(level.dimension().location().toString(),"","",-1,"",s.first.getBlockPos().south(5),1,1,1,1),"active","",0,0,s.first.getBlockPos());repo.save(asset);
+            h.assertTrue(s.first.scanContainer(), "Sales scan was rejected");
             h.assertTrue(PlayerTradeTransactionService.transact(owner,s.a,s.first,"minecraft:bread",1).success(),"Local inventory sale failed");
             s.second.inventory().refreshVaultStock();
             h.assertTrue(repo.peekById(id).load().units()==64&&s.second.inventory().listing("minecraft:bread").units()==1&&s.a.walletBalance()==7&&s.b.walletBalance()==0,"Shared sale duplicated stock or credited another station");

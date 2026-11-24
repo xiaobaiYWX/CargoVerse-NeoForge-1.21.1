@@ -5,10 +5,10 @@ import cn.or15.cargoverse.manufacturing.CargoManufacturingPlatformDefinition;
 import cn.or15.cargoverse.manufacturing.CargoManufacturingPlatformDefinitionReloadListener;
 import cn.or15.cargoverse.test.CargoVerseTestKit;
 import cn.or15.cargoverse.trade.TradePointDefinition;
-import cn.or15.cargoverse.trade.TradePointDefinitionReloadListener;
 import cn.or15.cargoverse.trade.TradePointStructureBindingReloadListener;
 import cn.or15.cargoverse.trade.resource.ResourceTableDefinition;
 import cn.or15.cargoverse.trade.resource.ResourceTables;
+import cn.or15.cargoverse.trade.resource.TradePointSupplyTable;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
@@ -37,14 +37,30 @@ class TradePointStructureResourcesTest {
         "InstanceId", "TradePointId", "TradePointDefinitionId", "GeneratedTradePointId",
         "LoadingPointIds", "UnloadingPointIds", "SpawnPointId");
 
+    // Full supply identity resolution needs the loaded mod registries and runs in the station GameTests.
+    private static Map<ResourceLocation, TradePointDefinition> stationDefinitions() throws IOException {
+        var supplyTables = directory(TradePointSupplyTable.DIRECTORY);
+        var definitions = new LinkedHashMap<ResourceLocation, TradePointDefinition>();
+        directory(TradePointDefinition.DIRECTORY).forEach((id, value) -> {
+            var json = value.getAsJsonObject();
+            var point = TradePointDefinition.fromJson(id, json);
+            var supplyId = ResourceLocation.parse(json.get("supply_table").getAsString());
+            assertTrue(supplyTables.containsKey(supplyId), "Missing supply table " + supplyId);
+            var supply = supplyTables.get(supplyId).getAsJsonObject();
+            assertEquals(5, supply.getAsJsonArray("stages").size());
+            assertEquals(point.manufacturer() != null, supply.has("repeatable") && !supply.getAsJsonArray("repeatable").isEmpty());
+            definitions.put(id, point);
+        });
+        return definitions;
+    }
+
     @Test
     void everyFormalStationResolvesItsEconomyAndManufacturingCatalogue() throws IOException {
         var cargo = CargoDataSet.fromJson(
             directory("cargo_containers"), directory("manufacturers"));
         cargo.setManufacturingRecipes(directory("cargo_manufacturing_recipes"));
         var tables = ResourceTables.fromJson(directory(ResourceTableDefinition.DIRECTORY));
-        var points = TradePointDefinitionReloadListener.parseDefinitions(
-            directory(TradePointDefinition.DIRECTORY), tables);
+        var points = stationDefinitions();
         var manufacturing = CargoManufacturingPlatformDefinitionReloadListener.parseDefinitions(
             directory(CargoManufacturingPlatformDefinition.DIRECTORY), cargo);
         var bindings = TradePointStructureBindingReloadListener.parseDefinitions(
@@ -70,6 +86,9 @@ class TradePointStructureResourcesTest {
             assertTrue(stations.add(candidate.definition()), "Duplicate economic binding");
             var point = points.get(candidate.definition());
             assertNotNull(point);
+            var quotes = tables.get(point.resourceTable()).orElseThrow();
+            assertTrue(quotes.sales().stream().anyMatch(row -> row.minProsperityLevel() == 0));
+            assertTrue(quotes.acquisitions().stream().anyMatch(row -> row.minProsperityLevel() == 0));
             if (point.id().getPath().contains("/ground_station/")) {
                 groundStations++;
                 assertTrue(point.modules().isEmpty(), "Ground stations have no manufacturing or registration service");
@@ -78,8 +97,8 @@ class TradePointStructureResourcesTest {
                 assertFalse(table.getAsJsonArray("acquisitions").isEmpty());
                 for (var value : table.getAsJsonArray("acquisitions")) {
                     var acquisition = value.getAsJsonObject();
-                    assertEquals(Set.of("rule_id", "item", "daily_limit", "unit_price", "license_experience_per_item", "prosperity_experience_per_item"),
-                        acquisition.keySet(), "Ground station acquisitions use explicit daily quotas without inventory");
+                    assertFalse(acquisition.has("prosperity_experience_per_item"));
+                    assertFalse(acquisition.has("stock"), "Ground station acquisitions use explicit daily quotas without inventory");
                     assertTrue(acquisition.get("daily_limit").getAsInt() > 0);
                 }
                 var sales = table.getAsJsonArray("sales");
@@ -233,8 +252,7 @@ class TradePointStructureResourcesTest {
             directory("cargo_containers"), directory("manufacturers"));
         cargo.setManufacturingRecipes(directory("cargo_manufacturing_recipes"));
         var tables = ResourceTables.fromJson(directory(ResourceTableDefinition.DIRECTORY));
-        var points = TradePointDefinitionReloadListener.parseDefinitions(
-            directory(TradePointDefinition.DIRECTORY), tables);
+        var points = stationDefinitions();
         var bindings = TradePointStructureBindingReloadListener.parseDefinitions(
             directory(TradePointStructureBindingReloadListener.DIRECTORY), points);
         var aId = ResourceLocation.parse("cargoverse:market/test_station/a");

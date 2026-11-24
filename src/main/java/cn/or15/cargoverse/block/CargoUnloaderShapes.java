@@ -85,9 +85,12 @@ final class CargoUnloaderShapes {
         return result;
     }
     static VoxelShape cell(BlockPos local, BlockPos offset, Direction facing) {
+        return cell(local, offset, facing, SOLIDS);
+    }
+    static VoxelShape cell(BlockPos local, BlockPos offset, Direction facing, double[][] solids) {
         var cell = new AABB(local);
         var shape = Shapes.empty();
-        for (var v : SOLIDS) {
+        for (var v : solids) {
             var solid = new AABB(v[0], v[1], v[2], v[3], v[4], v[5]);
             if (!solid.intersects(cell)) continue;
             var piece = solid.intersect(cell);

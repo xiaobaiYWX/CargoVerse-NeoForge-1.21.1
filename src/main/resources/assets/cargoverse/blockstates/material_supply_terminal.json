@@ -1,0 +1,9 @@
+{
+  "multipart": [
+    {
+      "apply": {
+        "model": "cargoverse:block/material_supply_terminal/empty"
+      }
+    }
+  ]
+}

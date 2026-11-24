@@ -1,13 +1,21 @@
 package cn.or15.cargoverse.worldui.terminal;
 
 import cn.or15.cargoverse.worldui.SurfaceAnchor;
+import cn.or15.cargoverse.worldui.button.WorldUiButtonComponents;
+import cn.or15.cargoverse.worldui.button.WorldUiButtonInstance;
+import cn.or15.cargoverse.worldui.button.WorldUiLargeButtonColor;
+import cn.or15.cargoverse.worldui.button.WorldUiLargeButtonInstance;
 import cn.or15.cargoverse.worldui.slider.WorldUiSliderInstance;
+import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.network.chat.Component;
 import net.minecraft.world.phys.Vec3;
 
 /** Shared model-pixel transforms for cargo trade terminals; contains no terminal actions or state. */
 public final class CargoTradeTerminalGeometry {
+    static final WorldUiLargeButtonInstance SCAN_BUTTON = WorldUiButtonComponents.LARGE_BUTTON.instance(
+        "scan_cargo", WorldUiLargeButtonColor.GREY, Component.literal("SCAN"));
     private static final Vec3 PANEL_PIVOT = new Vec3(26, 12, 6);
     private static final double PANEL_ANGLE = -22.5;
     private static final Vec3 BLOCK_PIVOT = new Vec3(.5, 0, .5);
@@ -57,6 +65,22 @@ public final class CargoTradeTerminalGeometry {
             return new SurfaceAnchor(pos, anchor.surfaceId(), origin, anchor.right(), anchor.down(), anchor.normal(),
                 anchor.worldWidth(), anchor.worldHeight(), anchor.canvasWidth(), anchor.canvasHeight(), anchor.interactionFace());
         }).toList();
+    }
+
+    /** The angled fascia carries the confirmation lever and the scan button below it. */
+    static void addFasciaControls(List<SurfaceAnchor> surfaces, BlockPos pos, Direction facing, boolean player,
+                                  WorldUiButtonInstance lever) {
+        double z = player ? 10 : 16;
+        Vec3 right = facingVector(new Vec3(-1, 0, 0), facing);
+        Vec3 down = facingVector(vector(new Vec3(0, -1, 0), 22.5), facing);
+        Vec3 normal = facingVector(vector(new Vec3(0, 0, -1), 22.5), facing);
+        surfaces.add(lever.place(pos, fasciaCenter(pos, facing, 22.5, z), right, down, normal, facing));
+        surfaces.add(SCAN_BUTTON.place(pos, fasciaCenter(pos, facing, 17.5, z), right, down, normal, facing));
+    }
+
+    private static Vec3 fasciaCenter(BlockPos pos, Direction facing, double height, double z) {
+        Vec3 center = rotate(new Vec3(5, height, z - .001), new Vec3(5.7, 16, z), 22.5);
+        return facingPoint(center.scale(1d / 16), facing).add(Vec3.atLowerCornerOf(pos));
     }
 
     /** The space between SET and the readouts on the player's sloped panel. */

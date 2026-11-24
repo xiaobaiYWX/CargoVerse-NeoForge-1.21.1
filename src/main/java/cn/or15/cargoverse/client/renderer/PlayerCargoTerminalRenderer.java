@@ -151,12 +151,12 @@ public final class PlayerCargoTerminalRenderer
                 PlayerCargoTerminalWorldUi.LOADER_DEFINITION_ID,
                 terminal.getBlockPos(), state, poseStack, buffers, packedLight);
         }
-        WorldUiLargeButtonComponentRenderer.renderPlaced(
-            PlayerCargoTerminalWorldUi.SELECT_BUTTON,
-            target.requireSurface(PlayerCargoTerminalWorldUi.SELECT_BUTTON.buttonId()),
-            origin, level, PlayerCargoTerminalWorldUi.LOADER_DEFINITION_ID,
-            terminal.getBlockPos(), state, poseStack, buffers, font, packedLight);
+        for (var button : PlayerCargoTerminalWorldUi.LOADER_LARGE_BUTTONS) {
+            WorldUiLargeButtonComponentRenderer.renderPlaced(button, target.requireSurface(button.buttonId()),
+                origin, level, PlayerCargoTerminalWorldUi.LOADER_DEFINITION_ID,
+                terminal.getBlockPos(), state, poseStack, buffers, font, packedLight);
         }
+    }
 
     private static void renderPreview(PlayerCargoTerminalBlockEntity terminal,BlockState state,
                                       PoseStack poseStack,MultiBufferSource buffers,int packedLight) {
@@ -184,11 +184,11 @@ public final class PlayerCargoTerminalRenderer
             renderSmallButton(terminal, level, state, target, poseStack,
                 buffers, packedLight, button, origin);
         }
-        WorldUiLargeButtonComponentRenderer.renderPlaced(
-            PlayerCargoTerminalWorldUi.ACQUISITION_PREVIEW_BUTTON,
-            target.requireSurface(PlayerCargoTerminalWorldUi.ACQUISITION_PREVIEW_BUTTON.buttonId()),
-            origin, level, PlayerCargoTerminalWorldUi.UNLOADER_DEFINITION_ID,
-            terminal.getBlockPos(), state, poseStack, buffers, font, packedLight);
+        for (var button : PlayerCargoTerminalWorldUi.UNLOADER_LARGE_BUTTONS) {
+            WorldUiLargeButtonComponentRenderer.renderPlaced(button, target.requireSurface(button.buttonId()),
+                origin, level, PlayerCargoTerminalWorldUi.UNLOADER_DEFINITION_ID,
+                terminal.getBlockPos(), state, poseStack, buffers, font, packedLight);
+        }
     }
 
     private static void renderSmallButton(PlayerCargoTerminalBlockEntity terminal,

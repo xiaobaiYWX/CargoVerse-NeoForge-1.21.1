@@ -6,14 +6,7 @@
   "ticks_per_day": 24000,
   "tech_level": 3,
   "prosperity": {
-    "initial_level": 0,
-    "upgrade_experience": [
-      2000,
-      6000,
-      16000,
-      40000,
-      100000
-    ]
+    "initial_level": 0
   },
   "activity": {
     "initial_activity": 0,
@@ -32,6 +25,7 @@
       "daily_recovery_step": 0.05
     }
   },
+  "supply_table": "cargoverse:manufacturers/rex",
   "resource_table": "cargoverse:market/sky_station/heritage_gallery",
   "modules": {
     "registration_point": {

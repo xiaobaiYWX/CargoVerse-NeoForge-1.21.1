@@ -1,5 +1,7 @@
 package cn.or15.cargoverse.trade;
 
+import cn.or15.cargoverse.cargo.content.CargoMeasure;
+import cn.or15.cargoverse.cargo.content.CargoSelectors;
 import cn.or15.cargoverse.cargo.data.CargoDataReloadListener;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
@@ -14,12 +16,12 @@ public final class TradePointTransactionService {
 
     public static void recordPurchase(ServerLevel level, String id, String good,
                                       int value, int units) {
-        recordTrade(level, id, good, value, 0, units, false);
+        recordTrade(level, id, good, value, units, false);
     }
 
     public static void recordSale(ServerLevel level, String id, String good,
-                                  int value, int experience, int units) {
-        recordTrade(level, id, good, value, experience, units, true);
+                                  int value, int units) {
+        recordTrade(level, id, good, value, units, true);
     }
 
     /** Records a direct-VB item-shop purchase without ItemCargoKey throughput. */
@@ -41,42 +43,42 @@ public final class TradePointTransactionService {
             state.currentDayTradeValue(), state.lastActivityDay(),
             state.resourceCatalog(), state.outputCargoUnits(),
             state.currentDayAcquisitionUnits(), state.currentDayShopSales(),
-            state.cargoGoodEconomy()));
+            state.cargoGoodEconomy(), state.supply()));
     }
 
 
     private static void recordTrade(ServerLevel level, String id, String good,
-                                    int value, int experience, int units,
+                                    int value, int units,
                                     boolean input) {
         if (!TradePointRegistrationService.isActive(level, id)) return;
         var data = TradePointEconomySavedData.get(level);
         if (data == null) return;
         var config = TradePointDefinitionResolver.resolve(level, id);
         var state = TradePointDayProcessor.recoveredState(level, id);
-        var definition = CargoDataReloadListener.INSTANCE.get()
-            .good(ResourceLocation.tryParse(good)).orElse(null);
-        if (definition == null && CargoDataReloadListener.INSTANCE.get().fluid(ResourceLocation.tryParse(good)).isEmpty() || (input ? state.resourceCatalog().acquisition(good)
-            : state.resourceCatalog().sale(good)).isEmpty()) return;
+        if ((input ? state.acquisition(good) : state.sale(good)).isEmpty()) return;
+        var cargo = CargoDataReloadListener.INSTANCE.get();
+        var measure = switch (CargoSelectors.kind(good)) {
+            case SOLID -> cargo.good(ResourceLocation.parse(good)).map(option -> option.measure()).orElse(null);
+            case LIQUID -> cargo.fluid(ResourceLocation.parse(good)).isPresent() ? CargoMeasure.LIQUID : null;
+            case LIVING -> cargo.entityProperties(CargoSelectors.entityId(good)).isPresent() ? CargoMeasure.ENTITIES : null;
+        };
+        if (measure == null) return;
         data.put(applyCargoTrade(state, config, good, TradePointPricingService.baseUnitPrice(state, good, input),
-            value, experience, units, input, level.getGameTime(), definition==null?cn.or15.cargoverse.cargo.content.CargoMeasure.LIQUID:definition.measure()));
+            value, units, input, level.getGameTime(), measure));
     }
 
     static TradePointState applyCargoTrade(TradePointState state,
                                            TradePointDefinition config,
                                            String good, double baseValue,
-                                           int value, int experience, int units,
+                                           int value, int units,
                                            boolean input,
                                            long time) {
-        return applyCargoTrade(state,config,good,baseValue,value,experience,units,input,time,
-            cn.or15.cargoverse.cargo.content.CargoMeasure.ITEMS);
+        return applyCargoTrade(state, config, good, baseValue, value, units, input, time, CargoMeasure.ITEMS);
     }
     static TradePointState applyCargoTrade(TradePointState state,TradePointDefinition config,String good,double baseValue,
-        int value,int experience,int units,boolean input,long time,cn.or15.cargoverse.cargo.content.CargoMeasure measure) {
+        int value, int units, boolean input, long time, CargoMeasure measure) {
         units = Math.max(0, units);
         value = Math.max(0, value);
-        var progress = TradePointProgressionService.addProsperityExperience(
-            config, state.prosperityLevel(), state.prosperityExperience(),
-            input ? experience : 0);
         Map<String, ItemMarketEconomyState> economy =
             new LinkedHashMap<>(state.cargoGoodEconomy());
         var old = economy.getOrDefault(good,
@@ -98,8 +100,8 @@ public final class TradePointTransactionService {
         Map<String, Integer> dailyAcquisitions = input
             ? TradePointAcquisitionLimit.record(state, good, units, measure)
             : state.currentDayAcquisitionUnits();
-        return new TradePointState(state.tradePointId(), progress.level(),
-            progress.experience(), state.activity(),
+        return new TradePointState(state.tradePointId(), state.prosperityLevel(),
+            0, state.activity(),
             add(state.totalTradeValue(), value),
             addInt(state.totalCargoBought(), input ? units : 0),
             addInt(state.totalCargoSold(), input ? 0 : units), time,
@@ -107,7 +109,7 @@ public final class TradePointTransactionService {
             Double.isFinite(daily) ? daily : Double.MAX_VALUE,
             state.lastActivityDay(), state.resourceCatalog(),
             state.outputCargoUnits(), dailyAcquisitions,
-            state.currentDayShopSales(), economy);
+            state.currentDayShopSales(), economy, state.supply());
     }
 
     private static long add(long left, long right) {

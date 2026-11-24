@@ -3,6 +3,7 @@
   "sales": [
     {
       "rule_id": "sell_minecraft_bread",
+      "min_prosperity_level": 1,
       "item": "minecraft:bread",
       "unit_price": 5,
       "stock": {
@@ -23,6 +24,7 @@
     },
     {
       "rule_id": "sell_minecraft_paper",
+      "min_prosperity_level": 2,
       "item": "minecraft:paper",
       "unit_price": 5,
       "stock": {
@@ -53,6 +55,7 @@
     },
     {
       "rule_id": "sell_create_wheat_flour",
+      "min_prosperity_level": 4,
       "item": "create:wheat_flour",
       "unit_price": 6,
       "stock": {
@@ -68,116 +71,109 @@
       "item": "minecraft:wheat",
       "unit_price": 4,
       "daily_limit": 0,
-      "license_experience_per_item": 1,
-      "prosperity_experience_per_item": 1
+      "license_experience_per_item": 1
     },
     {
       "rule_id": "buy_minecraft_carrot",
       "item": "minecraft:carrot",
       "unit_price": 4,
       "daily_limit": 512,
-      "license_experience_per_item": 1,
-      "prosperity_experience_per_item": 1
+      "license_experience_per_item": 1
     },
     {
       "rule_id": "buy_minecraft_potato",
       "item": "minecraft:potato",
       "unit_price": 3,
       "daily_limit": 512,
-      "license_experience_per_item": 1,
-      "prosperity_experience_per_item": 1
+      "license_experience_per_item": 1
     },
     {
       "rule_id": "buy_minecraft_cod",
       "item": "minecraft:cod",
       "unit_price": 6,
       "daily_limit": 256,
-      "license_experience_per_item": 3,
-      "prosperity_experience_per_item": 3
+      "license_experience_per_item": 3
     },
     {
       "rule_id": "buy_minecraft_porkchop",
       "item": "minecraft:porkchop",
       "unit_price": 8,
       "daily_limit": 128,
-      "license_experience_per_item": 3,
-      "prosperity_experience_per_item": 3
+      "license_experience_per_item": 3
     },
     {
       "rule_id": "buy_create_cardboard",
       "item": "create:cardboard",
       "unit_price": 5,
       "daily_limit": 256,
-      "license_experience_per_item": 1,
-      "prosperity_experience_per_item": 1
+      "license_experience_per_item": 1
     },
     {
       "rule_id": "buy_minecraft_barrel",
+      "min_prosperity_level": 3,
       "item": "minecraft:barrel",
       "unit_price": 45,
       "daily_limit": 64,
-      "license_experience_per_item": 3,
-      "prosperity_experience_per_item": 3
+      "license_experience_per_item": 3
     },
     {
       "rule_id": "buy_minecraft_coal",
+      "min_prosperity_level": 1,
       "item": "minecraft:coal",
       "unit_price": 9,
       "daily_limit": 256,
-      "license_experience_per_item": 2,
-      "prosperity_experience_per_item": 2
+      "license_experience_per_item": 2
     },
     {
       "rule_id": "buy_create_andesite_funnel",
+      "min_prosperity_level": 2,
       "item": "create:andesite_funnel",
       "unit_price": 32,
       "daily_limit": 32,
-      "license_experience_per_item": 4,
-      "prosperity_experience_per_item": 3
+      "license_experience_per_item": 4
     },
     {
       "rule_id": "buy_minecraft_ink_sac",
       "item": "minecraft:ink_sac",
       "unit_price": 8,
       "daily_limit": 128,
-      "license_experience_per_item": 2,
-      "prosperity_experience_per_item": 2
+      "license_experience_per_item": 2
     },
     {
       "rule_id": "buy_living_cow",
+      "min_prosperity_level": 5,
       "type": "living",
       "entity": "minecraft:cow",
       "unit_price": 120,
       "daily_limit": 4,
-      "license_experience_per_item": 6,
-      "prosperity_experience_per_item": 5
+      "license_experience_per_item": 6
     },
     {
       "rule_id": "buy_living_pig",
+      "min_prosperity_level": 3,
       "type": "living",
       "entity": "minecraft:pig",
       "unit_price": 80,
       "daily_limit": 8,
-      "license_experience_per_item": 4,
-      "prosperity_experience_per_item": 3
+      "license_experience_per_item": 4
     },
     {
       "rule_id": "buy_living_sheep",
+      "min_prosperity_level": 4,
       "type": "living",
       "entity": "minecraft:sheep",
       "unit_price": 90,
       "daily_limit": 6,
-      "license_experience_per_item": 5,
-      "prosperity_experience_per_item": 4
+      "license_experience_per_item": 5
     },
     {
       "rule_id": "buy_living_chicken",
+      "min_prosperity_level": 1,
       "type": "living",
       "entity": "minecraft:chicken",
       "unit_price": 26,
       "daily_limit": 16,
-      "license_experience_per_item": 2,
-      "prosperity_experience_per_item": 1
+      "license_experience_per_item": 2
     }
   ]
 }

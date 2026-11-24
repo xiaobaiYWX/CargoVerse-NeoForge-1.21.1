@@ -158,7 +158,7 @@ public final class NaturalLivingCargoGameTests {
                 "Station stock or price not bucket-based");
         var buy =
                 new TradePointResourceCatalog.AcquisitionEntry(
-                        "water", id.key(), false, 0, 1, 3, 2, 3);
+                        "sheep", id.key(), true, 2, 1, 3, 2, 0);
         economy.put(
                 TradePointState.initial(
                         point,
@@ -180,6 +180,8 @@ public final class NaturalLivingCargoGameTests {
                                         .units()
                                 == 1,
                 "Experience/price did not use individual count");
+        helper.assertTrue(TradePointAcquisitionLimit.acquiredToday(economy.currentState(point), id.key().toString()) == 1,
+                "First individual did not count toward the station's daily quota");
         var repository = CargoInstanceRepository.get(level);
         var loaded = repository.findById(asset.containerId());
         var beforeMoney =
@@ -198,6 +200,8 @@ public final class NaturalLivingCargoGameTests {
                                         owner, CurrencyService.DEFAULT_CURRENCY_ID)
                                 == beforeMoney,
                 "Failed sale lost cargo or money");
+        helper.assertTrue(TradePointAcquisitionLimit.acquiredToday(economy.currentState(point), id.key().toString()) == 1,
+                "Failed individual sale used the daily quota");
         helper.assertTrue(
                 CargoUnloaderTransactionService.tryUnload(owner, point, asset.containerId(), 1)
                         .success(),
@@ -205,6 +209,9 @@ public final class NaturalLivingCargoGameTests {
         helper.assertTrue(
                 !repository.findById(asset.containerId()).hasCargo(),
                 "Final individual remained in cargo");
+        helper.assertTrue(TradePointAcquisitionLimit.remainingNative(economy.currentState(point),
+                        id.key().toString(), cn.or15.cargoverse.cargo.content.CargoMeasure.ENTITIES) == 0,
+                "Final individual did not exhaust the station's quota");
         helper.succeed();
     }
 }

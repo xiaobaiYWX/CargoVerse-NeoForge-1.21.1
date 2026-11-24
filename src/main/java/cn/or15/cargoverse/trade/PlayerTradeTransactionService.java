@@ -197,7 +197,8 @@ public final class PlayerTradeTransactionService {
     /** The only physical cargo recognized in the terminal detection volume. */
     public static CargoContainerInstance detectedContainer(
         ServerLevel level, PlayerCargoTerminalBlockEntity terminal) {
-        return CargoTerminalDetectionService.detect(level, terminal);
+        var selected = terminal.selectedContainer(level);
+        return selected == null ? null : CargoInstanceRepository.get(level).findById(selected.containerId());
     }
 
     private static Result success(String action, int units, int price) {

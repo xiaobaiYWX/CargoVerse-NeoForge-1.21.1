@@ -4,16 +4,6 @@ import net.minecraft.server.level.ServerLevel;
 public final class TradePointProgressionService {
     private TradePointProgressionService() {}
     public static double currentProsperity(ServerLevel level,String id) { return TradePointDayProcessor.recoveredState(level,id).prosperity(); }
-    static ProsperityProgress addProsperityExperience(TradePointDefinition config,int level,double experience,double added) {
-        int current = Math.max(0,Math.min(config.maxProsperityLevel(),level));
-        double remaining = Math.max(0,experience) + Math.max(0,added);
-        while (current < config.maxProsperityLevel()) {
-            int required = config.prosperityRequirementForNextLevel(current);
-            if (required == Integer.MAX_VALUE || remaining < required) break;
-            remaining -= required; current++;
-        }
-        return new ProsperityProgress(current,current >= config.maxProsperityLevel() ? 0 : remaining);
-    }
     static ActivityRecovery recoverActivity(double activity,long days,double dailyValue,TradePointDefinition config) {
         if (days <= 0) return new ActivityRecovery(activity,activity);
         var a = config.activityConfig();
@@ -28,5 +18,4 @@ public final class TradePointProgressionService {
         return Double.isFinite(value) ? value : Double.MAX_VALUE;
     }
     record ActivityRecovery(double activity,double firstDayActivity) {}
-    record ProsperityProgress(int level,double experience) {}
 }

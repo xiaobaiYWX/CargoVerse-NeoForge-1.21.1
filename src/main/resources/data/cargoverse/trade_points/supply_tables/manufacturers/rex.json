@@ -1,0 +1,89 @@
+{
+  "schema_version": 1,
+  "stages": [
+    [
+      {
+        "id": "paper",
+        "item": "minecraft:paper",
+        "quantity": 2,
+        "reputation": 8
+      },
+      {
+        "id": "glass",
+        "item": "minecraft:glass",
+        "quantity": 1,
+        "reputation": 6
+      }
+    ],
+    [
+      {
+        "id": "glass",
+        "item": "minecraft:glass",
+        "quantity": 3,
+        "reputation": 14
+      },
+      {
+        "id": "quartz",
+        "item": "minecraft:quartz",
+        "quantity": 2,
+        "reputation": 12
+      }
+    ],
+    [
+      {
+        "id": "quartz",
+        "item": "minecraft:quartz",
+        "quantity": 4,
+        "reputation": 18
+      },
+      {
+        "id": "amethyst_shard",
+        "item": "minecraft:amethyst_shard",
+        "quantity": 2,
+        "reputation": 16
+      }
+    ],
+    [
+      {
+        "id": "gold_ingot",
+        "item": "minecraft:gold_ingot",
+        "quantity": 3,
+        "reputation": 24
+      },
+      {
+        "id": "copper_ingot",
+        "item": "minecraft:copper_ingot",
+        "quantity": 2,
+        "reputation": 18
+      }
+    ],
+    [
+      {
+        "id": "redstone",
+        "item": "minecraft:redstone",
+        "quantity": 2,
+        "reputation": 34
+      },
+      {
+        "id": "amethyst_shard",
+        "item": "minecraft:amethyst_shard",
+        "quantity": 4,
+        "reputation": 22
+      }
+    ]
+  ],
+  "repeatable": [
+    {
+      "id": "paper",
+      "item": "minecraft:paper",
+      "quantity": 2,
+      "reputation": 8
+    },
+    {
+      "id": "glass",
+      "item": "minecraft:glass",
+      "quantity": 2,
+      "reputation": 8
+    }
+  ]
+}

@@ -11,6 +11,7 @@ import cn.or15.cargoverse.block.TradePointInformationCabinetBlock;
 import cn.or15.cargoverse.block.TradePointDisplayPanelBlock;
 import cn.or15.cargoverse.block.WarehouseInformationCabinetBlock;
 import cn.or15.cargoverse.blockentity.TradePointInformationCabinetBlockEntity;
+import cn.or15.cargoverse.blockentity.CargoUnloaderBlockEntity;
 import cn.or15.cargoverse.terminalconnection.TerminalConnectionSessionService;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
@@ -57,11 +58,11 @@ public final class TradePointTerminalBindingService {
 
     private static void useCore(ServerPlayer player,
         TradePointInformationCabinetBlockEntity core) {
-        if (core.isStructureLocked()) {
-            message(player, "structure_locked");
-            return;
-        }
         if (player.isShiftKeyDown()) {
+            if (core.isStructureLocked()) {
+                message(player, "structure_locked");
+                return;
+            }
             core.unbindAllManualTerminals();
             message(player, "all_unbound");
             return;
@@ -79,8 +80,9 @@ public final class TradePointTerminalBindingService {
             message(player, "no_core_selected");
             return;
         }
+        boolean supply = blockEntity instanceof CargoUnloaderBlockEntity unloader && unloader.isSupply();
         String current = target.boundTradePointInstanceId();
-        if (isStructureLocked(player.serverLevel(), current)) {
+        if ((core.isStructureLocked() && !supply) || isStructureLocked(player.serverLevel(), current)) {
             message(player, "structure_locked");
             return;
         }

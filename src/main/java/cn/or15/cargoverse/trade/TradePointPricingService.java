@@ -17,8 +17,8 @@ public final class TradePointPricingService {
     }
 
     public static int baseUnitPrice(TradePointState state, String itemKey, boolean acquisition) {
-        return acquisition ? state.resourceCatalog().acquisition(itemKey).map(TradePointResourceCatalog.AcquisitionEntry::unitPrice).orElse(0)
-            : state.resourceCatalog().sale(itemKey).map(TradePointResourceCatalog.SaleEntry::unitPrice).orElse(0);
+        return acquisition ? state.acquisition(itemKey).map(TradePointResourceCatalog.AcquisitionEntry::unitPrice).orElse(0)
+            : state.sale(itemKey).map(TradePointResourceCatalog.SaleEntry::unitPrice).orElse(0);
     }
 
     public static double currentBuyModifier(ServerLevel level, String tradePointId, String cargoGood) {
@@ -37,7 +37,7 @@ public final class TradePointPricingService {
                               TradePointDefinition definition,
                               String cargoGood) {
         ItemMarketEconomyState stats = stats(state, cargoGood);
-        double resourceMultiplier = state.resourceCatalog()
+        double resourceMultiplier = state
             .sale(ItemCargoKey.normalize(cargoGood))
             .map(TradePointResourceCatalog.SaleEntry::priceMultiplier)
             .orElse(1.0D);
@@ -61,7 +61,7 @@ public final class TradePointPricingService {
                                TradePointDefinition definition,
                                String cargoGood) {
         ItemMarketEconomyState stats = stats(state, cargoGood);
-        double resourceMultiplier = state.resourceCatalog()
+        double resourceMultiplier = state
             .acquisition(ItemCargoKey.normalize(cargoGood))
             .map(TradePointResourceCatalog.AcquisitionEntry::priceMultiplier)
             .orElse(1.0D);

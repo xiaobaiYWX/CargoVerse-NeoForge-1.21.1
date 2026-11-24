@@ -1,14 +1,18 @@
 package cn.or15.cargoverse.trade;
 
 import cn.or15.cargoverse.block.TradePointDisplayPanelBlock;
+import cn.or15.cargoverse.blockentity.TradePointCommodityPanelBlockEntity;
 import cn.or15.cargoverse.blockentity.TradePointDisplayPanelBlockEntity;
 import cn.or15.cargoverse.blockentity.TradePointInformationCabinetBlockEntity;
 import cn.or15.cargoverse.blockentity.TradePointProsperityPanelBlockEntity;
+import cn.or15.cargoverse.cargo.content.CargoSelectors;
 import cn.or15.cargoverse.registry.ModBlocks;
 import cn.or15.cargoverse.registry.ModItems;
 import cn.or15.cargoverse.trade.resource.TradePointResourceCatalog;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.Registries;
@@ -88,6 +92,56 @@ public final class TradePointProsperityScreenGameTests {
         });
     }
 
+    @GameTest(template = "rail_empty", timeoutTicks = 250, batch = "prosperity_screen")
+    public static void commodityScreenRotatesPublicSaleAndAcquisitionPrices(GameTestHelper helper) {
+        var level = helper.getLevel();
+        BlockPos cabinetPos = new BlockPos(3, 1, 3);
+        helper.setBlock(cabinetPos, ModBlocks.TRADE_POINT_INFORMATION_CABINET.get());
+        var cabinet = (TradePointInformationCabinetBlockEntity) helper.getBlockEntity(cabinetPos);
+        helper.assertTrue(cabinet.setTradePointDefinitionId("cargoverse:factory/sky_station/airship_yard"),
+            "Could not register station");
+        String point = cabinet.effectiveTradePointId();
+        var definition = TradePointDefinitionResolver.resolve(level, point);
+        var economy = TradePointEconomySavedData.get(level);
+        var sale = ResourceLocation.withDefaultNamespace("bread");
+        var fluid = CargoSelectors.fluid(ResourceLocation.withDefaultNamespace("water"));
+        var catalog = new TradePointResourceCatalog(
+            List.of(new TradePointResourceCatalog.SaleEntry("bread", sale, false, 0, 0, 0, 1.25, 10)),
+            List.of(new TradePointResourceCatalog.AcquisitionEntry("water", fluid, false, 0, 0.75, 21, 0, 0)));
+        economy.put(TradePointState.initial(point, level.getGameTime(), definition, catalog));
+
+        BlockPos anchor = new BlockPos(10, 1, 10);
+        var size = TradePointScreenSize.COMMODITY_SMALL;
+        buildScreen(helper, anchor, Direction.NORTH, size, ModBlocks.TRADE_POINT_COMMODITY_PANEL.get());
+        var seen = new HashSet<TradePointCommodityPanelBlockEntity.Offer>();
+        helper.runAfterDelay(3, () -> {
+            var panel = (TradePointCommodityPanelBlockEntity) assertScreen(helper, anchor, Direction.NORTH, size);
+            helper.assertTrue(!panel.display().bound(), "A new screen already had a station");
+            panel.bindTradePointInstance(point);
+            helper.assertTrue(panel.display().bound() && panel.display().offer() != null,
+                "Binding did not publish an offer immediately");
+        });
+        helper.onEachTick(() -> {
+            if (!(entityAt(helper, anchor) instanceof TradePointCommodityPanelBlockEntity panel)
+                || panel.display().offer() == null) return;
+            if (!seen.add(panel.display().offer())) return;
+            var client = new TradePointCommodityPanelBlockEntity(panel.getBlockPos(), panel.getBlockState());
+            client.handleUpdateTag(panel.getUpdateTag(level.registryAccess()), level.registryAccess());
+            helper.assertTrue(panel.display().equals(client.display()), "Client quotation or manufacturer differed");
+        });
+        helper.runAfterDelay(220, () -> {
+            helper.assertTrue(seen.equals(Set.of(
+                new TradePointCommodityPanelBlockEntity.Offer(sale, false, 13),
+                new TradePointCommodityPanelBlockEntity.Offer(fluid, true, 16))),
+                "Expected both public trade sides and one-operation prices, got " + seen);
+            var panel = (TradePointCommodityPanelBlockEntity) entityAt(helper, anchor);
+            panel.bindTradePointInstance("");
+            helper.assertTrue(!panel.display().bound() && panel.display().offer() == null,
+                "Unbinding left the previous quotation on screen");
+            helper.succeed();
+        });
+    }
+
     @GameTest(template = "rail_empty", timeoutTicks = 90, batch = "prosperity_screen")
     public static void disassemblesOnRemovalOrExtensionAndReformsAfterRepair(GameTestHelper helper) {
         BlockPos anchor = new BlockPos(10, 2, 10);
@@ -153,14 +207,17 @@ public final class TradePointProsperityScreenGameTests {
             clientPanel.handleUpdateTag(panel.getUpdateTag(level.registryAccess()), level.registryAccess());
             helper.assertTrue(ResourceLocation.parse("cargoverse:aui").equals(clientPanel.display().manufacturer()),
                 "The bound AUI manufacturer was missing from the client snapshot");
-            TradePointEconomySavedData.get(level).put(new TradePointState(id, 0, 12, 0, 0, 0, 0, 0, 0, 0,
-                0, TradePointResourceCatalog.EMPTY, Map.of(), Map.of(), Map.of(), Map.of()));
+            var stage = definition.supplyTable().stages().getFirst();
+            var first = stage.getFirst();
+            var economy = TradePointEconomySavedData.get(level);
+            economy.put(TradePointDayProcessor.recoveredState(level, id).withSupply(0,
+                new TradePointSupplyProgress(0, stage, Map.of(first.id(), first.target() / 2))));
         });
         helper.runAfterDelay(27, () -> {
             var panel = (TradePointProsperityPanelBlockEntity) assertScreen(helper, anchor, Direction.SOUTH, size);
             var display = panel.display();
-            helper.assertTrue(display.prosperity() == 0 && display.experience() == 12
-                && display.nextRequirement() == definition.prosperityRequirementForNextLevel(0),
+            helper.assertTrue(display.prosperity() == 0 && Math.abs(display.progress() - 0.25F) < 1E-6
+                && display.hasSupply() && !display.maxLevel(),
                 "Screen did not reflect the station's updated progression");
             helper.succeed();
         });

@@ -565,6 +565,7 @@ public final class NativeFluidTransportGameTests {
                                 repo.save(asset.withPhysical(physical));
                                 owner.setPos(loader.getBlockPos().getCenter());
                                 loader.setRequestedUnits(2);
+                                helper.assertTrue(loader.scanContainer(), "Fluid loader scan was rejected");
                                 helper.assertTrue(
                                         loader.executeTransaction(owner),
                                         "Fluid loader did not open confirmation");
@@ -601,6 +602,7 @@ public final class NativeFluidTransportGameTests {
                                                         1)));
                                 owner.setPos(unloader.getBlockPos().getCenter());
                                 unloader.setRequestedUnits(1);
+                                helper.assertTrue(unloader.scanContainer(), "Fluid unloader scan was rejected");
                                 helper.assertTrue(
                                         unloader.executeTransaction(owner),
                                         "Fluid unloader did not open confirmation");

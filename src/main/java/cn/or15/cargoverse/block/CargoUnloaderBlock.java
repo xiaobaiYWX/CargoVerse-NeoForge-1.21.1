@@ -52,10 +52,17 @@ public final class CargoUnloaderBlock extends BaseEntityBlock
     public static final EnumProperty<Part> PART =
         EnumProperty.create("part", Part.class);
 
-    public CargoUnloaderBlock() {
+    private final boolean supply;
+    private static final List<Part> ACQUISITION_PARTS = List.of(Part.values());
+    private static final List<Part> SUPPLY_PARTS = List.copyOf(SupplyTerminalShapes.parts());
+
+    public CargoUnloaderBlock() { this(false); }
+
+    public CargoUnloaderBlock(boolean supply) {
         super(Properties.of().mapColor(MapColor.METAL)
             .strength(3.0F, 12.0F).sound(SoundType.COPPER)
             .noOcclusion().noLootTable().pushReaction(PushReaction.BLOCK));
+        this.supply = supply;
         registerDefaultState(stateDefinition.any()
             .setValue(FACING, Direction.NORTH)
             .setValue(PART, Part.CONTROLLER));
@@ -63,16 +70,24 @@ public final class CargoUnloaderBlock extends BaseEntityBlock
 
     @Override
     protected MapCodec<? extends CargoUnloaderBlock> codec() {
-        return simpleCodec(properties -> new CargoUnloaderBlock());
+        return simpleCodec(properties -> new CargoUnloaderBlock(supply));
+    }
+
+    public boolean isSupply() { return supply; }
+
+    public List<Part> parts() { return supply ? SUPPLY_PARTS : ACQUISITION_PARTS; }
+
+    public BlockPos position(Part part, BlockPos controller, Direction facing) {
+        return supply ? SupplyTerminalShapes.position(part, controller, facing) : part.position(controller, facing);
     }
 
     @Override
     public BlockState getStateForPlacement(BlockPlaceContext context) {
         Direction facing = context.getHorizontalDirection().getOpposite();
         BlockPos controller = context.getClickedPos();
-        for (Part part : Part.values()) {
+        for (Part part : parts()) {
             if (part == Part.CONTROLLER) continue;
-            BlockPos partPos = part.position(controller, facing);
+            BlockPos partPos = position(part, controller, facing);
             if (context.getLevel().isOutsideBuildHeight(partPos)
                 || !context.getLevel().getWorldBorder().isWithinBounds(partPos)
                 || !context.getLevel().getBlockState(partPos)
@@ -93,18 +108,17 @@ public final class CargoUnloaderBlock extends BaseEntityBlock
     public static boolean placeMissingParts(Level level, BlockPos controller,
                                              Direction facing) {
         BlockState controllerState = level.getBlockState(controller);
-        if (!(controllerState.getBlock() instanceof CargoUnloaderBlock)
+        if (!(controllerState.getBlock() instanceof CargoUnloaderBlock terminal)
             || controllerState.getValue(PART) != Part.CONTROLLER) return false;
-        for (Part part : Part.values()) {
+        for (Part part : terminal.parts()) {
             if (part == Part.CONTROLLER) continue;
-            BlockState current = level.getBlockState(part.position(controller,
-                facing));
+            BlockState current = level.getBlockState(terminal.position(part, controller, facing));
             if (!current.canBeReplaced()
-                && !isExpectedPart(current, facing, part)) return false;
+                && !isExpectedPart(current, terminal, facing, part)) return false;
         }
-        for (Part part : Part.values()) {
+        for (Part part : terminal.parts()) {
             if (part == Part.CONTROLLER) continue;
-            level.setBlock(part.position(controller, facing),
+            level.setBlock(terminal.position(part, controller, facing),
                 controllerState.setValue(PART, part), Block.UPDATE_ALL);
         }
         return true;
@@ -115,9 +129,11 @@ public final class CargoUnloaderBlock extends BaseEntityBlock
                             BlockState nextState, boolean movedByPiston) {
         BlockPos controller = controllerPosition(pos, state);
         Direction facing = state.getValue(FACING);
-        TerminalControllerLifecycle.removeTerminal(level, pos, state, nextState,
-            PART, Part.CONTROLLER, List.of(Part.values()),
-            part -> part.position(controller, facing));
+        if (parts().contains(state.getValue(PART))) {
+            TerminalControllerLifecycle.removeTerminal(level, pos, state, nextState,
+                PART, Part.CONTROLLER, parts(),
+                part -> position(part, controller, facing));
+        }
         super.onRemove(state, level, pos, nextState, movedByPiston);
     }
 
@@ -159,11 +175,11 @@ public final class CargoUnloaderBlock extends BaseEntityBlock
     public Optional<BlockPos> resolveWorldUiController(ServerLevel level,
                                                        BlockPos partPos,
                                                        BlockState partState) {
-        if (!(partState.getBlock() instanceof CargoUnloaderBlock)) {
+        if (partState.getBlock() != this || !parts().contains(partState.getValue(PART))) {
             return Optional.empty();
         }
         BlockPos controller = controllerPosition(partPos, partState);
-        return isExpectedPart(level.getBlockState(controller),
+        return isExpectedPart(level.getBlockState(controller), this,
             partState.getValue(FACING), Part.CONTROLLER)
             ? Optional.of(controller) : Optional.empty();
     }
@@ -176,20 +192,22 @@ public final class CargoUnloaderBlock extends BaseEntityBlock
     @Override
     protected VoxelShape getShape(BlockState state, BlockGetter level,
                                   BlockPos pos, CollisionContext context) {
-        return CargoUnloaderShapes.get(state.getValue(PART), state.getValue(FACING));
+        return supply ? SupplyTerminalShapes.get(state.getValue(PART), state.getValue(FACING))
+            : CargoUnloaderShapes.get(state.getValue(PART), state.getValue(FACING));
     }
 
     @Override
     protected VoxelShape getCollisionShape(BlockState state, BlockGetter level,
                                            BlockPos pos,
                                            CollisionContext context) {
-        return CargoUnloaderShapes.get(state.getValue(PART), state.getValue(FACING));
+        return supply ? SupplyTerminalShapes.get(state.getValue(PART), state.getValue(FACING))
+            : CargoUnloaderShapes.get(state.getValue(PART), state.getValue(FACING));
     }
 
     @Override
     public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
         return state.getValue(PART) == Part.CONTROLLER
-            ? ModBlockEntities.CARGO_UNLOADER.get().create(pos, state) : null;
+            ? (supply ? ModBlockEntities.MATERIAL_SUPPLY_TERMINAL.get() : ModBlockEntities.CARGO_UNLOADER.get()).create(pos, state) : null;
     }
 
     @Nullable
@@ -198,7 +216,7 @@ public final class CargoUnloaderBlock extends BaseEntityBlock
                                                                   BlockState state,
                                                                   BlockEntityType<T> type) {
         if (level.isClientSide || state.getValue(PART) != Part.CONTROLLER) return null;
-        return createTickerHelper(type, ModBlockEntities.CARGO_UNLOADER.get(),
+        return createTickerHelper(type, supply ? ModBlockEntities.MATERIAL_SUPPLY_TERMINAL.get() : ModBlockEntities.CARGO_UNLOADER.get(),
             CargoUnloaderBlockEntity::serverTick);
     }
 
@@ -223,22 +241,31 @@ public final class CargoUnloaderBlock extends BaseEntityBlock
                                               BlockState state) {
         Part part = state.getValue(PART);
         Direction facing = state.getValue(FACING);
+        if (state.getBlock() instanceof CargoUnloaderBlock terminal && terminal.supply)
+            return partPos.subtract(terminal.position(part, BlockPos.ZERO, facing));
         return partPos.relative(facing.getClockWise(), -part.localX())
             .below(part.localY()).relative(facing, -part.localDepth());
     }
 
-    private static boolean isExpectedPart(BlockState state, Direction facing,
+    private static boolean isExpectedPart(BlockState state, CargoUnloaderBlock terminal, Direction facing,
                                           Part part) {
-        return state.getBlock() instanceof CargoUnloaderBlock
+        return state.is(terminal)
             && state.getValue(FACING) == facing
             && state.getValue(PART) == part;
     }
 
     public static boolean isComplete(BlockGetter level, BlockPos controller,
                                      BlockState controllerState) {
-        return controllerState.getBlock() instanceof CargoUnloaderBlock
-            && TerminalControllerLifecycle.hasController(level, controller,
-                controllerState, PART, Part.CONTROLLER);
+        if (!(controllerState.getBlock() instanceof CargoUnloaderBlock terminal)
+            || !TerminalControllerLifecycle.hasController(level, controller, controllerState, PART, Part.CONTROLLER)) return false;
+        if (!terminal.supply) return true;
+        Direction facing = controllerState.getValue(FACING);
+        for (Part part : terminal.parts()) {
+            BlockPos member = terminal.position(part, controller, facing);
+            if (level instanceof Level world && !world.getChunkSource().hasChunk(member.getX() >> 4, member.getZ() >> 4)
+                || !isExpectedPart(level.getBlockState(member), terminal, facing, part)) return false;
+        }
+        return true;
     }
 
     public enum Part implements StringRepresentable {

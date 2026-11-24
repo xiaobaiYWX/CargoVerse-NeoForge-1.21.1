@@ -13,6 +13,7 @@
     },
     {
       "rule_id": "sell_minecraft_ender_pearl",
+      "min_prosperity_level": 1,
       "item": "minecraft:ender_pearl",
       "unit_price": 60,
       "stock": {
@@ -33,6 +34,7 @@
     },
     {
       "rule_id": "sell_aeronautics_pearlescent_levitite",
+      "min_prosperity_level": 3,
       "item": "aeronautics:pearlescent_levitite",
       "unit_price": 120,
       "stock": {
@@ -48,56 +50,52 @@
       "item": "minecraft:end_stone",
       "unit_price": 10,
       "daily_limit": 256,
-      "license_experience_per_item": 3,
-      "prosperity_experience_per_item": 3
+      "license_experience_per_item": 3
     },
     {
       "rule_id": "buy_create_powdered_obsidian",
       "item": "create:powdered_obsidian",
       "unit_price": 15,
       "daily_limit": 128,
-      "license_experience_per_item": 4,
-      "prosperity_experience_per_item": 3
+      "license_experience_per_item": 4
     },
     {
       "rule_id": "buy_minecraft_quartz",
       "item": "minecraft:quartz",
       "unit_price": 12,
       "daily_limit": 128,
-      "license_experience_per_item": 3,
-      "prosperity_experience_per_item": 3
+      "license_experience_per_item": 3
     },
     {
       "rule_id": "buy_simulated_gyroscopic_mechanism",
+      "min_prosperity_level": 4,
       "item": "simulated:gyroscopic_mechanism",
       "unit_price": 340,
       "daily_limit": 16,
-      "license_experience_per_item": 8,
-      "prosperity_experience_per_item": 6
+      "license_experience_per_item": 8
     },
     {
       "rule_id": "buy_create_redstone_link",
+      "min_prosperity_level": 2,
       "item": "create:redstone_link",
       "unit_price": 115,
       "daily_limit": 32,
-      "license_experience_per_item": 5,
-      "prosperity_experience_per_item": 4
+      "license_experience_per_item": 5
     },
     {
       "rule_id": "buy_minecraft_blaze_powder",
+      "min_prosperity_level": 1,
       "item": "minecraft:blaze_powder",
       "unit_price": 36,
       "daily_limit": 64,
-      "license_experience_per_item": 4,
-      "prosperity_experience_per_item": 3
+      "license_experience_per_item": 4
     },
     {
       "rule_id": "buy_minecraft_bread",
       "item": "minecraft:bread",
       "unit_price": 6,
       "daily_limit": 256,
-      "license_experience_per_item": 2,
-      "prosperity_experience_per_item": 2
+      "license_experience_per_item": 2
     }
   ]
 }

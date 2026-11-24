@@ -313,7 +313,7 @@ public final class CargoLoadingService {
         String tradePointId = context.tradePointId();
         TradePointState pointState = TradePointDayProcessor.recoveredState(level,
             tradePointId);
-        boolean soldHere = pointState.resourceCatalog().sale(cargoGood).isPresent();
+        boolean soldHere = pointState.sale(cargoGood).isPresent();
         double stock = !soldHere ? 0.0D : TradePointInventoryService.outputUnits(
             level, tradePointId, cargoGood);
         CargoDataSet data = CargoDataReloadListener.INSTANCE.get();

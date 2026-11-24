@@ -30,7 +30,7 @@ class PlayerTradeTerminalWorldUiConsistencyTest {
         Set<String> loader = PlayerCargoTerminalWorldUi.LOADER_PHYSICAL_BUTTONS.stream()
             .map(button -> button.buttonId()).collect(Collectors.toCollection(
                 HashSet::new));
-        loader.add(PlayerCargoTerminalWorldUi.SELECT_BUTTON.buttonId());
+        PlayerCargoTerminalWorldUi.LOADER_LARGE_BUTTONS.forEach(button -> loader.add(button.buttonId()));
         loader.add(PlayerCargoTerminalWorldUi.AREA_VISIBILITY_TOGGLE.buttonId());
         loader.add(PlayerCargoTerminalWorldUi.AMOUNT_SLIDER.sliderId());
         assertControls(PlayerCargoTerminalWorldUi.LOADER_DEFINITION_ID, loader);
@@ -38,7 +38,7 @@ class PlayerTradeTerminalWorldUiConsistencyTest {
         Set<String> unloader = PlayerCargoTerminalWorldUi.UNLOADER_PHYSICAL_BUTTONS.stream()
             .map(button -> button.buttonId()).collect(Collectors.toCollection(
                 HashSet::new));
-        unloader.add(PlayerCargoTerminalWorldUi.ACQUISITION_PREVIEW_BUTTON.buttonId());
+        PlayerCargoTerminalWorldUi.UNLOADER_LARGE_BUTTONS.forEach(button -> unloader.add(button.buttonId()));
         unloader.add(PlayerCargoTerminalWorldUi.AREA_VISIBILITY_TOGGLE.buttonId());
         unloader.add(PlayerCargoTerminalWorldUi.UNLOAD_AMOUNT_SLIDER.sliderId());
         assertControls(PlayerCargoTerminalWorldUi.UNLOADER_DEFINITION_ID,

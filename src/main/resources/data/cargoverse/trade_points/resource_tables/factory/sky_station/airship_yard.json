@@ -23,6 +23,7 @@
     },
     {
       "rule_id": "sell_aeronautics_andesite_propeller",
+      "min_prosperity_level": 4,
       "item": "aeronautics:andesite_propeller",
       "unit_price": 180,
       "stock": {
@@ -33,6 +34,7 @@
     },
     {
       "rule_id": "sell_aeronautics_propeller_bearing",
+      "min_prosperity_level": 1,
       "item": "aeronautics:propeller_bearing",
       "unit_price": 160,
       "stock": {
@@ -43,6 +45,7 @@
     },
     {
       "rule_id": "sell_simulated_docking_connector",
+      "min_prosperity_level": 2,
       "item": "simulated:docking_connector",
       "unit_price": 160,
       "stock": {
@@ -68,88 +71,82 @@
       "item": "minecraft:white_wool",
       "unit_price": 9,
       "daily_limit": 512,
-      "license_experience_per_item": 3,
-      "prosperity_experience_per_item": 3
+      "license_experience_per_item": 3
     },
     {
       "rule_id": "buy_create_brass_sheet",
       "item": "create:brass_sheet",
       "unit_price": 34,
       "daily_limit": 256,
-      "license_experience_per_item": 4,
-      "prosperity_experience_per_item": 3
+      "license_experience_per_item": 4
     },
     {
       "rule_id": "buy_create_sturdy_sheet",
+      "min_prosperity_level": 1,
       "item": "create:sturdy_sheet",
       "unit_price": 85,
       "daily_limit": 64,
-      "license_experience_per_item": 5,
-      "prosperity_experience_per_item": 4
+      "license_experience_per_item": 5
     },
     {
       "rule_id": "buy_create_precision_mechanism",
+      "min_prosperity_level": 4,
       "item": "create:precision_mechanism",
       "unit_price": 190,
       "daily_limit": 64,
-      "license_experience_per_item": 5,
-      "prosperity_experience_per_item": 4
+      "license_experience_per_item": 5
     },
     {
       "rule_id": "buy_simulated_gyroscopic_mechanism",
+      "min_prosperity_level": 5,
       "item": "simulated:gyroscopic_mechanism",
       "unit_price": 330,
       "daily_limit": 16,
-      "license_experience_per_item": 8,
-      "prosperity_experience_per_item": 6
+      "license_experience_per_item": 8
     },
     {
       "rule_id": "buy_aeronautics_levitite",
       "item": "aeronautics:levitite",
       "unit_price": 48,
       "daily_limit": 128,
-      "license_experience_per_item": 5,
-      "prosperity_experience_per_item": 4
+      "license_experience_per_item": 5
     },
     {
       "rule_id": "buy_minecraft_coal",
       "item": "minecraft:coal",
       "unit_price": 9,
       "daily_limit": 256,
-      "license_experience_per_item": 2,
-      "prosperity_experience_per_item": 2
+      "license_experience_per_item": 2
     },
     {
       "rule_id": "buy_minecraft_bread",
       "item": "minecraft:bread",
       "unit_price": 6,
       "daily_limit": 256,
-      "license_experience_per_item": 2,
-      "prosperity_experience_per_item": 2
+      "license_experience_per_item": 2
     },
     {
       "rule_id": "buy_minecraft_slime_block",
+      "min_prosperity_level": 2,
       "item": "minecraft:slime_block",
       "unit_price": 85,
       "daily_limit": 64,
-      "license_experience_per_item": 4,
-      "prosperity_experience_per_item": 3
+      "license_experience_per_item": 4
     },
     {
       "rule_id": "buy_create_sand_paper",
       "item": "create:sand_paper",
       "unit_price": 6,
       "daily_limit": 128,
-      "license_experience_per_item": 1,
-      "prosperity_experience_per_item": 1
+      "license_experience_per_item": 1
     },
     {
       "rule_id": "buy_create_blaze_cake",
+      "min_prosperity_level": 3,
       "item": "create:blaze_cake",
       "unit_price": 125,
       "daily_limit": 32,
-      "license_experience_per_item": 5,
-      "prosperity_experience_per_item": 4
+      "license_experience_per_item": 5
     }
   ]
 }

@@ -17,6 +17,7 @@ public final class CargoAcquisitionDisplay {
     private static final SplitFlapDisplay GOODS=flap(18,SplitFlapDisplay.Alignment.LEFT,"container_cargo_name");
     private static final SplitFlapDisplay CONTAINER=flap(26,SplitFlapDisplay.Alignment.LEFT,"container_name");
     private static final SplitFlapDisplay PRICE=flap(16,SplitFlapDisplay.Alignment.RIGHT,"sale_total_price");
+    private static final SplitFlapDisplay SUPPLY=flap(16,SplitFlapDisplay.Alignment.RIGHT,"supply_remaining");
     private static final SplitFlapDisplay MASS=flap(16,SplitFlapDisplay.Alignment.RIGHT,"unloading_mass");
     private static final SplitFlapDisplay AMOUNT=flap(16,SplitFlapDisplay.Alignment.RIGHT,"loaded_cargo_amount");
     private final InstrumentStateCache<State> animations=new InstrumentStateCache<>(key->new State());
@@ -34,7 +35,15 @@ public final class CargoAcquisitionDisplay {
             }
             case "goods_name" -> GOODS.renderAnimated(context,hasCargo?data.cargoName():unavailable,bounds,WorldUiRenderLayers.CONTENT,animation.goods);
             case "container_name" -> CONTAINER.renderAnimated(context,state.bound()&&data.hasContainer()?data.containerName():unavailable,bounds,WorldUiRenderLayers.CONTENT,animation.container);
-            case "price" -> PRICE.renderAnimated(context,hasCargo&&data.sellable()?data.totalPrice()+data.currencyName():"---",bounds,WorldUiRenderLayers.CONTENT,animation.price);
+            case "price" -> {
+                if (state.supplyRemaining() >= 0) {
+                    SUPPLY.renderAnimated(context, hasCargo ? state.supplyRemaining() + data.kind().unit() : "---",
+                        bounds, WorldUiRenderLayers.CONTENT, animation.supply);
+                } else {
+                    PRICE.renderAnimated(context,hasCargo&&data.sellable()?data.totalPrice()+data.currencyName():"---",
+                        bounds,WorldUiRenderLayers.CONTENT,animation.price);
+                }
+            }
             case "mass" -> MASS.renderAnimated(context,hasCargo?number(state.requestedMass())+"Kpg":"---",bounds,WorldUiRenderLayers.CONTENT,animation.mass);
             case "stock" -> AMOUNT.renderAnimated(context,hasCargo?amount(data):"---",bounds,WorldUiRenderLayers.CONTENT,animation.amount);
             default -> {}
@@ -52,6 +61,6 @@ public final class CargoAcquisitionDisplay {
     private static final class State {
         final IconMonitor.AnimationState icon=ICON.createAnimationState();
         final SplitFlapDisplay.AnimationState goods=GOODS.createAnimationState(),container=CONTAINER.createAnimationState(),
-            price=PRICE.createAnimationState(),mass=MASS.createAnimationState(),amount=AMOUNT.createAnimationState();
+            price=PRICE.createAnimationState(),supply=SUPPLY.createAnimationState(),mass=MASS.createAnimationState(),amount=AMOUNT.createAnimationState();
     }
 }

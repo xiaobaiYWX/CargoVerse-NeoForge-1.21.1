@@ -13,6 +13,7 @@
     },
     {
       "rule_id": "sell_minecraft_copper_ingot",
+      "min_prosperity_level": 1,
       "item": "minecraft:copper_ingot",
       "unit_price": 7,
       "stock": {
@@ -35,51 +36,48 @@
   "acquisitions": [
     {
       "rule_id": "buy_create_shaft",
+      "min_prosperity_level": 1,
       "item": "create:shaft",
       "unit_price": 12,
       "daily_limit": 32,
-      "license_experience_per_item": 3,
-      "prosperity_experience_per_item": 3
+      "license_experience_per_item": 3
     },
     {
       "rule_id": "buy_create_cogwheel",
+      "min_prosperity_level": 4,
       "item": "create:cogwheel",
       "unit_price": 17,
       "daily_limit": 32,
-      "license_experience_per_item": 3,
-      "prosperity_experience_per_item": 3
+      "license_experience_per_item": 3
     },
     {
       "rule_id": "buy_minecraft_glass_bottle",
       "item": "minecraft:glass_bottle",
       "unit_price": 4,
       "daily_limit": 64,
-      "license_experience_per_item": 1,
-      "prosperity_experience_per_item": 1
+      "license_experience_per_item": 1
     },
     {
       "rule_id": "buy_minecraft_iron_bars",
+      "min_prosperity_level": 2,
       "item": "minecraft:iron_bars",
       "unit_price": 16,
       "daily_limit": 32,
-      "license_experience_per_item": 3,
-      "prosperity_experience_per_item": 3
+      "license_experience_per_item": 3
     },
     {
       "rule_id": "buy_create_cardboard",
       "item": "create:cardboard",
       "unit_price": 5,
       "daily_limit": 64,
-      "license_experience_per_item": 1,
-      "prosperity_experience_per_item": 1
+      "license_experience_per_item": 1
     },
     {
       "rule_id": "buy_minecraft_bread",
       "item": "minecraft:bread",
       "unit_price": 6,
       "daily_limit": 64,
-      "license_experience_per_item": 2,
-      "prosperity_experience_per_item": 2
+      "license_experience_per_item": 2
     }
   ]
 }

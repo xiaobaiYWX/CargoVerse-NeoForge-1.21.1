@@ -1,5 +1,6 @@
 package cn.or15.cargoverse.block;
 
+import cn.or15.cargoverse.blockentity.TradePointCommodityPanelBlockEntity;
 import cn.or15.cargoverse.blockentity.TradePointProsperityPanelBlockEntity;
 import cn.or15.cargoverse.blockentity.TradePointDisplayPanelBlockEntity;
 import cn.or15.cargoverse.registry.ModBlockEntities;
@@ -241,7 +242,7 @@ public final class TradePointDisplayPanelBlock extends BaseEntityBlock {
     private TradePointDisplayPanelBlockEntity createPanelEntity(BlockPos pos, BlockState state) {
         return switch (kind) {
             case PROSPERITY -> new TradePointProsperityPanelBlockEntity(pos, state);
-            case COMMODITY -> new TradePointDisplayPanelBlockEntity(ModBlockEntities.TRADE_POINT_COMMODITY_PANEL.get(), pos, state);
+            case COMMODITY -> new TradePointCommodityPanelBlockEntity(pos, state);
         };
     }
 

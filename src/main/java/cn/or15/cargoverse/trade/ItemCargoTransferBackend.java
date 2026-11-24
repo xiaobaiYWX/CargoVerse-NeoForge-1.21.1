@@ -7,7 +7,6 @@ import cn.or15.cargoverse.cargo.CargoLoad;
 import cn.or15.cargoverse.cargo.CargoNumbers;
 import cn.or15.cargoverse.cargo.data.CargoDataReloadListener;
 import cn.or15.cargoverse.cargo.data.ItemCargoOption;
-import cn.or15.cargoverse.cargo.data.ManufacturerDefinition;
 import cn.or15.cargoverse.currency.CurrencyService;
 import cn.or15.cargoverse.blockentity.PlayerCargoTerminalBlockEntity;
 import cn.or15.cargoverse.network.CargoTransferOrderPacket;
@@ -113,20 +112,12 @@ final class ItemCargoTransferBackend implements CargoTransferBackend {
             == CargoTransferOrderPacket.Metric.UNLIMITED_STOCK) {
             return before.thirdCurrent();
         }
-        if (before.thirdMetric()
-            == CargoTransferOrderPacket.Metric.REPUTATION) {
-            ManufacturerTradeService.Contribution contribution =
-                ManufacturerTradeService.supplyContribution(level,
-                    draft.tradePointId(), draft.cargoGood(),
-                    before.transferredUnits() / (double) before.operationStep());
-            return contribution.awarded()
-                ? PlayerShippingProfileSavedData.get(level)
-                    .manufacturerReputation(player.getUUID(),
-                        contribution.manufacturer())
-                : before.thirdCurrent();
+        if (before.thirdMetric() == CargoTransferOrderPacket.Metric.ACQUISITION_REMAINING) {
+            var point = TradePointDayProcessor.recoveredState(level, draft.tradePointId());
+            return TradePointAcquisitionLimit.remainingNative(point, draft.cargoGood(),
+                cn.or15.cargoverse.cargo.content.CargoMeasure.items(before.operationStep()));
         }
-        return TradePointDayProcessor.recoveredState(level,
-            draft.tradePointId()).currentDayTradeValue();
+        return before.thirdCurrent();
     }
 
     private static CargoTransferPreview playerTransfer(ServerPlayer player,
@@ -168,7 +159,7 @@ final class ItemCargoTransferBackend implements CargoTransferBackend {
 
         TradePointState point = TradePointDayProcessor.recoveredState(level,
             draft.tradePointId());
-        var sale = point.resourceCatalog().sale(good.id().toString())
+        var sale = point.sale(good.id().toString())
             .orElse(null);
         String reason = null;
         if (!PlayerShippingProfileSavedData.get(level)
@@ -277,7 +268,7 @@ final class ItemCargoTransferBackend implements CargoTransferBackend {
             reason = "invalid";
         } else if (load.capacityIn(asset.container()) <= 0) {
             reason = "incompatible_container";
-        } else if (point.resourceCatalog().acquisition(load.cargoGood())
+        } else if (point.acquisition(load.cargoGood())
             .isEmpty()) reason = "not_demanded";
 
         int units = load.content().measure().transferableAmount(draft.requestedUnits(),load.units(),TradePointAcquisitionLimit.remainingNative(point,load.cargoGood(),load.content().measure()));
@@ -288,7 +279,7 @@ final class ItemCargoTransferBackend implements CargoTransferBackend {
             draft.tradePointId(), load.cargoGood());
         double signed = ManufacturerTradeService.signedSellModifier(level,
             draft.tradePointId(), player.getUUID());
-        var acquisition = point.resourceCatalog().acquisition(load.cargoGood()).orElse(null);
+        var acquisition = point.acquisition(load.cargoGood()).orElse(null);
         int unitPrice = acquisition == null ? 0 : acquisition.unitPrice();
         long payout=0;
         try { payout=load.content().measure().priceFor(units,unitPrice,market,signed); }
@@ -304,28 +295,12 @@ final class ItemCargoTransferBackend implements CargoTransferBackend {
             reason = "payment_failed";
         }
 
-        ManufacturerTradeService.Contribution reputation =
-            ManufacturerTradeService.supplyContribution(level,
-                draft.tradePointId(), load.cargoGood(), load.content().measure().operations(units));
-        CargoTransferOrderPacket.Metric metric;
-        double thirdCurrent;
-        double thirdDelta;
-        double thirdMaximum;
-        if (reputation.awarded()) {
-            metric = CargoTransferOrderPacket.Metric.REPUTATION;
-            thirdCurrent = PlayerShippingProfileSavedData.get(level)
-                .manufacturerReputation(player.getUUID(),
-                    reputation.manufacturer());
-            thirdDelta = reputation.points();
-            thirdMaximum = nextReputationThreshold(
-                reputation.manufacturer(), thirdCurrent);
-        } else {
-            metric = CargoTransferOrderPacket.Metric.TRADE_POINT_CONTRIBUTION;
-            thirdCurrent = point.currentDayTradeValue();
-            thirdDelta = tradePointContribution(level, draft.tradePointId(),
-                unitPrice, load.content().measure().operations(units));
-            thirdMaximum = 0.0D;
-        }
+        boolean finite = acquisition != null && acquisition.dailyLimitEnabled();
+        var metric = finite ? CargoTransferOrderPacket.Metric.ACQUISITION_REMAINING
+            : CargoTransferOrderPacket.Metric.UNLIMITED_STOCK;
+        double thirdCurrent = finite ? TradePointAcquisitionLimit.remainingNative(point, acquisition, load.content().measure()) : 0;
+        double thirdDelta = finite ? -units : 0;
+        double thirdMaximum = 0;
         var experience = reason == null ? NaturalTransportExperienceService.quote(level,
             draft.tradePointId(), load, units, acquisition) : NaturalTransportExperienceService.Award.NONE;
         int licenseDelta = experience.licenseExperience();
@@ -353,16 +328,6 @@ final class ItemCargoTransferBackend implements CargoTransferBackend {
             CargoDataReloadListener.INSTANCE.revision()).withOperationStep(load.content().measure().transferStep());
     }
 
-    private static double nextReputationThreshold(ResourceLocation manufacturer,
-                                                   double current) {
-        ManufacturerDefinition definition = CargoDataReloadListener.INSTANCE
-            .get().manufacturer(manufacturer).orElse(null);
-        if (definition == null) return 0.0D;
-        return definition.reputation().levels().stream()
-            .mapToDouble(ManufacturerDefinition.ReputationLevel::requiredPoints)
-            .filter(threshold -> threshold > current)
-            .findFirst().orElse(0.0D);
-    }
 
     private static double tradePointContribution(ServerLevel level,
                                                  String tradePointId,

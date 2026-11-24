@@ -20,6 +20,8 @@ public final class CargoUnloaderWorldUi {
     public static final WorldUiLargeButtonInstance PREVIEW_BUTTON = WorldUiButtonComponents.LARGE_BUTTON.instance(
         "preview",WorldUiLargeButtonColor.YELLOW,Component.literal("SET"));
     public static final List<WorldUiButtonInstance> PHYSICAL_BUTTONS = List.of(START_BUTTON);
+    public static final List<WorldUiLargeButtonInstance> LARGE_BUTTONS =
+        List.of(PREVIEW_BUTTON, CargoTradeTerminalGeometry.SCAN_BUTTON);
     private static final WorldUiButtonSet<CargoUnloaderBlockEntity> BUTTONS = buttons();
     private static final WorldUiSliderSet<CargoUnloaderBlockEntity> SLIDERS = sliders();
     private static boolean registered;
@@ -37,6 +39,8 @@ public final class CargoUnloaderWorldUi {
     }
     private static WorldUiButtonSet<CargoUnloaderBlockEntity> buttons() {
         var builder=WorldUiButtonSet.builder(DEFINITION_ID,CargoUnloaderBlockEntity.class);
+        CargoTradeTerminalGeometry.SCAN_BUTTON.install(builder, id("cargo_unloader/scan_cargo"),
+            (context, terminal) -> result(terminal.scanContainer()));
         START_BUTTON.install(builder,id("cargo_unloader/start"),(context,terminal)->result(terminal.unloadSelectedCargo(context.player())));
         // Catalogue browsing is separate from the actual load and confirmation lever.
         PREVIEW_BUTTON.install(builder,id("cargo_unloader/preview"),(context,terminal)->result(terminal.openAcquisitionMenu(context.player())));

@@ -103,6 +103,8 @@ public final class ModItems {
         registerBlockItem("automatic_cargo_loader", ModBlocks.AUTOMATIC_CARGO_LOADER);
     public static final DeferredHolder<Item, Item> CARGO_UNLOADER =
         registerBlockItem("cargo_unloader", ModBlocks.CARGO_UNLOADER);
+    public static final DeferredHolder<Item, Item> MATERIAL_SUPPLY_TERMINAL =
+        registerBlockItem("material_supply_terminal", ModBlocks.MATERIAL_SUPPLY_TERMINAL);
 
     public static final DeferredHolder<Item, Item> CARGO_MANUFACTURING_PLATFORM =
         registerBlockItem("cargo_manufacturing_platform",

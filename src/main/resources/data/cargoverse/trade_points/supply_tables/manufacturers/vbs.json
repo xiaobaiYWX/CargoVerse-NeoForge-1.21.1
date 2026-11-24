@@ -1,0 +1,89 @@
+{
+  "schema_version": 1,
+  "stages": [
+    [
+      {
+        "id": "wheat",
+        "item": "minecraft:wheat",
+        "quantity": 2,
+        "reputation": 8
+      },
+      {
+        "id": "carrot",
+        "item": "minecraft:carrot",
+        "quantity": 1,
+        "reputation": 6
+      }
+    ],
+    [
+      {
+        "id": "carrot",
+        "item": "minecraft:carrot",
+        "quantity": 3,
+        "reputation": 14
+      },
+      {
+        "id": "potato",
+        "item": "minecraft:potato",
+        "quantity": 2,
+        "reputation": 12
+      }
+    ],
+    [
+      {
+        "id": "potato",
+        "item": "minecraft:potato",
+        "quantity": 4,
+        "reputation": 18
+      },
+      {
+        "id": "beetroot",
+        "item": "minecraft:beetroot",
+        "quantity": 2,
+        "reputation": 16
+      }
+    ],
+    [
+      {
+        "id": "bone_meal",
+        "item": "minecraft:bone_meal",
+        "quantity": 3,
+        "reputation": 24
+      },
+      {
+        "id": "glass",
+        "item": "minecraft:glass",
+        "quantity": 2,
+        "reputation": 18
+      }
+    ],
+    [
+      {
+        "id": "copper_ingot",
+        "item": "minecraft:copper_ingot",
+        "quantity": 2,
+        "reputation": 34
+      },
+      {
+        "id": "beetroot",
+        "item": "minecraft:beetroot",
+        "quantity": 4,
+        "reputation": 22
+      }
+    ]
+  ],
+  "repeatable": [
+    {
+      "id": "wheat",
+      "item": "minecraft:wheat",
+      "quantity": 2,
+      "reputation": 8
+    },
+    {
+      "id": "carrot",
+      "item": "minecraft:carrot",
+      "quantity": 2,
+      "reputation": 8
+    }
+  ]
+}

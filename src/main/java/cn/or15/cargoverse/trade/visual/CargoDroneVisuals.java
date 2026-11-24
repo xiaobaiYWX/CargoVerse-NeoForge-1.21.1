@@ -20,7 +20,7 @@ public final class CargoDroneVisuals {
             : terminal instanceof CargoUnloaderBlockEntity unloader ? unloader.transferFlight()
             : ((PlayerCargoTerminalBlockEntity)terminal).transferFlight();
         // Busy visuals drop the trigger, not the trade. Do not resolve another target or queue a replay.
-        if(current.playing(level.getGameTime(),playerTerminal?2:1))return;
+        if (current.playing(level.getGameTime(), playerTerminal || terminal instanceof CargoUnloaderBlockEntity unloader && unloader.isSupply() ? 2 : 1)) return;
         var target = snapshotTarget(level, terminalPos, cargoId);
         if (target == null) return;
         var flight=new CargoDroneFlight(level.getGameTime(),target,terminal instanceof CargoUnloaderBlockEntity

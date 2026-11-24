@@ -126,7 +126,7 @@ public final class NaturalTransportExperienceGameTests {
         var licenses = CargoShippingLicenseSavedData.get(level);
         int oldLicense = licenses.getExperience(player.getUUID());
         var award = NaturalTransportExperienceService.quote(level, destination, mixed.load(), 8*64, offer);
-        helper.assertTrue(award.eligibleUnits() == 8 && award.licenseExperience() == 16 && award.prosperityExperience() == 24,
+        helper.assertTrue(award.eligibleUnits() == 8 && award.licenseExperience() == 16,
             "Natural destination did not award all delivered items");
         helper.assertTrue(NaturalTransportExperienceService.quote(level, manual, mixed.load(), 5, offer).equals(NaturalTransportExperienceService.Award.NONE),
             "Manually placed destination was considered naturally generated");
@@ -143,11 +143,9 @@ public final class NaturalTransportExperienceGameTests {
         }
         helper.assertTrue(CargoUnloaderTransactionService.tryUnload(player, destination, id, 3).success(), "Natural unload failed");
         helper.assertTrue(licenses.getExperience(player.getUUID()) == oldLicense + 6, "License XP differs from eligible delivery");
-        var progress = TradePointProgressionService.addProsperityExperience(config, before.prosperityLevel(),
-            before.prosperityExperience(), 9);
         var after = TradePointDayProcessor.recoveredState(level, destination);
-        helper.assertTrue(after.prosperityLevel() == progress.level() && after.prosperityExperience() == progress.experience(),
-            "Prosperity XP differs from eligible delivery");
+        helper.assertTrue(after.prosperityLevel() == before.prosperityLevel() && after.supply().equals(before.supply()),
+            "Regular acquisition changed the station supply stage");
         helper.assertTrue(CargoUnloaderTransactionService.tryUnload(player, destination, id, 5).success(), "Second unload failed");
         helper.assertTrue(licenses.getExperience(player.getUUID()) == oldLicense + 16,
             "Appended items did not receive destination experience");
@@ -206,7 +204,7 @@ public final class NaturalTransportExperienceGameTests {
             var offer = new cn.or15.cargoverse.trade.resource.TradePointResourceCatalog.AcquisitionEntry(
                 "iron", good.id(), false, 0, 1, 0, 640, 640);
             helper.assertTrue(NaturalTransportExperienceService.quote(level, destination, reloaded.load(), 5, offer)
-                .equals(new NaturalTransportExperienceService.Award(5/64D, 50, 50)),
+                .equals(new NaturalTransportExperienceService.Award(5/64D, 50)),
                 "Player-to-natural preview did not award destination experience");
             var secondDelivery = new PlayerTradeTransactionService.Preview(reloaded, good.id().toString(), 5, 100, 0, 1, 0, true, "");
             helper.assertTrue(PlayerTradeTransactionService.unload(player, level, core, cn.or15.cargoverse.playertrade.PlayerTradeLogisticsTestFixture.inventory(core), secondDelivery, 5).success(),
@@ -225,12 +223,9 @@ public final class NaturalTransportExperienceGameTests {
             helper.assertTrue(delivery.success(), "Player-to-natural delivery failed: " + delivery.message().getString());
             helper.assertTrue(licenses.getExperience(player.getUUID()) == previous + 50,
                 "Player-to-natural delivery did not award license experience");
-            var progress = TradePointProgressionService.addProsperityExperience(config, before.prosperityLevel(),
-                before.prosperityExperience(), 50);
             var after = TradePointDayProcessor.recoveredState(level, destination);
-            helper.assertTrue(after.prosperityLevel() == progress.level()
-                && after.prosperityExperience() == progress.experience(),
-                "Player-to-natural delivery did not award prosperity experience");
+            helper.assertTrue(after.prosperityLevel() == before.prosperityLevel() && after.supply().equals(before.supply()),
+                "Regular player-to-natural delivery changed the station supply stage");
             helper.succeed();
         });
     }

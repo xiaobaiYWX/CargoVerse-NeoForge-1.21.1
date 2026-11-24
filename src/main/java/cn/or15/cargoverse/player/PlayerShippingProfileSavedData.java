@@ -22,7 +22,7 @@ import java.util.Objects;
 import java.util.UUID;
 import java.util.concurrent.ThreadLocalRandom;
 
-/** Persistent records created only after a player registers a shipping license. */
+/** Persists shipping licenses and personal manufacturer history. */
 public final class PlayerShippingProfileSavedData extends SavedData {
     private static final String DATA_NAME = "cargoverse_player_shipping_profiles";
     private final Map<UUID, Entry> entries = new LinkedHashMap<>();
@@ -125,16 +125,14 @@ public final class PlayerShippingProfileSavedData extends SavedData {
 
     public boolean discoverManufacturer(UUID playerId,
                                         ResourceLocation manufacturer) {
-        Objects.requireNonNull(entries.get(playerId),
-            "Missing registered shipping profile");
+        Objects.requireNonNull(playerId, "playerId");
         Objects.requireNonNull(manufacturer, "manufacturer");
         return discoverManufacturerInternal(playerId, manufacturer);
     }
 
     public boolean removeDiscoveredManufacturer(
         UUID playerId, ResourceLocation manufacturer) {
-        Objects.requireNonNull(entries.get(playerId),
-            "Missing registered shipping profile");
+        Objects.requireNonNull(playerId, "playerId");
         Objects.requireNonNull(manufacturer, "manufacturer");
         ManufacturerHistory history = manufacturerHistories.getOrDefault(
             playerId, ManufacturerHistory.EMPTY);
@@ -151,8 +149,7 @@ public final class PlayerShippingProfileSavedData extends SavedData {
                                           ResourceLocation manufacturer,
                                           double amount) {
         if (amount <= 0.0D || !Double.isFinite(amount)) return;
-        Objects.requireNonNull(entries.get(playerId),
-            "Missing registered shipping profile");
+        Objects.requireNonNull(playerId, "playerId");
         double current = manufacturerReputation(playerId, manufacturer);
         setManufacturerReputation(playerId, manufacturer, current + amount);
     }
@@ -160,8 +157,7 @@ public final class PlayerShippingProfileSavedData extends SavedData {
     public void setManufacturerReputation(UUID playerId,
                                           ResourceLocation manufacturer,
                                           double points) {
-        Objects.requireNonNull(entries.get(playerId),
-            "Missing registered shipping profile");
+        Objects.requireNonNull(playerId, "playerId");
         Objects.requireNonNull(manufacturer, "manufacturer");
         if (!Double.isFinite(points) || points < 0.0D) {
             throw new IllegalArgumentException("Reputation points must be finite and non-negative");

@@ -6,6 +6,8 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Vec3i;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.ServerLevelAccessor;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
 
 import java.util.List;
 import java.util.Map;
@@ -25,6 +27,16 @@ public interface CargoPhysicsAdapter {
     default Map.Entry<Long, CargoPhysicalState> findContainerAt(ServerLevel level, CargoContainerSavedData metadata, BlockPos pos) {
         return metadata == null ? null : metadata.physicalContaining(pos,
             level == null ? "" : level.dimension().location().toString());
+    }
+
+    /** World-space position for area checks without reading rigid-body velocities. */
+    default Vec3 containerCenter(ServerLevel level, CargoPhysicalState entry) {
+        return isContainerLoaded(level, entry) ? Vec3.atCenterOf(entry.center()) : null;
+    }
+
+    /** Discovery from the provider's current world bounds, for a manual scan. */
+    default List<Long> containersIntersecting(ServerLevel level, AABB bounds) {
+        return List.of();
     }
 
     default Optional<CargoPhysicsState> getState(ServerLevel level, CargoPhysicalState entry) {

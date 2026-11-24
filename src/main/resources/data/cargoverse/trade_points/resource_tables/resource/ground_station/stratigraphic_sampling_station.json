@@ -13,6 +13,7 @@
     },
     {
       "rule_id": "sell_minecraft_calcite",
+      "min_prosperity_level": 1,
       "item": "minecraft:calcite",
       "unit_price": 6,
       "stock": {
@@ -35,43 +36,40 @@
   "acquisitions": [
     {
       "rule_id": "buy_create_mechanical_drill",
+      "min_prosperity_level": 3,
       "item": "create:mechanical_drill",
       "unit_price": 230,
       "daily_limit": 2,
-      "license_experience_per_item": 6,
-      "prosperity_experience_per_item": 5
+      "license_experience_per_item": 6
     },
     {
       "rule_id": "buy_minecraft_paper",
       "item": "minecraft:paper",
       "unit_price": 6,
       "daily_limit": 128,
-      "license_experience_per_item": 2,
-      "prosperity_experience_per_item": 2
+      "license_experience_per_item": 2
     },
     {
       "rule_id": "buy_minecraft_lantern",
       "item": "minecraft:lantern",
       "unit_price": 18,
       "daily_limit": 16,
-      "license_experience_per_item": 3,
-      "prosperity_experience_per_item": 2
+      "license_experience_per_item": 3
     },
     {
       "rule_id": "buy_minecraft_spyglass",
+      "min_prosperity_level": 1,
       "item": "minecraft:spyglass",
       "unit_price": 100,
       "daily_limit": 2,
-      "license_experience_per_item": 5,
-      "prosperity_experience_per_item": 4
+      "license_experience_per_item": 5
     },
     {
       "rule_id": "buy_minecraft_bread",
       "item": "minecraft:bread",
       "unit_price": 6,
       "daily_limit": 64,
-      "license_experience_per_item": 2,
-      "prosperity_experience_per_item": 2
+      "license_experience_per_item": 2
     }
   ]
 }

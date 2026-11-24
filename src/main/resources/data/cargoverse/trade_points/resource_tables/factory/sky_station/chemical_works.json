@@ -33,6 +33,7 @@
     },
     {
       "rule_id": "sell_minecraft_glowstone_dust",
+      "min_prosperity_level": 1,
       "item": "minecraft:glowstone_dust",
       "unit_price": 12,
       "stock": {
@@ -43,6 +44,7 @@
     },
     {
       "rule_id": "sell_minecraft_gunpowder",
+      "min_prosperity_level": 2,
       "item": "minecraft:gunpowder",
       "unit_price": 16,
       "stock": {
@@ -53,6 +55,7 @@
     },
     {
       "rule_id": "sell_minecraft_slime_block",
+      "min_prosperity_level": 4,
       "item": "minecraft:slime_block",
       "unit_price": 70,
       "stock": {
@@ -68,64 +71,60 @@
       "item": "minecraft:netherrack",
       "unit_price": 2,
       "daily_limit": 0,
-      "license_experience_per_item": 0,
-      "prosperity_experience_per_item": 1
+      "license_experience_per_item": 0
     },
     {
       "rule_id": "buy_minecraft_redstone",
+      "min_prosperity_level": 2,
       "item": "minecraft:redstone",
       "unit_price": 10,
       "daily_limit": 256,
-      "license_experience_per_item": 3,
-      "prosperity_experience_per_item": 3
+      "license_experience_per_item": 3
     },
     {
       "rule_id": "buy_minecraft_sugar",
       "item": "minecraft:sugar",
       "unit_price": 5,
       "daily_limit": 256,
-      "license_experience_per_item": 1,
-      "prosperity_experience_per_item": 1
+      "license_experience_per_item": 1
     },
     {
       "rule_id": "buy_minecraft_glass_bottle",
       "item": "minecraft:glass_bottle",
       "unit_price": 4,
       "daily_limit": 256,
-      "license_experience_per_item": 1,
-      "prosperity_experience_per_item": 1
+      "license_experience_per_item": 1
     },
     {
       "rule_id": "buy_create_mechanical_mixer",
+      "min_prosperity_level": 4,
       "item": "create:mechanical_mixer",
       "unit_price": 240,
       "daily_limit": 16,
-      "license_experience_per_item": 6,
-      "prosperity_experience_per_item": 5
+      "license_experience_per_item": 6
     },
     {
       "rule_id": "buy_minecraft_bread",
       "item": "minecraft:bread",
       "unit_price": 6,
       "daily_limit": 256,
-      "license_experience_per_item": 2,
-      "prosperity_experience_per_item": 2
+      "license_experience_per_item": 2
     },
     {
       "rule_id": "buy_minecraft_coal",
+      "min_prosperity_level": 1,
       "item": "minecraft:coal",
       "unit_price": 9,
       "daily_limit": 256,
-      "license_experience_per_item": 2,
-      "prosperity_experience_per_item": 2
+      "license_experience_per_item": 2
     },
     {
       "rule_id": "buy_minecraft_obsidian",
+      "min_prosperity_level": 3,
       "item": "minecraft:obsidian",
       "unit_price": 16,
       "daily_limit": 256,
-      "license_experience_per_item": 3,
-      "prosperity_experience_per_item": 3
+      "license_experience_per_item": 3
     }
   ]
 }

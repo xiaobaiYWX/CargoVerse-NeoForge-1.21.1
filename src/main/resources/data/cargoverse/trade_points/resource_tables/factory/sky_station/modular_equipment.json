@@ -43,6 +43,7 @@
     },
     {
       "rule_id": "sell_create_mechanical_press",
+      "min_prosperity_level": 2,
       "item": "create:mechanical_press",
       "unit_price": 180,
       "stock": {
@@ -53,6 +54,7 @@
     },
     {
       "rule_id": "sell_create_mechanical_mixer",
+      "min_prosperity_level": 4,
       "item": "create:mechanical_mixer",
       "unit_price": 200,
       "stock": {
@@ -63,6 +65,7 @@
     },
     {
       "rule_id": "sell_create_mechanical_saw",
+      "min_prosperity_level": 3,
       "item": "create:mechanical_saw",
       "unit_price": 190,
       "stock": {
@@ -73,6 +76,7 @@
     },
     {
       "rule_id": "sell_create_precision_mechanism",
+      "min_prosperity_level": 1,
       "item": "create:precision_mechanism",
       "unit_price": 160,
       "stock": {
@@ -88,80 +92,75 @@
       "item": "minecraft:iron_ingot",
       "unit_price": 15,
       "daily_limit": 512,
-      "license_experience_per_item": 3,
-      "prosperity_experience_per_item": 3
+      "license_experience_per_item": 3
     },
     {
       "rule_id": "buy_create_andesite_alloy",
+      "min_prosperity_level": 2,
       "item": "create:andesite_alloy",
       "unit_price": 16,
       "daily_limit": 512,
-      "license_experience_per_item": 3,
-      "prosperity_experience_per_item": 3
+      "license_experience_per_item": 3
     },
     {
       "rule_id": "buy_create_brass_ingot",
+      "min_prosperity_level": 3,
       "item": "create:brass_ingot",
       "unit_price": 26,
       "daily_limit": 256,
-      "license_experience_per_item": 3,
-      "prosperity_experience_per_item": 3
+      "license_experience_per_item": 3
     },
     {
       "rule_id": "buy_create_electron_tube",
+      "min_prosperity_level": 5,
       "item": "create:electron_tube",
       "unit_price": 60,
       "daily_limit": 64,
-      "license_experience_per_item": 5,
-      "prosperity_experience_per_item": 4
+      "license_experience_per_item": 5
     },
     {
       "rule_id": "buy_minecraft_glass",
       "item": "minecraft:glass",
       "unit_price": 10,
       "daily_limit": 256,
-      "license_experience_per_item": 2,
-      "prosperity_experience_per_item": 2
+      "license_experience_per_item": 2
     },
     {
       "rule_id": "buy_minecraft_coal",
       "item": "minecraft:coal",
       "unit_price": 9,
       "daily_limit": 256,
-      "license_experience_per_item": 2,
-      "prosperity_experience_per_item": 2
+      "license_experience_per_item": 2
     },
     {
       "rule_id": "buy_minecraft_bread",
       "item": "minecraft:bread",
       "unit_price": 6,
       "daily_limit": 256,
-      "license_experience_per_item": 2,
-      "prosperity_experience_per_item": 2
+      "license_experience_per_item": 2
     },
     {
       "rule_id": "buy_create_andesite_casing",
+      "min_prosperity_level": 4,
       "item": "create:andesite_casing",
       "unit_price": 40,
       "daily_limit": 128,
-      "license_experience_per_item": 4,
-      "prosperity_experience_per_item": 3
+      "license_experience_per_item": 4
     },
     {
       "rule_id": "buy_create_zinc_ingot",
+      "min_prosperity_level": 1,
       "item": "create:zinc_ingot",
       "unit_price": 15,
       "daily_limit": 256,
-      "license_experience_per_item": 3,
-      "prosperity_experience_per_item": 3
+      "license_experience_per_item": 3
     },
     {
       "rule_id": "buy_minecraft_iron_nugget",
       "item": "minecraft:iron_nugget",
       "unit_price": 2,
       "daily_limit": 256,
-      "license_experience_per_item": 0,
-      "prosperity_experience_per_item": 1
+      "license_experience_per_item": 0
     }
   ]
 }

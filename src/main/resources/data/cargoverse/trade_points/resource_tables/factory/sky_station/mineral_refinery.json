@@ -33,6 +33,7 @@
     },
     {
       "rule_id": "sell_create_brass_ingot",
+      "min_prosperity_level": 3,
       "item": "create:brass_ingot",
       "unit_price": 22,
       "stock": {
@@ -43,6 +44,7 @@
     },
     {
       "rule_id": "sell_create_andesite_alloy",
+      "min_prosperity_level": 1,
       "item": "create:andesite_alloy",
       "unit_price": 13,
       "stock": {
@@ -55,75 +57,70 @@
   "acquisitions": [
     {
       "rule_id": "buy_minecraft_raw_iron",
+      "min_prosperity_level": 1,
       "item": "minecraft:raw_iron",
       "unit_price": 10,
       "daily_limit": 0,
-      "license_experience_per_item": 2,
-      "prosperity_experience_per_item": 2
+      "license_experience_per_item": 2
     },
     {
       "rule_id": "buy_minecraft_raw_copper",
       "item": "minecraft:raw_copper",
       "unit_price": 6,
       "daily_limit": 0,
-      "license_experience_per_item": 1,
-      "prosperity_experience_per_item": 1
+      "license_experience_per_item": 1
     },
     {
       "rule_id": "buy_create_raw_zinc",
       "item": "create:raw_zinc",
       "unit_price": 9,
       "daily_limit": 0,
-      "license_experience_per_item": 2,
-      "prosperity_experience_per_item": 2
+      "license_experience_per_item": 2
     },
     {
       "rule_id": "buy_minecraft_coal",
       "item": "minecraft:coal",
       "unit_price": 9,
       "daily_limit": 0,
-      "license_experience_per_item": 2,
-      "prosperity_experience_per_item": 2
+      "license_experience_per_item": 2
     },
     {
       "rule_id": "buy_minecraft_sand",
       "item": "minecraft:sand",
       "unit_price": 4,
       "daily_limit": 512,
-      "license_experience_per_item": 1,
-      "prosperity_experience_per_item": 1
+      "license_experience_per_item": 1
     },
     {
       "rule_id": "buy_create_shaft",
+      "min_prosperity_level": 2,
       "item": "create:shaft",
       "unit_price": 12,
       "daily_limit": 128,
-      "license_experience_per_item": 3,
-      "prosperity_experience_per_item": 3
+      "license_experience_per_item": 3
     },
     {
       "rule_id": "buy_create_mechanical_press",
+      "min_prosperity_level": 4,
       "item": "create:mechanical_press",
       "unit_price": 215,
       "daily_limit": 16,
-      "license_experience_per_item": 6,
-      "prosperity_experience_per_item": 5
+      "license_experience_per_item": 6
     },
     {
       "rule_id": "buy_minecraft_bread",
       "item": "minecraft:bread",
       "unit_price": 6,
       "daily_limit": 256,
-      "license_experience_per_item": 2,
-      "prosperity_experience_per_item": 2
+      "license_experience_per_item": 2
     },
     {
       "rule_id": "buy_create_blaze_cake",
+      "min_prosperity_level": 3,
       "item": "create:blaze_cake",
       "unit_price": 125,
       "daily_limit": 64,
-      "license_experience_per_item": 5,
-      "prosperity_experience_per_item": 4
+      "license_experience_per_item": 5
     }
   ]
 }

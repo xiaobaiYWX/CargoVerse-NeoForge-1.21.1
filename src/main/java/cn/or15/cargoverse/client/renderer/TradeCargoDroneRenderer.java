@@ -72,6 +72,20 @@ public final class TradeCargoDroneRenderer {
         }
     }
 
+    public static void renderSupply(BlockPos pos, Direction facing, String manufacturer, CargoDroneFlight flight,
+                                    double now, BlockState state, PoseStack poses, MultiBufferSource buffers, int light) {
+        var origin = Vec3.atLowerCornerOf(pos);
+        var carton = NATURAL_BOX_MODELS.getOrDefault(manufacturer, NATURAL_BOX_MODELS.get("cargoverse:box"));
+        for (int drone = 0; drone < 2; drone++) {
+            var dock = CargoTradeTerminalGeometry.facingPoint(new Vec3(.5 + drone, .25, 1.5), facing).add(origin);
+            var side = facing.getClockWise();
+            double lane = drone == 0 ? -.75 : .75;
+            var leg = new CargoDroneFlight(flight.startedTick(),flight.target().add(side.getStepX()*lane,0,side.getStepZ()*lane),true)
+                .delayed(drone * CargoDroneFlight.COLLECTION_STAGGER_TICKS);
+            renderDrone(origin, dock, facing.toYRot(), true, leg, now, state, poses, buffers, light, carton);
+        }
+    }
+
     public static void renderAutomatic(BlockPos pos, Direction facing, boolean loading, CargoDroneFlight flight, double now,
                                        BlockState state, PoseStack poses, MultiBufferSource buffers, int light) {
         var origin = Vec3.atLowerCornerOf(pos);

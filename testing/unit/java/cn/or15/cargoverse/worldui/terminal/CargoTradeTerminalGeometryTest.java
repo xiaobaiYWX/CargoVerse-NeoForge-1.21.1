@@ -57,12 +57,35 @@ class CargoTradeTerminalGeometryTest {
             assertThumbHit(PlayerCargoUnloaderSurfaces.create(BlockPos.ZERO, facing, value), PlayerCargoTerminalWorldUi.UNLOADER_DEFINITION_ID);
         }
     }
+    @Test void packagedScanButtonsRemainClickableBelowTheLeverOnEveryTerminal() {
+        WorldUiBootstrap.bootstrap();
+        for (var facing : Direction.Plane.HORIZONTAL) {
+            assertScanHit(ContainerLoaderSurfaces.create(BlockPos.ZERO, facing), ContainerLoaderWorldUi.DEFINITION_ID);
+            assertScanHit(PlayerContainerLoaderSurfaces.create(BlockPos.ZERO, facing, 1), PlayerCargoTerminalWorldUi.LOADER_DEFINITION_ID);
+            assertScanHit(CargoUnloaderSurfaces.create(BlockPos.ZERO, facing, 1), CargoUnloaderWorldUi.DEFINITION_ID);
+            assertScanHit(CargoUnloaderSurfaces.createSupply(BlockPos.ZERO, facing, 1), CargoUnloaderWorldUi.DEFINITION_ID);
+            assertScanHit(PlayerCargoUnloaderSurfaces.create(BlockPos.ZERO, facing, 1), PlayerCargoTerminalWorldUi.UNLOADER_DEFINITION_ID);
+        }
+    }
+
+    private static void assertScanHit(List<SurfaceAnchor> surfaces, ResourceLocation definition) {
+        var scan = find(surfaces, "scan_cargo");
+        var lever = find(surfaces, "start");
+        assertEquals(4.0 / 16, scan.worldWidth(), 1e-8);
+        assertEquals(3.0 / 16, scan.worldHeight(), 1e-8);
+        assertTrue(scan.origin().subtract(lever.origin()).dot(lever.down()) >= lever.worldHeight() - 1e-8);
+        assertControlHit(surfaces, definition, scan);
+    }
+
     private static void assertThumbHit(List<SurfaceAnchor> surfaces, ResourceLocation definition) {
-        var thumb = find(surfaces, "amount");
-        Vec3 center = thumb.point(thumb.canvasWidth() / 2d, thumb.canvasHeight() / 2d, 0);
+        assertControlHit(surfaces, definition, find(surfaces, "amount"));
+    }
+
+    private static void assertControlHit(List<SurfaceAnchor> surfaces, ResourceLocation definition, SurfaceAnchor control) {
+        Vec3 center = control.point(control.canvasWidth() / 2d, control.canvasHeight() / 2d, 0);
         var hit = WorldUiHitResolver.resolveRay(WorldUiDefinitionRegistry.GLOBAL,
             new WorldUiTargetSnapshot(BlockPos.ZERO, definition, 0, surfaces),
-            center.add(thumb.normal().scale(2)), thumb.normal().reverse(), 4);
-        assertEquals("amount", hit.orElseThrow().surface().id());
+            center.add(control.normal().scale(2)), control.normal().reverse(), 4);
+        assertEquals(control.surfaceId(), hit.orElseThrow().surface().id());
     }
 }

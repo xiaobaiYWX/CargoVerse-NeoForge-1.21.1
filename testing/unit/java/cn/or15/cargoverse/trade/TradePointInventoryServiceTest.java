@@ -30,14 +30,15 @@ class TradePointInventoryServiceTest {
             .withOutputInventory(Map.of(ORE, 10D));
         for (int i = 0; i < 10; i++) {
             state = TradePointTransactionService.applyCargoTrade(state, definition(),
-                FOOD, 10, 10_000, 100, 1_000, true, i + 1);
+                FOOD, 10, 10_000, 1_000, true, i + 1);
         }
         assertEquals(Map.of(ORE, 10D), state.outputCargoUnits());
         assertEquals(10_000, state.totalCargoBought());
         assertEquals(100_000, state.totalTradeValue());
         assertEquals(100_000, state.currentDayTradeValue());
         assertEquals(10_000, state.cargoGoodEconomy().get(FOOD).boughtCount());
-        assertTrue(state.prosperityLevel() > 0);
+        assertEquals(0, state.prosperityLevel());
+        assertEquals(TradePointSupplyProgress.EMPTY, state.supply());
         assertTrue(state.resourceCatalog().acquisition(FOOD).isPresent());
         assertTrue(state.resourceCatalog().acquisition(WOOD).isEmpty());
     }

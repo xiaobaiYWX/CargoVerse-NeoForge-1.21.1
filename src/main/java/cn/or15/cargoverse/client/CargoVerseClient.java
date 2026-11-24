@@ -74,6 +74,8 @@ public final class CargoVerseClient {
         standaloneBlockModel("container_loader/complete");
     public static final ModelResourceLocation CARGO_UNLOADER =
         standaloneBlockModel("cargo_unloader/complete");
+    public static final ModelResourceLocation MATERIAL_SUPPLY_TERMINAL =
+        standaloneBlockModel("material_supply_terminal/complete");
     public static final ModelResourceLocation CARGO_MANUFACTURING_PLATFORM_BODY =
         standaloneBlockModel("cargo_manufacturing_platform/body");
     public static final ModelResourceLocation ITEM_VENDING_MACHINE_BODY =
@@ -98,6 +100,7 @@ public final class CargoVerseClient {
         cn.or15.cargoverse.client.renderer.TradeCargoDroneRenderer.registerModels(event);
         event.register(CONTAINER_LOADER);
         event.register(CARGO_UNLOADER);
+        event.register(MATERIAL_SUPPLY_TERMINAL);
         event.register(CARGO_MANUFACTURING_PLATFORM_BODY);
         event.register(ITEM_VENDING_MACHINE_BODY);
         event.register(PLAYER_TRADE_BEACON_BODY);
@@ -186,6 +189,8 @@ public final class CargoVerseClient {
         WorldUiClientBootstrap.bootstrap();
         event.registerBlockEntityRenderer(ModBlockEntities.TRADE_POINT_PROSPERITY_PANEL.get(),
             cn.or15.cargoverse.client.renderer.TradePointProsperityScreenRenderer::new);
+        event.registerBlockEntityRenderer(ModBlockEntities.TRADE_POINT_COMMODITY_PANEL.get(),
+            cn.or15.cargoverse.client.renderer.TradePointCommodityScreenRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.CARGO_DOCKING_PORT.get(), CargoDockingConnectorRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.AUTOMATIC_CARGO_UNLOADER.get(),
             cn.or15.cargoverse.client.renderer.AutomaticCargoMachineRenderer::new);
@@ -211,6 +216,7 @@ public final class CargoVerseClient {
             ContainerLoaderRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.CARGO_UNLOADER.get(),
             CargoUnloaderRenderer::new);
+        event.registerBlockEntityRenderer(ModBlockEntities.MATERIAL_SUPPLY_TERMINAL.get(), CargoUnloaderRenderer::new);
         event.registerBlockEntityRenderer(
             ModBlockEntities.PLAYER_CARGO_TERMINAL.get(),
             PlayerCargoTerminalRenderer::new);

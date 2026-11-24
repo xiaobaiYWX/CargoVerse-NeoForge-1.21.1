@@ -42,6 +42,8 @@ public final class ContainerLoaderWorldUi {
     public static final List<WorldUiButtonInstance> PHYSICAL_BUTTONS = List.of(
         PREVIOUS_CARGO_BUTTON, NEXT_CARGO_BUTTON, START_BUTTON);
     public static final WorldUiLargeButtonInstance SELECT_BUTTON = WorldUiButtonComponents.LARGE_BUTTON.instance("select",WorldUiLargeButtonColor.YELLOW,Component.literal("SET"));
+    public static final List<WorldUiLargeButtonInstance> LARGE_BUTTONS =
+        List.of(SELECT_BUTTON, CargoTradeTerminalGeometry.SCAN_BUTTON);
     public static final WorldUiSliderInstance AMOUNT_SLIDER =
         WorldUiSliderComponents.HORIZONTAL.instance("amount", 16.0D,
             1.0D, 256.0D, 1.0D);
@@ -76,6 +78,8 @@ public final class ContainerLoaderWorldUi {
         NEXT_CARGO_BUTTON.install(builder, NEXT_CARGO_ACTION,
             (context, loader) -> result(loader.changeSelectedCargo(1)));
         SELECT_BUTTON.install(builder,id("container_loader/select"),(context,loader)->result(loader.openSalesMenu(context.player())));
+        CargoTradeTerminalGeometry.SCAN_BUTTON.install(builder, id("container_loader/scan_cargo"),
+            (context, loader) -> result(loader.scanContainer()));
         START_BUTTON.install(builder,id("container_loader/start"),
             (context,loader)->result(loader.loadSelectedCargo(context.player())));
         return builder.build();

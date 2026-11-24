@@ -8,19 +8,16 @@ import cn.or15.cargoverse.client.gui.CargoGuiButton;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.Util;
 import net.neoforged.neoforge.network.PacketDistributor;
 
+import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.util.Locale;
 
 /** Lightweight in-place confirmation and number-transfer animation. */
 public final class CargoTransferOrderScreen extends CargoScreen {
     public static final CargoTransferReplyState REPLIES = new CargoTransferReplyState();
-    private static final ResourceLocation LOAD_ATLAS = ResourceLocation.fromNamespaceAndPath(
-        "cargoverse", "textures/gui/cargo_loading_confirmation.png");
-    private static final ResourceLocation UNLOAD_ATLAS = ResourceLocation.fromNamespaceAndPath(
-        "cargoverse", "textures/gui/cargo_unloading_confirmation.png");
     private static final String LANG = "screen.cargoverse.cargo_transfer.";
     private static final int TEXT = 0xFFE8D7B2;
     private static final int MUTED = 0xFF9D927F;
@@ -34,6 +31,7 @@ public final class CargoTransferOrderScreen extends CargoScreen {
     private Button cancelButton;
     private boolean processing;
     private boolean finished;
+    private boolean autoCloseReady;
     private boolean closed;
     private long animationStartedAt = -1L;
 
@@ -97,9 +95,12 @@ public final class CargoTransferOrderScreen extends CargoScreen {
     private Component confirmLabel() {
         if (finished) return Component.translatable(LANG + "close");
         if (processing) return Component.translatable(LANG + "processing");
-        return Component.translatable(LANG + (order.operation()
-            == CargoTransferOrderPacket.Operation.LOAD
-            ? "confirm_load" : "confirm_unload"));
+        return Component.translatable(LANG + (supply() ? "confirm_supply" : loading() ? "confirm_load" : "confirm_unload"));
+    }
+
+    @Override
+    public void tick() {
+        if (autoCloseReady && !closed) onClose();
     }
 
     @Override
@@ -108,7 +109,10 @@ public final class CargoTransferOrderScreen extends CargoScreen {
         // Vanilla applies its screen blur during this pass. It must run before
         // any panel content or it will blur everything drawn so far.
         super.render(graphics, mouseX, mouseY, partialTick);
-        renderAtlas(graphics, mouseX, mouseY, partialTick);
+        double progress = animationProgress();
+        renderAtlas(graphics, mouseX, mouseY, partialTick, progress);
+        // Leave the final values on screen for one rendered frame before closing.
+        autoCloseReady = !supply() && progress >= 1.0D;
     }
 
     private void drawScaled(GuiGraphics graphics, Component text, float x, float y,
@@ -152,12 +156,6 @@ public final class CargoTransferOrderScreen extends CargoScreen {
         return (rounded > 0L ? "+" : "") + formatWhole(rounded);
     }
 
-    private String formatSignedDecimal(double value) {
-        if (Math.abs(value) < 0.05D && order.phase()
-            == CargoTransferOrderPacket.Phase.RESULT) return "";
-        return (value > 0.0D ? "+" : "") + formatDecimal(value);
-    }
-
     private static String formatWhole(double value) {
         return String.format(Locale.ROOT, "%,d", Math.round(value));
     }
@@ -195,59 +193,54 @@ public final class CargoTransferOrderScreen extends CargoScreen {
 
     private boolean loading() { return order.operation() == CargoTransferOrderPacket.Operation.LOAD; }
 
+    private boolean supply() { return order.operation() == CargoTransferOrderPacket.Operation.SUPPLY; }
+
     private CargoTransferConfirmationLayout layout() {
-        return loading() ? CargoTransferConfirmationLayout.LOADING : CargoTransferConfirmationLayout.UNLOADING;
+        return supply() ? CargoTransferConfirmationLayout.SUPPLY : CargoTransferConfirmationLayout.LOADING;
     }
 
-    private void renderAtlas(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
+    private void renderAtlas(GuiGraphics g, int mouseX, int mouseY, float partialTick, double progress) {
         var layout = layout();
         int left = (width - CargoTransferConfirmationLayout.WIDTH) / 2;
         int top = (height - layout.panelHeight()) / 2;
-        ResourceLocation atlas = loading() ? LOAD_ATLAS : UNLOAD_ATLAS;
         g.fill(0, 0, width, height, 0x99000000);
-        // Keep the fill sprite below the unloading panel out of the background.
-        g.blit(atlas, left, top, 0, 0, CargoTransferConfirmationLayout.WIDTH, layout.panelHeight(),
+        g.blit(layout.atlas(), left, top, 0, 0, CargoTransferConfirmationLayout.WIDTH, layout.panelHeight(),
             CargoTransferConfirmationLayout.WIDTH, layout.atlasHeight());
         drawFitted(g, title, left + 128, top + 3, 240, 0.85F, TEXT);
         ItemCargoIcon.render(g, order.cargoGood(), left + 20, top + 25, 48);
         drawFitted(g, Component.literal(order.cargoName().isBlank() ? "---" : order.cargoName()),
             left + 45, top + 83, 73, 0.75F, TEXT);
         drawFitted(g, order.cargoGood().isBlank() ? Component.literal("---")
-                : Component.translatable(LANG + (loading() ? "quantity_load" : "quantity_unload"), new cn.or15.cargoverse.cargo.content.CargoMeasure(cn.or15.cargoverse.cargo.content.CargoSelectors.kind(order.cargoGood()).unit(),order.operationStep()).operationQuantity(order.transferredUnits())+" ("+cn.or15.cargoverse.cargo.content.CargoSelectors.quantity(order.cargoGood(),order.transferredUnits())+")"),
+                : Component.translatable(LANG + (supply() ? "quantity_supply" : loading() ? "quantity_load" : "quantity_unload"), new cn.or15.cargoverse.cargo.content.CargoMeasure(cn.or15.cargoverse.cargo.content.CargoSelectors.kind(order.cargoGood()).unit(),order.operationStep()).operationQuantity(order.transferredUnits())+" ("+cn.or15.cargoverse.cargo.content.CargoSelectors.quantity(order.cargoGood(),order.transferredUnits())+")"),
             left + 45, top + 109, 74, 0.85F, TEXT);
-        double progress = animationProgress();
         atlasMetric(g, left, top, 23, loading() ? "container_load" : "container_unload",
             formatWhole(animated(order.containerCurrent(), order.containerDelta(), progress))
                 + " / " + formatWhole(order.containerMaximum()) + " " + cn.or15.cargoverse.cargo.content.CargoSelectors.kind(order.cargoGood()).unit(),
             formatSignedWhole(remaining(order.containerDelta(), progress)), order.containerDelta());
-        if (loading()) {
+        String mass = order.cargoGood().isBlank() ? "---" : formatDecimal(order.mass()) + " Kpg";
+        if (supply()) {
+            atlasMetric(g, left, top, 59, "supply_remaining",
+                formatWhole(animated(order.thirdCurrent(), order.thirdDelta(), progress)) + " "
+                    + cn.or15.cargoverse.cargo.content.CargoSelectors.kind(order.cargoGood()).unit(),
+                formatSignedWhole(remaining(order.thirdDelta(), progress)), order.thirdDelta());
+            renderSupplyExperience(g, left, top, progress);
+            drawScaled(g, Component.translatable(LANG + "supply_mass", mass), left + 98, top + 115, 0.65F, MUTED);
+        } else {
+            boolean acquisition = !loading() && order.thirdMetric() != CargoTransferOrderPacket.Metric.PLAYER_STOCK;
             boolean stock = order.thirdMetric() == CargoTransferOrderPacket.Metric.STOCK
-                || order.thirdMetric() == CargoTransferOrderPacket.Metric.PLAYER_STOCK;
-            atlasMetric(g, left, top, 59, "stock", stock
+                || order.thirdMetric() == CargoTransferOrderPacket.Metric.PLAYER_STOCK
+                || order.thirdMetric() == CargoTransferOrderPacket.Metric.ACQUISITION_REMAINING;
+            atlasMetric(g, left, top, 59, acquisition ? "acquisition_remaining" : "stock", stock
                     ? formatWhole(animated(order.thirdCurrent(), order.thirdDelta(), progress)) + " " + cn.or15.cargoverse.cargo.content.CargoSelectors.kind(order.cargoGood()).unit() : "---",
                 stock ? formatSignedWhole(remaining(order.thirdDelta(), progress)) : "---", order.thirdDelta());
-        } else {
-            // This is the transaction's contribution, not a fabricated cumulative total.
-            atlasMetric(g, left, top, 59, "trade_point_contribution",
-                formatDecimal(order.tradePointContribution()), "", order.tradePointContribution());
-        }
-        atlasMetric(g, left, top, 95, "wallet",
-            formatWhole(animated(order.walletCurrent(), order.walletDelta(), progress)) + " " + order.currencyName(),
-            formatSignedWhole(remaining(order.walletDelta(), progress)), order.walletDelta());
-        boolean playerPoint = order.cargoGood().isBlank()
-            || order.thirdMetric() == CargoTransferOrderPacket.Metric.PLAYER_STOCK;
-        atlasDetail(g, left, top, 0, "market_short", playerPoint ? "---" : formatMultiplier(order.marketModifier()));
-        atlasDetail(g, left, top, 1, "signed_short", playerPoint ? "---" : formatMultiplier(order.signedModifier()));
-        atlasDetail(g, left, top, 2, loading() ? "mass_short" : "mass_unload_short",
-            order.cargoGood().isBlank() ? "---" : formatDecimal(order.mass()) + " Kpg");
-        if (!loading()) {
-            atlasProgress(g, left, top, CargoTransferConfirmationLayout.LICENSE_BAR_Y,
-                "license_progress", order.licenseCurrent(), order.licenseMaximum(), order.licenseDelta(),
-                progress, !order.cargoGood().isBlank(), mouseX, mouseY);
-            atlasProgress(g, left, top, CargoTransferConfirmationLayout.REPUTATION_BAR_Y,
-                "reputation", order.thirdCurrent(), order.thirdMaximum(), order.thirdDelta(),
-                progress, order.thirdMetric() == CargoTransferOrderPacket.Metric.REPUTATION
-                    && !order.cargoGood().isBlank(), mouseX, mouseY);
+            atlasMetric(g, left, top, 95, "wallet",
+                formatWhole(animated(order.walletCurrent(), order.walletDelta(), progress)) + " " + order.currencyName(),
+                formatSignedWhole(remaining(order.walletDelta(), progress)), order.walletDelta());
+            boolean playerPoint = order.cargoGood().isBlank()
+                || order.thirdMetric() == CargoTransferOrderPacket.Metric.PLAYER_STOCK;
+            atlasDetail(g, left, top, 0, "market_short", playerPoint ? "---" : formatMultiplier(order.marketModifier()));
+            atlasDetail(g, left, top, 1, "signed_short", playerPoint ? "---" : formatMultiplier(order.signedModifier()));
+            atlasDetail(g, left, top, 2, loading() ? "mass_short" : "mass_unload_short", mass);
         }
         Component status = processing ? Component.translatable(LANG + "processing") : order.status();
         drawFitted(g, status, left + 158, top + layout.actionY() + 6, 132, 0.70F,
@@ -257,7 +250,58 @@ public final class CargoTransferOrderScreen extends CargoScreen {
         if (!processing && inside(mouseX, mouseY, left + 91, top + layout.actionY(), 134, 19))
             g.renderTooltip(font, order.status(), mouseX, mouseY);
         if (cancelButton.isHovered())
-            g.renderTooltip(font, Component.translatable(LANG + (loading() ? "force_close" : "force_close_unload")), mouseX, mouseY);
+            g.renderTooltip(font, closeLabel(), mouseX, mouseY);
+        var fill = CargoTransferConfirmationLayout.SUPPLY_EXPERIENCE_FILL;
+        var experience = order.manufacturerExperience();
+        if (supply() && experience.available() && inside(mouseX, mouseY, left + fill.x(), top + 94, fill.width(), 15)) {
+            String points = formatExperience(experience.current()) + " → " + formatExperience(experience.current() + experience.gain());
+            g.renderTooltip(font, Component.translatable(LANG + "supply_experience_tooltip", experience.code(), points),
+                mouseX, mouseY);
+        }
+    }
+
+    private Component closeLabel() {
+        return Component.translatable(LANG + switch (order.operation()) {
+            case LOAD -> "force_close";
+            case UNLOAD -> "force_close_unload";
+            case SUPPLY -> "force_close_supply";
+        });
+    }
+
+    private void renderSupplyExperience(GuiGraphics graphics, int left, int top, double progress) {
+        var fill = CargoTransferConfirmationLayout.SUPPLY_EXPERIENCE_FILL;
+        int x = left + fill.x();
+        int y = top + fill.y();
+        var experience = order.manufacturerExperience();
+        drawScaled(graphics, Component.translatable(LANG + "supply_experience"), x, y - 8, 0.65F, MUTED);
+        if (!experience.available()) {
+            drawFitted(graphics, Component.literal("---"), x + 108, y - 8, 65, 0.65F, TEXT);
+            return;
+        }
+        double current = animated(experience.current(), experience.gain(), progress);
+        double increase = remaining(experience.gain(), progress);
+        String value = formatExperience(current) + (experience.nextLevel() > 0
+            ? " / " + formatExperience(experience.nextLevel()) : " " + Component.translatable(LANG + "maximum").getString());
+        if (increase > 0) value += " (+" + formatExperience(increase) + ")";
+        drawFitted(graphics, Component.literal(value), x + 101, y - 8, 77, 0.65F, TEXT);
+
+        int filled = experiencePixels(current, experience.nextLevel(), fill.width());
+        int projected = experiencePixels(experience.current() + experience.gain(), experience.nextLevel(), fill.width());
+        if (projected == 0) return;
+        var layout = CargoTransferConfirmationLayout.SUPPLY;
+        graphics.blit(layout.atlas(), x, y, 0, CargoTransferConfirmationLayout.SUPPLY_EXPERIENCE_SOURCE_Y,
+            projected, fill.height(), CargoTransferConfirmationLayout.WIDTH, layout.atlasHeight());
+        if (filled < projected) graphics.fill(x + filled, y, x + projected, y + fill.height(), 0x88000000);
+    }
+
+    private static int experiencePixels(double points, double nextLevel, int width) {
+        if (nextLevel == 0) return width;
+        return (int) Math.round(width * Math.clamp(points / nextLevel, 0.0D, 1.0D));
+    }
+
+    private static String formatExperience(double points) {
+        if (points > 0 && points < 0.001) return "<0.001";
+        return BigDecimal.valueOf(points).setScale(3, RoundingMode.HALF_UP).stripTrailingZeros().toPlainString();
     }
 
     private void atlasMetric(GuiGraphics g, int left, int top, int y, String key,
@@ -278,34 +322,6 @@ public final class CargoTransferOrderScreen extends CargoScreen {
             top + layout().detailLabelY(), labelScale, MUTED);
         drawFitted(g, Component.literal(value), left + CargoTransferConfirmationLayout.detailCenter(column),
             top + layout().detailValueY(), 72, 0.85F, TEXT, true);
-    }
-
-    private void atlasProgress(GuiGraphics g, int left, int top, int barY, String key,
-        double current, double maximum, double delta, double progress, boolean available, int mouseX, int mouseY) {
-        int x = left + CargoTransferConfirmationLayout.PROGRESS_X;
-        int y = top + barY;
-        int textY = top + CargoTransferConfirmationLayout.progressTextY(barY);
-        drawScaled(g, Component.translatable(LANG + key), left + 36, textY, 0.65F, TEXT);
-        String value = available ? formatDecimal(animated(current, delta, progress)) + " / "
-            + (maximum > 0 ? formatDecimal(maximum) : Component.translatable(LANG + "maximum").getString())
-            : "---";
-        if (available) {
-            String gain = formatSignedDecimal(remaining(delta, progress));
-            if (!gain.isBlank()) value += " (" + gain + ")";
-        }
-        drawFitted(g, Component.literal(value), left + 174, textY, 88, 0.65F, TEXT);
-        if (available) {
-            int filled = CargoTransferConfirmationLayout.filledPixels(animated(current, delta, progress), maximum);
-            if (filled > 0) {
-                // Crop the full-width fill; do not stretch the gradient as progress changes.
-                g.blit(UNLOAD_ATLAS, x, y, 0, CargoTransferConfirmationLayout.FILL_SOURCE_Y,
-                    filled, CargoTransferConfirmationLayout.PROGRESS_HEIGHT, 256, 256);
-            }
-        }
-        if (inside(mouseX, mouseY, left + 35, textY, 186, y + 6 - textY)) {
-            g.renderTooltip(font, Component.translatable(LANG + key).append(": ").append(value),
-                mouseX, mouseY);
-        }
     }
 
     private static boolean inside(double x, double y, int left, int top, int width, int height) {
@@ -332,9 +348,7 @@ public final class CargoTransferOrderScreen extends CargoScreen {
     private final class AtlasButton extends CargoGuiButton {
         private final boolean close;
         AtlasButton(int x, int y, int w, int h, boolean close) {
-            super(x, y, w, h, Component.translatable(LANG + (close
-                    ? loading() ? "force_close" : "force_close_unload"
-                    : loading() ? "confirm_load" : "confirm_unload")),
+            super(x, y, w, h, close ? closeLabel() : confirmLabel(),
                 button -> { if (close) onClose(); else confirm(); });
             this.close = close;
         }
@@ -351,8 +365,10 @@ public final class CargoTransferOrderScreen extends CargoScreen {
     }
 
     private static Component title(CargoTransferOrderPacket order) {
-        return Component.translatable(LANG + (order.operation()
-            == CargoTransferOrderPacket.Operation.LOAD
-            ? "title_load" : "title_unload"));
+        return Component.translatable(LANG + switch (order.operation()) {
+            case LOAD -> "title_load";
+            case UNLOAD -> "title_unload";
+            case SUPPLY -> "title_supply";
+        });
     }
 }

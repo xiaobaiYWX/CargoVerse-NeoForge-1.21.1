@@ -141,6 +141,7 @@ public final class CargoTransferSessionGameTests {
             repo.save(new CargoContainerInstance(id,player.getUUID(),"session",definition.id().toString(),equipment,CargoLoad.EMPTY,
                 new CargoPhysicalState(level.dimension().location().toString(),"","",-1,"",h.absolutePos(new BlockPos(10,1,3)),1,1,1,1),"active","",0,0,pos));
             loader.setRequestedUnits(5);
+            h.assertTrue(loader.scanContainer(), "Manual scan was rejected");
             h.assertTrue(loader.executeTransaction(player) && CargoTransferTestAccess.pendingToken(player)!=null,"Pending confirmation unavailable");
             test.accept(new Fixture(player,loader,repo,id));
         });

@@ -17,7 +17,7 @@ public final class TradePointInventoryService {
     static double availableSaleUnits(TradePointState state, String cargoGood) {
         if (state == null) return 0.0D;
         String id = ItemCargoKey.normalize(cargoGood);
-        var listing = state.resourceCatalog().sale(id);
+        var listing = state.sale(id);
         if (listing.isEmpty()) return 0.0D;
         return listing.get().createInventory()
             ? Math.max(0.0D, state.outputCargoUnits().getOrDefault(id, 0.0D))
@@ -30,7 +30,7 @@ public final class TradePointInventoryService {
         if (amount <= 0 || !TradePointRegistrationService.isActive(level,point)) return false;
         var data=TradePointEconomySavedData.get(level); if(data==null) return false;
         var state=TradePointDayProcessor.recoveredState(level,point);
-        var sale=state.resourceCatalog().sale(good).orElse(null); if(sale==null) return false;
+        var sale=state.sale(good).orElse(null); if(sale==null) return false;
         if(!sale.createInventory()) return true;
         int available=measure.availableNative(state.outputCargoUnits().getOrDefault(good,0D));
         if(available<amount) return false;

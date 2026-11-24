@@ -13,7 +13,7 @@ class ContainerLoaderWorldUiTest {
         var maximum = ContainerLoaderDisplaySnapshot.emptyWithRequestedUnits(256);
         assertEquals(256, ContainerLoaderDisplaySnapshot.read(maximum.write()).requestedUnits());
         var definition=WorldUiDefinitionRegistry.GLOBAL.get(ContainerLoaderWorldUi.DEFINITION_ID).orElseThrow();
-        var expected=Set.of("goods_icon","goods_name","price","mass","stock","container_name","previous_cargo","next_cargo","amount","select","start");
+        var expected=Set.of("goods_icon","goods_name","price","mass","stock","container_name","previous_cargo","next_cargo","amount","select","start","scan_cargo");
         assertEquals(expected,definition.surfaces().stream().map(WorldUiSurfaceDefinition::id).collect(java.util.stream.Collectors.toSet()));
         for(var facing:Direction.Plane.HORIZONTAL) {
             var surfaces=ContainerLoaderSurfaces.create(BlockPos.ZERO,facing,61);

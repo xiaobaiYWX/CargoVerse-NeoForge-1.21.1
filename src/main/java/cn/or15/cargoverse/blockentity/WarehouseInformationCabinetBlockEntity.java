@@ -235,7 +235,7 @@ public final class WarehouseInformationCabinetBlockEntity extends BlockEntity
 
     private List<WarehouseInformationEntry> acquisitionEntries(
         TradePointState state, TradePointDefinition definition) {
-        return state.resourceCatalog().acquisitionGoods().stream()
+        return state.acquisitionGoods().stream()
             .map(ItemCargoKey::normalize).distinct()
             .map(good -> pricedEntry(state, definition, good,
                 0.0D, 0.0D, true, true))
@@ -246,7 +246,7 @@ public final class WarehouseInformationCabinetBlockEntity extends BlockEntity
 
     private List<WarehouseInformationEntry> saleEntries(
         TradePointState state, TradePointDefinition definition) {
-        return state.resourceCatalog().sales().stream()
+        return state.sales().stream()
             .map(entry -> pricedEntry(state, definition,
                 entry.cargoGood().toString(), state.outputCargoUnits()
                     .getOrDefault(entry.cargoGood().toString(), 0.0D),

@@ -33,6 +33,7 @@
     },
     {
       "rule_id": "sell_create_mechanical_harvester",
+      "min_prosperity_level": 4,
       "item": "create:mechanical_harvester",
       "unit_price": 190,
       "stock": {
@@ -43,6 +44,7 @@
     },
     {
       "rule_id": "sell_create_mechanical_plough",
+      "min_prosperity_level": 2,
       "item": "create:mechanical_plough",
       "unit_price": 140,
       "stock": {
@@ -53,6 +55,7 @@
     },
     {
       "rule_id": "sell_minecraft_golden_carrot",
+      "min_prosperity_level": 1,
       "item": "minecraft:golden_carrot",
       "unit_price": 28,
       "stock": {
@@ -68,72 +71,67 @@
       "item": "minecraft:rotten_flesh",
       "unit_price": 2,
       "daily_limit": 512,
-      "license_experience_per_item": 0,
-      "prosperity_experience_per_item": 1
+      "license_experience_per_item": 0
     },
     {
       "rule_id": "buy_minecraft_bone",
       "item": "minecraft:bone",
       "unit_price": 4,
       "daily_limit": 512,
-      "license_experience_per_item": 1,
-      "prosperity_experience_per_item": 1
+      "license_experience_per_item": 1
     },
     {
       "rule_id": "buy_minecraft_kelp",
       "item": "minecraft:kelp",
       "unit_price": 3,
       "daily_limit": 512,
-      "license_experience_per_item": 1,
-      "prosperity_experience_per_item": 1
+      "license_experience_per_item": 1
     },
     {
       "rule_id": "buy_minecraft_sugar_cane",
       "item": "minecraft:sugar_cane",
       "unit_price": 4,
       "daily_limit": 512,
-      "license_experience_per_item": 1,
-      "prosperity_experience_per_item": 1
+      "license_experience_per_item": 1
     },
     {
       "rule_id": "buy_minecraft_egg",
       "item": "minecraft:egg",
       "unit_price": 3,
       "daily_limit": 256,
-      "license_experience_per_item": 1,
-      "prosperity_experience_per_item": 1
+      "license_experience_per_item": 1
     },
     {
       "rule_id": "buy_create_mechanical_mixer",
+      "min_prosperity_level": 4,
       "item": "create:mechanical_mixer",
       "unit_price": 240,
       "daily_limit": 12,
-      "license_experience_per_item": 6,
-      "prosperity_experience_per_item": 5
+      "license_experience_per_item": 6
     },
     {
       "rule_id": "buy_minecraft_glass_bottle",
+      "min_prosperity_level": 1,
       "item": "minecraft:glass_bottle",
       "unit_price": 4,
       "daily_limit": 256,
-      "license_experience_per_item": 1,
-      "prosperity_experience_per_item": 1
+      "license_experience_per_item": 1
     },
     {
       "rule_id": "buy_minecraft_bread",
+      "min_prosperity_level": 2,
       "item": "minecraft:bread",
       "unit_price": 6,
       "daily_limit": 256,
-      "license_experience_per_item": 2,
-      "prosperity_experience_per_item": 2
+      "license_experience_per_item": 2
     },
     {
       "rule_id": "buy_minecraft_slime_ball",
+      "min_prosperity_level": 3,
       "item": "minecraft:slime_ball",
       "unit_price": 13,
       "daily_limit": 128,
-      "license_experience_per_item": 3,
-      "prosperity_experience_per_item": 3
+      "license_experience_per_item": 3
     }
   ]
 }

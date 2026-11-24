@@ -20,7 +20,7 @@ public record NaturalCargoSalesRow(String key, int stock, int operationStep,
         var data=CargoDataReloadListener.INSTANCE.get();
         var state=TradePointDayProcessor.recoveredState(level,terminal.tradePointId());
         var definition=TradePointDefinitionResolver.resolve(level,terminal.tradePointId());
-        var sales=state.resourceCatalog().sales().stream().collect(java.util.stream.Collectors.toMap(row->row.cargoGood().toString(),row->row));
+        var sales=state.sales().stream().collect(java.util.stream.Collectors.toMap(row->row.cargoGood().toString(),row->row));
         // Browsing prices depends on the buyer, never on loading-area detection.
         double signed=ManufacturerTradeService.signedBuyModifier(level,terminal.tradePointId(),buyer);
         var result=new java.util.ArrayList<NaturalCargoSalesRow>(keys.size());

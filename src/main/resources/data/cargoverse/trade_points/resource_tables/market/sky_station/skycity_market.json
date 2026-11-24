@@ -23,6 +23,7 @@
     },
     {
       "rule_id": "sell_minecraft_book",
+      "min_prosperity_level": 2,
       "item": "minecraft:book",
       "unit_price": 16,
       "stock": {
@@ -43,6 +44,7 @@
     },
     {
       "rule_id": "sell_create_sweet_roll",
+      "min_prosperity_level": 4,
       "item": "create:sweet_roll",
       "unit_price": 16,
       "stock": {
@@ -53,6 +55,7 @@
     },
     {
       "rule_id": "sell_create_builders_tea",
+      "min_prosperity_level": 1,
       "item": "create:builders_tea",
       "unit_price": 15,
       "stock": {
@@ -78,88 +81,82 @@
       "item": "minecraft:bread",
       "unit_price": 6,
       "daily_limit": 512,
-      "license_experience_per_item": 2,
-      "prosperity_experience_per_item": 2
+      "license_experience_per_item": 2
     },
     {
       "rule_id": "buy_minecraft_salmon",
       "item": "minecraft:salmon",
       "unit_price": 9,
       "daily_limit": 256,
-      "license_experience_per_item": 3,
-      "prosperity_experience_per_item": 3
+      "license_experience_per_item": 3
     },
     {
       "rule_id": "buy_minecraft_white_wool",
       "item": "minecraft:white_wool",
       "unit_price": 9,
       "daily_limit": 256,
-      "license_experience_per_item": 3,
-      "prosperity_experience_per_item": 3
+      "license_experience_per_item": 3
     },
     {
       "rule_id": "buy_minecraft_glass",
       "item": "minecraft:glass",
       "unit_price": 10,
       "daily_limit": 512,
-      "license_experience_per_item": 2,
-      "prosperity_experience_per_item": 2
+      "license_experience_per_item": 2
     },
     {
       "rule_id": "buy_minecraft_painting",
+      "min_prosperity_level": 3,
       "item": "minecraft:painting",
       "unit_price": 60,
       "daily_limit": 16,
-      "license_experience_per_item": 5,
-      "prosperity_experience_per_item": 4
+      "license_experience_per_item": 5
     },
     {
       "rule_id": "buy_create_cuckoo_clock",
+      "min_prosperity_level": 4,
       "item": "create:cuckoo_clock",
       "unit_price": 130,
       "daily_limit": 8,
-      "license_experience_per_item": 6,
-      "prosperity_experience_per_item": 4
+      "license_experience_per_item": 6
     },
     {
       "rule_id": "buy_minecraft_copper_ingot",
       "item": "minecraft:copper_ingot",
       "unit_price": 10,
       "daily_limit": 256,
-      "license_experience_per_item": 2,
-      "prosperity_experience_per_item": 2
+      "license_experience_per_item": 2
     },
     {
       "rule_id": "buy_minecraft_music_disc_13",
+      "min_prosperity_level": 5,
       "item": "minecraft:music_disc_13",
       "unit_price": 360,
       "daily_limit": 1,
-      "license_experience_per_item": 16,
-      "prosperity_experience_per_item": 12
+      "license_experience_per_item": 16
     },
     {
       "rule_id": "buy_minecraft_flower_pot",
+      "min_prosperity_level": 1,
       "item": "minecraft:flower_pot",
       "unit_price": 16,
       "daily_limit": 32,
-      "license_experience_per_item": 3,
-      "prosperity_experience_per_item": 2
+      "license_experience_per_item": 3
     },
     {
       "rule_id": "buy_minecraft_baked_potato",
       "item": "minecraft:baked_potato",
       "unit_price": 5,
       "daily_limit": 256,
-      "license_experience_per_item": 1,
-      "prosperity_experience_per_item": 1
+      "license_experience_per_item": 1
     },
     {
       "rule_id": "buy_create_polished_rose_quartz",
+      "min_prosperity_level": 2,
       "item": "create:polished_rose_quartz",
       "unit_price": 32,
       "daily_limit": 64,
-      "license_experience_per_item": 4,
-      "prosperity_experience_per_item": 3
+      "license_experience_per_item": 4
     }
   ]
 }

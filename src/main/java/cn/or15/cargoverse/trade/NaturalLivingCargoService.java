@@ -86,8 +86,8 @@ public final class NaturalLivingCargoService {
                                                 : living.spacePerEntity());
         var state = TradePointDayProcessor.recoveredState(level, point);
         String key = id == null ? "" : id.key().toString();
-        var sale = state.resourceCatalog().sale(key).orElse(null);
-        var buy = state.resourceCatalog().acquisition(key).orElse(null);
+        var sale = state.sale(key).orElse(null);
+        var buy = state.acquisition(key).orElse(null);
         int stock =
                 sale == null
                         ? 0
@@ -328,7 +328,6 @@ public final class NaturalLivingCargoService {
                 if (unloading) {
                     var offer =
                             TradePointDayProcessor.recoveredState(level, point)
-                                    .resourceCatalog()
                                     .acquisition(preview.key())
                                     .orElseThrow();
                     var award =
@@ -339,7 +338,6 @@ public final class NaturalLivingCargoService {
                             point,
                             preview.key(),
                             preview.price(),
-                            award.prosperityExperience(),
                             units);
                     var licenses = CargoShippingLicenseSavedData.get(level);
                     tx.apply(
@@ -383,29 +381,6 @@ public final class NaturalLivingCargoService {
                         career.compensationFor(player.getUUID()));
                 ManufacturerTradeService.recordDiscovery(
                         tx, level, point, player.getUUID(), "natural_living.manufacturer");
-                if (unloading) {
-                    var contribution =
-                            ManufacturerTradeService.supplyContribution(
-                                    level, point, preview.key(), MEASURE.operations(units));
-                    if (contribution.awarded()) {
-                        var profiles = PlayerShippingProfileSavedData.get(level);
-                        var previous =
-                                profiles.manufacturerReputation(
-                                        player.getUUID(), contribution.manufacturer());
-                        tx.apply(
-                                "natural_living.reputation",
-                                () ->
-                                        profiles.addManufacturerReputation(
-                                                player.getUUID(),
-                                                contribution.manufacturer(),
-                                                contribution.points()),
-                                () ->
-                                        profiles.setManufacturerReputation(
-                                                player.getUUID(),
-                                                contribution.manufacturer(),
-                                                previous));
-                    }
-                }
             }
             if (payment != null) payment.receipt().complete();
             if (credit != null) credit.receipt().complete();

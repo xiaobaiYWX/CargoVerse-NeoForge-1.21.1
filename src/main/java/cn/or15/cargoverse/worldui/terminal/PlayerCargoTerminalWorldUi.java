@@ -47,6 +47,10 @@ public final class PlayerCargoTerminalWorldUi {
     public static final WorldUiSliderInstance UNLOAD_AMOUNT_SLIDER =
         WorldUiSliderComponents.HORIZONTAL.instance("amount",16,1,256,1);
     public static final List<WorldUiButtonInstance> UNLOADER_PHYSICAL_BUTTONS = List.of(UNLOAD_START_BUTTON);
+    public static final List<WorldUiLargeButtonInstance> LOADER_LARGE_BUTTONS =
+        List.of(SELECT_BUTTON, CargoTradeTerminalGeometry.SCAN_BUTTON);
+    public static final List<WorldUiLargeButtonInstance> UNLOADER_LARGE_BUTTONS =
+        List.of(ACQUISITION_PREVIEW_BUTTON, CargoTradeTerminalGeometry.SCAN_BUTTON);
     private static final WorldUiButtonSet<PlayerCargoTerminalBlockEntity>
         LOADER_BUTTONS = loaderButtons();
     private static final WorldUiSliderSet<PlayerCargoTerminalBlockEntity>
@@ -102,6 +106,8 @@ public final class PlayerCargoTerminalWorldUi {
             (context, terminal) -> result(terminal.openSalesMenu(context.player())));
         AREA_VISIBILITY_TOGGLE.install(builder, id("player_container_loader/area_visibility"),
             (context, terminal) -> result(terminal.toggleAreaVisibility()));
+        CargoTradeTerminalGeometry.SCAN_BUTTON.install(builder, id("player_container_loader/scan_cargo"),
+            (context, terminal) -> result(terminal.scanContainer()));
         START_BUTTON.install(builder,
             id("player_container_loader/start"),
             (context, terminal) -> result(terminal.executeTransaction(
@@ -128,6 +134,8 @@ public final class PlayerCargoTerminalWorldUi {
             (context,terminal) -> result(terminal.openAcquisitionMenu(context.player())));
         AREA_VISIBILITY_TOGGLE.install(builder, id("player_cargo_unloader/area_visibility"),
             (context, terminal) -> result(terminal.toggleAreaVisibility()));
+        CargoTradeTerminalGeometry.SCAN_BUTTON.install(builder, id("player_cargo_unloader/scan_cargo"),
+            (context, terminal) -> result(terminal.scanContainer()));
         UNLOAD_START_BUTTON.install(builder,
             id("player_cargo_unloader/start"),
             (context, terminal) -> result(terminal.executeTransaction(

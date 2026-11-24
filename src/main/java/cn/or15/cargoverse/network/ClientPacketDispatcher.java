@@ -54,6 +54,10 @@ public final class ClientPacketDispatcher {
 
 
 
+    public static void openSupplyCatalog(SupplyCatalogPacket packet) {
+        handler.openSupplyCatalog(packet);
+    }
+
     public static void openCargoTransferOrder(
         CargoTransferOrderPacket packet) {
         handler.openCargoTransferOrder(packet);
@@ -122,6 +126,8 @@ public final class ClientPacketDispatcher {
         }
 
 
+
+        default void openSupplyCatalog(SupplyCatalogPacket packet) {}
 
         default void openCargoTransferOrder(CargoTransferOrderPacket packet) {
         }

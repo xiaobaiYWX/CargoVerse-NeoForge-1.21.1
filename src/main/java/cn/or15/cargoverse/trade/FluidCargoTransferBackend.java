@@ -22,7 +22,7 @@ final class FluidCargoTransferBackend implements CargoTransferBackend {
             core=cn.or15.cargoverse.playertrade.PlayerTradeContext.of(terminal);
             if(core==null || core.station()==null || !core.station().tradePointId().toString().equals(draft.tradePointId())
                 || !terminal.isWorldUiStructureValid() || !terminal.isWorldUiInteractionAllowed(player)) return null;
-            var detected=CargoTerminalDetectionService.detect(level,terminal);
+            var detected=terminal.selectedContainer(level);
             if(detected==null || asset==null || detected.containerId()!=asset.containerId()) return null;
         } else {
             var detected=block instanceof ContainerLoaderBlockEntity loader?loader.selectedContainer(level)
@@ -39,19 +39,22 @@ final class FluidCargoTransferBackend implements CargoTransferBackend {
         double unitMass=unloading && p.asset().hasCargo()?p.asset().load().content().transport().unitMass()
             :CargoDataReloadListener.INSTANCE.get().fluidTransport(p.identity().fluidId()).unitMass();
         boolean playerPoint=level.getBlockEntity(draft.terminalPos()) instanceof PlayerCargoTerminalBlockEntity;
-        var acquisition=playerPoint?null:TradePointDayProcessor.recoveredState(level,draft.tradePointId()).resourceCatalog().acquisition(p.key()).orElse(null);
+        var point = unloading && !playerPoint ? TradePointDayProcessor.recoveredState(level, draft.tradePointId()) : null;
+        var acquisition = point == null ? null : point.acquisition(p.key()).orElse(null);
+        boolean finiteQuota = acquisition != null && acquisition.dailyLimitEnabled();
         var award=unloading && p.allowed() && !playerPoint?NaturalTransportExperienceService.quote(level,draft.tradePointId(),p.asset().load(),p.amount(),acquisition):NaturalTransportExperienceService.Award.NONE;
         int xp=CargoShippingLicenseSavedData.get(level).getExperience(player.getUUID());
         var progress=CargoShippingLicense.progress(xp);
         int next=progress.nextLevel().isBlank()?0:CargoNumbers.saturatedAdd(xp,progress.remainingScore());
         double activity=unloading && !playerPoint?TradePointProgressionService.tradeActivityValue(CargoMeasure.LIQUID.operations(p.amount()),
             acquisition==null?0:acquisition.unitPrice(),true,TradePointDefinitionResolver.resolve(level,draft.tradePointId())):0;
-        double third=unloading && !playerPoint?TradePointDayProcessor.recoveredState(level,draft.tradePointId()).currentDayTradeValue():p.stock();
+        double third = point == null ? p.stock() : finiteQuota
+            ? TradePointAcquisitionLimit.remainingNative(point, acquisition, CargoMeasure.LIQUID) : 0;
         return new CargoTransferPreview(draft.operation(),p.key(),p.name(level),p.amount(),CargoMeasure.LIQUID.massFor(p.amount(),unitMass),p.current(),p.capacity(),
             unloading?-p.amount():p.amount(),CurrencyService.availableValue(player,CurrencyService.DEFAULT_CURRENCY_ID),unloading?p.price():-p.price(),
             CurrencyService.DEFAULT_CURRENCY_ID,CurrencyService.displayAbbreviation(CurrencyService.DEFAULT_CURRENCY_ID),
-            playerPoint?CargoTransferOrderPacket.Metric.PLAYER_STOCK:unloading?CargoTransferOrderPacket.Metric.TRADE_POINT_CONTRIBUTION:p.stock()==Integer.MAX_VALUE?CargoTransferOrderPacket.Metric.UNLIMITED_STOCK:CargoTransferOrderPacket.Metric.STOCK,
-            third,playerPoint?unloading?p.amount():-p.amount():unloading?activity:-p.amount(),p.stockCapacity(),playerPoint?0:p.market(),playerPoint?0:p.signed(),xp,award.licenseExperience(),next,activity,p.allowed(),
+            playerPoint?CargoTransferOrderPacket.Metric.PLAYER_STOCK:unloading?(finiteQuota?CargoTransferOrderPacket.Metric.ACQUISITION_REMAINING:CargoTransferOrderPacket.Metric.UNLIMITED_STOCK):p.stock()==Integer.MAX_VALUE?CargoTransferOrderPacket.Metric.UNLIMITED_STOCK:CargoTransferOrderPacket.Metric.STOCK,
+            third,playerPoint?unloading?p.amount():-p.amount():unloading?(finiteQuota?-p.amount():0):-p.amount(),p.stockCapacity(),playerPoint?0:p.market(),playerPoint?0:p.signed(),xp,award.licenseExperience(),next,activity,p.allowed(),
             Component.translatable(p.allowed()?"screen.cargoverse.cargo_transfer.ready":"message.cargoverse.player_trade_point.reason."+p.reason()),CargoDataReloadListener.INSTANCE.revision());
     }
     public Outcome commit(ServerPlayer player,ServerLevel level,CargoTransferOrderDraft draft) {

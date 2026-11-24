@@ -1,0 +1,89 @@
+{
+  "schema_version": 1,
+  "stages": [
+    [
+      {
+        "id": "spruce_planks",
+        "item": "minecraft:spruce_planks",
+        "quantity": 2,
+        "reputation": 8
+      },
+      {
+        "id": "string",
+        "item": "minecraft:string",
+        "quantity": 1,
+        "reputation": 6
+      }
+    ],
+    [
+      {
+        "id": "string",
+        "item": "minecraft:string",
+        "quantity": 3,
+        "reputation": 14
+      },
+      {
+        "id": "leather",
+        "item": "minecraft:leather",
+        "quantity": 2,
+        "reputation": 12
+      }
+    ],
+    [
+      {
+        "id": "leather",
+        "item": "minecraft:leather",
+        "quantity": 4,
+        "reputation": 18
+      },
+      {
+        "id": "paper",
+        "item": "minecraft:paper",
+        "quantity": 2,
+        "reputation": 16
+      }
+    ],
+    [
+      {
+        "id": "iron_ingot",
+        "item": "minecraft:iron_ingot",
+        "quantity": 3,
+        "reputation": 24
+      },
+      {
+        "id": "glass",
+        "item": "minecraft:glass",
+        "quantity": 2,
+        "reputation": 18
+      }
+    ],
+    [
+      {
+        "id": "copper_ingot",
+        "item": "minecraft:copper_ingot",
+        "quantity": 2,
+        "reputation": 34
+      },
+      {
+        "id": "paper",
+        "item": "minecraft:paper",
+        "quantity": 4,
+        "reputation": 22
+      }
+    ]
+  ],
+  "repeatable": [
+    {
+      "id": "spruce_planks",
+      "item": "minecraft:spruce_planks",
+      "quantity": 2,
+      "reputation": 8
+    },
+    {
+      "id": "string",
+      "item": "minecraft:string",
+      "quantity": 2,
+      "reputation": 8
+    }
+  ]
+}

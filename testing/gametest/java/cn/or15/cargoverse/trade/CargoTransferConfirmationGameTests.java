@@ -65,6 +65,10 @@ public final class CargoTransferConfirmationGameTests {
                 -1, "", helper.absolutePos(new BlockPos(10, 1, 3)), 1, 1, 1, 1), "active", "", 0, 0, pos);
             repository.save(asset);
             loader.setRequestedUnits(5);
+            helper.assertTrue(!loader.loaderDisplay().hasContainer() && !loader.executeTransaction(player),
+                "The terminal or confirmation lever selected cargo before a manual scan");
+            helper.assertTrue(loader.scanContainer() && loader.loaderDisplay().containerId() == id,
+                "Manual scan did not select the cargo");
             helper.assertTrue(loader.executeTransaction(player), "Loader did not open confirmation");
             var cancelled = CargoTransferTestAccess.pendingToken(player);
             helper.assertTrue(!CargoTransferOrderService.availableForImmediateTransfer(level, id), "Management could bypass a pending confirmation: "+PlayerTradeTransactionService.preview(player,core,loader,good.id().toString(),5));
@@ -115,6 +119,10 @@ public final class CargoTransferConfirmationGameTests {
             helper.assertTrue(CargoTransferTestAccess.pendingToken(player) == null && repository.findById(id).load().units() == 30,
                 "Missing cargo left confirmation pending or changed stock");
             repository.save(loaded);
+            loader.refreshDisplay();
+            helper.assertTrue(!loader.loaderDisplay().hasContainer() && !loader.executeTransaction(player),
+                "Cargo was picked up again after leaving the area");
+            helper.assertTrue(loader.scanContainer(), "Rescan was rejected");
             helper.assertTrue(loader.executeTransaction(player), "Released failed claim could not be reused");
             invalid = CargoTransferTestAccess.pendingToken(player);
             loader.unbind();

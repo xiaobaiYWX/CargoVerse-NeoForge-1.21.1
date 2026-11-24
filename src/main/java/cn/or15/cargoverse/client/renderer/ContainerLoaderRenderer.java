@@ -8,6 +8,7 @@ import cn.or15.cargoverse.client.gui.instrument.HolographicProjection;
 import cn.or15.cargoverse.client.gui.instrument.InstrumentInfo;
 import cn.or15.cargoverse.worldui.terminal.CargoTradeTerminalGeometry;
 import cn.or15.cargoverse.client.worldui.button.WorldUiButtonComponentRenderer;
+import cn.or15.cargoverse.client.worldui.button.WorldUiLargeButtonComponentRenderer;
 import cn.or15.cargoverse.client.worldui.slider.WorldUiSliderComponentRenderer;
 import cn.or15.cargoverse.client.worldui.WorldUiRenderContext;
 import cn.or15.cargoverse.client.worldui.WorldUiRendererRegistry;
@@ -107,9 +108,11 @@ public final class ContainerLoaderRenderer
                 ContainerLoaderWorldUi.DEFINITION_ID, loader.getBlockPos(),
                 state, poseStack, buffers, packedLight);
         }
-        cn.or15.cargoverse.client.worldui.button.WorldUiLargeButtonComponentRenderer.renderPlaced(
-            ContainerLoaderWorldUi.SELECT_BUTTON,target.requireSurface("select"),renderOrigin,level,
-            ContainerLoaderWorldUi.DEFINITION_ID,loader.getBlockPos(),state,poseStack,buffers,this.font,packedLight);
+        for (var button : ContainerLoaderWorldUi.LARGE_BUTTONS) {
+            WorldUiLargeButtonComponentRenderer.renderPlaced(button, target.requireSurface(button.buttonId()),
+                renderOrigin, level, ContainerLoaderWorldUi.DEFINITION_ID, loader.getBlockPos(),
+                state, poseStack, buffers, this.font, packedLight);
+        }
         var preview=loader.preview();
         float scale=preview.isEmpty()?.04f:(float)(.55/Math.max(1,Math.max(preview.sizeX(),Math.max(preview.sizeY(),preview.sizeZ()))));
         var facing=state.getValue(ContainerLoaderBlock.FACING);

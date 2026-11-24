@@ -6,14 +6,7 @@
   "ticks_per_day": 24000,
   "tech_level": 4,
   "prosperity": {
-    "initial_level": 0,
-    "upgrade_experience": [
-      2000,
-      6000,
-      16000,
-      40000,
-      100000
-    ]
+    "initial_level": 0
   },
   "activity": {
     "initial_activity": 0,
@@ -52,5 +45,6 @@
         }
       ]
     }
-  }
+  },
+  "supply_table": "cargoverse:factory/sky_station/precision_center"
 }

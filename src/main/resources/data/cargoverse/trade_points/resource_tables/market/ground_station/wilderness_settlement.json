@@ -13,6 +13,7 @@
     },
     {
       "rule_id": "sell_minecraft_leather",
+      "min_prosperity_level": 1,
       "item": "minecraft:leather",
       "unit_price": 10,
       "stock": {
@@ -38,64 +39,60 @@
       "item": "minecraft:bread",
       "unit_price": 6,
       "daily_limit": 128,
-      "license_experience_per_item": 2,
-      "prosperity_experience_per_item": 2
+      "license_experience_per_item": 2
     },
     {
       "rule_id": "buy_minecraft_oak_planks",
       "item": "minecraft:oak_planks",
       "unit_price": 4,
       "daily_limit": 128,
-      "license_experience_per_item": 1,
-      "prosperity_experience_per_item": 1
+      "license_experience_per_item": 1
     },
     {
       "rule_id": "buy_minecraft_glass",
+      "min_prosperity_level": 1,
       "item": "minecraft:glass",
       "unit_price": 10,
       "daily_limit": 64,
-      "license_experience_per_item": 2,
-      "prosperity_experience_per_item": 2
+      "license_experience_per_item": 2
     },
     {
       "rule_id": "buy_minecraft_torch",
       "item": "minecraft:torch",
       "unit_price": 4,
       "daily_limit": 128,
-      "license_experience_per_item": 1,
-      "prosperity_experience_per_item": 1
+      "license_experience_per_item": 1
     },
     {
       "rule_id": "buy_minecraft_flower_pot",
+      "min_prosperity_level": 2,
       "item": "minecraft:flower_pot",
       "unit_price": 16,
       "daily_limit": 16,
-      "license_experience_per_item": 3,
-      "prosperity_experience_per_item": 2
+      "license_experience_per_item": 3
     },
     {
       "rule_id": "buy_minecraft_barrel",
+      "min_prosperity_level": 3,
       "item": "minecraft:barrel",
       "unit_price": 45,
       "daily_limit": 8,
-      "license_experience_per_item": 3,
-      "prosperity_experience_per_item": 3
+      "license_experience_per_item": 3
     },
     {
       "rule_id": "buy_create_mechanical_pump",
+      "min_prosperity_level": 4,
       "item": "create:mechanical_pump",
       "unit_price": 110,
       "daily_limit": 2,
-      "license_experience_per_item": 5,
-      "prosperity_experience_per_item": 4
+      "license_experience_per_item": 5
     },
     {
       "rule_id": "buy_minecraft_cookie",
       "item": "minecraft:cookie",
       "unit_price": 4,
       "daily_limit": 64,
-      "license_experience_per_item": 1,
-      "prosperity_experience_per_item": 1
+      "license_experience_per_item": 1
     }
   ]
 }

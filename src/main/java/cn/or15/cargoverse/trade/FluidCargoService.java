@@ -35,7 +35,7 @@ public final class FluidCargoService {
         if(unloading) choices=asset!=null && !asset.load().isInvalid() && asset.load().content() instanceof FluidCargoLoad fluid ? List.of(fluid.identity()):List.of();
         else if(core!=null) choices=core.fluidWarehouseRows().stream().filter(row -> row.units()>0 && row.salesEnabled())
             .map(row -> data.fluid(ResourceLocation.tryParse(row.cargoGoodId())).orElse(null)).filter(Objects::nonNull).toList();
-        else choices=TradePointDayProcessor.recoveredState(level,point).resourceCatalog().sales().stream()
+        else choices=TradePointDayProcessor.recoveredState(level,point).sales().stream()
             .map(row -> data.fluid(row.cargoGood()).orElse(null)).filter(Objects::nonNull).toList();
         if(!unloading && asset!=null && asset.hasCargo()) choices=choices.stream().filter(id -> id.equals(asset.load().identity())).toList();
         choices=choices.stream().sorted(Comparator.comparing(id -> id.key().toString())).toList();
@@ -53,8 +53,8 @@ public final class FluidCargoService {
         var listing=core==null||id==null?null:core.listing(id.key().toString());
         var state=core==null?TradePointDayProcessor.recoveredState(level,point):null;
         String key=id==null?"":id.key().toString();
-        var sale=state==null?null:state.resourceCatalog().sale(key).orElse(null);
-        var acquisition=state==null?null:state.resourceCatalog().acquisition(key).orElse(null);
+        var sale=state==null?null:state.sale(key).orElse(null);
+        var acquisition=state==null?null:state.acquisition(key).orElse(null);
         int stock=core!=null?(listing==null?0:listing.units()):sale!=null && !sale.createInventory()?Integer.MAX_VALUE
             : bounded(TradePointInventoryService.outputUnits(level,point,key)*1000.0);
         int stockCapacity=core!=null?(listing==null?0:listing.capacity()):sale==null?0:bounded(sale.capacityPerGood()*1000.0);
@@ -157,9 +157,9 @@ public final class FluidCargoService {
                 var style=PlayerShippingStyleSavedData.get(level);
                 var completedLeg=style.completedLeg(player.getUUID(),point,asset);
                 if(unloading) {
-                    var offer=TradePointDayProcessor.recoveredState(level,point).resourceCatalog().acquisition(preview.key()).orElseThrow();
+                    var offer=TradePointDayProcessor.recoveredState(level,point).acquisition(preview.key()).orElseThrow();
                     var award=NaturalTransportExperienceService.quote(level,point,asset.load(),preview.amount(),offer);
-                    TradePointTransactionService.recordSale(level,point,preview.key(),preview.price(),award.prosperityExperience(),units);
+                    TradePointTransactionService.recordSale(level,point,preview.key(),preview.price(),units);
                     var licenses=CargoShippingLicenseSavedData.get(level);
                     tx.apply("fluid.license",()->licenses.addExperience(player.getUUID(),award.licenseExperience()),licenses.compensationFor(player.getUUID()));
                 } else TradePointTransactionService.recordPurchase(level,point,preview.key(),preview.price(),units);
@@ -170,14 +170,6 @@ public final class FluidCargoService {
                     else CargoTradeCareerStatistics.recordPurchase(career,player.getUUID(),completedLeg,point,preview.price());
                 },career.compensationFor(player.getUUID()));
                 ManufacturerTradeService.recordDiscovery(tx,level,point,player.getUUID(),"fluid.manufacturer");
-                if(unloading) {
-                    var contribution=ManufacturerTradeService.supplyContribution(level,point,preview.key(),MEASURE.operations(units));
-                    if(contribution.awarded()) {
-                        var profiles=PlayerShippingProfileSavedData.get(level); var previous=profiles.manufacturerReputation(player.getUUID(),contribution.manufacturer());
-                        tx.apply("fluid.reputation",()->profiles.addManufacturerReputation(player.getUUID(),contribution.manufacturer(),contribution.points()),
-                            ()->profiles.setManufacturerReputation(player.getUUID(),contribution.manufacturer(),previous));
-                    }
-                }
             }
             if(core!=null) {
                 core.refreshVaultStock();

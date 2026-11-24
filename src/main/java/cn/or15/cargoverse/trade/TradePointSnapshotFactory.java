@@ -26,12 +26,12 @@ public final class TradePointSnapshotFactory {
         long dayProgress = Math.floorMod(gameTime, ticksPerDay);
         long ticksToNextDay = dayProgress == 0L ? ticksPerDay : ticksPerDay - dayProgress;
         List<TradePointSupplyEntry> outputs = new ArrayList<>();
-        state.resourceCatalog().sales()
+        state.sales()
             .forEach(e -> outputs.add(new TradePointSupplyEntry(e.cargoGood().toString(),
                 state.outputCargoUnits().getOrDefault(e.cargoGood().toString(), 0D), e.capacityPerGood(), !e.createInventory())));
         return new TradePointSnapshot(definition.displayName(), state.prosperityLevel(),
             state.prosperityExperience(), nextRequirement, state.activity(), state.currentDayTradeValue(),
             ticksToNextDay, ticksPerDay, outputs,
-            List.copyOf(state.resourceCatalog().saleGoods()), List.copyOf(state.resourceCatalog().acquisitionGoods()));
+            List.copyOf(state.saleGoods()), List.copyOf(state.acquisitionGoods()));
     }
 }

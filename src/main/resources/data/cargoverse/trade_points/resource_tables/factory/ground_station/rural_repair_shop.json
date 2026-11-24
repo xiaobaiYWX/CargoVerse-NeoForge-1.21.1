@@ -3,6 +3,7 @@
   "sales": [
     {
       "rule_id": "sell_create_wrench",
+      "min_prosperity_level": 3,
       "item": "create:wrench",
       "unit_price": 75,
       "stock": {
@@ -23,6 +24,7 @@
     },
     {
       "rule_id": "sell_create_cogwheel",
+      "min_prosperity_level": 1,
       "item": "create:cogwheel",
       "unit_price": 15,
       "stock": {
@@ -48,48 +50,45 @@
       "item": "minecraft:iron_ingot",
       "unit_price": 15,
       "daily_limit": 64,
-      "license_experience_per_item": 3,
-      "prosperity_experience_per_item": 3
+      "license_experience_per_item": 3
     },
     {
       "rule_id": "buy_create_andesite_alloy",
+      "min_prosperity_level": 1,
       "item": "create:andesite_alloy",
       "unit_price": 16,
       "daily_limit": 64,
-      "license_experience_per_item": 3,
-      "prosperity_experience_per_item": 3
+      "license_experience_per_item": 3
     },
     {
       "rule_id": "buy_create_iron_sheet",
+      "min_prosperity_level": 2,
       "item": "create:iron_sheet",
       "unit_price": 20,
       "daily_limit": 32,
-      "license_experience_per_item": 4,
-      "prosperity_experience_per_item": 3
+      "license_experience_per_item": 4
     },
     {
       "rule_id": "buy_create_gearbox",
+      "min_prosperity_level": 4,
       "item": "create:gearbox",
       "unit_price": 75,
       "daily_limit": 8,
-      "license_experience_per_item": 4,
-      "prosperity_experience_per_item": 4
+      "license_experience_per_item": 4
     },
     {
       "rule_id": "buy_minecraft_bread",
       "item": "minecraft:bread",
       "unit_price": 6,
       "daily_limit": 64,
-      "license_experience_per_item": 2,
-      "prosperity_experience_per_item": 2
+      "license_experience_per_item": 2
     },
     {
       "rule_id": "buy_minecraft_coal",
       "item": "minecraft:coal",
       "unit_price": 9,
       "daily_limit": 64,
-      "license_experience_per_item": 2,
-      "prosperity_experience_per_item": 2
+      "license_experience_per_item": 2
     }
   ]
 }
