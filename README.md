@@ -29,6 +29,8 @@ CargoVerse 是为《天空遗民》整合包开发的 NeoForge 1.21.1 货柜贸�
 
 问题反馈、代码提交和版本发布以本主仓库为准；仅修改说明文档时，请前往文档仓库。
 
+自制的小型开发与资源制作工具统一放在 [`dev-tools/`](dev-tools/README.md)，当前提供 [Minecraft 程序化动态贴图生成器](dev-tools/procedural-texture-generator/index.html)，可直接在浏览器中离线打开。
+
 ## 一级系统
 
 | 系统 | 范围 |

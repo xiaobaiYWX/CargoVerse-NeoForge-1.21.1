@@ -2,6 +2,8 @@
 
 工程测试入口已移至 [`testing/`](../testing/README.md)。
 
+自制 HTML 编辑器等小型开发工具统一放在 [`dev-tools/`](../dev-tools/README.md)。
+
 ## 货物重构后的工具边界
 
 已移除依赖旧抽象货物的 `generate-test-trade-points.cjs`、图标缩放工具及其说明。A／B 测试站商品直接维护 schema 3 的实际物品资源表与外部文档；不从运输分类或质量自动生成价格。旧站点脚本的经济导入仍含历史格式，不能用于发布当前交易内容，详见结构工具说明。
