@@ -6,9 +6,9 @@
       "item": "aeronautics:end_stone_powder",
       "unit_price": 28,
       "stock": {
-        "initial": 256,
-        "capacity": 768,
-        "daily_restock": 192
+        "initial": 2,
+        "capacity": 4,
+        "daily_restock": 1
       }
     },
     {
@@ -17,31 +17,21 @@
       "item": "minecraft:ender_pearl",
       "unit_price": 60,
       "stock": {
-        "initial": 16,
-        "capacity": 48,
-        "daily_restock": 8
+        "initial": 2,
+        "capacity": 4,
+        "daily_restock": 1
       }
     },
     {
-      "rule_id": "sell_aeronautics_levitite",
-      "item": "aeronautics:levitite",
-      "unit_price": 42,
+      "rule_id": "sell_cargoverse_frozen_calibration_reagent",
+      "item": "cargoverse:frozen_calibration_reagent",
+      "unit_price": 64,
       "stock": {
-        "initial": 24,
-        "capacity": 64,
-        "daily_restock": 12
-      }
-    },
-    {
-      "rule_id": "sell_aeronautics_pearlescent_levitite",
-      "min_prosperity_level": 3,
-      "item": "aeronautics:pearlescent_levitite",
-      "unit_price": 120,
-      "stock": {
-        "initial": 4,
-        "capacity": 12,
-        "daily_restock": 2
-      }
+        "initial": 512,
+        "capacity": 1024,
+        "daily_restock": 256
+      },
+      "min_prosperity_level": 2
     }
   ],
   "acquisitions": [
@@ -49,22 +39,22 @@
       "rule_id": "buy_minecraft_end_stone",
       "item": "minecraft:end_stone",
       "unit_price": 10,
-      "daily_limit": 256,
-      "license_experience_per_item": 3
+      "daily_limit": 64,
+      "license_experience_per_item": 2
     },
     {
       "rule_id": "buy_create_powdered_obsidian",
       "item": "create:powdered_obsidian",
       "unit_price": 15,
-      "daily_limit": 128,
-      "license_experience_per_item": 4
+      "daily_limit": 64,
+      "license_experience_per_item": 2
     },
     {
       "rule_id": "buy_minecraft_quartz",
       "item": "minecraft:quartz",
       "unit_price": 12,
-      "daily_limit": 128,
-      "license_experience_per_item": 3
+      "daily_limit": 64,
+      "license_experience_per_item": 2
     },
     {
       "rule_id": "buy_simulated_gyroscopic_mechanism",
@@ -72,7 +62,7 @@
       "item": "simulated:gyroscopic_mechanism",
       "unit_price": 340,
       "daily_limit": 16,
-      "license_experience_per_item": 8
+      "license_experience_per_item": 2
     },
     {
       "rule_id": "buy_create_redstone_link",
@@ -80,7 +70,7 @@
       "item": "create:redstone_link",
       "unit_price": 115,
       "daily_limit": 32,
-      "license_experience_per_item": 5
+      "license_experience_per_item": 2
     },
     {
       "rule_id": "buy_minecraft_blaze_powder",
@@ -88,14 +78,65 @@
       "item": "minecraft:blaze_powder",
       "unit_price": 36,
       "daily_limit": 64,
-      "license_experience_per_item": 4
+      "license_experience_per_item": 2
     },
     {
       "rule_id": "buy_minecraft_bread",
       "item": "minecraft:bread",
       "unit_price": 6,
-      "daily_limit": 256,
+      "daily_limit": 64,
       "license_experience_per_item": 2
+    },
+    {
+      "rule_id": "buy_cargoverse_standard_fasteners",
+      "item": "cargoverse:standard_fasteners",
+      "unit_price": 20,
+      "license_experience_per_item": 1,
+      "min_prosperity_level": 0
+    },
+    {
+      "rule_id": "buy_cargoverse_processed_produce",
+      "item": "cargoverse:processed_produce",
+      "unit_price": 20,
+      "license_experience_per_item": 1,
+      "min_prosperity_level": 0
+    },
+    {
+      "rule_id": "buy_cargoverse_textile_bundle",
+      "item": "cargoverse:textile_bundle",
+      "unit_price": 20,
+      "license_experience_per_item": 1,
+      "min_prosperity_level": 0
+    },
+    {
+      "rule_id": "buy_cargoverse_crystallizing_reagent",
+      "item": "cargoverse:crystallizing_reagent",
+      "unit_price": 44,
+      "license_experience_per_item": 3,
+      "min_prosperity_level": 0
+    },
+    {
+      "rule_id": "buy_cargoverse_pressure_reference_sample",
+      "item": "cargoverse:pressure_reference_sample",
+      "unit_price": 44,
+      "license_experience_per_item": 3,
+      "min_prosperity_level": 0
+    },
+    {
+      "rule_id": "buy_cargoverse_cushioning_module",
+      "item": "cargoverse:cushioning_module",
+      "unit_price": 52,
+      "license_experience_per_item": 1,
+      "daily_limit": 1024,
+      "min_prosperity_level": 2
+    },
+    {
+      "rule_id": "buy_cargoverse_pressure_regulator",
+      "item": "cargoverse:pressure_regulator",
+      "unit_price": 60,
+      "license_experience_per_item": 3,
+      "daily_limit": 1024,
+      "min_prosperity_level": 2
     }
   ]
 }

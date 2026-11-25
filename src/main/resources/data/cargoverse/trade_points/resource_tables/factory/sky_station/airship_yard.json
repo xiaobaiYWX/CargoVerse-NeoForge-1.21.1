@@ -6,9 +6,9 @@
       "item": "aeronautics:white_envelope",
       "unit_price": 30,
       "stock": {
-        "initial": 128,
-        "capacity": 384,
-        "daily_restock": 64
+        "initial": 2,
+        "capacity": 4,
+        "daily_restock": 1
       }
     },
     {
@@ -16,9 +16,9 @@
       "item": "aeronautics:wooden_propeller",
       "unit_price": 100,
       "stock": {
-        "initial": 24,
-        "capacity": 64,
-        "daily_restock": 12
+        "initial": 2,
+        "capacity": 4,
+        "daily_restock": 1
       }
     },
     {
@@ -27,20 +27,9 @@
       "item": "aeronautics:andesite_propeller",
       "unit_price": 180,
       "stock": {
-        "initial": 24,
-        "capacity": 64,
-        "daily_restock": 12
-      }
-    },
-    {
-      "rule_id": "sell_aeronautics_propeller_bearing",
-      "min_prosperity_level": 1,
-      "item": "aeronautics:propeller_bearing",
-      "unit_price": 160,
-      "stock": {
-        "initial": 24,
-        "capacity": 64,
-        "daily_restock": 12
+        "initial": 2,
+        "capacity": 4,
+        "daily_restock": 1
       }
     },
     {
@@ -49,9 +38,9 @@
       "item": "simulated:docking_connector",
       "unit_price": 160,
       "stock": {
-        "initial": 24,
-        "capacity": 64,
-        "daily_restock": 12
+        "initial": 2,
+        "capacity": 4,
+        "daily_restock": 1
       }
     },
     {
@@ -59,10 +48,21 @@
       "item": "simulated:rope_connector",
       "unit_price": 40,
       "stock": {
-        "initial": 256,
-        "capacity": 768,
-        "daily_restock": 192
+        "initial": 2,
+        "capacity": 4,
+        "daily_restock": 1
       }
+    },
+    {
+      "rule_id": "sell_cargoverse_pressure_regulator",
+      "item": "cargoverse:pressure_regulator",
+      "unit_price": 48,
+      "stock": {
+        "initial": 512,
+        "capacity": 1024,
+        "daily_restock": 256
+      },
+      "min_prosperity_level": 2
     }
   ],
   "acquisitions": [
@@ -70,15 +70,15 @@
       "rule_id": "buy_minecraft_white_wool",
       "item": "minecraft:white_wool",
       "unit_price": 9,
-      "daily_limit": 512,
-      "license_experience_per_item": 3
+      "daily_limit": 64,
+      "license_experience_per_item": 2
     },
     {
       "rule_id": "buy_create_brass_sheet",
       "item": "create:brass_sheet",
       "unit_price": 34,
-      "daily_limit": 256,
-      "license_experience_per_item": 4
+      "daily_limit": 64,
+      "license_experience_per_item": 2
     },
     {
       "rule_id": "buy_create_sturdy_sheet",
@@ -86,7 +86,7 @@
       "item": "create:sturdy_sheet",
       "unit_price": 85,
       "daily_limit": 64,
-      "license_experience_per_item": 5
+      "license_experience_per_item": 2
     },
     {
       "rule_id": "buy_create_precision_mechanism",
@@ -94,7 +94,7 @@
       "item": "create:precision_mechanism",
       "unit_price": 190,
       "daily_limit": 64,
-      "license_experience_per_item": 5
+      "license_experience_per_item": 2
     },
     {
       "rule_id": "buy_simulated_gyroscopic_mechanism",
@@ -102,27 +102,27 @@
       "item": "simulated:gyroscopic_mechanism",
       "unit_price": 330,
       "daily_limit": 16,
-      "license_experience_per_item": 8
+      "license_experience_per_item": 2
     },
     {
       "rule_id": "buy_aeronautics_levitite",
       "item": "aeronautics:levitite",
       "unit_price": 48,
-      "daily_limit": 128,
-      "license_experience_per_item": 5
+      "daily_limit": 64,
+      "license_experience_per_item": 2
     },
     {
       "rule_id": "buy_minecraft_coal",
       "item": "minecraft:coal",
       "unit_price": 9,
-      "daily_limit": 256,
+      "daily_limit": 64,
       "license_experience_per_item": 2
     },
     {
       "rule_id": "buy_minecraft_bread",
       "item": "minecraft:bread",
       "unit_price": 6,
-      "daily_limit": 256,
+      "daily_limit": 64,
       "license_experience_per_item": 2
     },
     {
@@ -131,13 +131,13 @@
       "item": "minecraft:slime_block",
       "unit_price": 85,
       "daily_limit": 64,
-      "license_experience_per_item": 4
+      "license_experience_per_item": 2
     },
     {
       "rule_id": "buy_create_sand_paper",
       "item": "create:sand_paper",
       "unit_price": 6,
-      "daily_limit": 128,
+      "daily_limit": 64,
       "license_experience_per_item": 1
     },
     {
@@ -146,7 +146,81 @@
       "item": "create:blaze_cake",
       "unit_price": 125,
       "daily_limit": 32,
-      "license_experience_per_item": 5
+      "license_experience_per_item": 2
+    },
+    {
+      "rule_id": "buy_cargoverse_industrial_components",
+      "item": "cargoverse:industrial_components",
+      "unit_price": 20,
+      "license_experience_per_item": 1,
+      "min_prosperity_level": 0
+    },
+    {
+      "rule_id": "buy_cargoverse_standard_fasteners",
+      "item": "cargoverse:standard_fasteners",
+      "unit_price": 20,
+      "license_experience_per_item": 1,
+      "min_prosperity_level": 0
+    },
+    {
+      "rule_id": "buy_cargoverse_processed_produce",
+      "item": "cargoverse:processed_produce",
+      "unit_price": 20,
+      "license_experience_per_item": 1,
+      "min_prosperity_level": 0
+    },
+    {
+      "rule_id": "buy_cargoverse_textile_bundle",
+      "item": "cargoverse:textile_bundle",
+      "unit_price": 20,
+      "license_experience_per_item": 1,
+      "min_prosperity_level": 0
+    },
+    {
+      "rule_id": "buy_cargoverse_calibrated_gyroscope",
+      "item": "cargoverse:calibrated_gyroscope",
+      "unit_price": 44,
+      "license_experience_per_item": 3,
+      "min_prosperity_level": 0
+    },
+    {
+      "rule_id": "buy_cargoverse_pressure_reference_sample",
+      "item": "cargoverse:pressure_reference_sample",
+      "unit_price": 44,
+      "license_experience_per_item": 3,
+      "min_prosperity_level": 0
+    },
+    {
+      "rule_id": "buy_cargoverse_flight_control_assembly",
+      "item": "cargoverse:flight_control_assembly",
+      "unit_price": 88,
+      "license_experience_per_item": 6,
+      "daily_limit": 1024,
+      "min_prosperity_level": 2
+    },
+    {
+      "rule_id": "buy_cargoverse_cushioning_module",
+      "item": "cargoverse:cushioning_module",
+      "unit_price": 52,
+      "license_experience_per_item": 1,
+      "daily_limit": 1024,
+      "min_prosperity_level": 2
+    },
+    {
+      "rule_id": "buy_cargoverse_resin_liquid",
+      "type": "liquid",
+      "fluid": "cargoverse:resin_liquid",
+      "unit_price": 44,
+      "license_experience_per_item": 3,
+      "min_prosperity_level": 0
+    },
+    {
+      "rule_id": "buy_cargoverse_hydraulic_oil",
+      "type": "liquid",
+      "fluid": "cargoverse:hydraulic_oil",
+      "unit_price": 44,
+      "license_experience_per_item": 3,
+      "min_prosperity_level": 0
     }
   ]
 }

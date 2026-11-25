@@ -6,9 +6,9 @@
       "item": "minecraft:iron_nugget",
       "unit_price": 1,
       "stock": {
-        "initial": 96,
-        "capacity": 256,
-        "daily_restock": 64
+        "initial": 2,
+        "capacity": 4,
+        "daily_restock": 1
       }
     },
     {
@@ -16,9 +16,9 @@
       "item": "minecraft:copper_ingot",
       "unit_price": 8,
       "stock": {
-        "initial": 256,
-        "capacity": 768,
-        "daily_restock": 192
+        "initial": 2,
+        "capacity": 4,
+        "daily_restock": 1
       }
     },
     {
@@ -26,9 +26,9 @@
       "item": "minecraft:prismarine_shard",
       "unit_price": 15,
       "stock": {
-        "initial": 256,
-        "capacity": 768,
-        "daily_restock": 192
+        "initial": 2,
+        "capacity": 4,
+        "daily_restock": 1
       }
     },
     {
@@ -37,9 +37,9 @@
       "item": "minecraft:prismarine_crystals",
       "unit_price": 20,
       "stock": {
-        "initial": 256,
-        "capacity": 768,
-        "daily_restock": 192
+        "initial": 2,
+        "capacity": 4,
+        "daily_restock": 1
       }
     },
     {
@@ -48,9 +48,9 @@
       "item": "minecraft:nautilus_shell",
       "unit_price": 110,
       "stock": {
-        "initial": 4,
-        "capacity": 12,
-        "daily_restock": 2
+        "initial": 2,
+        "capacity": 4,
+        "daily_restock": 1
       }
     }
   ],
@@ -59,14 +59,14 @@
       "rule_id": "buy_minecraft_flint",
       "item": "minecraft:flint",
       "unit_price": 3,
-      "daily_limit": 128,
+      "daily_limit": 64,
       "license_experience_per_item": 0
     },
     {
       "rule_id": "buy_minecraft_charcoal",
       "item": "minecraft:charcoal",
       "unit_price": 8,
-      "daily_limit": 256,
+      "daily_limit": 64,
       "license_experience_per_item": 2
     },
     {
@@ -75,7 +75,7 @@
       "item": "create:copper_diving_helmet",
       "unit_price": 300,
       "daily_limit": 8,
-      "license_experience_per_item": 6
+      "license_experience_per_item": 2
     },
     {
       "rule_id": "buy_create_rope_pulley",
@@ -83,13 +83,13 @@
       "item": "create:rope_pulley",
       "unit_price": 170,
       "daily_limit": 16,
-      "license_experience_per_item": 6
+      "license_experience_per_item": 2
     },
     {
       "rule_id": "buy_minecraft_glass_bottle",
       "item": "minecraft:glass_bottle",
       "unit_price": 4,
-      "daily_limit": 128,
+      "daily_limit": 64,
       "license_experience_per_item": 1
     },
     {
@@ -98,14 +98,50 @@
       "item": "minecraft:sponge",
       "unit_price": 125,
       "daily_limit": 16,
-      "license_experience_per_item": 5
+      "license_experience_per_item": 2
     },
     {
       "rule_id": "buy_minecraft_bread",
       "item": "minecraft:bread",
       "unit_price": 6,
-      "daily_limit": 256,
+      "daily_limit": 64,
       "license_experience_per_item": 2
+    },
+    {
+      "rule_id": "buy_cargoverse_standard_fasteners",
+      "item": "cargoverse:standard_fasteners",
+      "unit_price": 20,
+      "license_experience_per_item": 1,
+      "min_prosperity_level": 0
+    },
+    {
+      "rule_id": "buy_cargoverse_processed_produce",
+      "item": "cargoverse:processed_produce",
+      "unit_price": 20,
+      "license_experience_per_item": 1,
+      "min_prosperity_level": 0
+    },
+    {
+      "rule_id": "buy_cargoverse_textile_bundle",
+      "item": "cargoverse:textile_bundle",
+      "unit_price": 20,
+      "license_experience_per_item": 1,
+      "min_prosperity_level": 0
+    },
+    {
+      "rule_id": "buy_cargoverse_refined_desiccant",
+      "item": "cargoverse:refined_desiccant",
+      "unit_price": 44,
+      "license_experience_per_item": 3,
+      "min_prosperity_level": 0
+    },
+    {
+      "rule_id": "buy_cargoverse_cushioning_module",
+      "item": "cargoverse:cushioning_module",
+      "unit_price": 52,
+      "license_experience_per_item": 1,
+      "daily_limit": 1024,
+      "min_prosperity_level": 2
     }
   ]
 }

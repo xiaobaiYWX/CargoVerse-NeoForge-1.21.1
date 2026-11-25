@@ -7,9 +7,9 @@
       "item": "minecraft:honey_bottle",
       "unit_price": 12,
       "stock": {
-        "initial": 32,
-        "capacity": 96,
-        "daily_restock": 16
+        "initial": 1,
+        "capacity": 2,
+        "daily_restock": 1
       }
     },
     {
@@ -17,9 +17,9 @@
       "item": "minecraft:sugar",
       "unit_price": 4,
       "stock": {
-        "initial": 96,
-        "capacity": 256,
-        "daily_restock": 64
+        "initial": 1,
+        "capacity": 2,
+        "daily_restock": 1
       }
     },
     {
@@ -27,10 +27,21 @@
       "item": "minecraft:white_wool",
       "unit_price": 7,
       "stock": {
-        "initial": 32,
-        "capacity": 96,
-        "daily_restock": 16
+        "initial": 1,
+        "capacity": 2,
+        "daily_restock": 1
       }
+    },
+    {
+      "rule_id": "sell_cargoverse_life_support_module",
+      "item": "cargoverse:life_support_module",
+      "unit_price": 48,
+      "stock": {
+        "initial": 32,
+        "capacity": 64,
+        "daily_restock": 16
+      },
+      "min_prosperity_level": 2
     }
   ],
   "acquisitions": [
@@ -38,28 +49,28 @@
       "rule_id": "buy_minecraft_apple",
       "item": "minecraft:apple",
       "unit_price": 5,
-      "daily_limit": 64,
+      "daily_limit": 16,
       "license_experience_per_item": 1
     },
     {
       "rule_id": "buy_minecraft_glass_bottle",
       "item": "minecraft:glass_bottle",
       "unit_price": 4,
-      "daily_limit": 64,
+      "daily_limit": 16,
       "license_experience_per_item": 1
     },
     {
       "rule_id": "buy_minecraft_bread",
       "item": "minecraft:bread",
       "unit_price": 6,
-      "daily_limit": 64,
+      "daily_limit": 16,
       "license_experience_per_item": 2
     },
     {
       "rule_id": "buy_minecraft_paper",
       "item": "minecraft:paper",
       "unit_price": 6,
-      "daily_limit": 64,
+      "daily_limit": 16,
       "license_experience_per_item": 2
     },
     {
@@ -67,8 +78,8 @@
       "min_prosperity_level": 1,
       "item": "create:builders_tea",
       "unit_price": 18,
-      "daily_limit": 32,
-      "license_experience_per_item": 3
+      "daily_limit": 16,
+      "license_experience_per_item": 2
     },
     {
       "rule_id": "buy_minecraft_golden_carrot",
@@ -76,7 +87,7 @@
       "item": "minecraft:golden_carrot",
       "unit_price": 35,
       "daily_limit": 16,
-      "license_experience_per_item": 3
+      "license_experience_per_item": 2
     },
     {
       "rule_id": "buy_minecraft_book",
@@ -84,15 +95,47 @@
       "item": "minecraft:book",
       "unit_price": 20,
       "daily_limit": 8,
-      "license_experience_per_item": 3
+      "license_experience_per_item": 2
     },
     {
       "rule_id": "buy_create_honeyed_apple",
       "min_prosperity_level": 2,
       "item": "create:honeyed_apple",
       "unit_price": 18,
-      "daily_limit": 32,
-      "license_experience_per_item": 3
+      "daily_limit": 16,
+      "license_experience_per_item": 2
+    },
+    {
+      "rule_id": "buy_cargoverse_standard_fasteners",
+      "item": "cargoverse:standard_fasteners",
+      "unit_price": 20,
+      "license_experience_per_item": 1,
+      "daily_limit": 256,
+      "min_prosperity_level": 0
+    },
+    {
+      "rule_id": "buy_cargoverse_processed_produce",
+      "item": "cargoverse:processed_produce",
+      "unit_price": 20,
+      "license_experience_per_item": 1,
+      "daily_limit": 256,
+      "min_prosperity_level": 0
+    },
+    {
+      "rule_id": "buy_cargoverse_textile_bundle",
+      "item": "cargoverse:textile_bundle",
+      "unit_price": 20,
+      "license_experience_per_item": 1,
+      "daily_limit": 256,
+      "min_prosperity_level": 0
+    },
+    {
+      "rule_id": "buy_cargoverse_cushioning_module",
+      "item": "cargoverse:cushioning_module",
+      "unit_price": 52,
+      "license_experience_per_item": 1,
+      "daily_limit": 64,
+      "min_prosperity_level": 2
     }
   ]
 }

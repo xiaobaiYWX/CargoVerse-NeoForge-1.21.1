@@ -6,9 +6,9 @@
       "item": "minecraft:glass_bottle",
       "unit_price": 3,
       "stock": {
-        "initial": 96,
-        "capacity": 256,
-        "daily_restock": 64
+        "initial": 1,
+        "capacity": 2,
+        "daily_restock": 1
       }
     },
     {
@@ -16,9 +16,9 @@
       "item": "minecraft:dried_kelp",
       "unit_price": 3,
       "stock": {
-        "initial": 192,
-        "capacity": 512,
-        "daily_restock": 128
+        "initial": 1,
+        "capacity": 2,
+        "daily_restock": 1
       }
     },
     {
@@ -27,10 +27,21 @@
       "item": "minecraft:clay_ball",
       "unit_price": 3,
       "stock": {
-        "initial": 192,
-        "capacity": 512,
-        "daily_restock": 128
+        "initial": 1,
+        "capacity": 2,
+        "daily_restock": 1
       }
+    },
+    {
+      "rule_id": "sell_cargoverse_sealing_joints",
+      "item": "cargoverse:sealing_joints",
+      "unit_price": 48,
+      "stock": {
+        "initial": 32,
+        "capacity": 64,
+        "daily_restock": 16
+      },
+      "min_prosperity_level": 2
     }
   ],
   "acquisitions": [
@@ -38,14 +49,14 @@
       "rule_id": "buy_minecraft_charcoal",
       "item": "minecraft:charcoal",
       "unit_price": 8,
-      "daily_limit": 128,
+      "daily_limit": 16,
       "license_experience_per_item": 2
     },
     {
       "rule_id": "buy_minecraft_sand",
       "item": "minecraft:sand",
       "unit_price": 4,
-      "daily_limit": 128,
+      "daily_limit": 16,
       "license_experience_per_item": 1
     },
     {
@@ -53,8 +64,8 @@
       "min_prosperity_level": 1,
       "item": "create:fluid_pipe",
       "unit_price": 12,
-      "daily_limit": 32,
-      "license_experience_per_item": 3
+      "daily_limit": 16,
+      "license_experience_per_item": 2
     },
     {
       "rule_id": "buy_create_mechanical_pump",
@@ -62,13 +73,13 @@
       "item": "create:mechanical_pump",
       "unit_price": 110,
       "daily_limit": 2,
-      "license_experience_per_item": 5
+      "license_experience_per_item": 2
     },
     {
       "rule_id": "buy_minecraft_bread",
       "item": "minecraft:bread",
       "unit_price": 6,
-      "daily_limit": 64,
+      "daily_limit": 16,
       "license_experience_per_item": 2
     },
     {
@@ -77,7 +88,56 @@
       "item": "create:filter",
       "unit_price": 30,
       "daily_limit": 8,
-      "license_experience_per_item": 3
+      "license_experience_per_item": 2
+    },
+    {
+      "rule_id": "buy_cargoverse_industrial_components",
+      "item": "cargoverse:industrial_components",
+      "unit_price": 20,
+      "license_experience_per_item": 1,
+      "daily_limit": 256,
+      "min_prosperity_level": 0
+    },
+    {
+      "rule_id": "buy_cargoverse_standard_fasteners",
+      "item": "cargoverse:standard_fasteners",
+      "unit_price": 20,
+      "license_experience_per_item": 1,
+      "daily_limit": 256,
+      "min_prosperity_level": 0
+    },
+    {
+      "rule_id": "buy_cargoverse_processed_produce",
+      "item": "cargoverse:processed_produce",
+      "unit_price": 20,
+      "license_experience_per_item": 1,
+      "daily_limit": 256,
+      "min_prosperity_level": 0
+    },
+    {
+      "rule_id": "buy_cargoverse_textile_bundle",
+      "item": "cargoverse:textile_bundle",
+      "unit_price": 20,
+      "license_experience_per_item": 1,
+      "daily_limit": 256,
+      "min_prosperity_level": 0
+    },
+    {
+      "rule_id": "buy_cargoverse_cushioning_module",
+      "item": "cargoverse:cushioning_module",
+      "unit_price": 52,
+      "license_experience_per_item": 1,
+      "daily_limit": 64,
+      "min_prosperity_level": 2
+    },
+    {
+      "rule_id": "buy_cargoverse_hydraulic_oil",
+      "type": "liquid",
+      "fluid": "cargoverse:hydraulic_oil",
+      "unit_price": 44,
+      "license_experience_per_item": 3,
+      "daily_limit": 256,
+      "min_prosperity_level": 0
     }
   ]
 }

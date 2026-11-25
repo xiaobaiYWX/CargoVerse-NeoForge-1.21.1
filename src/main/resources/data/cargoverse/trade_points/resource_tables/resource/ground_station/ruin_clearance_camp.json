@@ -6,7 +6,7 @@
       "item": "minecraft:mossy_cobblestone",
       "unit_price": 4,
       "stock": {
-        "initial": 96,
+        "initial": 64,
         "capacity": 256,
         "daily_restock": 64
       }
@@ -17,7 +17,7 @@
       "item": "minecraft:cracked_stone_bricks",
       "unit_price": 4,
       "stock": {
-        "initial": 96,
+        "initial": 64,
         "capacity": 256,
         "daily_restock": 64
       }
@@ -27,9 +27,9 @@
       "item": "minecraft:brick",
       "unit_price": 2,
       "stock": {
-        "initial": 32,
-        "capacity": 96,
-        "daily_restock": 16
+        "initial": 64,
+        "capacity": 256,
+        "daily_restock": 64
       }
     },
     {
@@ -38,9 +38,9 @@
       "item": "minecraft:amethyst_shard",
       "unit_price": 10,
       "stock": {
-        "initial": 32,
-        "capacity": 96,
-        "daily_restock": 16
+        "initial": 1,
+        "capacity": 2,
+        "daily_restock": 1
       }
     },
     {
@@ -48,9 +48,9 @@
       "item": "minecraft:rotten_flesh",
       "unit_price": 1,
       "stock": {
-        "initial": 32,
-        "capacity": 96,
-        "daily_restock": 16
+        "initial": 1,
+        "capacity": 2,
+        "daily_restock": 1
       }
     }
   ],
@@ -61,13 +61,13 @@
       "item": "minecraft:brush",
       "unit_price": 45,
       "daily_limit": 4,
-      "license_experience_per_item": 4
+      "license_experience_per_item": 2
     },
     {
       "rule_id": "buy_minecraft_paper",
       "item": "minecraft:paper",
       "unit_price": 6,
-      "daily_limit": 64,
+      "daily_limit": 16,
       "license_experience_per_item": 2
     },
     {
@@ -76,13 +76,13 @@
       "item": "minecraft:iron_pickaxe",
       "unit_price": 115,
       "daily_limit": 4,
-      "license_experience_per_item": 5
+      "license_experience_per_item": 2
     },
     {
       "rule_id": "buy_minecraft_bread",
       "item": "minecraft:bread",
       "unit_price": 6,
-      "daily_limit": 64,
+      "daily_limit": 16,
       "license_experience_per_item": 2
     },
     {
@@ -90,7 +90,47 @@
       "item": "minecraft:lantern",
       "unit_price": 18,
       "daily_limit": 16,
-      "license_experience_per_item": 3
+      "license_experience_per_item": 2
+    },
+    {
+      "rule_id": "buy_cargoverse_standard_fasteners",
+      "item": "cargoverse:standard_fasteners",
+      "unit_price": 20,
+      "license_experience_per_item": 1,
+      "daily_limit": 256,
+      "min_prosperity_level": 0
+    },
+    {
+      "rule_id": "buy_cargoverse_processed_produce",
+      "item": "cargoverse:processed_produce",
+      "unit_price": 20,
+      "license_experience_per_item": 1,
+      "daily_limit": 256,
+      "min_prosperity_level": 0
+    },
+    {
+      "rule_id": "buy_cargoverse_textile_bundle",
+      "item": "cargoverse:textile_bundle",
+      "unit_price": 20,
+      "license_experience_per_item": 1,
+      "daily_limit": 256,
+      "min_prosperity_level": 0
+    },
+    {
+      "rule_id": "buy_cargoverse_survey_film",
+      "item": "cargoverse:survey_film",
+      "unit_price": 44,
+      "license_experience_per_item": 3,
+      "daily_limit": 256,
+      "min_prosperity_level": 0
+    },
+    {
+      "rule_id": "buy_cargoverse_cushioning_module",
+      "item": "cargoverse:cushioning_module",
+      "unit_price": 52,
+      "license_experience_per_item": 1,
+      "daily_limit": 64,
+      "min_prosperity_level": 2
     }
   ]
 }

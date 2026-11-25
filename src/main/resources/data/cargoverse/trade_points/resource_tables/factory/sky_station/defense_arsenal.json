@@ -7,9 +7,9 @@
       "item": "minecraft:iron_pickaxe",
       "unit_price": 100,
       "stock": {
-        "initial": 24,
-        "capacity": 64,
-        "daily_restock": 12
+        "initial": 2,
+        "capacity": 4,
+        "daily_restock": 1
       }
     },
     {
@@ -18,9 +18,9 @@
       "item": "minecraft:iron_axe",
       "unit_price": 100,
       "stock": {
-        "initial": 24,
-        "capacity": 64,
-        "daily_restock": 12
+        "initial": 2,
+        "capacity": 4,
+        "daily_restock": 1
       }
     },
     {
@@ -28,9 +28,9 @@
       "item": "minecraft:iron_hoe",
       "unit_price": 60,
       "stock": {
-        "initial": 24,
-        "capacity": 64,
-        "daily_restock": 12
+        "initial": 2,
+        "capacity": 4,
+        "daily_restock": 1
       }
     },
     {
@@ -38,9 +38,9 @@
       "item": "minecraft:shield",
       "unit_price": 75,
       "stock": {
-        "initial": 24,
-        "capacity": 64,
-        "daily_restock": 12
+        "initial": 2,
+        "capacity": 4,
+        "daily_restock": 1
       }
     },
     {
@@ -48,9 +48,9 @@
       "item": "minecraft:arrow",
       "unit_price": 6,
       "stock": {
-        "initial": 256,
-        "capacity": 768,
-        "daily_restock": 192
+        "initial": 2,
+        "capacity": 4,
+        "daily_restock": 1
       }
     },
     {
@@ -59,9 +59,9 @@
       "item": "create:copper_diving_helmet",
       "unit_price": 250,
       "stock": {
-        "initial": 24,
-        "capacity": 64,
-        "daily_restock": 12
+        "initial": 2,
+        "capacity": 4,
+        "daily_restock": 1
       }
     },
     {
@@ -69,9 +69,9 @@
       "item": "create:goggles",
       "unit_price": 90,
       "stock": {
-        "initial": 24,
-        "capacity": 64,
-        "daily_restock": 12
+        "initial": 2,
+        "capacity": 4,
+        "daily_restock": 1
       }
     }
   ],
@@ -81,31 +81,31 @@
       "min_prosperity_level": 1,
       "item": "minecraft:iron_ingot",
       "unit_price": 15,
-      "daily_limit": 512,
-      "license_experience_per_item": 3
+      "daily_limit": 64,
+      "license_experience_per_item": 2
     },
     {
       "rule_id": "buy_create_iron_sheet",
       "min_prosperity_level": 2,
       "item": "create:iron_sheet",
       "unit_price": 20,
-      "daily_limit": 256,
-      "license_experience_per_item": 4
+      "daily_limit": 64,
+      "license_experience_per_item": 2
     },
     {
       "rule_id": "buy_minecraft_leather",
       "item": "minecraft:leather",
       "unit_price": 14,
-      "daily_limit": 128,
-      "license_experience_per_item": 3
+      "daily_limit": 64,
+      "license_experience_per_item": 2
     },
     {
       "rule_id": "buy_minecraft_gunpowder",
       "min_prosperity_level": 3,
       "item": "minecraft:gunpowder",
       "unit_price": 20,
-      "daily_limit": 128,
-      "license_experience_per_item": 4
+      "daily_limit": 64,
+      "license_experience_per_item": 2
     },
     {
       "rule_id": "buy_create_precision_mechanism",
@@ -113,35 +113,86 @@
       "item": "create:precision_mechanism",
       "unit_price": 190,
       "daily_limit": 32,
-      "license_experience_per_item": 5
+      "license_experience_per_item": 2
     },
     {
       "rule_id": "buy_minecraft_bread",
       "item": "minecraft:bread",
       "unit_price": 6,
-      "daily_limit": 256,
+      "daily_limit": 64,
       "license_experience_per_item": 2
     },
     {
       "rule_id": "buy_minecraft_coal",
       "item": "minecraft:coal",
       "unit_price": 9,
-      "daily_limit": 256,
+      "daily_limit": 64,
       "license_experience_per_item": 2
     },
     {
       "rule_id": "buy_minecraft_feather",
       "item": "minecraft:feather",
       "unit_price": 4,
-      "daily_limit": 128,
+      "daily_limit": 64,
       "license_experience_per_item": 1
     },
     {
       "rule_id": "buy_minecraft_stick",
       "item": "minecraft:stick",
       "unit_price": 3,
-      "daily_limit": 128,
+      "daily_limit": 64,
       "license_experience_per_item": 0
+    },
+    {
+      "rule_id": "buy_cargoverse_industrial_components",
+      "item": "cargoverse:industrial_components",
+      "unit_price": 20,
+      "license_experience_per_item": 1,
+      "min_prosperity_level": 0
+    },
+    {
+      "rule_id": "buy_cargoverse_standard_fasteners",
+      "item": "cargoverse:standard_fasteners",
+      "unit_price": 20,
+      "license_experience_per_item": 1,
+      "min_prosperity_level": 0
+    },
+    {
+      "rule_id": "buy_cargoverse_processed_produce",
+      "item": "cargoverse:processed_produce",
+      "unit_price": 20,
+      "license_experience_per_item": 1,
+      "min_prosperity_level": 0
+    },
+    {
+      "rule_id": "buy_cargoverse_textile_bundle",
+      "item": "cargoverse:textile_bundle",
+      "unit_price": 20,
+      "license_experience_per_item": 1,
+      "min_prosperity_level": 0
+    },
+    {
+      "rule_id": "buy_cargoverse_optical_lenses",
+      "item": "cargoverse:optical_lenses",
+      "unit_price": 44,
+      "license_experience_per_item": 3,
+      "min_prosperity_level": 0
+    },
+    {
+      "rule_id": "buy_cargoverse_cushioning_module",
+      "item": "cargoverse:cushioning_module",
+      "unit_price": 52,
+      "license_experience_per_item": 1,
+      "daily_limit": 1024,
+      "min_prosperity_level": 2
+    },
+    {
+      "rule_id": "buy_cargoverse_hydraulic_oil",
+      "type": "liquid",
+      "fluid": "cargoverse:hydraulic_oil",
+      "unit_price": 44,
+      "license_experience_per_item": 3,
+      "min_prosperity_level": 0
     }
   ]
 }

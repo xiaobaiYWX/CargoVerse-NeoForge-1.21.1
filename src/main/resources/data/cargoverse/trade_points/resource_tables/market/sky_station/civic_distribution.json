@@ -7,9 +7,9 @@
       "item": "minecraft:bread",
       "unit_price": 5,
       "stock": {
-        "initial": 1024,
-        "capacity": 3072,
-        "daily_restock": 768
+        "initial": 2,
+        "capacity": 4,
+        "daily_restock": 1
       }
     },
     {
@@ -17,9 +17,9 @@
       "item": "minecraft:baked_potato",
       "unit_price": 4,
       "stock": {
-        "initial": 768,
-        "capacity": 2048,
-        "daily_restock": 512
+        "initial": 2,
+        "capacity": 4,
+        "daily_restock": 1
       }
     },
     {
@@ -28,9 +28,9 @@
       "item": "minecraft:paper",
       "unit_price": 5,
       "stock": {
-        "initial": 768,
-        "capacity": 2048,
-        "daily_restock": 512
+        "initial": 2,
+        "capacity": 4,
+        "daily_restock": 1
       }
     },
     {
@@ -38,9 +38,9 @@
       "item": "minecraft:torch",
       "unit_price": 3,
       "stock": {
-        "initial": 768,
-        "capacity": 2048,
-        "daily_restock": 512
+        "initial": 2,
+        "capacity": 4,
+        "daily_restock": 1
       }
     },
     {
@@ -48,9 +48,9 @@
       "item": "minecraft:glass_bottle",
       "unit_price": 3,
       "stock": {
-        "initial": 256,
-        "capacity": 768,
-        "daily_restock": 192
+        "initial": 2,
+        "capacity": 4,
+        "daily_restock": 1
       }
     },
     {
@@ -59,9 +59,9 @@
       "item": "create:wheat_flour",
       "unit_price": 6,
       "stock": {
-        "initial": 768,
-        "capacity": 2048,
-        "daily_restock": 512
+        "initial": 2,
+        "capacity": 4,
+        "daily_restock": 1
       }
     }
   ],
@@ -70,42 +70,42 @@
       "rule_id": "buy_minecraft_wheat",
       "item": "minecraft:wheat",
       "unit_price": 4,
-      "daily_limit": 0,
+      "daily_limit": 64,
       "license_experience_per_item": 1
     },
     {
       "rule_id": "buy_minecraft_carrot",
       "item": "minecraft:carrot",
       "unit_price": 4,
-      "daily_limit": 512,
+      "daily_limit": 64,
       "license_experience_per_item": 1
     },
     {
       "rule_id": "buy_minecraft_potato",
       "item": "minecraft:potato",
       "unit_price": 3,
-      "daily_limit": 512,
+      "daily_limit": 64,
       "license_experience_per_item": 1
     },
     {
       "rule_id": "buy_minecraft_cod",
       "item": "minecraft:cod",
       "unit_price": 6,
-      "daily_limit": 256,
-      "license_experience_per_item": 3
+      "daily_limit": 64,
+      "license_experience_per_item": 2
     },
     {
       "rule_id": "buy_minecraft_porkchop",
       "item": "minecraft:porkchop",
       "unit_price": 8,
-      "daily_limit": 128,
-      "license_experience_per_item": 3
+      "daily_limit": 64,
+      "license_experience_per_item": 2
     },
     {
       "rule_id": "buy_create_cardboard",
       "item": "create:cardboard",
       "unit_price": 5,
-      "daily_limit": 256,
+      "daily_limit": 64,
       "license_experience_per_item": 1
     },
     {
@@ -114,14 +114,14 @@
       "item": "minecraft:barrel",
       "unit_price": 45,
       "daily_limit": 64,
-      "license_experience_per_item": 3
+      "license_experience_per_item": 2
     },
     {
       "rule_id": "buy_minecraft_coal",
       "min_prosperity_level": 1,
       "item": "minecraft:coal",
       "unit_price": 9,
-      "daily_limit": 256,
+      "daily_limit": 64,
       "license_experience_per_item": 2
     },
     {
@@ -130,13 +130,13 @@
       "item": "create:andesite_funnel",
       "unit_price": 32,
       "daily_limit": 32,
-      "license_experience_per_item": 4
+      "license_experience_per_item": 2
     },
     {
       "rule_id": "buy_minecraft_ink_sac",
       "item": "minecraft:ink_sac",
       "unit_price": 8,
-      "daily_limit": 128,
+      "daily_limit": 64,
       "license_experience_per_item": 2
     },
     {
@@ -146,7 +146,7 @@
       "entity": "minecraft:cow",
       "unit_price": 120,
       "daily_limit": 4,
-      "license_experience_per_item": 6
+      "license_experience_per_item": 2
     },
     {
       "rule_id": "buy_living_pig",
@@ -155,7 +155,7 @@
       "entity": "minecraft:pig",
       "unit_price": 80,
       "daily_limit": 8,
-      "license_experience_per_item": 4
+      "license_experience_per_item": 2
     },
     {
       "rule_id": "buy_living_sheep",
@@ -164,7 +164,7 @@
       "entity": "minecraft:sheep",
       "unit_price": 90,
       "daily_limit": 6,
-      "license_experience_per_item": 5
+      "license_experience_per_item": 2
     },
     {
       "rule_id": "buy_living_chicken",
@@ -174,6 +174,42 @@
       "unit_price": 26,
       "daily_limit": 16,
       "license_experience_per_item": 2
+    },
+    {
+      "rule_id": "buy_cargoverse_standard_fasteners",
+      "item": "cargoverse:standard_fasteners",
+      "unit_price": 20,
+      "license_experience_per_item": 1,
+      "min_prosperity_level": 0
+    },
+    {
+      "rule_id": "buy_cargoverse_processed_produce",
+      "item": "cargoverse:processed_produce",
+      "unit_price": 20,
+      "license_experience_per_item": 1,
+      "min_prosperity_level": 0
+    },
+    {
+      "rule_id": "buy_cargoverse_textile_bundle",
+      "item": "cargoverse:textile_bundle",
+      "unit_price": 20,
+      "license_experience_per_item": 1,
+      "min_prosperity_level": 0
+    },
+    {
+      "rule_id": "buy_cargoverse_warm_fermentation_culture",
+      "item": "cargoverse:warm_fermentation_culture",
+      "unit_price": 44,
+      "license_experience_per_item": 3,
+      "min_prosperity_level": 0
+    },
+    {
+      "rule_id": "buy_cargoverse_cushioning_module",
+      "item": "cargoverse:cushioning_module",
+      "unit_price": 52,
+      "license_experience_per_item": 1,
+      "daily_limit": 1024,
+      "min_prosperity_level": 2
     }
   ]
 }

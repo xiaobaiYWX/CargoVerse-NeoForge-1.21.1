@@ -58,8 +58,8 @@ class ResourceTablesTest {
         }
         var a = tables.all().stream().filter(d -> d.id().getPath().equals("market/test_station/a")).findFirst().orElseThrow();
         var b = tables.all().stream().filter(d -> d.id().getPath().equals("market/test_station/b")).findFirst().orElseThrow();
-        assertEquals(87, a.sales().size());
-        assertEquals(78, b.sales().size());
+        assertEquals(102, a.sales().size());
+        assertEquals(93, b.sales().size());
         var allItems = new java.util.HashSet<net.minecraft.resources.ResourceLocation>();
         for (var pair : java.util.List.of(java.util.List.of(a, b), java.util.List.of(b, a))) {
             var sourceTable = pair.getFirst();
@@ -81,7 +81,7 @@ class ResourceTablesTest {
             }
             assertEquals(sourceTable.sales().size(), tables.resolve(sourceTable.id()).orElseThrow().sales().size());
         }
-        assertEquals(165, allItems.size());
+        assertEquals(195, allItems.size());
     }
     @Test void abstractCargoSelectorsAreRejectedRatherThanRecreatingAbstractGoods() {
         var id=TradePointTestData.id("test:market");

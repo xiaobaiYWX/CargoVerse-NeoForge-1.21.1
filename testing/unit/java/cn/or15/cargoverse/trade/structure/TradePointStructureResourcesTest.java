@@ -260,18 +260,18 @@ class TradePointStructureResourcesTest {
         var catalogId = ResourceLocation.parse("cargoverse:market/test_station/all_containers");
         var a = tables.resolve(aId).orElseThrow();
         var b = tables.resolve(bId).orElseThrow();
-        assertEquals(87, a.sales().size());
-        assertEquals(78, b.sales().size());
+        assertEquals(102, a.sales().size());
+        assertEquals(93, b.sales().size());
         assertEquals(a.saleGoods(), b.acquisitionGoods(), "Every A shipment has a buyer at B");
         assertEquals(b.saleGoods(), a.acquisitionGoods(), "Every B shipment has a buyer at A");
         Set<String> allSupplied = new HashSet<>(a.saleGoods());
         assertTrue(java.util.Collections.disjoint(allSupplied, b.saleGoods()));
         allSupplied.addAll(b.saleGoods());
-        assertEquals(149, allSupplied.stream().filter(id ->
+        assertEquals(174, allSupplied.stream().filter(id ->
             cn.or15.cargoverse.cargo.content.CargoSelectors.kind(id)
                 == cn.or15.cargoverse.cargo.content.CargoKind.SOLID).count(),
             "All current designed actual items are supplied");
-        assertEquals(Set.of("cargoverse:liquid/minecraft/water", "cargoverse:liquid/minecraft/lava", "cargoverse:liquid/minecraft/milk", "cargoverse:liquid/create/honey", "cargoverse:liquid/create/chocolate", "cargoverse:liquid/create/tea", "cargoverse:liquid/create/potion", "cargoverse:liquid/aeronautics/levitite_blend"),
+        assertEquals(Set.of("cargoverse:liquid/minecraft/water", "cargoverse:liquid/minecraft/lava", "cargoverse:liquid/minecraft/milk", "cargoverse:liquid/create/honey", "cargoverse:liquid/create/chocolate", "cargoverse:liquid/create/tea", "cargoverse:liquid/create/potion", "cargoverse:liquid/aeronautics/levitite_blend", "cargoverse:liquid/cargoverse/resin_liquid", "cargoverse:liquid/cargoverse/coolant", "cargoverse:liquid/cargoverse/hydraulic_oil", "cargoverse:liquid/cargoverse/nutrient_solution", "cargoverse:liquid/cargoverse/industrial_sealant"),
             allSupplied.stream().filter(id -> cn.or15.cargoverse.cargo.content.CargoSelectors.kind(id)
                 == cn.or15.cargoverse.cargo.content.CargoKind.LIQUID)
                 .collect(java.util.stream.Collectors.toSet()));

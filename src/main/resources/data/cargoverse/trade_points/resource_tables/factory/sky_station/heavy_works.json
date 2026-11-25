@@ -6,9 +6,9 @@
       "item": "create:iron_sheet",
       "unit_price": 16,
       "stock": {
-        "initial": 256,
-        "capacity": 768,
-        "daily_restock": 192
+        "initial": 2,
+        "capacity": 4,
+        "daily_restock": 1
       }
     },
     {
@@ -16,9 +16,9 @@
       "item": "create:brass_sheet",
       "unit_price": 28,
       "stock": {
-        "initial": 256,
-        "capacity": 768,
-        "daily_restock": 192
+        "initial": 2,
+        "capacity": 4,
+        "daily_restock": 1
       }
     },
     {
@@ -26,31 +26,9 @@
       "item": "create:sturdy_sheet",
       "unit_price": 70,
       "stock": {
-        "initial": 24,
-        "capacity": 64,
-        "daily_restock": 12
-      }
-    },
-    {
-      "rule_id": "sell_create_mechanical_drill",
-      "min_prosperity_level": 2,
-      "item": "create:mechanical_drill",
-      "unit_price": 190,
-      "stock": {
-        "initial": 24,
-        "capacity": 64,
-        "daily_restock": 12
-      }
-    },
-    {
-      "rule_id": "sell_create_crushing_wheel",
-      "min_prosperity_level": 4,
-      "item": "create:crushing_wheel",
-      "unit_price": 220,
-      "stock": {
-        "initial": 24,
-        "capacity": 64,
-        "daily_restock": 12
+        "initial": 2,
+        "capacity": 4,
+        "daily_restock": 1
       }
     },
     {
@@ -59,10 +37,21 @@
       "item": "create:rope_pulley",
       "unit_price": 140,
       "stock": {
-        "initial": 24,
-        "capacity": 64,
-        "daily_restock": 12
+        "initial": 2,
+        "capacity": 4,
+        "daily_restock": 1
       }
+    },
+    {
+      "rule_id": "sell_cargoverse_industrial_components",
+      "item": "cargoverse:industrial_components",
+      "unit_price": 16,
+      "stock": {
+        "initial": 2048,
+        "capacity": 4096,
+        "daily_restock": 1024
+      },
+      "min_prosperity_level": 0
     }
   ],
   "acquisitions": [
@@ -70,32 +59,32 @@
       "rule_id": "buy_minecraft_iron_ingot",
       "item": "minecraft:iron_ingot",
       "unit_price": 15,
-      "daily_limit": 0,
-      "license_experience_per_item": 3
+      "daily_limit": 64,
+      "license_experience_per_item": 2
     },
     {
       "rule_id": "buy_create_brass_ingot",
       "min_prosperity_level": 3,
       "item": "create:brass_ingot",
       "unit_price": 26,
-      "daily_limit": 256,
-      "license_experience_per_item": 3
+      "daily_limit": 64,
+      "license_experience_per_item": 2
     },
     {
       "rule_id": "buy_minecraft_obsidian",
       "min_prosperity_level": 1,
       "item": "minecraft:obsidian",
       "unit_price": 16,
-      "daily_limit": 256,
-      "license_experience_per_item": 3
+      "daily_limit": 64,
+      "license_experience_per_item": 2
     },
     {
       "rule_id": "buy_create_andesite_alloy",
       "min_prosperity_level": 2,
       "item": "create:andesite_alloy",
       "unit_price": 16,
-      "daily_limit": 256,
-      "license_experience_per_item": 3
+      "daily_limit": 64,
+      "license_experience_per_item": 2
     },
     {
       "rule_id": "buy_create_precision_mechanism",
@@ -103,28 +92,81 @@
       "item": "create:precision_mechanism",
       "unit_price": 190,
       "daily_limit": 64,
-      "license_experience_per_item": 5
+      "license_experience_per_item": 2
     },
     {
       "rule_id": "buy_minecraft_bread",
       "item": "minecraft:bread",
       "unit_price": 6,
-      "daily_limit": 256,
+      "daily_limit": 64,
       "license_experience_per_item": 2
     },
     {
       "rule_id": "buy_minecraft_coal",
       "item": "minecraft:coal",
       "unit_price": 9,
-      "daily_limit": 512,
+      "daily_limit": 64,
       "license_experience_per_item": 2
     },
     {
       "rule_id": "buy_minecraft_cobblestone",
       "item": "minecraft:cobblestone",
       "unit_price": 2,
-      "daily_limit": 512,
+      "daily_limit": 64,
       "license_experience_per_item": 1
+    },
+    {
+      "rule_id": "buy_cargoverse_standard_fasteners",
+      "item": "cargoverse:standard_fasteners",
+      "unit_price": 20,
+      "license_experience_per_item": 1,
+      "min_prosperity_level": 0
+    },
+    {
+      "rule_id": "buy_cargoverse_processed_produce",
+      "item": "cargoverse:processed_produce",
+      "unit_price": 20,
+      "license_experience_per_item": 1,
+      "min_prosperity_level": 0
+    },
+    {
+      "rule_id": "buy_cargoverse_textile_bundle",
+      "item": "cargoverse:textile_bundle",
+      "unit_price": 20,
+      "license_experience_per_item": 1,
+      "min_prosperity_level": 0
+    },
+    {
+      "rule_id": "buy_cargoverse_containment_panels",
+      "item": "cargoverse:containment_panels",
+      "unit_price": 52,
+      "license_experience_per_item": 1,
+      "daily_limit": 1024,
+      "min_prosperity_level": 2
+    },
+    {
+      "rule_id": "buy_cargoverse_cushioning_module",
+      "item": "cargoverse:cushioning_module",
+      "unit_price": 52,
+      "license_experience_per_item": 1,
+      "daily_limit": 1024,
+      "min_prosperity_level": 2
+    },
+    {
+      "rule_id": "buy_cargoverse_coolant",
+      "type": "liquid",
+      "fluid": "cargoverse:coolant",
+      "unit_price": 44,
+      "license_experience_per_item": 3,
+      "min_prosperity_level": 0
+    },
+    {
+      "rule_id": "buy_cargoverse_hydraulic_oil",
+      "type": "liquid",
+      "fluid": "cargoverse:hydraulic_oil",
+      "unit_price": 44,
+      "license_experience_per_item": 3,
+      "min_prosperity_level": 0
     }
   ]
 }

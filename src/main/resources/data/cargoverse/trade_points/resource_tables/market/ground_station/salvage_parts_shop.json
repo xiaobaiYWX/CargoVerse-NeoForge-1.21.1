@@ -6,9 +6,9 @@
       "item": "minecraft:iron_nugget",
       "unit_price": 1,
       "stock": {
-        "initial": 32,
-        "capacity": 96,
-        "daily_restock": 16
+        "initial": 1,
+        "capacity": 2,
+        "daily_restock": 1
       }
     },
     {
@@ -17,9 +17,9 @@
       "item": "minecraft:copper_ingot",
       "unit_price": 7,
       "stock": {
-        "initial": 32,
-        "capacity": 96,
-        "daily_restock": 16
+        "initial": 1,
+        "capacity": 2,
+        "daily_restock": 1
       }
     },
     {
@@ -27,10 +27,21 @@
       "item": "minecraft:flint",
       "unit_price": 2,
       "stock": {
-        "initial": 32,
-        "capacity": 96,
-        "daily_restock": 16
+        "initial": 1,
+        "capacity": 2,
+        "daily_restock": 1
       }
+    },
+    {
+      "rule_id": "sell_cargoverse_cushioning_module",
+      "item": "cargoverse:cushioning_module",
+      "unit_price": 48,
+      "stock": {
+        "initial": 32,
+        "capacity": 64,
+        "daily_restock": 16
+      },
+      "min_prosperity_level": 2
     }
   ],
   "acquisitions": [
@@ -39,22 +50,22 @@
       "min_prosperity_level": 1,
       "item": "create:shaft",
       "unit_price": 12,
-      "daily_limit": 32,
-      "license_experience_per_item": 3
+      "daily_limit": 16,
+      "license_experience_per_item": 2
     },
     {
       "rule_id": "buy_create_cogwheel",
       "min_prosperity_level": 4,
       "item": "create:cogwheel",
       "unit_price": 17,
-      "daily_limit": 32,
-      "license_experience_per_item": 3
+      "daily_limit": 16,
+      "license_experience_per_item": 2
     },
     {
       "rule_id": "buy_minecraft_glass_bottle",
       "item": "minecraft:glass_bottle",
       "unit_price": 4,
-      "daily_limit": 64,
+      "daily_limit": 16,
       "license_experience_per_item": 1
     },
     {
@@ -62,22 +73,46 @@
       "min_prosperity_level": 2,
       "item": "minecraft:iron_bars",
       "unit_price": 16,
-      "daily_limit": 32,
-      "license_experience_per_item": 3
+      "daily_limit": 16,
+      "license_experience_per_item": 2
     },
     {
       "rule_id": "buy_create_cardboard",
       "item": "create:cardboard",
       "unit_price": 5,
-      "daily_limit": 64,
+      "daily_limit": 16,
       "license_experience_per_item": 1
     },
     {
       "rule_id": "buy_minecraft_bread",
       "item": "minecraft:bread",
       "unit_price": 6,
-      "daily_limit": 64,
+      "daily_limit": 16,
       "license_experience_per_item": 2
+    },
+    {
+      "rule_id": "buy_cargoverse_standard_fasteners",
+      "item": "cargoverse:standard_fasteners",
+      "unit_price": 20,
+      "license_experience_per_item": 1,
+      "daily_limit": 256,
+      "min_prosperity_level": 0
+    },
+    {
+      "rule_id": "buy_cargoverse_processed_produce",
+      "item": "cargoverse:processed_produce",
+      "unit_price": 20,
+      "license_experience_per_item": 1,
+      "daily_limit": 256,
+      "min_prosperity_level": 0
+    },
+    {
+      "rule_id": "buy_cargoverse_textile_bundle",
+      "item": "cargoverse:textile_bundle",
+      "unit_price": 20,
+      "license_experience_per_item": 1,
+      "daily_limit": 256,
+      "min_prosperity_level": 0
     }
   ]
 }

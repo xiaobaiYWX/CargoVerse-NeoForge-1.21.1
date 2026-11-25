@@ -6,9 +6,9 @@
       "item": "minecraft:cobblestone",
       "unit_price": 1,
       "stock": {
-        "initial": 32,
-        "capacity": 96,
-        "daily_restock": 16
+        "initial": 1,
+        "capacity": 2,
+        "daily_restock": 1
       }
     },
     {
@@ -16,9 +16,9 @@
       "item": "minecraft:gravel",
       "unit_price": 1,
       "stock": {
-        "initial": 32,
-        "capacity": 96,
-        "daily_restock": 16
+        "initial": 1,
+        "capacity": 2,
+        "daily_restock": 1
       }
     },
     {
@@ -27,10 +27,21 @@
       "item": "minecraft:brick",
       "unit_price": 2,
       "stock": {
-        "initial": 32,
-        "capacity": 96,
-        "daily_restock": 16
+        "initial": 64,
+        "capacity": 256,
+        "daily_restock": 64
       }
+    },
+    {
+      "rule_id": "sell_cargoverse_containment_panels",
+      "item": "cargoverse:containment_panels",
+      "unit_price": 48,
+      "stock": {
+        "initial": 32,
+        "capacity": 64,
+        "daily_restock": 16
+      },
+      "min_prosperity_level": 2
     }
   ],
   "acquisitions": [
@@ -38,21 +49,21 @@
       "rule_id": "buy_minecraft_stone_bricks",
       "item": "minecraft:stone_bricks",
       "unit_price": 5,
-      "daily_limit": 256,
+      "daily_limit": 16,
       "license_experience_per_item": 1
     },
     {
       "rule_id": "buy_minecraft_oak_planks",
       "item": "minecraft:oak_planks",
       "unit_price": 4,
-      "daily_limit": 256,
+      "daily_limit": 16,
       "license_experience_per_item": 1
     },
     {
       "rule_id": "buy_minecraft_spruce_planks",
       "item": "minecraft:spruce_planks",
       "unit_price": 4,
-      "daily_limit": 256,
+      "daily_limit": 16,
       "license_experience_per_item": 1
     },
     {
@@ -60,7 +71,7 @@
       "min_prosperity_level": 3,
       "item": "minecraft:glass",
       "unit_price": 10,
-      "daily_limit": 128,
+      "daily_limit": 16,
       "license_experience_per_item": 2
     },
     {
@@ -68,14 +79,14 @@
       "min_prosperity_level": 4,
       "item": "create:metal_girder",
       "unit_price": 28,
-      "daily_limit": 64,
-      "license_experience_per_item": 4
+      "daily_limit": 16,
+      "license_experience_per_item": 2
     },
     {
       "rule_id": "buy_minecraft_torch",
       "item": "minecraft:torch",
       "unit_price": 4,
-      "daily_limit": 128,
+      "daily_limit": 16,
       "license_experience_per_item": 1
     },
     {
@@ -83,7 +94,7 @@
       "min_prosperity_level": 1,
       "item": "minecraft:bread",
       "unit_price": 6,
-      "daily_limit": 128,
+      "daily_limit": 16,
       "license_experience_per_item": 2
     },
     {
@@ -92,28 +103,28 @@
       "item": "create:wrench",
       "unit_price": 90,
       "daily_limit": 4,
-      "license_experience_per_item": 5
+      "license_experience_per_item": 2
     },
     {
       "rule_id": "buy_minecraft_calcite",
       "min_prosperity_level": 2,
       "item": "minecraft:calcite",
       "unit_price": 8,
-      "daily_limit": 64,
+      "daily_limit": 16,
       "license_experience_per_item": 2
     },
     {
       "rule_id": "buy_minecraft_mossy_cobblestone",
       "item": "minecraft:mossy_cobblestone",
       "unit_price": 5,
-      "daily_limit": 64,
+      "daily_limit": 16,
       "license_experience_per_item": 1
     },
     {
       "rule_id": "buy_minecraft_cracked_stone_bricks",
       "item": "minecraft:cracked_stone_bricks",
       "unit_price": 5,
-      "daily_limit": 64,
+      "daily_limit": 16,
       "license_experience_per_item": 1
     },
     {
@@ -121,8 +132,40 @@
       "min_prosperity_level": 1,
       "item": "create:sand_paper",
       "unit_price": 6,
-      "daily_limit": 32,
+      "daily_limit": 16,
       "license_experience_per_item": 1
+    },
+    {
+      "rule_id": "buy_cargoverse_standard_fasteners",
+      "item": "cargoverse:standard_fasteners",
+      "unit_price": 20,
+      "license_experience_per_item": 1,
+      "daily_limit": 256,
+      "min_prosperity_level": 0
+    },
+    {
+      "rule_id": "buy_cargoverse_processed_produce",
+      "item": "cargoverse:processed_produce",
+      "unit_price": 20,
+      "license_experience_per_item": 1,
+      "daily_limit": 256,
+      "min_prosperity_level": 0
+    },
+    {
+      "rule_id": "buy_cargoverse_textile_bundle",
+      "item": "cargoverse:textile_bundle",
+      "unit_price": 20,
+      "license_experience_per_item": 1,
+      "daily_limit": 256,
+      "min_prosperity_level": 0
+    },
+    {
+      "rule_id": "buy_cargoverse_cushioning_module",
+      "item": "cargoverse:cushioning_module",
+      "unit_price": 52,
+      "license_experience_per_item": 1,
+      "daily_limit": 64,
+      "min_prosperity_level": 2
     }
   ]
 }

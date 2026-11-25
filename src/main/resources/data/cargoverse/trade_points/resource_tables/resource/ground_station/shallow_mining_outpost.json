@@ -7,9 +7,9 @@
       "item": "minecraft:raw_iron",
       "unit_price": 7,
       "stock": {
-        "initial": 256,
-        "capacity": 768,
-        "daily_restock": 128
+        "initial": 1,
+        "capacity": 2,
+        "daily_restock": 1
       }
     },
     {
@@ -17,9 +17,9 @@
       "item": "minecraft:cobblestone",
       "unit_price": 1,
       "stock": {
-        "initial": 192,
-        "capacity": 512,
-        "daily_restock": 128
+        "initial": 1,
+        "capacity": 2,
+        "daily_restock": 1
       }
     },
     {
@@ -27,10 +27,21 @@
       "item": "minecraft:gravel",
       "unit_price": 1,
       "stock": {
-        "initial": 192,
-        "capacity": 512,
-        "daily_restock": 128
+        "initial": 1,
+        "capacity": 2,
+        "daily_restock": 1
       }
+    },
+    {
+      "rule_id": "sell_cargoverse_fine_ceramic_powder",
+      "item": "cargoverse:fine_ceramic_powder",
+      "unit_price": 32,
+      "stock": {
+        "initial": 128,
+        "capacity": 256,
+        "daily_restock": 64
+      },
+      "min_prosperity_level": 0
     }
   ],
   "acquisitions": [
@@ -40,27 +51,27 @@
       "item": "minecraft:iron_pickaxe",
       "unit_price": 115,
       "daily_limit": 4,
-      "license_experience_per_item": 5
+      "license_experience_per_item": 2
     },
     {
       "rule_id": "buy_minecraft_torch",
       "item": "minecraft:torch",
       "unit_price": 4,
-      "daily_limit": 128,
+      "daily_limit": 16,
       "license_experience_per_item": 1
     },
     {
       "rule_id": "buy_minecraft_bread",
       "item": "minecraft:bread",
       "unit_price": 6,
-      "daily_limit": 128,
+      "daily_limit": 16,
       "license_experience_per_item": 2
     },
     {
       "rule_id": "buy_minecraft_charcoal",
       "item": "minecraft:charcoal",
       "unit_price": 8,
-      "daily_limit": 128,
+      "daily_limit": 16,
       "license_experience_per_item": 2
     },
     {
@@ -69,7 +80,39 @@
       "item": "create:chute",
       "unit_price": 25,
       "daily_limit": 16,
-      "license_experience_per_item": 3
+      "license_experience_per_item": 2
+    },
+    {
+      "rule_id": "buy_cargoverse_standard_fasteners",
+      "item": "cargoverse:standard_fasteners",
+      "unit_price": 20,
+      "license_experience_per_item": 1,
+      "daily_limit": 256,
+      "min_prosperity_level": 0
+    },
+    {
+      "rule_id": "buy_cargoverse_processed_produce",
+      "item": "cargoverse:processed_produce",
+      "unit_price": 20,
+      "license_experience_per_item": 1,
+      "daily_limit": 256,
+      "min_prosperity_level": 0
+    },
+    {
+      "rule_id": "buy_cargoverse_textile_bundle",
+      "item": "cargoverse:textile_bundle",
+      "unit_price": 20,
+      "license_experience_per_item": 1,
+      "daily_limit": 256,
+      "min_prosperity_level": 0
+    },
+    {
+      "rule_id": "buy_cargoverse_cushioning_module",
+      "item": "cargoverse:cushioning_module",
+      "unit_price": 52,
+      "license_experience_per_item": 1,
+      "daily_limit": 64,
+      "min_prosperity_level": 2
     }
   ]
 }
