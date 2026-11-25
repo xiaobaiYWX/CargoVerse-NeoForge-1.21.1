@@ -86,7 +86,7 @@ public final class NaturalCargoSalesScreen extends CargoMenuScreen<NaturalCargoS
         return (value.signum()>0?"+":"")+value.toPlainString()+"%";
     }
     static String quantity(NaturalCargoSalesRow row) {
-        return row.unlimited()?"∞":BigDecimal.valueOf(row.stock()).divide(BigDecimal.valueOf(row.operationStep()),6,RoundingMode.HALF_UP).stripTrailingZeros().toPlainString();
+        return catalogueStock(row.key(), row.stock(), row.operationStep(), row.unlimited());
     }
     private static Component text(String key) {return Component.translatable("screen.cargoverse.cargo_sales."+key);}
     @Override public void render(GuiGraphics g,int mx,int my,float partial) {

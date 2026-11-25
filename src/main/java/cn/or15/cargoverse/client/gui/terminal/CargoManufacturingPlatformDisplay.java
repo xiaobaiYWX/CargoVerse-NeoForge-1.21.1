@@ -49,7 +49,7 @@ public final class CargoManufacturingPlatformDisplay {
             DESCRIPTION.renderAnimated(context, populated ? description(snapshot.description()) : MicroficheReader.Content.empty(),
                 context.canvasBounds(), WorldUiRenderLayers.CONTENT, animation.description);
         } else if (CargoManufacturingPlatformWorldUi.CAPACITY.equals(id)) {
-            metric(CAPACITY, context, populated ? capacityValue(snapshot.capacity()) : "", animation.capacity);
+            metric(CAPACITY, context, populated ? capacityValue(snapshot.capacity(), snapshot.compatibleCargoClasses()) : "", animation.capacity);
         } else if (CargoManufacturingPlatformWorldUi.MASS.equals(id)) {
             metric(MASS, context, populated ? compact(snapshot.emptyMass())+"Kpg" : "", animation.mass);
         } else if (CargoManufacturingPlatformWorldUi.DISPATCH.equals(id)) {
@@ -94,7 +94,9 @@ public final class CargoManufacturingPlatformDisplay {
         return net.minecraft.network.chat.Component.translatable("instrument.cargoverse.blueprint_medium." + media.getFirst()).getString();
     }
 
-    static String capacityValue(int capacity) { return Math.max(0, capacity) + "U"; }
+    static String capacityValue(int capacity, java.util.List<String> media) {
+        return Math.max(0, capacity) + (media.equals(java.util.List.of("solid")) ? "pcs" : "U");
+    }
 
     static MicroficheReader.Content description(String value) {
         if (value == null || value.isBlank()) return MicroficheReader.Content.empty();

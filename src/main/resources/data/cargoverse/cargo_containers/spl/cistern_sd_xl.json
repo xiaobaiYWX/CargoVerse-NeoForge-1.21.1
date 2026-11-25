@@ -15,7 +15,7 @@
   "tags": [
     "series.spl.cistern"
   ],
-  "capacity": 800,
+  "capacity": 1024,
   "abilities": {
     "cargoverse:sealing": {
       "level": 1

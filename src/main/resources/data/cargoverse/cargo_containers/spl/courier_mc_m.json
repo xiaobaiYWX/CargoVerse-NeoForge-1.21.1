@@ -7,7 +7,7 @@
   "size_class": "M",
   "trade_currency": "cargoverse:void_byte",
   "dispatch_points": 2,
-  "capacity": 120,
+  "capacity": 8192,
   "empty_mass": 36,
   "allowed_cargo_classes": [
     "solid"
@@ -19,10 +19,6 @@
   "abilities": {
     "cargoverse:containment": {
       "level": 1
-    },
-    "cargoverse:light_blocking": {
-      "level": 1,
-      "reduction": 15
     }
   }
 }

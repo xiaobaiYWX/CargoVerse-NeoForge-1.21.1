@@ -254,7 +254,7 @@ public final class CargoUnloaderBlockEntity extends BlockEntity
         if (isSupply()) {
             supplyRemaining = cn.or15.cargoverse.trade.TradePointSupplyService.remaining(level, getTradePointId(), key);
             int amount = measure.transferableAmount(requested, load.units(), supplyRemaining);
-            requestedMass = measure.massFor(amount, content.transport().unitMass());
+            requestedMass = content.transport().massFor(amount);
             return new CargoUnloaderDisplaySnapshot(asset.containerId(), asset.displayName(), key, content.displayName(),
                 load.units(), content.capacityIn(asset.container()), 0, 1, 0, "", requested, amount > 0,
                 content.kind(), measure.transferStep());
@@ -264,7 +264,7 @@ public final class CargoUnloaderBlockEntity extends BlockEntity
         int available = acquisition == null ? Integer.MAX_VALUE
             : TradePointAcquisitionLimit.remainingNative(point, acquisition, measure);
         int amount = measure.transferableAmount(requested, load.units(), available);
-        requestedMass = measure.massFor(amount, content.transport().unitMass());
+        requestedMass = content.transport().massFor(amount);
         double market = TradePointPricingService.currentSellModifier(level, getTradePointId(), key);
         double signed = ManufacturerTradeService.signedSellModifier(level, getTradePointId(), asset.ownerId());
         boolean sellable = acquisition != null && amount > 0 && asset.isActive()

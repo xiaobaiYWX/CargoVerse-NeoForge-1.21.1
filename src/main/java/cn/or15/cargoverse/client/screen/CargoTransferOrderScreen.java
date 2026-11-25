@@ -1,6 +1,9 @@
 package cn.or15.cargoverse.client.screen;
 
 import cn.or15.cargoverse.client.gui.ItemCargoIcon;
+import cn.or15.cargoverse.cargo.content.CargoKind;
+import cn.or15.cargoverse.cargo.content.CargoMeasure;
+import cn.or15.cargoverse.cargo.content.CargoSelectors;
 import cn.or15.cargoverse.network.CancelCargoTransferOrderPacket;
 import cn.or15.cargoverse.network.CargoTransferOrderPacket;
 import cn.or15.cargoverse.network.ConfirmCargoTransferOrderPacket;
@@ -194,6 +197,14 @@ public final class CargoTransferOrderScreen extends CargoScreen {
     private boolean loading() { return order.operation() == CargoTransferOrderPacket.Operation.LOAD; }
 
     private boolean supply() { return order.operation() == CargoTransferOrderPacket.Operation.SUPPLY; }
+    private String transferQuantity() {
+        String nativeQuantity = CargoSelectors.quantity(order.cargoGood(), order.transferredUnits());
+        var kind = CargoSelectors.kind(order.cargoGood());
+        if (kind == CargoKind.SOLID) return nativeQuantity;
+        var measure = new CargoMeasure(kind.unit(), order.operationStep());
+        return measure.operationQuantity(order.transferredUnits()) + " (" + nativeQuantity + ")";
+    }
+
 
     private CargoTransferConfirmationLayout layout() {
         return supply() ? CargoTransferConfirmationLayout.SUPPLY : CargoTransferConfirmationLayout.LOADING;
@@ -211,7 +222,7 @@ public final class CargoTransferOrderScreen extends CargoScreen {
         drawFitted(g, Component.literal(order.cargoName().isBlank() ? "---" : order.cargoName()),
             left + 45, top + 83, 73, 0.75F, TEXT);
         drawFitted(g, order.cargoGood().isBlank() ? Component.literal("---")
-                : Component.translatable(LANG + (supply() ? "quantity_supply" : loading() ? "quantity_load" : "quantity_unload"), new cn.or15.cargoverse.cargo.content.CargoMeasure(cn.or15.cargoverse.cargo.content.CargoSelectors.kind(order.cargoGood()).unit(),order.operationStep()).operationQuantity(order.transferredUnits())+" ("+cn.or15.cargoverse.cargo.content.CargoSelectors.quantity(order.cargoGood(),order.transferredUnits())+")"),
+                : Component.translatable(LANG + (supply() ? "quantity_supply" : loading() ? "quantity_load" : "quantity_unload"), transferQuantity()),
             left + 45, top + 109, 74, 0.85F, TEXT);
         atlasMetric(g, left, top, 23, loading() ? "container_load" : "container_unload",
             formatWhole(animated(order.containerCurrent(), order.containerDelta(), progress))

@@ -236,8 +236,10 @@ public final class AutomaticCargoUnloaderGameTests {
         var repository = CargoInstanceRepository.get(level);
         long id = repository.allocateId();
         var physical = new CargoPhysicalState(level.dimension().location().toString(), "", "", -1, "", point, 1, 1, 1, 1);
+        var equipment = new CargoContainerSnapshot(definition.displayName(), "", definition.template().toString(),
+            definition.manufacturer().toString(), "L", 4, 70, definition.emptyMass(), List.of("solid"), List.of(), "", 0);
         repository.save(new CargoContainerInstance(id, UUID.randomUUID(), "loader-test", definition.id().toString(),
-            snapshot(definition), CargoLoad.EMPTY, physical, "active", "", 0, 0, root));
+            equipment, CargoLoad.EMPTY, physical, "active", "", 0, 0, root));
 
         var power = root.east();
         helper.runAtTickTime(5, () -> {
@@ -262,8 +264,13 @@ public final class AutomaticCargoUnloaderGameTests {
                 && repository.peekById(id).load().units() == 64
                 && barrel.getItem(0).getCount() == 12 && barrel.getItem(1).isEmpty() && barrel.getItem(2).getCount() == 20,
                 "Loader did not transfer exactly one stack of the selected variant");
+            barrel.setItem(2, new ItemStack(Items.BREAD, 5));
             helper.assertTrue(!AutomaticCargoLoading.transfer(level, root, id, machine.loadingSettings(), false),
-                "Fixed-amount mode accepted a short stack");
+                "Fixed-amount mode accepted stock that could not fill the last six spaces");
+            barrel.setItem(2, new ItemStack(Items.BREAD, 20));
+            helper.assertTrue(AutomaticCargoLoading.transfer(level, root, id, machine.loadingSettings(), true)
+                && repository.peekById(id).load().units() == 70 && barrel.getItem(2).getCount() == 14,
+                "Fixed-amount mode did not fill the final six spaces");
             helper.succeed();
         });
     }

@@ -58,7 +58,7 @@ public final class BuiltinItemTransportGameTests {
         var invalid=cn.or15.cargoverse.cargo.CargoDecalPresentation.resolve(marker,markerId);
         helper.assertTrue(invalid.is(cn.or15.cargoverse.registry.ModBlocks.DECALS.get("none").get()),"Frozen marker reference did not fall back");
         for (var invalidBlock : java.util.List.of(marker.getBlock(),cn.or15.cargoverse.registry.ModBlocks.AFFIX_DECAL_MARKER.get(),net.minecraft.world.level.block.Blocks.STONE)) {
-            var invalidJson=JsonParser.parseString("{\"schema_version\":3,\"form\":\"solid\",\"unit_mass\":0.1,\"admission_policy\":\"standard\",\"transport_conditions\":{}}").getAsJsonObject();
+            var invalidJson=JsonParser.parseString("{\"schema_version\":3,\"form\":\"solid\",\"mass_per_item\":0.1,\"admission_policy\":\"standard\",\"transport_conditions\":{}}").getAsJsonObject();
             invalidJson.addProperty("decal",BuiltInRegistries.BLOCK.getKey(invalidBlock).toString());
             var candidate=cn.or15.cargoverse.cargo.data.CargoDataSet.fromJson(java.util.Map.of(),java.util.Map.of());
             candidate.setItemProperties(java.util.Map.of(ResourceLocation.parse("minecraft:solid/cake"),invalidJson));

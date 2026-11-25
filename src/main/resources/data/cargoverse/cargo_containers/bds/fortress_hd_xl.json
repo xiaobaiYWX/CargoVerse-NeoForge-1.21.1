@@ -7,7 +7,7 @@
   "size_class": "XL",
   "trade_currency": "cargoverse:void_byte",
   "dispatch_points": 8,
-  "capacity": 1200,
+  "capacity": 131072,
   "empty_mass": 555,
   "allowed_cargo_classes": [
     "solid"
@@ -17,12 +17,6 @@
   ],
   "cargo_class_capacity_modifiers": {},
   "abilities": {
-    "cargoverse:containment": {
-      "level": 1
-    },
-    "cargoverse:sealing": {
-      "level": 1
-    },
     "cargoverse:cushioning": {
       "level": 3,
       "velocity_change_bonus": 8
@@ -30,9 +24,6 @@
     "cargoverse:orientation_control": {
       "level": 1
     },
-    "cargoverse:light_blocking": {
-      "level": 1,
-      "reduction": 15
-    }
+    "cargoverse:waterproof_body": {}
   }
 }

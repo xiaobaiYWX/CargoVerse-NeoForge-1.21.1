@@ -15,23 +15,14 @@
   "tags": [
     "series.rex.reliquary"
   ],
-  "capacity": 85,
+  "capacity": 4096,
   "abilities": {
-    "cargoverse:containment": {
-      "level": 1
-    },
-    "cargoverse:sealing": {
-      "level": 1
-    },
     "cargoverse:cushioning": {
       "level": 3,
       "velocity_change_bonus": 8
     },
-    "cargoverse:orientation_control": {
-      "level": 1
-    },
     "cargoverse:vacuum_insulation": {
-      "level": 2
+      "level": 1
     },
     "cargoverse:light_blocking": {
       "level": 1,

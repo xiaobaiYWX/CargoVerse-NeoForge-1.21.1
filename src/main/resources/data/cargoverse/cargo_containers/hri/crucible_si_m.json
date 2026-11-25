@@ -15,16 +15,13 @@
   "tags": [
     "series.hri.crucible"
   ],
-  "capacity": 120,
+  "capacity": 64,
   "abilities": {
     "cargoverse:sealing": {
       "level": 1
     },
-    "cargoverse:vacuum_insulation": {
-      "level": 1
-    },
     "cargoverse:thermal_control": {
-      "level": 2
+      "level": 1
     },
     "cargoverse:pressure_control": {
       "level": 1

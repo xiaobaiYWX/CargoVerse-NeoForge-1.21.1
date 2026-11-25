@@ -94,7 +94,7 @@ public final class NaturalCargoAcquisitionScreen extends CargoMenuScreen<Natural
         return (value.signum()>0?"+":"")+value.toPlainString()+"%";
     }
     static String quantity(NaturalCargoAcquisitionRow row) {
-        return row.unlimited()?"∞":BigDecimal.valueOf(row.remaining()).divide(BigDecimal.valueOf(row.operationStep()),6,RoundingMode.HALF_UP).stripTrailingZeros().toPlainString();
+        return catalogueStock(row.key(), row.remaining(), row.operationStep(), row.unlimited());
     }
     private static Component text(String key) {return Component.translatable("screen.cargoverse.cargo_acquisition."+key);}
     @Override public void render(GuiGraphics g,int mx,int my,float partial) {

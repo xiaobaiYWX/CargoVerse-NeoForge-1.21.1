@@ -15,7 +15,7 @@
   "tags": [
     "series.vbs.aquarium"
   ],
-  "capacity": 168,
+  "capacity": 128,
   "abilities": {
     "cargoverse:sealing": {
       "level": 1
@@ -24,10 +24,10 @@
       "level": 2,
       "velocity_change_bonus": 5
     },
-    "cargoverse:vacuum_insulation": {
+    "cargoverse:thermal_control": {
       "level": 1
     },
-    "cargoverse:thermal_control": {
+    "cargoverse:vacuum_insulation": {
       "level": 1
     },
     "cargoverse:pressure_control": {

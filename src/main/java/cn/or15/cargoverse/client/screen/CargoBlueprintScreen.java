@@ -118,7 +118,7 @@ public final class CargoBlueprintScreen extends CargoScreen {
                 Component.translatable("instrument.cargoverse.blueprint_medium." + details.medium())
                         .getString(),
                 295);
-        row(g, "capacity", details.capacity() + " U", 311);
+        row(g, "capacity", details.capacity() + ("solid".equals(details.medium()) ? " pcs" : " U"), 311);
         row(
                 g,
                 "mass",

@@ -15,16 +15,16 @@
   "tags": [
     "series.hec.boreas"
   ],
-  "capacity": 480,
+  "capacity": 512,
   "abilities": {
     "cargoverse:sealing": {
       "level": 1
     },
-    "cargoverse:vacuum_insulation": {
-      "level": 2
-    },
     "cargoverse:thermal_control": {
-      "level": 3
+      "level": 1
+    },
+    "cargoverse:vacuum_insulation": {
+      "level": 1
     },
     "cargoverse:light_blocking": {
       "level": 1,

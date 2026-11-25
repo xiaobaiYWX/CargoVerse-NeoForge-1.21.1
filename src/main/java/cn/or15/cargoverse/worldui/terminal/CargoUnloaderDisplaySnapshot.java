@@ -27,7 +27,6 @@ public record CargoUnloaderDisplaySnapshot(
     public CargoUnloaderDisplaySnapshot withKind(CargoKind value) { return new CargoUnloaderDisplaySnapshot(containerId, containerName, cargoGood, cargoName, currentUnits, maximumUnits, fillRatio, priceModifier, totalPrice, currencyName, requestedUnits, sellable, value, value==kind?operationStep:value.measure().transferStep()); }
     public CargoUnloaderDisplaySnapshot withOperationStep(int step) { return new CargoUnloaderDisplaySnapshot(containerId, containerName, cargoGood, cargoName, currentUnits, maximumUnits, fillRatio, priceModifier, totalPrice, currencyName, requestedUnits, sellable, kind,step); }
     public cn.or15.cargoverse.cargo.content.CargoMeasure measure() { return new cn.or15.cargoverse.cargo.content.CargoMeasure(kind.unit(),operationStep); }
-    public String operationUnit() { return kind==CargoKind.SOLID?"stack":measure().operationUnit(); }
     public static final CargoUnloaderDisplaySnapshot EMPTY =
         new CargoUnloaderDisplaySnapshot(-1L, "", ItemCargoKey.NONE.id(), "",
             0, 0, 0.0D, 1.0D, 0, "", 1, false);

@@ -58,10 +58,10 @@ public record CargoContainerSnapshot(
 
     public int capacityFor(cn.or15.cargoverse.cargo.transport.ItemTransportSnapshot transport) {
         if (!supports(transport)) return 0;
-        return transport.measure().nativeAmount(capacityForForm(transport.cargoClass()));
+        return capacityForForm(transport.cargoClass());
     }
 
-    /** Fluid capacity is native mB; solid capacity remains groups until an exact item denominator is known. */
+    /** Returns capacity in items, mB, or living cargo space, depending on the medium. */
     public int capacityForForm(CargoClass form) {
         if (form == null || form == CargoClass.NONE || !allowedCargoClasses.contains(form.id())) return 0;
         int defined = cargoClassCapacityProfiles.stream()

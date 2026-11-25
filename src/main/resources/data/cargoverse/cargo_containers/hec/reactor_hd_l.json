@@ -7,7 +7,7 @@
   "size_class": "L",
   "trade_currency": "cargoverse:void_byte",
   "dispatch_points": 4,
-  "capacity": 165,
+  "capacity": 16384,
   "empty_mass": 190,
   "allowed_cargo_classes": [
     "solid"
@@ -18,17 +18,11 @@
   ],
   "cargo_class_capacity_modifiers": {},
   "abilities": {
-    "cargoverse:containment": {
-      "level": 1
-    },
-    "cargoverse:sealing": {
+    "cargoverse:thermal_control": {
       "level": 1
     },
     "cargoverse:vacuum_insulation": {
       "level": 1
-    },
-    "cargoverse:thermal_control": {
-      "level": 2
     },
     "cargoverse:light_blocking": {
       "level": 1,

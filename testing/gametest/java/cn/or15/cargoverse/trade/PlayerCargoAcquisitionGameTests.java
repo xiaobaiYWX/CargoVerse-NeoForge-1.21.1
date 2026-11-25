@@ -57,8 +57,8 @@ public final class PlayerCargoAcquisitionGameTests {
             h.assertTrue(!new cn.or15.cargoverse.network.PlayerCargoAreaAlignmentPacket(admin.containerId,0).apply(guest),"Revoked manager retained area permission");
             guest.containerMenu=guest.inventoryMenu;
             h.assertTrue(terminal.setAreaAlignment(owner,PlayerCargoArea.Alignment.CENTER),"Owner could not restore region");
-            var box=data.container(ResourceLocation.parse("cargoverse:aui/atlas_sd_s")).orElseThrow();
-            var equipment=new CargoContainerSnapshot(box.displayName(),"",box.template().toString(),box.manufacturer().toString(),"S",1,
+            var box=data.container(ResourceLocation.parse("cargoverse:aui/atlas_sd_m")).orElseThrow();
+            var equipment=new CargoContainerSnapshot(box.displayName(),"",box.template().toString(),box.manufacturer().toString(),"M",2,
                 box.capacity(),box.emptyMass(),box.allowedCargoClasses().stream().map(CargoClass::id).toList(),List.of(),"",0);
             var repo=CargoInstanceRepository.get(level);long id=repo.allocateId();
             var asset=new CargoContainerInstance(id,owner.getUUID(),"player-acquisition",box.id().toString(),equipment,CargoLoad.EMPTY,

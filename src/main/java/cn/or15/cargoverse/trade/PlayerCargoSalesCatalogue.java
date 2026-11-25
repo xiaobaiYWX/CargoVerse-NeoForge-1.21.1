@@ -15,6 +15,7 @@ import java.util.List;
 public final class PlayerCargoSalesCatalogue {
     public record Offer(String key, String name, int stock, int operationStep, int price, double unitMass) {
         public CargoMeasure measure() { return new CargoMeasure(CargoSelectors.kind(key).unit(), operationStep); }
+        public double massFor(int amount) { return CargoSelectors.kind(key).measure().massFor(amount, unitMass); }
     }
     public static List<Offer> offers(PlayerCargoTerminalBlockEntity core) {
         if (core == null || core.isRemoved()) return List.of();

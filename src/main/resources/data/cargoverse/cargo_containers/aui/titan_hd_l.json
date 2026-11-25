@@ -7,7 +7,7 @@
   "size_class": "L",
   "trade_currency": "cargoverse:void_byte",
   "dispatch_points": 4,
-  "capacity": 375,
+  "capacity": 32768,
   "empty_mass": 125,
   "allowed_cargo_classes": [
     "solid"

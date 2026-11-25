@@ -21,7 +21,7 @@ class PlayerShippingProfileCargoContainerDataTest {
         for(var kind:cn.or15.cargoverse.cargo.content.CargoKind.values()) {
             var row=new PlayerShippingProfileCargoContainerData(1,"Box","S","none",false,"",null,1,0,120000,
                 20,20,List.of(),List.of(),List.of(kind.id()),CargoStructurePreviewSnapshot.EMPTY);
-            assertEquals(kind==cn.or15.cargoverse.cargo.content.CargoKind.SOLID?"stack":kind.unit(),row.cargoUnit());
+            assertEquals(kind.unit(),row.cargoUnit());
         }
     }
 }

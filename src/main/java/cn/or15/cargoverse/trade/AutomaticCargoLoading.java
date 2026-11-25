@@ -115,7 +115,7 @@ public final class AutomaticCargoLoading {
                     var extracted = handler.extractItem(slot, sample.getMaxStackSize(), true);
                     if (ItemStack.isSameItemSameComponents(extracted, sample)) count += extracted.getCount();
                 }
-                return receiver.accept(item, CargoMeasure.items(sample.getMaxStackSize()), (int)Math.min(Integer.MAX_VALUE, count), space,
+                return receiver.accept(item, option.measure(), (int)Math.min(Integer.MAX_VALUE, count), space,
                     (units, journal) -> {
                         var receipt = VaultItemTransfer.execute(handler, sample, units, false);
                         journal.addCompensation("automatic.load.items", receipt::rollback);
@@ -202,10 +202,13 @@ public final class AutomaticCargoLoading {
                             PhysicalTransfer.Request request, boolean commit) {
         boolean accept(CargoIdentity cargo, CargoMeasure measure, int count, int space,
                        BiConsumer<Integer, PhysicalTransfer.Journal> withdraw, IntFunction<CargoContainerInstance> append) {
-            if (request.groups() != 0 && count < (long) request.groups() * measure.transferStep()) return false;
+            boolean fillItemRemainder = request.groups() != 0 && cargo instanceof ItemCargoIdentity && space < measure.transferStep();
+            long required = fillItemRemainder ? space : (long) request.groups() * measure.transferStep();
+            if (count < required) return false;
+            int available = fillItemRemainder ? space : count;
             var source = new PhysicalTransfer.Source<CargoIdentity>() {
                 @Override public PhysicalTransfer.Stock<CargoIdentity> read(boolean committing) {
-                    return new PhysicalTransfer.Stock<>(cargo, measure, count, cargo);
+                    return new PhysicalTransfer.Stock<>(cargo, measure, available, cargo);
                 }
                 @Override public void withdraw(PhysicalTransfer.Stock<CargoIdentity> stock, int units, PhysicalTransfer.Journal journal) {
                     withdraw.accept(units, journal);

@@ -55,7 +55,6 @@ public record ContainerLoaderDisplaySnapshot(
     public ContainerLoaderDisplaySnapshot withKind(CargoKind value) { return new ContainerLoaderDisplaySnapshot(containerId, containerName, loadedCargoGood, currentUnits, maximumUnits, containerMass, cargoFillRatio, cargoGood, cargoName, affixIdsRaw, tradePointStock, tradePointMaximumStock, cargoUnitMass, cargoTotalPrice, currencyName, requestedUnits, requestedMass, capacityExceeded, value, value==kind?operationStep:value.measure().transferStep()); }
     public ContainerLoaderDisplaySnapshot withOperationStep(int step) { return new ContainerLoaderDisplaySnapshot(containerId, containerName, loadedCargoGood, currentUnits, maximumUnits, containerMass, cargoFillRatio, cargoGood, cargoName, affixIdsRaw, tradePointStock, tradePointMaximumStock, cargoUnitMass, cargoTotalPrice, currencyName, requestedUnits, requestedMass, capacityExceeded, kind,step); }
     public cn.or15.cargoverse.cargo.content.CargoMeasure measure() { return new cn.or15.cargoverse.cargo.content.CargoMeasure(kind.unit(),operationStep); }
-    public String operationUnit() { return kind==CargoKind.SOLID?"stack":measure().operationUnit(); }
     public static final ContainerLoaderDisplaySnapshot EMPTY =
         new ContainerLoaderDisplaySnapshot(-1L, "", ItemCargoKey.NONE.id(),
             0, 0, 0.0D, 0.0D,

@@ -51,7 +51,7 @@ public class NaturalCargoAcquisitionGameTests {
         var box=data.container(ResourceLocation.parse("cargoverse:aui/atlas_sd_s")).orElseThrow();
         var good=data.good(ResourceLocation.parse("minecraft:iron_ingot")).orElseThrow();
         var equipment=new CargoContainerSnapshot(box.displayName(),"",box.template().toString(),box.manufacturer().toString(),"S",1,
-            box.capacity(),box.emptyMass(),box.allowedCargoClasses().stream().map(CargoClass::id).toList(),List.of(),"",0);
+            70,box.emptyMass(),box.allowedCargoClasses().stream().map(CargoClass::id).toList(),List.of(),"",0);
         var repository=CargoInstanceRepository.get(level);long id=repository.allocateId();
         var asset=new CargoContainerInstance(id,player.getUUID(),"acquisition",box.id().toString(),equipment,CargoLoad.EMPTY,
             new CargoPhysicalState(level.dimension().location().toString(),"","",-1,"",locatorPos.above(),1,1,1,1),"active","",0,0,pos);
@@ -71,6 +71,7 @@ public class NaturalCargoAcquisitionGameTests {
         h.assertTrue(terminal.scanContainer(), "Acquisition scan was rejected");
         h.assertTrue(terminal.display().hasCargo() && terminal.display().cargoGood().equals(good.id().toString())
             && terminal.display().currentUnits()==65 && !terminal.display().sellable(),"Unquoted actual cargo was hidden");
+        h.assertTrue(terminal.requestedMass()==6.5,"Acquisition instruments did not use piece mass");
         h.assertTrue(!terminal.unloadSelectedCargo(player) && CargoTransferTestAccess.pendingToken(player)==null,
             "Unquoted cargo passed the acquisition lever");
         h.assertTrue(!terminal.transferFlight().active(level.getGameTime()),"Rejected transfer launched a drone");
@@ -132,8 +133,9 @@ public class NaturalCargoAcquisitionGameTests {
             asset.physical().origin().east(),1,1,1,1)));
         h.assertTrue(sales.loadSelectedCargo(player),"Active delivery animation blocked another confirmation");
         token=CargoTransferTestAccess.pendingToken(player);CargoTransferOrderService.confirm(player,salesPos,token);
-        h.assertTrue(repository.peekById(id).load().units()==128 && sales.transferFlight()==delivery,
-            "Another loading either failed or restarted the active animation");
+        h.assertTrue(repository.peekById(id).load().units()==70 && repository.peekById(id).load().cargoMass()==7
+                && sales.transferFlight()==delivery,
+            "Loading the final six items did not fill the container or preserve the active animation");
         h.assertTrue(!sales.saveWithoutMetadata(level.registryAccess()).contains("TransferFlight"),"Sales flight became persistent cargo data");
         h.succeed();
     }

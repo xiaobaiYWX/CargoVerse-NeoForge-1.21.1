@@ -31,7 +31,7 @@ class ItemTransportRulesTest {
     private static final ResourceLocation CAKE=id("minecraft:cake"),POTATO=id("minecraft:potato"),CUSTOM=id("addon:new_item");
     private static final Set<ResourceLocation> ITEMS=Set.of(CAKE,POTATO,CUSTOM);
     private static JsonObject json() { return JsonParser.parseString("""
-        {"schema_version":3,"form":"solid","unit_mass":0.1,"decal":"cargoverse:decal_food",
+        {"schema_version":3,"form":"solid","mass_per_item":0.1,"decal":"cargoverse:decal_food",
          "admission_policy":"standard","transport_conditions":{}}
         """).getAsJsonObject(); }
     private static ItemPropertyDefinition property(String item,JsonObject json) {
@@ -63,7 +63,7 @@ class ItemTransportRulesTest {
         var invalid=json();invalid.addProperty("decal","minecraft:stone");assertThrows(IllegalArgumentException.class,()->compile(List.of(property(CAKE.toString(),invalid))));
     }
     @Test void requiredFieldsRemovedFormsAndUnexpectedPropertiesFailClosed() {
-        for(String field:List.of("schema_version","form","unit_mass","decal","admission_policy")){
+        for(String field:List.of("schema_version","form","mass_per_item","decal","admission_policy")){
             var invalid=json();invalid.remove(field);assertThrows(RuntimeException.class,()->property(CAKE.toString(),invalid),field);
         }
         for(String field:List.of("price","experience","membership_tag","condition_set","capacity_cost","transport_requirements","transport")){
@@ -106,12 +106,22 @@ class ItemTransportRulesTest {
         }
     }
     @Test void totalMassUsesOneUpwardTenthEvenWithHighPrecisionRules() {
-        assertEquals(0.3,property(CAKE.toString(),json()).snapshot().massFor(3));var value=json();value.addProperty("unit_mass",0.3);
-        assertEquals(0.9,property(CAKE.toString(),value).snapshot().massFor(3));value.addProperty("unit_mass",1_000_000);
+        assertEquals(0.3,property(CAKE.toString(),json()).snapshot().massFor(3));var value=json();value.addProperty("mass_per_item",0.3);
+        assertEquals(0.9,property(CAKE.toString(),value).snapshot().massFor(3));value.addProperty("mass_per_item",1_000_000);
         assertEquals(1_000_000D*Integer.MAX_VALUE,property(CAKE.toString(),value).snapshot().massFor(Integer.MAX_VALUE));
         var old=JsonParser.parseString("""
             {"schema_version":2,"cargo_class":"powder","unit_mass":0.055556,"admission_policy":"standard","transport_requirements":[]}
             """).getAsJsonObject();var legacy=ItemTransportProfile.fromSnapshot(id("old:powder"),old).snapshot();
         assertEquals(4.6,legacy.massFor(81));assertEquals(CargoClass.POWDER,legacy.cargoClass());
+    }
+
+    @Test void authoredMassAllowsZeroAndRejectsValuesBetweenTenths() {
+        var value = json();
+        value.addProperty("mass_per_item", 0);
+        assertEquals(0, property(CAKE.toString(), value).massPerItem());
+        for (double invalid : new double[]{0.05, 0.15}) {
+            value.addProperty("mass_per_item", invalid);
+            assertThrows(IllegalArgumentException.class, () -> property(CAKE.toString(), value));
+        }
     }
 }

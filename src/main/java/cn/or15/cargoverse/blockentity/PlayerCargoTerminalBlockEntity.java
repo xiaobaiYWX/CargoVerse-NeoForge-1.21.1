@@ -382,7 +382,7 @@ public final class PlayerCargoTerminalBlockEntity
             asset == null ? "" : asset.displayName(), asset != null && asset.hasCargo() ? asset.load().goodId() : ItemCargoKey.NONE.id(),
             current, capacity, asset == null ? 0 : asset.totalMass(), 1, offer.key(), offer.name(), "",
             offer.stock(), offer.stock(), offer.unitMass(), price, "VB", requested,
-            offer.measure().massFor(amount, offer.unitMass()), false).withOperationStep(offer.operationStep());
+            offer.massFor(amount), false).withOperationStep(offer.operationStep());
     }
 
     private CargoUnloaderDisplaySnapshot buildUnloaderDisplay(PlayerTradePointBlockEntity core, CargoContainerInstance asset) {
@@ -396,7 +396,7 @@ public final class PlayerCargoTerminalBlockEntity
         var load = asset.load(); var content = load.content(); var measure = content.measure();
         var listing = inventory.listing(load.goodId());
         int amount = measure.transferableAmount(requested,load.units(),Integer.MAX_VALUE);
-        unloadingMass = measure.massFor(amount,content.transport().unitMass());
+        unloadingMass = content.transport().massFor(amount);
         boolean sellable = listing != null && listing.purchasesEnabled() && core.isOperational()
             && asset.isActive() && !asset.isInvalid() && !load.isInvalid();
         int price = 0;

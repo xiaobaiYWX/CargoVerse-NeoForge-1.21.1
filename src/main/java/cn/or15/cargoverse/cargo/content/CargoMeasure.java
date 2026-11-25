@@ -2,7 +2,7 @@ package cn.or15.cargoverse.cargo.content;
 
 /** Native integer amounts and UI/quote steps are distinct; conversion is O(1), never per-unit iteration. */
 public record CargoMeasure(String nativeUnit, int transferStep) {
-    /** Singleton/native fallback only; loaded items use items(actualMaximumStackSize). */
+    /** Native per-item mass and fallback. Group-based trades use items(actualMaximumStackSize). */
     public static final CargoMeasure ITEMS = new CargoMeasure("pcs", 1);
     public static final CargoMeasure LIQUID = new CargoMeasure("mB", 1000);
     public static final CargoMeasure ENTITIES = new CargoMeasure("mob", 1);

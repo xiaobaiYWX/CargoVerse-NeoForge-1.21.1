@@ -3,7 +3,6 @@ package cn.or15.cargoverse.trade;
 import cn.or15.cargoverse.blockentity.AutomaticCargoMachineBlockEntity;
 import cn.or15.cargoverse.cargo.CargoInstanceRepository;
 import cn.or15.cargoverse.cargo.item.ItemCargoLoad;
-import cn.or15.cargoverse.cargo.content.CargoMeasure;
 import cn.or15.cargoverse.cargo.entity.LivingCargoEntity;
 import cn.or15.cargoverse.cargo.entity.LivingCargoLoad;
 import cn.or15.cargoverse.playertrade.PlayerTradeStorageAccess;
@@ -31,7 +30,7 @@ public final class AutomaticCargoUnloading {
                     if (!(current instanceof ItemCargoLoad items)) return null;
                     var sample = items.identity().restore(level.registryAccess());
                     return sample.isEmpty() ? null : new PhysicalTransfer.Stock<>(
-                        items.identity(), CargoMeasure.items(sample.getMaxStackSize()), items.amount(), sample);
+                        items.identity(), items.measure(), items.amount(), sample);
                 });
                 var destination = PhysicalStorageDestinations.items(
                     () -> PlayerTradeStorageAccess.itemStorageForTransfer(level, machine.getBlockPos()));

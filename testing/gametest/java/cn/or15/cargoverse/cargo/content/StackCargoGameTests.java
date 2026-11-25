@@ -14,24 +14,25 @@ import net.neoforged.neoforge.gametest.*;
 @PrefixGameTestTemplate(false)
 public final class StackCargoGameTests {
     @GameTest(template="rail_empty",timeoutTicks=25,batch="stack_cargo")
-    public static void exactStackComponentsDetermineCapacityAndFrozenGroupMass(GameTestHelper helper) {
+    public static void itemCapacityIsPerPieceAndStackComponentsStillDetermineTransfer(GameTestHelper helper) {
         var data=CargoDataReloadListener.INSTANCE.get();
-        var box=new CargoContainerSnapshot("Stack test","","test:template","test:maker","S",1,2,0,List.of("solid"),List.of(),"",0);
+        var box=new CargoContainerSnapshot("Stack test","","test:template","test:maker","S",1,17,0,List.of("solid"),List.of(),"",0);
         for(var stack:List.of(new ItemStack(Items.STONE),new ItemStack(Items.ENDER_PEARL),new ItemStack(Items.DIAMOND_SWORD))) {
             var identity=ItemCargoIdentity.capture(stack,helper.getLevel().registryAccess());
             var rules=data.option(identity,data.rules().resolve(identity.itemId())).transport();
-            helper.assertTrue(rules.stackSize()==stack.getMaxStackSize() && box.capacityFor(rules)==2*stack.getMaxStackSize(),"Capacity did not inherit the actual stack size");
+            helper.assertTrue(rules.stackSize()==stack.getMaxStackSize() && box.capacityFor(rules)==17,
+                "Container capacity changed with the item's stack size");
         }
         var stack=new ItemStack(Items.STONE); stack.set(DataComponents.MAX_STACK_SIZE,16);
         var identity=ItemCargoIdentity.capture(stack,helper.getLevel().registryAccess());
         var rules=data.option(identity,data.rules().resolve(identity.itemId())).transport();
         var load=ItemCargoLoad.load(new ItemCargoPayload(identity,17),rules,box,0);
-        helper.assertTrue(load.capacityIn(box)==32 && load.amount()==17 && load.measure().transferStep()==16
-            && load.cargoMass()==1.1,"Component-specific group or upward tenth mass lost");
+        helper.assertTrue(load.capacityIn(box)==17 && load.amount()==17 && load.measure().transferStep()==16
+            && load.cargoMass()==1.7,"Component-specific transfer step affected piece mass");
         var raw=ItemCargoLoadCodec.encode(load);
         var decoded=(ItemCargoLoadCodec.Resolved)ItemCargoLoadCodec.decode(raw,helper.getLevel().registryAccess());
         helper.assertTrue(decoded.load().transport().equals(load.transport()) && decoded.load().payload().equals(load.payload())
-            && decoded.load().measure().transferStep()==16 && decoded.load().cargoMass()==1.1,"Frozen denominator, identity or mass did not round-trip");
+            && decoded.load().measure().transferStep()==16 && decoded.load().cargoMass()==1.7,"Frozen step, identity or mass did not round-trip");
         helper.assertTrue(load.measure().priceFor(1,10)==1 && load.measure().priceFor(17,10)==11,"Tail quote did not round upward once");
         helper.succeed();
     }

@@ -289,7 +289,7 @@ class TransportConfigurationTest {
         assertEquals(1,TransportEvaluator.observe(rules,OFF,first,observation(20,null,null,false,1,false),100).lostAmount());
     }
     @Test void sourceSchemaIsExplicitAndOldAndNewPropertiesCannotStack() {
-        var o=json("{\"schema_version\":3,\"form\":\"solid\",\"unit_mass\":0.1,\"decal\":\"cargoverse:none\",\"admission_policy\":\"standard\",\"transport_conditions\":"+condition("powder",""+LOSS)+"}");
+        var o=json("{\"schema_version\":3,\"form\":\"solid\",\"mass_per_item\":0.1,\"decal\":\"cargoverse:none\",\"admission_policy\":\"standard\",\"transport_conditions\":"+condition("powder",""+LOSS)+"}");
         var item=ItemPropertyDefinition.fromJson(ResourceLocation.parse("minecraft:solid/stone"),o);
         assertEquals(1,item.properties().containment().requiredLevel());
         o.add("transport",new JsonObject()); assertThrows(IllegalArgumentException.class,()->ItemPropertyDefinition.fromJson(ResourceLocation.parse("minecraft:solid/stone"),o));

@@ -22,9 +22,6 @@
     "max_total_bytes": 1048576
   },
   "abilities": {
-    "cargoverse:containment": {
-      "level": 1
-    },
     "cargoverse:sealing": {
       "level": 1
     },
@@ -32,10 +29,10 @@
       "level": 1,
       "velocity_change_bonus": 2
     },
-    "cargoverse:vacuum_insulation": {
+    "cargoverse:thermal_control": {
       "level": 1
     },
-    "cargoverse:thermal_control": {
+    "cargoverse:vacuum_insulation": {
       "level": 1
     },
     "cargoverse:pressure_control": {

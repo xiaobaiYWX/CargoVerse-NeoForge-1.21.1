@@ -34,11 +34,7 @@ public final class CargoSalesDisplay {
     private static String stock(cn.or15.cargoverse.worldui.terminal.ContainerLoaderDisplaySnapshot snapshot) {
         double amount=snapshot.tradePointStock();
         if(amount>=Integer.MAX_VALUE)return "∞";
-        if(snapshot.kind()!=cn.or15.cargoverse.cargo.content.CargoKind.SOLID)
-            return number(amount)+snapshot.kind().unit();
-        String groups=BigDecimal.valueOf(amount).divide(BigDecimal.valueOf(snapshot.operationStep()),6,RoundingMode.HALF_UP)
-            .stripTrailingZeros().toPlainString();
-        return groups+"stk";
+        return number(amount)+snapshot.kind().unit();
     }
     private static String number(double value) {return BigDecimal.valueOf(value).setScale(1,RoundingMode.CEILING).stripTrailingZeros().toPlainString();}
     private static final class State {

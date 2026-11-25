@@ -15,17 +15,13 @@
   "tags": [
     "series.dmc.silo"
   ],
-  "capacity": 275,
+  "capacity": 32768,
   "abilities": {
     "cargoverse:containment": {
       "level": 1
     },
     "cargoverse:sealing": {
       "level": 1
-    },
-    "cargoverse:light_blocking": {
-      "level": 1,
-      "reduction": 15
     }
   }
 }

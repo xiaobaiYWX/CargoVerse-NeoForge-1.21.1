@@ -10,7 +10,6 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Inventory;
-import java.math.*;
 import java.util.*;
 
 /** Authored read-only product cards; selection is acknowledged by the server. */
@@ -97,7 +96,7 @@ public final class PlayerCargoSalesScreen extends CargoMenuScreen<PlayerCargoSal
     }
     static String change(PlayerCargoSalesRow row) { return "---"; }
     static String quantity(PlayerCargoSalesRow row) {
-        return row.unlimited()?"∞":BigDecimal.valueOf(row.stock()).divide(BigDecimal.valueOf(row.operationStep()),6,RoundingMode.HALF_UP).stripTrailingZeros().toPlainString();
+        return catalogueStock(row.key(), row.stock(), row.operationStep(), row.unlimited());
     }
     private static Component text(String key) {return Component.translatable("screen.cargoverse.player_cargo_sales."+key);}
     @Override public void render(GuiGraphics g,int mx,int my,float partial) {

@@ -13,7 +13,7 @@ import static org.junit.jupiter.api.Assertions.*;
 class CargoDecalPresentationTest {
     static ItemTransportSnapshot rules(String conditions) {
         var json=JsonParser.parseString("""
-            {"schema_version":3,"form":"solid","unit_mass":0.1,"admission_policy":"standard",
+            {"schema_version":3,"form":"solid","mass_per_item":0.1,"admission_policy":"standard",
             "decal":"cargoverse:decal_food","transport_conditions":%s}
             """.formatted(conditions)).getAsJsonObject();
         var qualified=new com.google.gson.JsonObject();

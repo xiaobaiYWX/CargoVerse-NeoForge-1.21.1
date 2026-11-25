@@ -94,7 +94,7 @@ public final class NaturalTransportExperienceGameTests {
         var good = data.good(ResourceLocation.parse("minecraft:iron_ingot")).orElseThrow();
         var containerDefinition = data.containers().stream().filter(value -> value.supports(good.cargoClass())).findFirst().orElseThrow();
         var equipment = new CargoContainerSnapshot("XP test", "", containerDefinition.template().toString(),
-            containerDefinition.manufacturer().toString(), "S", 1, 100, 1, List.of(good.cargoClass().id()),
+            containerDefinition.manufacturer().toString(), "S", 1, 512, 1, List.of(good.cargoClass().id()),
             List.of(), CurrencyService.DEFAULT_CURRENCY_ID, 0);
         var repository = CargoInstanceRepository.get(level);
         long id = repository.allocateId();

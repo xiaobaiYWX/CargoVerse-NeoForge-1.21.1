@@ -7,7 +7,7 @@
   "size_class": "XL",
   "trade_currency": "cargoverse:void_byte",
   "dispatch_points": 8,
-  "capacity": 1250,
+  "capacity": 131072,
   "empty_mass": 430,
   "allowed_cargo_classes": [
     "solid"

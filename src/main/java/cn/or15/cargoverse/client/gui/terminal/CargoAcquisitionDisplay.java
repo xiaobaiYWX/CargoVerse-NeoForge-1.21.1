@@ -1,6 +1,5 @@
 package cn.or15.cargoverse.client.gui.terminal;
 
-import cn.or15.cargoverse.cargo.content.CargoKind;
 import cn.or15.cargoverse.client.gui.ItemCargoIcon;
 import cn.or15.cargoverse.client.gui.instrument.*;
 import cn.or15.cargoverse.client.worldui.WorldUiRenderContext;
@@ -50,9 +49,7 @@ public final class CargoAcquisitionDisplay {
         }
     }
     static String amount(CargoUnloaderDisplaySnapshot data) {
-        if(data.kind()!=CargoKind.SOLID)return data.currentUnits()+data.kind().unit();
-        return BigDecimal.valueOf(data.currentUnits()).divide(BigDecimal.valueOf(data.operationStep()),6,RoundingMode.HALF_UP)
-            .stripTrailingZeros().toPlainString()+"stk";
+        return data.currentUnits()+data.kind().unit();
     }
     private static String number(double value) {return BigDecimal.valueOf(value).setScale(1,RoundingMode.CEILING).stripTrailingZeros().toPlainString();}
     private static SplitFlapDisplay flap(int count,SplitFlapDisplay.Alignment alignment,String purpose) {

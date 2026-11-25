@@ -7,7 +7,7 @@
   "size_class": "L",
   "trade_currency": "cargoverse:void_byte",
   "dispatch_points": 4,
-  "capacity": 270,
+  "capacity": 16384,
   "empty_mass": 145,
   "allowed_cargo_classes": [
     "solid"
@@ -17,16 +17,10 @@
   ],
   "cargo_class_capacity_modifiers": {},
   "abilities": {
-    "cargoverse:containment": {
-      "level": 1
-    },
     "cargoverse:cushioning": {
-      "level": 2,
-      "velocity_change_bonus": 5
-    },
-    "cargoverse:light_blocking": {
       "level": 1,
-      "reduction": 15
-    }
+      "velocity_change_bonus": 2
+    },
+    "cargoverse:waterproof_body": {}
   }
 }

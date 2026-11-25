@@ -35,7 +35,7 @@ public final class RealItemCargoLifecycleGameTests {
         var raw=CargoContainerInstanceCodec.encode(source);
         var decoded=CargoContainerInstanceCodec.decode(raw,helper.getLevel().registryAccess());
         helper.assertTrue(decoded!=null && decoded.load().identity().equals(source.load().identity())
-            && decoded.load().units()==12 && decoded.totalMass()==45.4,"Exact cargo failed container save round-trip");
+            && decoded.load().units()==12 && decoded.totalMass()==69,"Exact cargo failed container save round-trip");
         helper.assertTrue(!raw.getCompound("Load").contains("Good") && !raw.getCompound("Load").contains("Integrity"),
             "Abstract snapshot or integrity remains in the save");
         var data=new CargoContainerSavedData(); data.put(source);

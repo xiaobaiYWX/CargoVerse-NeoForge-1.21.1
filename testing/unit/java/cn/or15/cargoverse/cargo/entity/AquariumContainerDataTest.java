@@ -17,7 +17,7 @@ class AquariumContainerDataTest {
             var id=ResourceLocation.parse("cargoverse:vbs/aquarium_sd_"+size);
             var json=read(DATA.resolve("cargoverse/cargo_containers/vbs/aquarium_sd_"+size+".json"));
             var definition=CargoContainerDefinition.fromJson(id,json);
-            assertEquals(size.equals("m")?24:48,definition.capacity());
+            assertEquals(size.equals("m")?16:32,definition.capacity());
             assertEquals(size.equals("m")?17:36,definition.emptyMass());
             assertEquals("cargoverse:cargo/vbs/aquarium_g2/vbs_aquarium_g2_"+size,definition.template().toString());
             assertTrue(definition.manufacturable());

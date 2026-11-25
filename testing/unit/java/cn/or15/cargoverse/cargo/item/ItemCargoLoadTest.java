@@ -15,7 +15,7 @@ import org.junit.jupiter.api.Test;
 class ItemCargoLoadTest {
     @Test void explicitDecalSurvivesSaveAndReloadInsteadOfFollowingLatestItemRules() {
         var json=JsonParser.parseString("""
-            {"schema_version":3,"form":"solid","unit_mass":0.1,"decal":"cargoverse:decal_food",
+            {"schema_version":3,"form":"solid","mass_per_item":0.1,"decal":"cargoverse:decal_food",
              "admission_policy":"standard","transport_conditions":{}}
             """).getAsJsonObject();
         var rules=cn.or15.cargoverse.cargo.transport.ItemPropertyDefinition.fromJson(
@@ -135,5 +135,17 @@ class ItemCargoLoadTest {
         assertThrows(IllegalArgumentException.class,()->ItemCargoLoadCodec.decodeEnvelope(future));
         var legacy=ItemCargoLoadCodec.encode(loaded); legacy.putInt("Version",2);
         assertThrows(IllegalArgumentException.class,()->ItemCargoLoadCodec.decodeEnvelope(legacy));
+    }
+
+    @Test void previousStackMassSnapshotsCanStillUnloadWithoutReweighingStoredItems() {
+        var load = ItemCargoLoad.load(new ItemCargoPayload(IRON, 64), profile(2, false).withStackSize(64), CONTAINER, 0);
+        var previousSave = ItemCargoLoadCodec.encode(load);
+        previousSave.putInt("Version", 4);
+        var restored = ItemCargoLoadCodec.decodeEnvelope(previousSave);
+        assertEquals(128, load.cargoMass());
+        assertEquals(2, restored.cargoMass());
+        assertEquals(64, restored.measure().transferStep());
+        assertEquals(1, restored.removeAmount(32).cargoMass());
+        assertEquals(4, ItemCargoLoadCodec.encode(restored).getInt("Version"));
     }
 }

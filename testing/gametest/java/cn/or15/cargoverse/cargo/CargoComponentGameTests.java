@@ -28,7 +28,7 @@ public final class CargoComponentGameTests {
     }
     private static CargoLoad load(GameTestHelper helper,int amount) {
         var json=JsonParser.parseString("""
-            {"schema_version":3,"form":"solid","unit_mass":0.1,"admission_policy":"standard","decal":"cargoverse:decal_food",
+            {"schema_version":3,"form":"solid","mass_per_item":0.1,"admission_policy":"standard","decal":"cargoverse:decal_food",
              "transport_conditions":{
               "cargoverse:cold_sensitive":{"min_temperature":0,"loss":{"grace_ticks":20,"interval_ticks":20,"amount":1}},
               "cargoverse:heat_sensitive":{"max_temperature":30,"loss":{"grace_ticks":20,"interval_ticks":20,"amount":1}},

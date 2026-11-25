@@ -4,9 +4,9 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 
 class NaturalCargoSalesScreenTest {
-    @Test void stockUsesOperationCountsAndRetainsRemainders() {
-        assertEquals("1.015625",NaturalCargoSalesScreen.quantity(new NaturalCargoSalesRow("minecraft:apple",65,64,0,0,false,0)));
-        assertEquals("0.5",NaturalCargoSalesScreen.quantity(new NaturalCargoSalesRow("minecraft:water",500,1000,0,0,false,0)));
+    @Test void solidStockUsesPiecesAndLiquidRetainsItsExistingDisplay() {
+        assertEquals("65 pcs",NaturalCargoSalesScreen.quantity(new NaturalCargoSalesRow("minecraft:apple",65,64,0,0,false,0)));
+        assertEquals("0.5",NaturalCargoSalesScreen.quantity(new NaturalCargoSalesRow("cargoverse:liquid/minecraft/water",500,1000,0,0,false,0)));
         assertEquals("∞",NaturalCargoSalesScreen.quantity(new NaturalCargoSalesRow("minecraft:apple",0,64,0,0,true,0)));
     }
     @Test void marketDeltaHandlesDiscountsAndZeroBasePrices() {

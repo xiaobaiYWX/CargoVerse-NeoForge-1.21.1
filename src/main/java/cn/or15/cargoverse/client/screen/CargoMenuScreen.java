@@ -1,5 +1,10 @@
 package cn.or15.cargoverse.client.screen;
 
+import cn.or15.cargoverse.cargo.content.CargoKind;
+import cn.or15.cargoverse.cargo.content.CargoSelectors;
+import java.math.BigDecimal;
+import java.math.RoundingMode;
+
 import cn.or15.cargoverse.client.gui.GuiExitKey;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.network.chat.Component;
@@ -7,6 +12,12 @@ import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 
 abstract class CargoMenuScreen<M extends AbstractContainerMenu> extends AbstractContainerScreen<M> {
+    static String catalogueStock(String key, int amount, int step, boolean unlimited) {
+        if (unlimited) return "∞";
+        if (CargoSelectors.kind(key) == CargoKind.SOLID) return CargoSelectors.quantity(key, amount);
+        return BigDecimal.valueOf(amount).divide(BigDecimal.valueOf(step), 6, RoundingMode.HALF_UP)
+            .stripTrailingZeros().toPlainString();
+    }
     protected CargoMenuScreen(M menu, Inventory inventory, Component title) { super(menu, inventory, title); }
 
     protected void saveAndExit() { onClose(); }

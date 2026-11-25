@@ -145,9 +145,9 @@ class BuiltinContainerTemplatesTest {
     }
     @Test void adjustedSpecificationValuesAndEightStarterRightsRemainExplicit() throws Exception {
         var definitions = definitions();
-        var expected = Map.of("dmc/silo_sd_l", new int[]{275,150,4}, "dmc/silo_sd_x", new int[]{550,285,6},
-            "dmc/silo_sd_xl", new int[]{915,475,8}, "hec/apollo_sd_s", new int[]{110,60,2},
-            "hec/apollo_sd_m", new int[]{275,130,4}, "hec/apollo_sd_l", new int[]{550,245,6});
+        var expected = Map.of("dmc/silo_sd_l", new int[]{32768,150,4}, "dmc/silo_sd_x", new int[]{65536,285,6},
+            "dmc/silo_sd_xl", new int[]{131072,475,8}, "hec/apollo_sd_s", new int[]{8192,60,2},
+            "hec/apollo_sd_m", new int[]{16384,130,4}, "hec/apollo_sd_l", new int[]{32768,245,6});
         for (var entry : expected.entrySet()) {
             var definition = definitions.get(ResourceLocation.parse("cargoverse:" + entry.getKey()));
             assertEquals(entry.getValue()[0], definition.capacity());
@@ -155,6 +155,13 @@ class BuiltinContainerTemplatesTest {
             assertEquals(entry.getValue()[2], definition.dispatchPoints());
         }
         assertTrue(definitions.get(ResourceLocation.parse("cargoverse:dmc/boreal_sd_m")).specialDesigns().isEmpty());
+        for (var definition : definitions.values()) {
+            if (!definition.manufacturable()) continue;
+            long capacity = (long) definition.capacity();
+            assertEquals(capacity, definition.capacity());
+            assertEquals(0, capacity & (capacity - 1), definition.id().toString());
+        }
+        assertEquals(4096, definitions.get(ResourceLocation.parse("cargoverse:aui/atlas_sd_s")).capacity());
         int starters = 0;
         try (var files = Files.walk(DATA.resolve("manufacturers"))) {
             for (var file : files.filter(f -> f.toString().endsWith(".json")).toList()) {

@@ -316,7 +316,7 @@ public final class ContainerLoaderBlockEntity extends BlockEntity
             asset==null?0:asset.container().capacity(),asset==null?0:asset.totalMass(),0,key,name,affixes,stock,
             sale==null?0:sale.createInventory()?measure.availableNative(sale.capacityPerGood()):Integer.MAX_VALUE,
             mass,price,CurrencyService.displayAbbreviation(CurrencyService.DEFAULT_CURRENCY_ID),(int)requestedUnits,
-            measure.massFor(amount,mass),false,kind,step);
+            kind.measure().massFor(amount,mass),false,kind,step);
     }
 
     public boolean scanContainer() {
