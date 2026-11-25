@@ -12,6 +12,7 @@ import cn.or15.cargoverse.cargo.data.ItemCargoCatalogSync;
 import cn.or15.cargoverse.maintenance.CargoAssetMaintenance;
 import cn.or15.cargoverse.trade.CargoTransferOrderService;
 import cn.or15.cargoverse.registry.ModBlocks;
+import cn.or15.cargoverse.registry.ModFluids;
 import cn.or15.cargoverse.registry.ModItems;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.world.item.CreativeModeTab;
@@ -46,6 +47,9 @@ public final class CargoSystem {
         output.accept(ModItems.CARGO_BUILDER.get());
         output.accept(ModItems.CARGO_BLUEPRINT.get());
         output.accept(ModItems.CARGO_BLUEPRINT_PRINTER.get());
+        ModItems.INDUSTRY_MATERIALS.forEach(material -> output.accept(material.get()));
+        output.accept(ModItems.INDUSTRIAL_SEALANT_BUCKET.get());
+        ModFluids.PROCESS_LIQUIDS.forEach(liquid -> output.accept(liquid.bucket()));
         output.accept(ModItems.CARGO_INFORMATION_PDA.get());
         output.accept(ModItems.CARGO_DOCKING_CONNECTOR.get());
         output.accept(ModItems.CARGO_DOCKING_PORT.get());

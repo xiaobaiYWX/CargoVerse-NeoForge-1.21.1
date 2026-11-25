@@ -1,0 +1,16 @@
+{
+  "schema_version": 3,
+  "form": "solid",
+  "unit_mass": 0.5,
+  "decal": "cargoverse:decal_agriculture",
+  "admission_policy": "standard",
+  "transport_conditions": {
+    "cargoverse:frozen_transport": {
+      "loss": {
+        "grace_ticks": 3600,
+        "interval_ticks": 1200,
+        "amount": 8
+      }
+    }
+  }
+}

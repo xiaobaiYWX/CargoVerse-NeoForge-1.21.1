@@ -1,0 +1,21 @@
+{
+  "schema_version": 3,
+  "form": "solid",
+  "unit_mass": 2,
+  "decal": "cargoverse:decal_electronics",
+  "admission_policy": "standard",
+  "transport_conditions": {
+    "cargoverse:fragile": {
+      "max_velocity_change": 14,
+      "damage_amount": 1
+    },
+    "cargoverse:keep_upright": {
+      "max_tilt_degrees": 20,
+      "loss": {
+        "grace_ticks": 60,
+        "interval_ticks": 200,
+        "amount": 8
+      }
+    }
+  }
+}

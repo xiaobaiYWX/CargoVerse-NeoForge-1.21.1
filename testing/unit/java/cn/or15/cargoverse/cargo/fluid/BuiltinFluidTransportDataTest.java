@@ -13,7 +13,9 @@ import static org.junit.jupiter.api.Assertions.*;
 class BuiltinFluidTransportDataTest {
     private static final Path DATA = CargoVerseTestKit.projectRoot().resolve("src/main/resources/data");
     private static final List<String> SOURCES = List.of("minecraft:water", "minecraft:lava", "minecraft:milk",
-        "create:honey", "create:chocolate", "create:tea", "create:potion", "aeronautics:levitite_blend");
+        "create:honey", "create:chocolate", "create:tea", "create:potion", "aeronautics:levitite_blend",
+        "cargoverse:industrial_sealant", "cargoverse:resin_liquid", "cargoverse:coolant",
+        "cargoverse:hydraulic_oil", "cargoverse:nutrient_solution");
 
     private static JsonObject json(String id) throws Exception {
         var key = ResourceLocation.parse(id);
@@ -72,6 +74,7 @@ class BuiltinFluidTransportDataTest {
     @Test void bulkMassAndSmallTailsUseWholeLoadRounding() throws Exception {
         assertEquals(120, fluid("minecraft:water").massFor(120000));
         assertEquals(180, fluid("minecraft:lava").massFor(120000));
+        assertEquals(180, fluid("cargoverse:industrial_sealant").massFor(120000));
         assertEquals(144, fluid("create:honey").massFor(120000));
         assertEquals(96, fluid("aeronautics:levitite_blend").massFor(120000));
         assertEquals(1.1, fluid("aeronautics:levitite_blend").massFor(1300));
@@ -81,8 +84,18 @@ class BuiltinFluidTransportDataTest {
     }
 
     @Test void stableBulkFluidsDoNotGainInventedPhaseChangeOrVolatility() throws Exception {
-        for (String id : List.of("minecraft:water", "minecraft:lava", "create:honey", "aeronautics:levitite_blend"))
+        for (String id : List.of("minecraft:water", "minecraft:lava", "create:honey", "aeronautics:levitite_blend",
+            "cargoverse:industrial_sealant"))
             assertEquals(TransportProperties.NONE, fluid(id).properties(), id);
+    }
+
+    @Test void processLiquidsRetainTheirIndividualTransportRequirements() throws Exception {
+        var resin = fluid("cargoverse:resin_liquid").properties();
+        assertEquals(1, resin.sealing().requiredLevel());
+        assertEquals(125, loss(rules("cargoverse:resin_liquid"), 30, 8, 2400, 1000));
+        assertEquals(50, fluid("cargoverse:coolant").properties().heatLimit().value());
+        assertEquals(24, fluid("cargoverse:hydraulic_oil").properties().coldLimit().value());
+        assertEquals(5, fluid("cargoverse:nutrient_solution").properties().lightExposure().max());
     }
 
     @Test void foodGraceAndLossIntervalsApplyDuringExposure() throws Exception {

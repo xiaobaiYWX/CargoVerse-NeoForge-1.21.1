@@ -1,0 +1,17 @@
+{
+  "schema_version": 3,
+  "form": "solid",
+  "unit_mass": 1,
+  "decal": "cargoverse:decal_mechanical_parts",
+  "admission_policy": "standard",
+  "transport_conditions": {
+    "cargoverse:keep_upright": {
+      "max_tilt_degrees": 15,
+      "loss": {
+        "grace_ticks": 60,
+        "interval_ticks": 200,
+        "amount": 8
+      }
+    }
+  }
+}

@@ -7,6 +7,7 @@ import cn.or15.cargoverse.client.gui.instrument.HolographicProjection;
 import cn.or15.cargoverse.item.CargoBlueprintItem;
 import cn.or15.cargoverse.manufacturing.builder.CargoBlueprints;
 import cn.or15.cargoverse.registry.ModItems;
+import cn.or15.cargoverse.registry.ModFluids;
 import cn.or15.cargoverse.registry.ModMenus;
 import cn.or15.cargoverse.registry.ModBlockEntities;
 import cn.or15.cargoverse.client.renderer.CargoDockingConnectorRenderer;
@@ -33,6 +34,9 @@ import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.client.event.RegisterColorHandlersEvent;
 import net.neoforged.neoforge.client.event.RegisterParticleProvidersEvent;
 import net.neoforged.neoforge.client.event.RegisterClientReloadListenersEvent;
+import net.neoforged.neoforge.client.extensions.common.IClientFluidTypeExtensions;
+import net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsEvent;
+import net.neoforged.neoforge.fluids.FluidType;
 import cn.or15.cargoverse.registry.ModParticles;
 import net.minecraft.client.renderer.item.ItemProperties;
 import net.minecraft.client.resources.model.ModelResourceLocation;
@@ -43,6 +47,20 @@ import cn.or15.cargoverse.player.PlayerShippingProfileScreenDispatcher;
 
 @EventBusSubscriber(modid = CargoVerseMod.MOD_ID, value = Dist.CLIENT)
 public final class CargoVerseClient {
+    @SubscribeEvent
+    public static void onRegisterClientExtensions(RegisterClientExtensionsEvent event) {
+        registerLiquidTexture(event, "industrial_sealant", ModFluids.INDUSTRIAL_SEALANT_TYPE.value());
+        ModFluids.PROCESS_LIQUIDS.forEach(liquid -> registerLiquidTexture(event, liquid.id(), liquid.type()));
+    }
+
+    private static void registerLiquidTexture(RegisterClientExtensionsEvent event, String id, FluidType type) {
+        var texture = ResourceLocation.fromNamespaceAndPath(CargoVerseMod.MOD_ID, "block/" + id);
+        event.registerFluidType(new IClientFluidTypeExtensions() {
+            @Override public ResourceLocation getStillTexture() { return texture; }
+            @Override public ResourceLocation getFlowingTexture() { return texture; }
+        }, type);
+    }
+
     @SubscribeEvent
     public static void onClientSetup(FMLClientSetupEvent event) {
         event.enqueueWork(() -> ItemProperties.register(ModItems.CARGO_BLUEPRINT.get(),

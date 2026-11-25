@@ -8,6 +8,7 @@ import cn.or15.cargoverse.registry.ModBlockEntities;
 import cn.or15.cargoverse.registry.ModBlocks;
 import cn.or15.cargoverse.registry.ModCreativeTabs;
 import cn.or15.cargoverse.registry.ModDataComponents;
+import cn.or15.cargoverse.registry.ModFluids;
 import cn.or15.cargoverse.registry.ModItems;
 import cn.or15.cargoverse.registry.ModMenus;
 import cn.or15.cargoverse.registry.ModParticles;
@@ -38,6 +39,8 @@ public class CargoVerseMod {
         ModBlockEntities.BLOCK_ENTITY_TYPES.addAlias(
             legacyChartTable, ModBlockEntities.TRADE_POINT_PROSPERITY_PANEL.getId());
         ModDataComponents.DATA_COMPONENT_TYPES.register(modBus);
+        ModFluids.FLUID_TYPES.register(modBus);
+        ModFluids.FLUIDS.register(modBus);
         ModBlocks.BLOCKS.register(modBus);
         ModItems.ITEMS.register(modBus);
         ModCreativeTabs.TABS.register(modBus);

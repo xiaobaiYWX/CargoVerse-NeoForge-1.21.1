@@ -8,12 +8,15 @@ import cn.or15.cargoverse.vehicleinstrument.VehicleInstrumentType;
 import cn.or15.cargoverse.item.VoidSettlementUnitItem;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.item.BucketItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.DyeColor;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Block;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 
 public final class ModItems {
@@ -35,6 +38,38 @@ public final class ModItems {
 
     public static final DeferredHolder<Item, Item> TRANSPORT_TEST_CARGO =
         ITEMS.register("transport_test_cargo", () -> new Item(new Item.Properties()));
+
+    public static final DeferredHolder<Item, BucketItem> INDUSTRIAL_SEALANT_BUCKET =
+        ITEMS.register("industrial_sealant_bucket", () -> new BucketItem(ModFluids.INDUSTRIAL_SEALANT.get(),
+            new Item.Properties().craftRemainder(Items.BUCKET).stacksTo(1)));
+
+    public static final List<DeferredHolder<Item, Item>> INDUSTRY_MATERIALS = List.of(
+        registerIndustryMaterial("industrial_components"),
+        registerIndustryMaterial("standard_fasteners"),
+        registerIndustryMaterial("processed_produce"),
+        registerIndustryMaterial("textile_bundle"),
+        registerIndustryMaterial("optical_lenses"),
+        registerIndustryMaterial("calibrated_gyroscope"),
+        registerIndustryMaterial("refined_desiccant"),
+        registerIndustryMaterial("fine_ceramic_powder"),
+        registerIndustryMaterial("warm_fermentation_culture"),
+        registerIndustryMaterial("frozen_spawn_culture"),
+        registerIndustryMaterial("crystallizing_reagent"),
+        registerIndustryMaterial("heat_sensitive_wax"),
+        registerIndustryMaterial("survey_film"),
+        registerIndustryMaterial("seedling_tray"),
+        registerIndustryMaterial("pressure_reference_sample"),
+        registerIndustryMaterial("precision_imaging_module"),
+        registerIndustryMaterial("high_purity_ceramic_powder"),
+        registerIndustryMaterial("flight_control_assembly"),
+        registerIndustryMaterial("frozen_calibration_reagent"),
+        registerIndustryMaterial("containment_panels"),
+        registerIndustryMaterial("sealing_joints"),
+        registerIndustryMaterial("cushioning_module"),
+        registerIndustryMaterial("thermal_control_unit"),
+        registerIndustryMaterial("pressure_regulator"),
+        registerIndustryMaterial("life_support_module")
+    );
 
     public static final DeferredHolder<Item, Item> TERMINAL_CONNECTION_TOOL =
         ITEMS.register("player_trade_point_connector",
@@ -245,6 +280,10 @@ public final class ModItems {
 
     private static DeferredHolder<Item, Item> registerInstrumentModule(VehicleInstrumentType type) {
         return ITEMS.register(type.id(), () -> new VehicleInstrumentModuleItem(type));
+    }
+
+    private static DeferredHolder<Item, Item> registerIndustryMaterial(String id) {
+        return ITEMS.register(id, () -> new Item(new Item.Properties()));
     }
 
     private static DeferredHolder<Item, Item> registerBlockItem(String id, DeferredHolder<Block, Block> block) {

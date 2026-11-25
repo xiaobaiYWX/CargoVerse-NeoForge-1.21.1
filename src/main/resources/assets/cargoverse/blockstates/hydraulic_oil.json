@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "": {
+      "model": "cargoverse:block/hydraulic_oil"
+    }
+  }
+}

@@ -28,6 +28,7 @@ import cn.or15.cargoverse.block.ContainerLoaderBlock;
 import cn.or15.cargoverse.block.CargoUnloaderBlock;
 import cn.or15.cargoverse.block.CargoManufacturingPlatformBlock;
 import cn.or15.cargoverse.block.ItemVendingMachineBlock;
+import cn.or15.cargoverse.block.IndustrialLiquidBlock;
 import cn.or15.cargoverse.block.LicenseRegistrationTerminalPlaceholderBlock;
 import cn.or15.cargoverse.block.CargoLocatorBlock;
 import cn.or15.cargoverse.block.FoundationExtensionBlock;
@@ -40,7 +41,9 @@ import cn.or15.cargoverse.locator.CargoLocatorType;
 import cn.or15.cargoverse.playertrade.PlayerCargoTerminalType;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.IronBarsBlock;
+import net.minecraft.world.level.block.LiquidBlock;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.material.MapColor;
@@ -55,6 +58,11 @@ import java.util.Map;
 public final class ModBlocks {
     public static final DeferredRegister<Block> BLOCKS =
         DeferredRegister.create(Registries.BLOCK, CargoVerseMod.MOD_ID);
+
+    public static final DeferredHolder<Block, LiquidBlock> INDUSTRIAL_SEALANT =
+        BLOCKS.register("industrial_sealant", () -> new IndustrialLiquidBlock(ModFluids.INDUSTRIAL_SEALANT.get(),
+            BlockBehaviour.Properties.ofFullCopy(Blocks.LAVA).mapColor(MapColor.COLOR_GRAY).lightLevel(state -> 0),
+            IndustrialLiquidBlock.ContactEffect.SEALANT));
 
     public static final DeferredHolder<Block,Block> CARGO_BLUEPRINT_PRINTER=BLOCKS.register("cargo_blueprint_printer",cn.or15.cargoverse.block.CargoBlueprintPrinterBlock::new);
     public static final DeferredHolder<Block,Block> CARGO_BUILDER=BLOCKS.register("cargo_builder",cn.or15.cargoverse.block.CargoBuilderBlock::new);

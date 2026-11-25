@@ -1,0 +1,17 @@
+{
+  "schema_version": 3,
+  "form": "solid",
+  "unit_mass": 0.2,
+  "decal": "cargoverse:decal_general_supplies",
+  "admission_policy": "standard",
+  "transport_conditions": {
+    "cargoverse:light_sensitive": {
+      "max_light": 6,
+      "loss": {
+        "grace_ticks": 1200,
+        "interval_ticks": 1200,
+        "amount": 8
+      }
+    }
+  }
+}

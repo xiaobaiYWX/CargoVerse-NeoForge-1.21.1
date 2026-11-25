@@ -1,0 +1,16 @@
+{
+  "schema_version": 3,
+  "form": "solid",
+  "unit_mass": 0.5,
+  "decal": "cargoverse:decal_food",
+  "admission_policy": "standard",
+  "transport_conditions": {
+    "cargoverse:warm_transport": {
+      "loss": {
+        "grace_ticks": 6000,
+        "interval_ticks": 1200,
+        "amount": 8
+      }
+    }
+  }
+}

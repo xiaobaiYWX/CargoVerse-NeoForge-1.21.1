@@ -1,0 +1,6 @@
+{
+  "parent": "cargoverse:item/industry/material_box",
+  "textures": {
+    "box": "cargoverse:item/industry/pressure_regulator"
+  }
+}
