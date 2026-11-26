@@ -1,6 +1,7 @@
 package cn.or15.cargoverse.block;
 
 import cn.or15.cargoverse.blockentity.PlayerTradePointBlockEntity;
+import cn.or15.cargoverse.playertrade.PlayerTradePermissionService;
 import cn.or15.cargoverse.registry.ModBlockEntities;
 import cn.or15.cargoverse.registry.ModItems;
 import cn.or15.cargoverse.worldui.WorldUiPart;
@@ -133,41 +134,50 @@ public final class PlayerTradePointBlock extends BaseEntityBlock
         if (!(player instanceof ServerPlayer serverPlayer)) {
             return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
         }
-        // Physical controls take priority even when the player holds another wallet.
-        WorldUiDispatchResult result = WorldUiInteractionService.GLOBAL.dispatch(
-            serverPlayer, pos, hit);
-        if (result.kind() != WorldUiDispatchResult.Kind.PASS) {
-            return ItemInteractionResult.sidedSuccess(false);
-        }
         BlockPos controller = controllerPosition(pos, state);
-        if (stack.is(ModItems.VOID_SETTLEMENT_UNIT.get())
-            && isSettlementSlotPart(state)
-            && level.getBlockEntity(controller)
-                instanceof PlayerTradePointBlockEntity core) {
+        if (!(level.getBlockEntity(controller) instanceof PlayerTradePointBlockEntity core)) {
+            return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+        }
+        if (core.hasOwner()) {
+            if (!core.isOwner(serverPlayer)) {
+                denyCoreInteraction(serverPlayer);
+                return ItemInteractionResult.sidedSuccess(false);
+            }
+            if (dispatch(serverPlayer, pos, hit)) return ItemInteractionResult.sidedSuccess(false);
+        }
+        if (stack.is(ModItems.VOID_SETTLEMENT_UNIT.get()) && isSettlementSlotPart(state)) {
             core.claimWithSettlementUnit(serverPlayer, stack);
             return ItemInteractionResult.sidedSuccess(false);
         }
         return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
     }
 
-    @Override protected InteractionResult useWithoutItem(BlockState state,
-                                                          Level level,
-                                                          BlockPos pos,
-                                                          Player player,
-                                                          BlockHitResult hit) {
+    @Override protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos,
+        Player player, BlockHitResult hit) {
         if (level.isClientSide) return InteractionResult.SUCCESS;
-        BlockPos controller = controllerPosition(pos, state);
-        if (player instanceof ServerPlayer serverPlayer
-            && level.getBlockEntity(controller)
-                instanceof PlayerTradePointBlockEntity core) {
-            WorldUiDispatchResult result = WorldUiInteractionService.GLOBAL
-                .dispatch(serverPlayer, pos, hit);
-            if (result.kind() != WorldUiDispatchResult.Kind.PASS) {
-                return InteractionResult.SUCCESS;
-            }
+        if (!(player instanceof ServerPlayer serverPlayer)
+            || !(level.getBlockEntity(controllerPosition(pos, state)) instanceof PlayerTradePointBlockEntity core)) {
             return InteractionResult.PASS;
         }
-        return InteractionResult.PASS;
+        if (core.hasOwner()) {
+            if (!core.isOwner(serverPlayer)) {
+                denyCoreInteraction(serverPlayer);
+                return InteractionResult.SUCCESS;
+            }
+            if (dispatch(serverPlayer, pos, hit)) return InteractionResult.SUCCESS;
+        }
+        return PlayerTradePermissionService.open(serverPlayer, core)
+            ? InteractionResult.SUCCESS : InteractionResult.PASS;
+    }
+
+    private static boolean dispatch(ServerPlayer player, BlockPos pos, BlockHitResult hit) {
+        return WorldUiInteractionService.GLOBAL.dispatch(player, pos, hit).kind()
+            != WorldUiDispatchResult.Kind.PASS;
+    }
+
+    private static void denyCoreInteraction(ServerPlayer player) {
+        player.displayClientMessage(net.minecraft.network.chat.Component.translatable(
+            "message.cargoverse.player_trade_point.owner_only"), true);
     }
 
     @Override protected void onRemove(BlockState state, Level level,

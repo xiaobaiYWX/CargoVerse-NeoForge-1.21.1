@@ -71,7 +71,7 @@ public final class PlayerTradeStationSplitGameTests {
             h.assertTrue(PlayerTradeTransactionService.transact(owner,s.a,s.first,"minecraft:bread",1).success(),"Local inventory sale failed");
             s.second.inventory().refreshVaultStock();
             h.assertTrue(repo.peekById(id).load().units()==64&&s.second.inventory().listing("minecraft:bread").units()==1&&s.a.walletBalance()==7&&s.b.walletBalance()==0,"Shared sale duplicated stock or credited another station");
-            h.assertTrue(!s.a.enableFromWorldUi(owner)&&!s.a.pauseFromWorldUi(owner)&&s.a.isOperational(),"Reserved PWR/STOP changed station availability");
+            h.assertTrue(s.a.isOperational(),"The claimed station with a settlement unit was not operational");
             var broken=h.absolutePos(new BlockPos(8,1,8));level.removeBlock(broken,false);PlayerTradeLogisticsNetwork.get(level).changed(level,broken);
             h.assertTrue(s.first.inventory().vaultAvailable(),"Pipe cut discarded the explicit stock projection");
             boolean denied=false;try{s.first.inventory().transferVaultItems(cn.or15.cargoverse.cargo.item.ItemCargoIdentity.capture(new ItemStack(Items.BREAD),level.registryAccess()),1,false);}catch(IllegalStateException expected){denied=true;}
@@ -104,7 +104,21 @@ public final class PlayerTradeStationSplitGameTests {
         h.assertTrue(!delegated.stillValid(stranger),"Revoked management retained an open editor");
         owner.setPos(s.first.getBlockPos().east(20).getCenter());h.assertTrue(!menu.stillValid(owner),"Distant admin editor remained valid");owner.setPos(s.first.getBlockPos().getCenter());
         h.assertTrue(PlayerTradeStationBinding.bind(owner,s.first,null)&&s.first.tradePointId()==null,"Explicit unbinding failed");
-        h.assertTrue(PlayerTradeInventoryMenu.open(stranger,s.first),"Unbound terminal did not expose administrative GUI");
+        h.assertTrue(!PlayerTradeInventoryMenu.open(stranger,s.first),"Guest could configure an unbound terminal");
+        s.first.recordPlacement(owner.getUUID());
+        h.assertTrue(PlayerTradeInventoryMenu.open(owner,s.first),"Placer could not configure an unbound terminal");
+        var adminMode = cn.or15.cargoverse.admin.CargoVerseAdminModeSavedData.get(level);
+        adminMode.setEnabled(stranger.getUUID(), true);
+        try {
+            h.assertTrue(PlayerTradeInventoryMenu.open(stranger, s.first)
+                && PlayerTradeStationBinding.bind(stranger, s.first, s.b.tradePointId()),
+                "CargoVerse admin could not bind a terminal to another station");
+            stranger.setPos(s.b.getBlockPos().getCenter());
+            h.assertTrue(!PlayerTradePermissionService.open(stranger, s.b) && !s.b.isWorldUiInteractionAllowed(stranger),
+                "CargoVerse admin gained access to a claimed core");
+        } finally {
+            adminMode.setEnabled(stranger.getUUID(), false);
+        }
         var buyer=place(h,ModBlocks.PLAYER_CARGO_UNLOADER.get(),new BlockPos(20,1,4),PlayerCargoTerminalBlockEntity.class);
         var buyMenu=new PlayerTradeInventoryMenu(54,stranger.getInventory(),buyer);h.assertTrue(!buyMenu.saleMode()&&buyMenu.canEditOffers(),"Acquisition admin menu reused sale mode");
         h.succeed();

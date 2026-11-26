@@ -54,6 +54,7 @@ public final class PlayerCargoTerminalBlockEntity
     private CargoDroneFlight transferFlight = CargoDroneFlight.IDLE;
     private UUID tradePointId;
     private UUID ownerId;
+    private UUID placedBy;
     private long uiRevision;
     private double requestedUnits = 1.0D;
     private ContainerLoaderDisplaySnapshot loaderDisplay =
@@ -96,6 +97,15 @@ public final class PlayerCargoTerminalBlockEntity
     }
 
     @Override public UUID tradePointId() { return tradePointId; }
+    @Override public UUID placedBy() { return placedBy; }
+
+    @Override public void recordPlacement(UUID playerId) {
+        if (placedBy == null) {
+            placedBy = playerId;
+            setChanged();
+        }
+    }
+
     @Override public UUID ownerId() { return ownerId; }
     public boolean hasTradePointBinding() { return tradePointId != null; }
     public long uiRevision() { return uiRevision; }
@@ -182,7 +192,7 @@ public final class PlayerCargoTerminalBlockEntity
 
     public PlayerCargoArea.Alignment areaAlignment() { return areaAlignment; }
     public boolean setAreaAlignment(ServerPlayer player, PlayerCargoArea.Alignment alignment) {
-        if (alignment == null || !isWorldUiStructureValid() || !cn.or15.cargoverse.playertrade.PlayerTradeStationBinding.canManage(player,this)) return false;
+        if (alignment == null || !isWorldUiStructureValid() || !cn.or15.cargoverse.playertrade.PlayerTradeStationBinding.canAccessManagement(player,this)) return false;
         if (areaAlignment == alignment) return true;
         areaAlignment = alignment;
         uiRevision++;
@@ -277,6 +287,7 @@ public final class PlayerCargoTerminalBlockEntity
         tag.put("LocalInventory",inventory.save());
         if (tradePointId != null) tag.putUUID("TradePointId", tradePointId);
         if (ownerId != null) tag.putUUID("OwnerId", ownerId);
+        if (placedBy != null) tag.putUUID("PlacedBy", placedBy);
         tag.putLong("UiRevision", uiRevision);
         tag.putString("SelectedSaleKey", selectedSaleKey);
         tag.putString("LoadingAlignment", areaAlignment.name());
@@ -290,6 +301,7 @@ public final class PlayerCargoTerminalBlockEntity
         inventory.load(tag.getCompound("LocalInventory"),registries);
         tradePointId = tag.hasUUID("TradePointId") ? tag.getUUID("TradePointId") : null;
         ownerId = tag.hasUUID("OwnerId") ? tag.getUUID("OwnerId") : null;
+        placedBy = tag.hasUUID("PlacedBy") ? tag.getUUID("PlacedBy") : null;
         uiRevision = Math.max(0L, tag.getLong("UiRevision"));
         selectedSaleKey = tag.getString("SelectedSaleKey");
         areaAlignment = PlayerCargoArea.Alignment.read(tag.getString("LoadingAlignment"));

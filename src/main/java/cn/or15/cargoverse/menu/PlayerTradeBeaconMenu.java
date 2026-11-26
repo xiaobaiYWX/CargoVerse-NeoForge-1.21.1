@@ -1,35 +1,25 @@
 package cn.or15.cargoverse.menu;
 
-import cn.or15.cargoverse.block.PlayerTradeBeaconBlock;
 import cn.or15.cargoverse.blockentity.PlayerTradePointAuxiliaryBlockEntity;
-import cn.or15.cargoverse.playertrade.PlayerTradeFacilityAccess;
 import cn.or15.cargoverse.registry.ModMenus;
+import cn.or15.cargoverse.network.PlayerTerminalStationsPacket;
 import cn.or15.cargoverse.trademap.TradeMapMarkerNames;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 import cn.or15.cargoverse.playertrade.PlayerTradeStationBinding;
 import net.neoforged.neoforge.network.PacketDistributor;
-import java.util.Optional;
 import java.util.UUID;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.GlobalPos;
-import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvents;
-import net.minecraft.sounds.SoundSource;
-import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
-import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
-import net.minecraft.world.item.component.LodestoneTracker;
-import static cn.or15.cargoverse.menu.BeaconSettingsLayout.*;
 
-/** One per-viewer temporary compass, never stored in the tower or a capability. */
+/** Station binding and marker name editor for the beacon administrator. */
 public final class PlayerTradeBeaconMenu extends AbstractContainerMenu implements PlayerTerminalBindingMenu {
     private final BlockPos pos;
     private final PlayerTradePointAuxiliaryBlockEntity beacon;
@@ -38,7 +28,6 @@ public final class PlayerTradeBeaconMenu extends AbstractContainerMenu implement
     private List<Station> stations = List.of(), lastStations;
     private UUID bound, lastBound;
     private long nextStationRefresh;
-    private final SimpleContainer compass = new SimpleContainer(1);
     private final String initialName;
 
     public PlayerTradeBeaconMenu(int id, Inventory inventory, FriendlyByteBuf buffer) {
@@ -59,29 +48,17 @@ public final class PlayerTradeBeaconMenu extends AbstractContainerMenu implement
         this.beacon = beacon;
         this.initialName = TradeMapMarkerNames.normalizeName(name);
         this.openedCoreId = beacon == null ? null : beacon.tradePointId();
-        addSlot(new Slot(compass, 0, COMPASS_X, COMPASS_Y) {
-            @Override public boolean mayPlace(ItemStack stack) { return stack.is(Items.COMPASS); }
-            @Override public int getMaxStackSize() { return 1; }
-        });
-        for (int row = 0; row < 3; row++)
-            for (int col = 0; col < 9; col++)
-                addSlot(new Slot(inventory, col + row * 9 + 9, MAIN_X + 8 + col * 18, INVENTORY_Y + row * 18));
-        for (int col = 0; col < 9; col++) addSlot(new Slot(inventory, col, MAIN_X + 8 + col * 18, HOTBAR_Y));
     }
     public BlockPos blockPos() { return pos; }
     public String initialName() { return initialName; }
 
     @Override public boolean stillValid(Player player) {
-        if (player != viewer || !player.isAlive() || player.isSpectator() || player.distanceToSqr(pos.getCenter()) > 64) return false;
+        if (player != viewer) return false;
         if (player.level().isClientSide) return true;
-        if (beacon == null || beacon.isRemoved() || !player.level().hasChunkAt(pos)
-            || player.level().getBlockEntity(pos) != beacon
-            || !(beacon.getBlockState().getBlock() instanceof PlayerTradeBeaconBlock)
-            || !beacon.isWorldUiStructureValid()
-            || !PlayerTradeFacilityAccess.isStatic(player.level(),pos)
-            || !Objects.equals(openedCoreId,beacon.tradePointId())) return false;
-        var core = beacon.core();
-        return openedCoreId == null || core != null && core.canManage(player);
+        return player instanceof ServerPlayer serverPlayer
+            && beacon != null
+            && Objects.equals(openedCoreId, beacon.tradePointId())
+            && PlayerTradeStationBinding.canAccessManagement(serverPlayer, beacon);
     }
     @Override public List<Station> stations() { return stations; }
     @Override public UUID boundStation() { return bound; }
@@ -91,12 +68,11 @@ public final class PlayerTradeBeaconMenu extends AbstractContainerMenu implement
     @Override public void bind(ServerPlayer player, UUID id) {
         if (!stillValid(player)) return;
         if (PlayerTradeStationBinding.bind(player, beacon, id)) {
-            // An explicit binding from this menu keeps its temporary compass and name draft.
-            // An external binding change still invalidates the session.
+            // This menu can keep its draft after its own binding change.
             openedCoreId = beacon.tradePointId();
         } else {
             var core = cn.or15.cargoverse.playertrade.PlayerTradePointSavedData.get(player.serverLevel()).resolve(player.serverLevel(), id);
-            String reason = core == null ? "unavailable" : !core.canManage(player) ? "no_permission"
+            String reason = core == null ? "unavailable" : !PlayerTradeStationBinding.canManageStation(player, core) ? "no_permission"
                 : !PlayerTradeStationBinding.inRange(core, pos) ? "out_of_range" : "rejected";
             player.displayClientMessage(Component.translatable("screen.cargoverse.terminal_binding." + reason), false);
         }
@@ -109,47 +85,30 @@ public final class PlayerTradeBeaconMenu extends AbstractContainerMenu implement
         long now = player.level().getGameTime();
         if (lastStations != null && now < nextStationRefresh) return;
         nextStationRefresh = now + 10;
-        var nearby = PlayerTradeStationBinding.nearby(player, pos).stream().map(core -> new Station(
-            core.tradePointId(), core.tradePointDisplayName(), core.ownerDisplayName(), (int)Math.sqrt(core.getBlockPos().distSqr(pos)))).toList();
         var id = beacon.tradePointId();
+        List<Station> nearby = new ArrayList<>();
+        for (var core : PlayerTradeStationBinding.nearby(player, pos)) {
+            if (core.tradePointId().equals(id) || PlayerTradeStationBinding.canManageStation(player, core)) {
+                nearby.add(new Station(core.tradePointId(), core.tradePointDisplayName(), core.ownerDisplayName(),
+                    (int) Math.sqrt(core.getBlockPos().distSqr(pos))));
+            }
+        }
+        // The current binding must remain removable after the core unloads or the search radius changes.
+        if (id != null && nearby.stream().noneMatch(station -> id.equals(station.id()))) {
+            if (nearby.size() == PlayerTerminalStationsPacket.MAX_STATIONS) {
+                nearby.removeLast();
+            }
+            nearby.addFirst(new Station(id, beacon.markerName(), "", 0));
+        }
         if (lastStations == null || !lastStations.equals(nearby) || !Objects.equals(lastBound, id)) {
             stations = nearby; bound = id; lastStations = nearby; lastBound = id;
-            PacketDistributor.sendToPlayer(player, new cn.or15.cargoverse.network.PlayerTerminalStationsPacket(containerId, nearby, id));
+            PacketDistributor.sendToPlayer(player, new PlayerTerminalStationsPacket(containerId, nearby, id));
         }
-    }
-    public boolean bindCompass(ServerPlayer player) {
-        if (!stillValid(player)) return false;
-        ItemStack stack = compass.getItem(0);
-        if (!stack.is(Items.COMPASS) || stack.getCount() != 1) return false;
-        // Reuse vanilla rendering, glint, translated item name and dimension behavior.
-        // The target is a tower, not a lodestone POI: tracked=false prevents vanilla tick from clearing it.
-        stack.set(DataComponents.LODESTONE_TRACKER, new LodestoneTracker(
-            Optional.of(GlobalPos.of(player.level().dimension(),pos)), false));
-        compass.setChanged();
-        broadcastChanges();
-        player.playNotifySound(SoundEvents.LODESTONE_COMPASS_LOCK, SoundSource.PLAYERS, 1, 1);
-        player.displayClientMessage(Component.translatable("message.cargoverse.player_trade_beacon.compass_bound"),true);
-        return true;
     }
     public boolean saveName(ServerPlayer player, String name) {
         if (!stillValid(player)) return false;
         beacon.updateBeaconBroadcastName(player,name);
         return true;
     }
-    @Override public ItemStack quickMoveStack(Player player, int index) {
-        if (!stillValid(player) || index < 0 || index >= slots.size()) return ItemStack.EMPTY;
-        Slot slot = slots.get(index);
-        if (!slot.hasItem()) return ItemStack.EMPTY;
-        ItemStack stack = slot.getItem(), original = stack.copy();
-        if (index == 0) {
-            if (!moveItemStackTo(stack,1,slots.size(),true)) return ItemStack.EMPTY;
-        } else if (!stack.is(Items.COMPASS) || !moveItemStackTo(stack,0,1,false)) return ItemStack.EMPTY;
-        if (stack.isEmpty()) slot.setByPlayer(ItemStack.EMPTY); else slot.setChanged();
-        slot.onTake(player,stack);
-        return original;
-    }
-    @Override public void removed(Player player) {
-        super.removed(player); // Vanilla returns a carried stack, including an unbound compass on the cursor.
-        if (!player.level().isClientSide) clearContainer(player,compass);
-    }
+    @Override public ItemStack quickMoveStack(Player player, int index) { return ItemStack.EMPTY; }
 }

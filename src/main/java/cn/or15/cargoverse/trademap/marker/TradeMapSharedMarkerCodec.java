@@ -25,7 +25,6 @@ final class TradeMapSharedMarkerCodec {
 
     static void read(CompoundTag tag,
                      Map<String, StructureMarker> structuresById,
-                     Map<String, NavigationMarker> navigationById,
                      Map<String, PlayerTradePointMarker> playerTradePointsById,
                      Map<String, TradeMapDiscoveryInfo> discoveriesById) {
         int version = tag.getInt("DataVersion");
@@ -37,21 +36,18 @@ final class TradeMapSharedMarkerCodec {
             StructureMarker marker = readStructure(structures.getCompound(index));
             if (marker != null) structuresById.put(marker.instanceId(), marker);
         }
-        ListTag navigation = tag.getList("NavigationMarkers", Tag.TAG_COMPOUND);
-        for (int index = 0;
-             index < Math.min(navigation.size(), SavedDataLimits.MAX_ENTRIES);
-             index++) {
-            NavigationMarker marker = readNavigation(navigation.getCompound(index));
-            if (marker == null) continue;
-            if (!marker.markerId().startsWith(PLAYER_TRADE_POINT_PREFIX)) continue;
-            if (version < 4) {
-                PlayerTradePointMarker migrated = new PlayerTradePointMarker(
-                    marker.markerId(), marker.dimension(), marker.displayName(),
-                    marker.position(), marker.ownerId(), marker.shared(),
-                    List.of(), List.of());
-                playerTradePointsById.put(migrated.markerId(), migrated);
-            } else {
-                navigationById.put(marker.markerId(), marker);
+        if (version < 4) {
+            // Only older entries that identified a station owner represented bound towers.
+            ListTag navigation = tag.getList("NavigationMarkers", Tag.TAG_COMPOUND);
+            for (int index = 0; index < Math.min(navigation.size(), SavedDataLimits.MAX_ENTRIES); index++) {
+                NavigationMarker marker = readNavigation(navigation.getCompound(index));
+                if (marker != null && marker.markerId().startsWith(PLAYER_TRADE_POINT_PREFIX)
+                    && marker.ownerId() != null) {
+                    PlayerTradePointMarker migrated = new PlayerTradePointMarker(
+                        marker.markerId(), marker.dimension(), marker.displayName(),
+                        marker.position(), marker.ownerId(), true, List.of(), List.of());
+                    playerTradePointsById.put(migrated.markerId(), migrated);
+                }
             }
         }
         if (version >= 3) {
@@ -203,7 +199,7 @@ final class TradeMapSharedMarkerCodec {
         return new PlayerTradePointMarker(markerId, dimension, displayName,
             BlockPos.of(tag.getLong("Position")),
             tag.hasUUID("OwnerId") ? tag.getUUID("OwnerId") : null,
-            tag.getBoolean("Shared"),
+            markerId.startsWith(PLAYER_TRADE_POINT_PREFIX) || tag.getBoolean("Shared"),
             readStrings(tag.getList("ConsumedCargoGoods", Tag.TAG_STRING)),
             readStrings(tag.getList("OutputCargoGoods", Tag.TAG_STRING)));
     }

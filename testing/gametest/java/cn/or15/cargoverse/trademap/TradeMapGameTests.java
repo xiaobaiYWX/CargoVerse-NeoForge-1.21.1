@@ -4,7 +4,6 @@ import cn.or15.cargoverse.block.PlayerTradeBeaconBlock;
 import cn.or15.cargoverse.block.PlayerTradePointBlock;
 import cn.or15.cargoverse.blockentity.PlayerTradePointAuxiliaryBlockEntity;
 import cn.or15.cargoverse.blockentity.PlayerTradePointBlockEntity;
-import cn.or15.cargoverse.trademap.marker.PlayerTradePointBeaconSync;
 import cn.or15.cargoverse.trademap.marker.TradeMapSharedMarkerSavedData;
 import cn.or15.cargoverse.registry.ModBlocks;
 import net.minecraft.core.BlockPos;
@@ -18,7 +17,7 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 import net.neoforged.neoforge.common.util.FakePlayerFactory;
 
 /** Isolated server-world coverage for the trade-map feature blocks. */
-@GameTestHolder("cargoverse")
+@GameTestHolder("cargoverse_beacon")
 @PrefixGameTestTemplate(false)
 public final class TradeMapGameTests {
     private static final String TEMPLATE = "rail_empty";
@@ -29,7 +28,7 @@ public final class TradeMapGameTests {
 
     @GameTest(template = TEMPLATE, timeoutTicks = 20,
               batch = "trade_map_navigation_access")
-    public static void unboundBeaconCanBroadcastAndHideWithoutClaimingOwnership(GameTestHelper helper) {
+    public static void unboundBeaconCanBeNamedButDoesNotBroadcast(GameTestHelper helper) {
         BlockState state = ModBlocks.PLAYER_TRADE_BEACON.get().defaultBlockState();
         for (var part : PlayerTradeBeaconBlock.Part.values()) {
             helper.setBlock(part.position(NAVIGATION_MARK, Direction.NORTH),
@@ -37,27 +36,20 @@ public final class TradeMapGameTests {
         }
         PlayerTradePointAuxiliaryBlockEntity beacon = helper.getBlockEntity(NAVIGATION_MARK);
         var player = FakePlayerFactory.getMinecraft(helper.getLevel());
+        player.setPos(beacon.getBlockPos().getCenter());
+        beacon.recordPlacement(player.getUUID());
         helper.assertTrue(beacon.updateBeaconBroadcastName(player, "North Gate"),
             "Unbound beacon rejected a name change");
         var data = TradeMapSharedMarkerSavedData.get(helper.getLevel().getServer());
-        var marker = data.navigationMarkers().stream()
-            .filter(value -> value.displayName().equals("North Gate")).findFirst().orElseThrow();
-        helper.assertTrue(marker.visibleTo(player.getUUID()), "Unbound beacon failed to broadcast");
-        helper.assertTrue(beacon.tradePointId() == null && beacon.ownerId() == null,
-            "Editing an unbound beacon claimed player ownership");
-        helper.assertTrue(beacon.toggleBeaconBroadcast(player), "Unbound broadcast toggle was rejected");
-        helper.assertTrue(data.navigationMarkers().stream()
-            .filter(value -> value.markerId().equals(marker.markerId()))
-            .noneMatch(value -> value.visibleTo(player.getUUID())), "Broadcast-off remained visible to owner");
-        helper.assertTrue(beacon.toggleBeaconBroadcast(player), "Broadcast could not be restarted");
-        PlayerTradePointBeaconSync.remove(helper.getLevel(), beacon.getBlockPos());
-        helper.assertTrue(data.navigationMarkers().stream()
-            .noneMatch(value -> value.markerId().equals(marker.markerId())), "Removal left a live broadcast");
+        helper.assertTrue(!beacon.beaconBroadcasting() && beacon.beaconRotorAngle(0.5F) == 0
+            && data.navigationMarkers().stream().noneMatch(marker -> marker.position().equals(beacon.getBlockPos()))
+            && data.playerTradePoints().stream().noneMatch(marker -> marker.position().equals(beacon.getBlockPos())),
+            "Unbound beacon broadcast or animated");
         helper.succeed();
     }
 
     @GameTest(template = TEMPLATE, timeoutTicks = 20, batch = "trade_map_beacon_binding")
-    public static void beaconBindingChangesMarkerTypeAndKeepsManagementPermissions(GameTestHelper helper) {
+    public static void bindingPublishesAndUnbindingOrDestructionWithdrawsTheMarker(GameTestHelper helper) {
         BlockState beaconState = ModBlocks.PLAYER_TRADE_BEACON.get().defaultBlockState();
         for (var part : PlayerTradeBeaconBlock.Part.values()) {
             helper.setBlock(part.position(NAVIGATION_MARK, Direction.NORTH),
@@ -74,26 +66,19 @@ public final class TradeMapGameTests {
         var player = FakePlayerFactory.getMinecraft(helper.getLevel());
         core.setOwner(player.getUUID(), "Owner");
         core.setTradePointDisplayName("Test Trade Point");
-        PlayerTradePointBeaconSync.register(helper.getLevel(), beacon);
         var data = TradeMapSharedMarkerSavedData.get(helper.getLevel().getServer());
-        String id = data.navigationMarkers().stream()
-            .filter(marker -> marker.position().equals(beacon.getBlockPos())).findFirst().orElseThrow().markerId();
-        helper.assertTrue(cn.or15.cargoverse.playertrade.PlayerTradeLogisticsTestFixture.connect(beacon, core), "Beacon could not bind to core");
-        helper.assertTrue(data.playerTradePoint(id) != null, "Bound tower did not publish trade-point data");
-        helper.assertTrue(data.navigationMarkers().stream().noneMatch(marker -> marker.markerId().equals(id)),
-            "Binding left both ordinary and trade-point marks visible");
-        var visitor = net.neoforged.neoforge.common.util.FakePlayerFactory.get(helper.getLevel(),
-            new com.mojang.authlib.GameProfile(java.util.UUID.randomUUID(), "BeaconVisitor"));
-        helper.assertTrue(!beacon.toggleBeaconBroadcast(visitor), "Non-manager could edit bound tower");
-        helper.assertTrue(beacon.toggleBeaconBroadcast(player), "Owner could not turn off bound broadcast");
-        helper.assertTrue(!data.playerTradePoint(id).visibleTo(player.getUUID()), "Owner still sees disabled broadcast");
+        helper.assertTrue(beacon.bindTo(core), "Beacon could not bind to core");
+        var marker = data.playerTradePoints().stream()
+            .filter(value -> value.position().equals(beacon.getBlockPos())).findFirst().orElseThrow();
+        helper.assertTrue(beacon.beaconBroadcasting()
+            && beacon.beaconRotorAngle(0.5F) != beacon.beaconRotorAngle(0), "Bound beacon did not animate");
+        helper.assertTrue(marker.visibleTo(java.util.UUID.randomUUID()), "Bound marker was not publicly visible");
         beacon.unbind();
-        helper.assertTrue(beacon.ownerId() == null && beacon.tradePointId() == null,
-            "Unbinding retained ownership");
-        helper.assertTrue(data.playerTradePoint(id) == null, "Unbinding retained a live trade-point broadcast");
-        helper.assertTrue(data.navigationMarkers().stream()
-            .anyMatch(marker -> marker.markerId().equals(id) && !marker.shared()),
-            "Unbinding failed to restore an ordinary marker with broadcasting still off");
+        helper.assertTrue(data.playerTradePoint(marker.markerId()) == null && !beacon.beaconBroadcasting(),
+            "Unbinding retained a live broadcast");
+        helper.assertTrue(beacon.bindTo(core), "Beacon could not rebind");
+        helper.getLevel().removeBlock(beacon.getBlockPos(), false);
+        helper.assertTrue(data.playerTradePoint(marker.markerId()) == null, "Breaking the beacon retained its marker");
         helper.succeed();
     }
 

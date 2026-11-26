@@ -7,10 +7,15 @@ import cn.or15.cargoverse.menu.NaturalTradePointBindingMenu;
 import cn.or15.cargoverse.registry.ModBlocks;
 import com.mojang.authlib.GameProfile;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.phys.BlockHitResult;
+import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.common.util.FakePlayerFactory;
+import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
@@ -46,6 +51,12 @@ public class NaturalTradePointBindingGameTests {
             new TradePointTerminalBindingService.Station(far.tradePointId(), "Far", 131 * 131)));
         helper.assertTrue(!menu.clickMenuButton(player, 1), "Non-admin changed a binding");
         admin.setEnabled(player.getUUID(), true);
+        player.setShiftKeyDown(true);
+        var hit = new BlockHitResult(pos.getCenter(), Direction.UP, pos, false);
+        var interaction = new PlayerInteractEvent.RightClickBlock(player, InteractionHand.MAIN_HAND, pos, hit);
+        NeoForge.EVENT_BUS.post(interaction);
+        helper.assertTrue(interaction.isCanceled(), "Admin's empty-hand binding gesture was not handled");
+        player.setShiftKeyDown(false);
         helper.assertTrue(menu.clickMenuButton(player, 1) && menu.selectedButton() == 1
             && data.boundTerminals(near.tradePointId()).contains(pos), "First binding did not update the cabinet and menu");
         helper.assertTrue(!menu.clickMenuButton(player, 3)

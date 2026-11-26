@@ -43,7 +43,7 @@ public final class PlayerTradeLogisticsEndpoints {
         if (block instanceof EnclosureCoreBlock) return EnclosureCoreBlock.storageSocket(state,outward);
         return false;
     }
-    /** Bounded footprint, used for approvals even when the connector hits another member. */
+    /** Bounded footprint used to find the logistics entrances attached to a facility. */
     public static List<BlockPos> members(BlockPos root, BlockState state) {
         var block = state.getBlock();
         if (block instanceof EnclosureCoreBlock) return java.util.Arrays.stream(EnclosureCoreBlock.Part.values())

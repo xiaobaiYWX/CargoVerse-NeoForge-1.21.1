@@ -51,12 +51,6 @@ public final class PlayerTradePointSurfaces {
 
         out.add(finance(controller, facing, PlayerTradePointWorldUi.BALANCE,
             30.9D, -4.5D, 13.9D, 2.0D, 112, 16));
-        out.add(button(controller, facing, PlayerTradePointWorldUi.ENABLE,
-            new Vec3(-11.5D, 16.01D, -1.5D)));
-        out.add(button(controller, facing, PlayerTradePointWorldUi.PERMISSIONS,
-            new Vec3(-4.5D, 16.01D, -1.5D)));
-        out.add(button(controller, facing, PlayerTradePointWorldUi.PAUSE,
-            new Vec3(10.5D, 16.01D, -1.5D)));
         // Authored lever placeholder: [21,16,-3]..[27,17,6], pivot [0,16,0].
         out.add(PlayerTradePointWorldUi.EJECT.place(controller,
             modelPointToWorld(controller, facing, rotateAroundX(new Vec3(24, 16.001, 1.5),
@@ -89,18 +83,6 @@ public final class PlayerTradePointSurfaces {
                 new Vec3(0, 0, -1), FINANCE_ANGLE), rotateVectorAroundX(
                 new Vec3(0, 1, 0), FINANCE_ANGLE), width, height,
             canvasWidth, canvasHeight);
-    }
-
-    private static SurfaceAnchor button(BlockPos controller, Direction facing,
-                                        cn.or15.cargoverse.worldui.button.WorldUiLargeButtonInstance button,
-                                        Vec3 center) {
-        Vec3 placed = rotateAroundX(center, BUTTON_PIVOT, BUTTON_ANGLE);
-        return button.place(controller, modelPointToWorld(controller, facing,
-                placed), rotateVectorForFacing(new Vec3(-1, 0, 0), facing),
-            rotateVectorForFacing(rotateVectorAroundX(new Vec3(0, 0, -1),
-                BUTTON_ANGLE), facing), rotateVectorForFacing(
-                rotateVectorAroundX(new Vec3(0, 1, 0), BUTTON_ANGLE), facing),
-            facing);
     }
 
     private static SurfaceAnchor anchor(BlockPos controller, Direction facing,

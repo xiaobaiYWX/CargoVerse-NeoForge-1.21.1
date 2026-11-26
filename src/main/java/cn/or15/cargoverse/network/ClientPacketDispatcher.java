@@ -97,11 +97,6 @@ public final class ClientPacketDispatcher {
         handler.syncTradeMapWorldIdentity(fingerprint);
     }
 
-    public static void syncTerminalConnectionSelection(
-        TerminalConnectionSelectionPacket packet) {
-        handler.syncTerminalConnectionSelection(packet);
-    }
-
     public interface Handler {
         default void openCargoBlueprint(OpenCargoBlueprintPacket packet) {}
         default void inspectCargo(CargoInspectionPacket packet) { }
@@ -155,10 +150,6 @@ public final class ClientPacketDispatcher {
         }
 
         default void syncTradeMapWorldIdentity(String fingerprint) {
-        }
-
-        default void syncTerminalConnectionSelection(
-            TerminalConnectionSelectionPacket packet) {
         }
     }
 

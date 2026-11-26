@@ -2,7 +2,6 @@ package cn.or15.cargoverse.registry;
 
 import cn.or15.cargoverse.CargoVerseMod;
 import cn.or15.cargoverse.item.PlayerShippingProfileItem;
-import cn.or15.cargoverse.item.TerminalConnectionToolItem;
 import cn.or15.cargoverse.item.VehicleInstrumentModuleItem;
 import cn.or15.cargoverse.vehicleinstrument.VehicleInstrumentType;
 import cn.or15.cargoverse.item.VoidSettlementUnitItem;
@@ -70,10 +69,6 @@ public final class ModItems {
         registerIndustryMaterial("pressure_regulator"),
         registerIndustryMaterial("life_support_module")
     );
-
-    public static final DeferredHolder<Item, Item> TERMINAL_CONNECTION_TOOL =
-        ITEMS.register("player_trade_point_connector",
-            () -> new TerminalConnectionToolItem(new Item.Properties()));
 
     public static final DeferredHolder<Item, Item> TRADE_POINT_PROSPERITY_PANEL =
         registerBlockItem("trade_point_prosperity_panel", ModBlocks.TRADE_POINT_PROSPERITY_PANEL);

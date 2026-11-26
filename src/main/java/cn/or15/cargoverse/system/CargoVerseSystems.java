@@ -14,7 +14,6 @@ public final class CargoVerseSystems {
     public static void registerGameEvents(IEventBus gameBus) {
         cn.or15.cargoverse.worldui.slider.WorldUiSliderSessionService.registerGameEvents(gameBus);
         cn.or15.cargoverse.worldui.action.WorldUiInteractionService.registerGameEvents(gameBus);
-        // 交互保护先于连接工具注册，保持绑定操作的既有事件顺序。
         CargoSystem.registerGameEvents(gameBus);
         PlayerProfileSystem.registerGameEvents(gameBus);
         PlayerTradePointSystem.registerGameEvents(gameBus);
@@ -23,7 +22,6 @@ public final class CargoVerseSystems {
     }
 
     public static void tick(MinecraftServer server) {
-        MainTradePointSystem.tick(server);
         CargoSystem.tick(server);
         PlayerProfileSystem.tick(server);
     }

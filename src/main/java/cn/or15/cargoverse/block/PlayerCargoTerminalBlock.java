@@ -1,5 +1,6 @@
 package cn.or15.cargoverse.block;
 
+import cn.or15.cargoverse.playertrade.PlayerTradePointBoundComponent;
 import cn.or15.cargoverse.blockentity.PlayerCargoTerminalBlockEntity;
 import cn.or15.cargoverse.playertrade.PlayerCargoTerminalType;
 import cn.or15.cargoverse.registry.ModBlockEntities;
@@ -101,6 +102,11 @@ public final class PlayerCargoTerminalBlock extends BaseEntityBlock
                                       @Nullable LivingEntity placer,
                                       ItemStack stack) {
         super.setPlacedBy(level, pos, state, placer, stack);
+        if (!level.isClientSide && state.getValue(PART) == Part.CONTROLLER
+            && placer instanceof Player player
+            && level.getBlockEntity(pos) instanceof PlayerTradePointBoundComponent component) {
+            component.recordPlacement(player.getUUID());
+        }
         if (!level.isClientSide && state.getValue(PART) == Part.CONTROLLER) {
             for (Part part : parts()) {
                 if (part != Part.CONTROLLER) level.setBlock(

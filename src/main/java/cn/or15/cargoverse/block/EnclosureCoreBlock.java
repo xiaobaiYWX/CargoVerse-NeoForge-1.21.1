@@ -1,5 +1,7 @@
 package cn.or15.cargoverse.block;
 
+import cn.or15.cargoverse.playertrade.PlayerTradePointBoundComponent;
+import net.minecraft.world.entity.player.Player;
 import cn.or15.cargoverse.blockentity.EnclosureCoreBlockEntity;
 import cn.or15.cargoverse.playertrade.PlayerTradeLogisticsNetwork;
 import cn.or15.cargoverse.playertrade.enclosure.EnclosureAreas;
@@ -15,6 +17,10 @@ import net.minecraft.world.phys.shapes.*;
 import java.util.*;
 import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.server.level.ServerPlayer;
+import cn.or15.cargoverse.menu.PlayerTradeInventoryMenu;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.item.context.BlockPlaceContext;
@@ -45,6 +51,11 @@ public final class EnclosureCoreBlock extends BaseEntityBlock implements WorldUi
     }
     @Override public void setPlacedBy(Level level, BlockPos pos, BlockState state, LivingEntity placer, ItemStack stack) {
         super.setPlacedBy(level,pos,state,placer,stack);
+        if (!level.isClientSide && state.getValue(PART) == Part.CONTROLLER
+            && placer instanceof Player player
+            && level.getBlockEntity(pos) instanceof PlayerTradePointBoundComponent component) {
+            component.recordPlacement(player.getUUID());
+        }
         if (!level.isClientSide && state.getValue(PART)==Part.CONTROLLER) for (var part : Part.values())
             if (part!=Part.CONTROLLER) level.setBlock(part.position(pos,state.getValue(FACING)),state.setValue(PART,part),Block.UPDATE_ALL);
     }
@@ -75,6 +86,13 @@ public final class EnclosureCoreBlock extends BaseEntityBlock implements WorldUi
     }
     @Override protected VoxelShape getShape(BlockState state,BlockGetter level,BlockPos pos,CollisionContext context) {
         return EnclosureCoreShapes.get(state.getValue(PART),state.getValue(FACING));
+    }
+    @Override protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos,
+        Player player, BlockHitResult hit) {
+        if (level.isClientSide) return InteractionResult.SUCCESS;
+        return player instanceof ServerPlayer serverPlayer
+            && PlayerTradeInventoryMenu.open(serverPlayer, level.getBlockEntity(controllerPosition(pos, state)))
+            ? InteractionResult.SUCCESS : InteractionResult.PASS;
     }
     @Override public Optional<BlockPos> resolveWorldUiController(ServerLevel level,BlockPos pos,BlockState state) {
         var root=controllerPosition(pos,state);

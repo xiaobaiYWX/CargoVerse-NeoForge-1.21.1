@@ -79,7 +79,7 @@ public final class NaturalTradePointBindingMenu extends AbstractContainerMenu {
             || button < 0 || button > stations.size()) return false;
         String station = button == UNBIND ? "" : stations.get(button - 1).id();
         if (!TradePointTerminalBindingService.setBinding(server, terminal, station)) {
-            server.displayClientMessage(Component.translatable("message.cargoverse.terminal_connector.bind_failed"), true);
+            server.displayClientMessage(Component.translatable("message.cargoverse.natural_trade_point_binding.bind_failed"), true);
             return false;
         }
         broadcastChanges();

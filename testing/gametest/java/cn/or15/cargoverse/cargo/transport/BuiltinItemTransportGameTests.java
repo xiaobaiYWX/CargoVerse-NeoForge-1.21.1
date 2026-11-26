@@ -149,7 +149,7 @@ public final class BuiltinItemTransportGameTests {
             break;
         }
         helper.assertTrue(checked, "No reviewed cushioning container to test");
-        helper.assertTrue(rules.resolve(ResourceLocation.parse("cargoverse:terminal_connection_tool")).profileId()
+        helper.assertTrue(rules.resolve(ResourceLocation.parse("test:unconfigured")).profileId()
             .equals(ResourceLocation.parse("cargoverse:default")), "Unconfigured item lost its fallback");
         helper.succeed();
     }

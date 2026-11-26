@@ -21,6 +21,7 @@ public final class PlayerTradeInventoryMenu extends AbstractContainerMenu implem
     private final Player viewer;
     private List<PlayerWarehouseRow> rows=List.of(),lastRows;
     private PlayerWarehouseType warehouseType=PlayerWarehouseType.SOLID;
+    private UUID openedCoreId;
     private int connections;
     private boolean received;
     private List<Station> stations=List.of(),lastStations;
@@ -30,10 +31,10 @@ public final class PlayerTradeInventoryMenu extends AbstractContainerMenu implem
     public PlayerTradeInventoryMenu(int id,Inventory inventory,BlockEntity device){this(id,inventory,device,device.getBlockPos());}
     private PlayerTradeInventoryMenu(int id,Inventory inventory,BlockEntity device,BlockPos pos){
         super(ModMenus.PLAYER_TRADE_INVENTORY.get(),id);this.viewer=inventory.player;this.device=device;this.pos=pos.immutable();
+        openedCoreId = device instanceof PlayerTradePointBoundComponent component ? component.tradePointId() : null;
     }
     public static boolean open(ServerPlayer player,BlockEntity device){
-        if(player==null||device==null||player.isSpectator()||!player.isAlive()||player.level()!=device.getLevel()||!PlayerTradeStationBinding.canManage(player,device)
-            ||player.distanceToSqr(device.getBlockPos().getCenter())>64||!PlayerTradeFacilityAccess.requireStatic(player,device.getBlockPos()))return false;
+        if (!PlayerTradeStationBinding.canAccessManagement(player, device)) return false;
         var menu=new net.minecraft.world.SimpleMenuProvider((id,inv,p)->new PlayerTradeInventoryMenu(id,inv,device),Component.translatable("screen.cargoverse.player_trade_inventory.title"));
         player.openMenu(menu,device.getBlockPos());
         if(player.containerMenu instanceof PlayerTradeInventoryMenu opened)opened.broadcastChanges();return true;
@@ -57,9 +58,11 @@ public final class PlayerTradeInventoryMenu extends AbstractContainerMenu implem
         if(player!=viewer||!stillValid(player))return;
         if(!PlayerTradeStationBinding.bind(player,device,id)) {
             var target=PlayerTradePointSavedData.get(player.serverLevel()).resolve(player.serverLevel(),id);
-            String reason=target==null?"unavailable":!target.canManage(player)?"no_permission"
+            String reason=target==null?"unavailable":!PlayerTradeStationBinding.canManageStation(player,target)?"no_permission"
                 :!PlayerTradeStationBinding.inRange(target,pos)?"out_of_range":"rejected";
             player.displayClientMessage(Component.translatable("screen.cargoverse.terminal_binding."+reason),false);
+        } else if (device instanceof PlayerTradePointBoundComponent component) {
+            openedCoreId = component.tradePointId();
         }
         lastRows=null;lastStations=null;broadcastChanges();
     }
@@ -86,10 +89,13 @@ public final class PlayerTradeInventoryMenu extends AbstractContainerMenu implem
         UUID id=device instanceof PlayerTradePointBoundComponent c?c.tradePointId():null;
         if(lastStations==null||!lastStations.equals(nearby)||!Objects.equals(lastBound,id)){lastStations=nearby;lastBound=id;PacketDistributor.sendToPlayer(player,new cn.or15.cargoverse.network.PlayerTerminalStationsPacket(containerId,nearby,id));}
     }
-    @Override public boolean stillValid(Player player){return player==viewer&&player.isAlive()&&!player.isSpectator()&&device!=null&&!device.isRemoved()
-        &&player.distanceToSqr(pos.getCenter())<=64&&player.level().getBlockEntity(pos)==device
-        &&PlayerTradeFacilityAccess.isStatic(player.level(),pos)
-        &&(!(device instanceof cn.or15.cargoverse.worldui.WorldUiController ui)||ui.isWorldUiStructureValid())
-        &&(player.level().isClientSide||PlayerTradeStationBinding.canManage((ServerPlayer)player,device));}
+    @Override public boolean stillValid(Player player) {
+        if (player != viewer) return false;
+        if (player.level().isClientSide) return true;
+        return player instanceof ServerPlayer serverPlayer
+            && PlayerTradeStationBinding.canAccessManagement(serverPlayer, device)
+            && device instanceof PlayerTradePointBoundComponent component
+            && Objects.equals(openedCoreId, component.tradePointId());
+    }
     @Override public ItemStack quickMoveStack(Player player,int index){return ItemStack.EMPTY;}
 }

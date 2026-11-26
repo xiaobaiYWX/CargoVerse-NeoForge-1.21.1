@@ -18,14 +18,8 @@ class PlayerTradeTerminalWorldUiConsistencyTest {
     void everyDeclaredPlayerTerminalControlHasOneRegisteredSurface() {
         WorldUiBootstrap.bootstrap();
 
-        assertControls(PlayerTradePointWorldUi.DEFINITION_ID,
-            Stream.concat(PlayerTradePointWorldUi.LARGE_BUTTONS.stream()
-                .map(button -> button.buttonId()), Stream.of(PlayerTradePointWorldUi.EJECT.buttonId())).collect(Collectors.toSet()));
-        assertControls(PlayerTradeBeaconWorldUi.DEFINITION_ID,
-            Stream.concat(PlayerTradeBeaconWorldUi.TOGGLE_BUTTONS.stream()
-                    .map(button -> button.buttonId()),
-                PlayerTradeBeaconWorldUi.LARGE_BUTTONS.stream()
-                    .map(button -> button.buttonId())).collect(Collectors.toSet()));
+        assertControls(PlayerTradePointWorldUi.DEFINITION_ID, Set.of(PlayerTradePointWorldUi.EJECT.buttonId()));
+        assertControls(PlayerTradeBeaconWorldUi.DEFINITION_ID, Set.of());
 
         Set<String> loader = PlayerCargoTerminalWorldUi.LOADER_PHYSICAL_BUTTONS.stream()
             .map(button -> button.buttonId()).collect(Collectors.toCollection(

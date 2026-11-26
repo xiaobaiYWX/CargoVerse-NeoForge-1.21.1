@@ -9,6 +9,7 @@ import net.minecraft.world.entity.player.Inventory;
 
 public final class NaturalTradePointBindingScreen extends CargoMenuScreen<NaturalTradePointBindingMenu> {
     private static final int VISIBLE = 7;
+    private static final int PANEL_V = 118;
     private static final int STRIP_WIDTH = 15;
     private static final int ROW_WIDTH = 89;
     private static final int ROW_HEIGHT = 18;
@@ -59,9 +60,10 @@ public final class NaturalTradePointBindingScreen extends CargoMenuScreen<Natura
     }
 
     @Override protected void renderBg(GuiGraphics g, float partialTick, int mouseX, int mouseY) {
-        g.blit(TradePointInformationCabinetAdminScreen.ATLAS, leftPos, topPos, 0, 119, STRIP_WIDTH, 137, 256, 256);
+        g.blit(TradePointInformationCabinetAdminScreen.ATLAS, leftPos, topPos,
+            0, PANEL_V, imageWidth, imageHeight, 256, 256);
         if (rowCount() == 0) {
-            g.drawString(font, text("empty"), leftPos + STRIP_WIDTH + 4, topPos + 5, 0xFFFFFFFF, false);
+            g.drawString(font, text("empty"), leftPos + STRIP_WIDTH + 4, topPos + 5, 0xFF6B4B32, false);
         } else if (rowCount() > VISIBLE) {
             int thumbHeight = Math.max(8, 126 * VISIBLE / rowCount());
             int y = topPos + 5 + (126 - thumbHeight) * scroll / (rowCount() - VISIBLE);
@@ -108,15 +110,14 @@ public final class NaturalTradePointBindingScreen extends CargoMenuScreen<Natura
         }
 
         @Override protected void renderFace(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
-            var atlas = TradePointInformationCabinetAdminScreen.ATLAS;
-            g.blit(atlas, getX(), getY(), 15, 238, ROW_WIDTH, ROW_HEIGHT, 256, 256);
             String name = getMessage().getString();
             int available = ROW_WIDTH - 21;
             if (font.width(name) > available)
                 name = font.plainSubstrByWidth(name, available - font.width("...")) + "...";
             g.drawString(font, name, getX() + 4, getY() + 5, 0xFF6B4B32, false);
             if (selection == menu.selectedButton())
-                g.blit(atlas, getX() + 74, getY() + 4, 107, 242, 12, 10, 256, 256);
+                g.blit(TradePointInformationCabinetAdminScreen.ATLAS,
+                    getX() + 74, getY() + 4, 107, 242, 12, 10, 256, 256);
         }
     }
 }

@@ -5,6 +5,16 @@ import cn.or15.cargoverse.menu.PlayerTradeBeaconMenu;
 import cn.or15.cargoverse.playertrade.PlayerTradeFacilityAccess;
 import cn.or15.cargoverse.playertrade.PlayerTradePointComponentType;
 import cn.or15.cargoverse.playertrade.PlayerTradePointSavedData;
+import cn.or15.cargoverse.playertrade.PlayerTradeStationBinding;
+import java.util.Optional;
+import net.minecraft.core.GlobalPos;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.component.LodestoneTracker;
 import cn.or15.cargoverse.playertrade.PlayerWarehousePaging;
 import cn.or15.cargoverse.playertrade.PlayerWarehouseRow;
 import cn.or15.cargoverse.playertrade.PlayerTradePointBoundComponent;
@@ -33,15 +43,13 @@ public final class PlayerTradePointAuxiliaryBlockEntity
     private static final float BEACON_ROTATION_DEGREES_PER_TICK = 1.5F;
     private UUID tradePointId;
     private UUID ownerId;
+    private UUID placedBy;
     private String ownerName = "";
     private long uiRevision;
     private int page;
     private boolean saleMode;
     private String beaconBroadcastName = "";
-    private boolean beaconBroadcasting = true;
     private BlockPos publishedBeaconPosition;
-    private float beaconRotorPausedAngle;
-    private long beaconRotorStartedAt;
     private List<PlayerWarehouseRow> warehouseRows = List.of();
     public PlayerTradePointAuxiliaryBlockEntity(BlockPos pos, BlockState state) {
         super(ModBlockEntities.PLAYER_TRADE_POINT_AUXILIARY.get(), pos, state);
@@ -57,6 +65,15 @@ public final class PlayerTradePointAuxiliaryBlockEntity
 
     @Override public UUID tradePointId() {
         return tradePointId;
+    }
+
+    @Override public UUID placedBy() { return placedBy; }
+
+    @Override public void recordPlacement(UUID playerId) {
+        if (placedBy == null) {
+            placedBy = playerId;
+            setChanged();
+        }
     }
 
     @Override public UUID ownerId() { return ownerId; }
@@ -130,14 +147,6 @@ public final class PlayerTradePointAuxiliaryBlockEntity
         }
     }
 
-    private boolean requireBeaconAccess(ServerPlayer player) {
-        if (!PlayerTradeFacilityAccess.requireStatic(player, worldPosition)) return false;
-        if (player == null || componentType() != PlayerTradePointComponentType.BEACON) return false;
-        if (tradePointId == null) return true;
-        var bound = core();
-        return cn.or15.cargoverse.playertrade.PlayerTradeStationBinding.canManage(player,this);
-    }
-
     public String markerName() {
         if (!beaconBroadcastName.isBlank()) return beaconBroadcastName;
         PlayerTradePointBlockEntity bound = core();
@@ -145,7 +154,9 @@ public final class PlayerTradePointAuxiliaryBlockEntity
             : defaultBeaconName(bound);
     }
 
-    public boolean beaconBroadcasting() { return beaconBroadcasting; }
+    public boolean beaconBroadcasting() {
+        return tradePointId != null && PlayerTradeFacilityAccess.isStatic(level, worldPosition);
+    }
     /** Last static publication address; retained through Sable assembly without coordinate projection. */
     public BlockPos publishedBeaconPosition() { return publishedBeaconPosition; }
     public void setPublishedBeaconPosition(BlockPos position) {
@@ -155,34 +166,37 @@ public final class PlayerTradePointAuxiliaryBlockEntity
     }
 
     public float beaconRotorAngle(float partialTick) {
-        if (!beaconBroadcasting || level == null) {
-            return normalizeAngle(beaconRotorPausedAngle);
-        }
-        return normalizeAngle(beaconRotorPausedAngle
-            + (level.getGameTime() + partialTick - beaconRotorStartedAt)
-                * BEACON_ROTATION_DEGREES_PER_TICK);
+        if (!beaconBroadcasting()) return 0.0F;
+        long rotationTicks = (long) (360 / BEACON_ROTATION_DEGREES_PER_TICK);
+        return (Math.floorMod(level.getGameTime(), rotationTicks) + partialTick)
+            * BEACON_ROTATION_DEGREES_PER_TICK;
     }
 
-    public boolean toggleBeaconBroadcast(ServerPlayer player) {
-        if (!requireBeaconAccess(player)) return false;
-        if (beaconBroadcasting) {
-            beaconRotorPausedAngle = beaconRotorAngle(0.0F);
-            beaconBroadcasting = false;
+    public boolean calibrateCompass(ServerPlayer player, InteractionHand hand) {
+        if (player.isSpectator() || !player.isAlive() || player.level() != level || isRemoved()
+            || player.distanceToSqr(worldPosition.getCenter()) > 64
+            || !isWorldUiStructureValid()
+            || !PlayerTradeFacilityAccess.requireStatic(player, worldPosition)) return false;
+        ItemStack held = player.getItemInHand(hand);
+        if (!held.is(Items.COMPASS)) return false;
+
+        // Disable POI tracking so vanilla retains a target that is not a lodestone block.
+        var tracker = new LodestoneTracker(Optional.of(GlobalPos.of(player.level().dimension(), worldPosition)), false);
+        if (held.getCount() == 1) {
+            held.set(DataComponents.LODESTONE_TRACKER, tracker);
         } else {
-            beaconRotorStartedAt = level == null ? 0L : level.getGameTime();
-            beaconBroadcasting = true;
+            ItemStack calibrated = held.copyWithCount(1);
+            calibrated.set(DataComponents.LODESTONE_TRACKER, tracker);
+            if (!player.hasInfiniteMaterials()) held.shrink(1);
+            if (!player.getInventory().add(calibrated)) player.drop(calibrated, false);
         }
-        uiRevision++;
-        markUpdated();
-        PlayerTradePointBeaconSync.setBroadcasting(player.serverLevel(), this);
+        player.playNotifySound(SoundEvents.LODESTONE_COMPASS_LOCK, SoundSource.PLAYERS, 1, 1);
+        player.displayClientMessage(Component.translatable("message.cargoverse.player_trade_beacon.compass_bound"), true);
         return true;
     }
 
     public boolean openBeaconSettings(ServerPlayer player) {
-        if (!requireBeaconAccess(player)) return false;
-        if (player.isSpectator() || !isWorldUiStructureValid()
-            || isRemoved() || player.level().getBlockEntity(worldPosition) != this
-            || player.distanceToSqr(worldPosition.getCenter()) > 64) return false;
+        if (!PlayerTradeStationBinding.canAccessManagement(player, this)) return false;
         player.openMenu(new net.minecraft.world.SimpleMenuProvider((id, inventory, viewer) ->
             new PlayerTradeBeaconMenu(id, inventory, this),
             Component.translatable("screen.cargoverse.player_trade_beacon.title")), buffer ->
@@ -195,7 +209,7 @@ public final class PlayerTradePointAuxiliaryBlockEntity
     public boolean updateBeaconBroadcastName(ServerPlayer player,
                                               String value) {
         PlayerTradePointBlockEntity bound = core();
-        if (!requireBeaconAccess(player)) return false;
+        if (!PlayerTradeStationBinding.canAccessManagement(player, this)) return false;
         String normalized = cn.or15.cargoverse.trademap.TradeMapMarkerNames
             .normalizeName(value);
         if (normalized.isBlank()) normalized = defaultBeaconName(bound);
@@ -203,7 +217,7 @@ public final class PlayerTradePointAuxiliaryBlockEntity
         beaconBroadcastName = normalized;
         uiRevision++;
         markUpdated();
-        PlayerTradePointBeaconSync.setBroadcasting(player.serverLevel(), this);
+        PlayerTradePointBeaconSync.update(player.serverLevel(), this);
         return true;
     }
 
@@ -226,7 +240,7 @@ public final class PlayerTradePointAuxiliaryBlockEntity
                 tradePointId);
         }
         if (componentType() == PlayerTradePointComponentType.BEACON) {
-            PlayerTradePointBeaconSync.register(serverLevel, this);
+            PlayerTradePointBeaconSync.update(serverLevel, this);
         }
         if (componentType() == PlayerTradePointComponentType.INFORMATION_CABINET) refreshWarehouse();
     }
@@ -237,8 +251,9 @@ public final class PlayerTradePointAuxiliaryBlockEntity
         if (!PlayerTradeFacilityAccess.isStatic(level, pos)) return;
         if (level instanceof ServerLevel serverLevel
             && terminal.componentType() == PlayerTradePointComponentType.BEACON
+            && terminal.beaconBroadcasting()
             && (level.getGameTime() + pos.asLong()) % 20L == 0L) {
-            PlayerTradePointBeaconSync.register(serverLevel, terminal);
+            PlayerTradePointBeaconSync.update(serverLevel, terminal);
             return;
         }
         if (!(level instanceof ServerLevel)
@@ -285,15 +300,13 @@ public final class PlayerTradePointAuxiliaryBlockEntity
     private void saveTerminalState(CompoundTag tag) {
         if (tradePointId != null) tag.putUUID("TradePointId", tradePointId);
         if (ownerId != null) tag.putUUID("OwnerId", ownerId);
+        if (placedBy != null) tag.putUUID("PlacedBy", placedBy);
         tag.putString("OwnerName", ownerName);
         tag.putLong("UiRevision", uiRevision);
         tag.putInt("Page", page());
         tag.putBoolean("SaleMode", saleMode);
         tag.putString("BeaconBroadcastName", beaconBroadcastName);
-        tag.putBoolean("BeaconBroadcasting", beaconBroadcasting);
         if (publishedBeaconPosition != null) tag.putLong("PublishedBeaconPosition", publishedBeaconPosition.asLong());
-        tag.putFloat("BeaconRotorPausedAngle", beaconRotorPausedAngle);
-        tag.putLong("BeaconRotorStartedAt", beaconRotorStartedAt);
     }
 
     @Override protected void loadAdditional(CompoundTag tag,
@@ -302,20 +315,15 @@ public final class PlayerTradePointAuxiliaryBlockEntity
         tradePointId = tag.hasUUID("TradePointId")
             ? tag.getUUID("TradePointId") : null;
         ownerId = tag.hasUUID("OwnerId") ? tag.getUUID("OwnerId") : null;
+        placedBy = tag.hasUUID("PlacedBy") ? tag.getUUID("PlacedBy") : null;
         ownerName = tag.getString("OwnerName");
         uiRevision = Math.max(0L, tag.getLong("UiRevision"));
         page = Math.max(0, tag.getInt("Page"));
         saleMode = tag.getBoolean("SaleMode");
         beaconBroadcastName = cn.or15.cargoverse.trademap.TradeMapMarkerNames
             .normalizeName(tag.getString("BeaconBroadcastName"));
-        beaconBroadcasting = !tag.contains("BeaconBroadcasting")
-            || tag.getBoolean("BeaconBroadcasting");
         publishedBeaconPosition = tag.contains("PublishedBeaconPosition", Tag.TAG_LONG)
             ? BlockPos.of(tag.getLong("PublishedBeaconPosition")) : null;
-        beaconRotorPausedAngle = normalizeAngle(
-            tag.getFloat("BeaconRotorPausedAngle"));
-        beaconRotorStartedAt = Math.max(0L,
-            tag.getLong("BeaconRotorStartedAt"));
         if (tag.contains("WarehouseRows", Tag.TAG_LIST)) {
             warehouseRows = PlayerWarehouseRow.readRows(tag.getList("WarehouseRows",
                 Tag.TAG_COMPOUND));
@@ -373,9 +381,5 @@ public final class PlayerTradePointAuxiliaryBlockEntity
             : ownerName + " Trade Point";
     }
 
-    private static float normalizeAngle(double angle) {
-        return (float) Math.floorMod((long) Math.floor(angle * 1000.0D),
-            360_000L) / 1000.0F;
-    }
 
 }

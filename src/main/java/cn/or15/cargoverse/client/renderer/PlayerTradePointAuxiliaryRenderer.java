@@ -11,7 +11,6 @@ import cn.or15.cargoverse.client.worldui.WorldUiRendererRegistry;
 import cn.or15.cargoverse.client.worldui.WorldUiWorldRenderer;
 import cn.or15.cargoverse.client.worldui.button.WorldUiButtonComponentRenderer;
 import cn.or15.cargoverse.client.worldui.button.WorldUiLargeButtonComponentRenderer;
-import cn.or15.cargoverse.client.worldui.button.WorldUiToggleComponentRenderer;
 import cn.or15.cargoverse.client.worldui.terminal.PlayerTradeBeaconViewState;
 import cn.or15.cargoverse.client.worldui.terminal.PlayerWarehouseInformationCabinetViewState;
 import cn.or15.cargoverse.worldui.terminal.PlayerTradeBeaconWorldUi;
@@ -156,23 +155,6 @@ public final class PlayerTradePointAuxiliaryRenderer
 
         Vec3 origin = Vec3.atLowerCornerOf(beacon.getBlockPos());
         var target = beacon.worldUiTargetSnapshot();
-        if (beacon.getLevel() instanceof ClientLevel level) {
-            for (var toggle : PlayerTradeBeaconWorldUi.TOGGLE_BUTTONS) {
-                WorldUiToggleComponentRenderer.renderPlaced(toggle,
-                    beacon.beaconBroadcasting(), target.requireSurface(
-                        toggle.buttonId()), origin, level,
-                    PlayerTradeBeaconWorldUi.DEFINITION_ID,
-                    beacon.getBlockPos(), state, poseStack, buffers,
-                    packedLight);
-            }
-            for (var button : PlayerTradeBeaconWorldUi.LARGE_BUTTONS) {
-                WorldUiLargeButtonComponentRenderer.renderPlaced(button,
-                    target.requireSurface(button.buttonId()), origin, level,
-                    PlayerTradeBeaconWorldUi.DEFINITION_ID,
-                    beacon.getBlockPos(), state, poseStack, buffers, font,
-                    packedLight);
-            }
-        }
         WorldUiWorldRenderer.render(target, new PlayerTradeBeaconViewState(
                 beacon.uiRevision(), beacon.markerName(),
                 beacon.beaconBroadcasting(), beacon.getBlockPos().asLong()),

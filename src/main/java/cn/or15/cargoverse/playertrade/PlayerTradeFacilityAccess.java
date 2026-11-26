@@ -16,7 +16,8 @@ public final class PlayerTradeFacilityAccess {
     }
 
     public static boolean isFacility(BlockState state) {
-        return PlayerTradePointBindingService.recognizes(state);
+        return PlayerTradeLogisticsEndpoints.accepts(state)
+            || state.getBlock() instanceof cn.or15.cargoverse.block.PlayerTradeLogisticsTunnelBlock;
     }
 
     public static boolean requireStatic(ServerPlayer player, BlockPos... positions) {

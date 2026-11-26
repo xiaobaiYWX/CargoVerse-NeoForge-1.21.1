@@ -164,12 +164,6 @@ public final class PlayerTradePointBlockEntity extends PlayerTradePointSurfaceCo
             ? normalizeName(ownerDisplayName + "的贸易点") : normalized;
         markUpdated();
     }
-    /** Reserved physical controls; station registration alone determines availability. */
-    @Override public boolean enableFromWorldUi(ServerPlayer player) { return false; }
-    @Override public boolean pauseFromWorldUi(ServerPlayer player) { return false; }
-    @Override public boolean openPermissionsFromWorldUi(ServerPlayer player) {
-        return PlayerTradePermissionService.open(player, this);
-    }
 
     public void recordTrade(long value, long profitDelta, int cargoUnits) {
         if (value <= 0L && profitDelta == 0L && cargoUnits <= 0) return;
@@ -385,7 +379,7 @@ public final class PlayerTradePointBlockEntity extends PlayerTradePointSurfaceCo
         return true;
     }
 
-    /** The physical lever is unrestricted; authorization is checked after its pull animation. */
+    /** Recheck ownership when the physical lever finishes its pull. */
     @Override public boolean ejectSettlementFromWorldUi(ServerPlayer player) {
         if (!requireAvailable(player) || !hasSettlementUnit()) return false;
         if (!isOwner(player)) {

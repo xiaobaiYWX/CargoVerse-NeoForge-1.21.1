@@ -14,25 +14,28 @@ import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Inventory;
-import net.minecraft.world.item.Items;
 import net.neoforged.neoforge.network.PacketDistributor;
 import org.lwjgl.glfw.GLFW;
-import static cn.or15.cargoverse.menu.BeaconSettingsLayout.*;
 
-/** A real menu owns the temporary item; this screen only draws the atlas and submits explicit actions. */
+/** The beacon administration panel and nearby station list. */
 public final class PlayerTradeBeaconSettingsScreen extends CargoMenuScreen<PlayerTradeBeaconMenu> {
     private static final ResourceLocation ATLAS = ResourceLocation.fromNamespaceAndPath("cargoverse",
         "textures/gui/player_trade_beacon.png");
-    private static final ResourceLocation INVENTORY = ResourceLocation.withDefaultNamespace("textures/gui/container/generic_54.png");
+    private static final int PANEL_WIDTH = 174, PANEL_HEIGHT = 102;
+    private static final int NAME_X = 16, NAME_Y = 26, NAME_WIDTH = 143;
+    private static final int SAVE_X = 149, SAVE_Y = 78, BUTTON_SIZE = 18;
+    private static final int STATIONS_X = PANEL_WIDTH, STATIONS_Y = 14;
+    private static final int STATION_WIDTH = 93, STATION_HEIGHT = 18, STATION_STEP = 19, VISIBLE_STATIONS = 4;
+    private static final int STATION_V = 102, CHECK_U = 93, CHECK_V = 110, CHECK_WIDTH = 12, CHECK_HEIGHT = 10;
     private EditBox nameBox;
-    private AtlasButton bindButton;
     private String draft;
     private final List<StationButton> stationButtons = new ArrayList<>();
     private int stationScroll;
 
     public PlayerTradeBeaconSettingsScreen(PlayerTradeBeaconMenu menu, Inventory inventory, Component title) {
         super(menu,inventory,title);
-        imageWidth = WIDTH; imageHeight = HEIGHT;
+        imageWidth = PANEL_WIDTH + STATION_WIDTH;
+        imageHeight = PANEL_HEIGHT;
         draft = menu.initialName();
     }
     private static net.minecraft.network.chat.MutableComponent text(String key) {
@@ -47,20 +50,20 @@ public final class PlayerTradeBeaconSettingsScreen extends CargoMenuScreen<Playe
         nameBox.setValue(draft);
         nameBox.setResponder(value -> draft = value);
         nameBox.setHint(text("name").withColor(0xFFFFFF));
-        bindButton = addRenderableWidget(new AtlasButton(leftPos + BIND_X,topPos + BUTTON_Y,
-            text("bind_compass"),() -> submit(UpdatePlayerTradeBeaconSettingsPacket.Operation.BIND_COMPASS)));
-        var saveButton = addRenderableWidget(new AtlasButton(leftPos + SAVE_X,topPos + BUTTON_Y,
-            text("save"),this::saveAndExit));
-        bindButton.setTooltip(Tooltip.create(text("bind_compass")));
+        var saveButton = addRenderableWidget(new AtlasButton(leftPos + SAVE_X, topPos + SAVE_Y,
+            text("save"), this::saveAndExit));
         saveButton.setTooltip(Tooltip.create(text("save")));
         stationButtons.clear();
         for (int i = 0; i < VISIBLE_STATIONS; i++) stationButtons.add(addRenderableWidget(new StationButton(i)));
         setInitialFocus(nameBox);
         updateControls();
     }
+    private int maxStationScroll() {
+        return Math.max(0, menu.stations().size() - VISIBLE_STATIONS);
+    }
+
     private void updateControls() {
-        bindButton.active = menu.getSlot(0).getItem().is(Items.COMPASS) && menu.getSlot(0).getItem().getCount()==1;
-        stationScroll = Math.clamp(stationScroll, 0, maxStationScroll(menu.stations().size()));
+        stationScroll = Math.clamp(stationScroll, 0, maxStationScroll());
         for (int i = 0; i < stationButtons.size(); i++) {
             var button = stationButtons.get(i);
             int index = stationScroll + i;
@@ -70,29 +73,17 @@ public final class PlayerTradeBeaconSettingsScreen extends CargoMenuScreen<Playe
         }
     }
     @Override protected void renderBg(GuiGraphics g, float partialTick, int mouseX, int mouseY) {
-        g.blit(ATLAS,leftPos + PANEL_X,topPos,0,0,PANEL_WIDTH,PANEL_HEIGHT,256,256);
-        g.drawCenteredString(font,title,leftPos + MAIN_X + MAIN_WIDTH/2,topPos + 4,0xFFFFFF);
-        // Use the vanilla inventory layout so ordinary clicks, hotbar keys and shift-click all work.
-        g.blit(INVENTORY,leftPos + MAIN_X,topPos + INVENTORY_BG_Y,0,126,MAIN_WIDTH,96,256,256);
-        g.drawString(font,Component.translatable("container.inventory"),leftPos + MAIN_X + 8,topPos + INVENTORY_BG_Y + 3,
-            0x404040,false);
+        g.blit(ATLAS, leftPos, topPos, 0, 0, PANEL_WIDTH, PANEL_HEIGHT, 256, 256);
+        g.drawCenteredString(font, title, leftPos + PANEL_WIDTH / 2, topPos + 4, 0x403022);
     }
     @Override protected void renderLabels(GuiGraphics g, int mouseX, int mouseY) {}
     @Override public void render(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
         updateControls();
         super.render(g,mouseX,mouseY,partialTick);
-        renderTooltip(g,mouseX,mouseY);
-        if (!menu.getSlot(0).hasItem() && mouseX >= leftPos + COMPASS_X - 1
-            && mouseX < leftPos + COMPASS_X + 17 && mouseY >= topPos + COMPASS_Y - 1
-            && mouseY < topPos + COMPASS_Y + 17)
-            g.renderTooltip(font,text("compass_slot"),mouseX,mouseY);
     }
-    private void submit(UpdatePlayerTradeBeaconSettingsPacket.Operation operation) {
-        PacketDistributor.sendToServer(new UpdatePlayerTradeBeaconSettingsPacket(menu.containerId,
-            menu.blockPos(),operation,draft));
-    }
+
     @Override protected void saveAndExit() {
-        submit(UpdatePlayerTradeBeaconSettingsPacket.Operation.SAVE_NAME);
+        PacketDistributor.sendToServer(new UpdatePlayerTradeBeaconSettingsPacket(menu.containerId, menu.blockPos(), draft));
         onClose();
     }
     @Override public boolean keyPressed(int key, int scanCode, int modifiers) {
@@ -103,7 +94,7 @@ public final class PlayerTradeBeaconSettingsScreen extends CargoMenuScreen<Playe
         double x = mouseX - leftPos, y = mouseY - topPos;
         if (x >= STATIONS_X && x < STATIONS_X + STATION_WIDTH && y >= STATIONS_Y
             && y < STATIONS_Y + VISIBLE_STATIONS * STATION_STEP && dy != 0) {
-            stationScroll = Math.clamp(stationScroll + (dy > 0 ? -1 : 1), 0, maxStationScroll(menu.stations().size()));
+            stationScroll = Math.clamp(stationScroll + (dy > 0 ? -1 : 1), 0, maxStationScroll());
             updateControls();
             return true;
         }
@@ -121,14 +112,14 @@ public final class PlayerTradeBeaconSettingsScreen extends CargoMenuScreen<Playe
                 station.id().equals(menu.boundStation()) ? null : station.id()));
         }
         @Override protected void renderFace(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
-            g.blit(ATLAS, getX(), getY(), STATION_U, STATION_V, STATION_WIDTH, STATION_HEIGHT, 256, 256);
+            g.blit(ATLAS, getX(), getY(), 0, STATION_V, STATION_WIDTH, STATION_HEIGHT, 256, 256);
             if (station != null) {
                 String name = station.name();
                 int available = STATION_WIDTH - 24;
                 if (font.width(name) > available) name = font.plainSubstrByWidth(name, available - font.width("...")) + "...";
                 g.drawString(font, name, getX() + 4, getY() + 5, 0x6B4B32, false);
                 if (station.id().equals(menu.boundStation()))
-                    g.blit(ATLAS, getX() + STATION_WIDTH - 13, getY() + 4, CHECK_U, CHECK_V, CHECK_WIDTH, CHECK_HEIGHT, 256, 256);
+                    g.blit(ATLAS, getX() + STATION_WIDTH - 15, getY() + 3, CHECK_U, CHECK_V, CHECK_WIDTH, CHECK_HEIGHT, 256, 256);
             }
         }
     }
@@ -137,8 +128,7 @@ public final class PlayerTradeBeaconSettingsScreen extends CargoMenuScreen<Playe
             super(x,y,BUTTON_SIZE,BUTTON_SIZE,label,button -> action.run());
         }
         @Override protected void renderFace(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
-            // Both controls are already painted into the panel; only draw interaction feedback.
-            if (!active) g.fill(getX(),getY(),getX()+width,getY()+height,0x88000000);
+            // The save icon is part of the background.
         }
     }
 }

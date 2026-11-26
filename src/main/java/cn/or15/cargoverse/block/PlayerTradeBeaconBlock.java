@@ -1,11 +1,10 @@
 package cn.or15.cargoverse.block;
 
+import cn.or15.cargoverse.playertrade.PlayerTradePointBoundComponent;
 import cn.or15.cargoverse.blockentity.PlayerTradePointAuxiliaryBlockEntity;
 import cn.or15.cargoverse.registry.ModBlockEntities;
 import cn.or15.cargoverse.trademap.marker.PlayerTradePointBeaconSync;
 import cn.or15.cargoverse.worldui.WorldUiPart;
-import cn.or15.cargoverse.worldui.action.WorldUiDispatchResult;
-import cn.or15.cargoverse.worldui.action.WorldUiInteractionService;
 import com.mojang.serialization.MapCodec;
 import java.util.List;
 import net.minecraft.core.BlockPos;
@@ -19,6 +18,7 @@ import net.minecraft.world.ItemInteractionResult;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
@@ -88,6 +88,11 @@ public final class PlayerTradeBeaconBlock extends BaseEntityBlock
                                       @Nullable LivingEntity placer,
                                       ItemStack stack) {
         super.setPlacedBy(level, pos, state, placer, stack);
+        if (!level.isClientSide && state.getValue(PART) == Part.CONTROLLER
+            && placer instanceof Player player
+            && level.getBlockEntity(pos) instanceof PlayerTradePointBoundComponent component) {
+            component.recordPlacement(player.getUUID());
+        }
         if (level.isClientSide || state.getValue(PART) != Part.CONTROLLER) {
             return;
         }
@@ -98,7 +103,7 @@ public final class PlayerTradeBeaconBlock extends BaseEntityBlock
         }
         if (level instanceof ServerLevel serverLevel
             && level.getBlockEntity(pos) instanceof PlayerTradePointAuxiliaryBlockEntity beacon) {
-            PlayerTradePointBeaconSync.register(serverLevel, beacon);
+            PlayerTradePointBeaconSync.update(serverLevel, beacon);
         }
     }
 
@@ -145,34 +150,27 @@ public final class PlayerTradeBeaconBlock extends BaseEntityBlock
                                                          Player player,
                                                          InteractionHand hand,
                                                          BlockHitResult hit) {
-        if (level.isClientSide) return ItemInteractionResult.sidedSuccess(true);
-        WorldUiDispatchResult result = dispatch(player, pos, hit);
-        return result.kind() == WorldUiDispatchResult.Kind.PASS
-            ? ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION
-            : ItemInteractionResult.sidedSuccess(false);
+        if (!stack.is(Items.COMPASS)) return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+        if (!level.isClientSide && player instanceof ServerPlayer serverPlayer
+            && level.getBlockEntity(controllerPosition(pos, state))
+                instanceof PlayerTradePointAuxiliaryBlockEntity beacon) {
+            beacon.calibrateCompass(serverPlayer, hand);
+        }
+        return ItemInteractionResult.sidedSuccess(level.isClientSide);
     }
 
     @Override protected InteractionResult useWithoutItem(BlockState state,
-                                                          Level level,
-                                                          BlockPos pos,
-                                                          Player player,
-                                                          BlockHitResult hit) {
+        Level level, BlockPos pos, Player player, BlockHitResult hit) {
+        boolean offhandCompass = player.getMainHandItem().isEmpty() && player.getOffhandItem().is(Items.COMPASS);
         if (level.isClientSide) return InteractionResult.SUCCESS;
-        BlockPos controller = controllerPosition(pos, state);
-        if (!(level.getBlockEntity(controller)
-            instanceof PlayerTradePointAuxiliaryBlockEntity beacon)) {
-            return InteractionResult.PASS;
+        if (!(player instanceof ServerPlayer serverPlayer)
+            || !(level.getBlockEntity(controllerPosition(pos, state))
+                instanceof PlayerTradePointAuxiliaryBlockEntity beacon)) return InteractionResult.PASS;
+        if (offhandCompass) {
+            beacon.calibrateCompass(serverPlayer, InteractionHand.OFF_HAND);
+            return InteractionResult.SUCCESS;
         }
-        return dispatch(player, pos, hit).kind()
-            == WorldUiDispatchResult.Kind.PASS
-            ? InteractionResult.PASS : InteractionResult.SUCCESS;
-    }
-
-    private static WorldUiDispatchResult dispatch(Player player, BlockPos pos,
-                                                   BlockHitResult hit) {
-        return player instanceof ServerPlayer serverPlayer
-            ? WorldUiInteractionService.GLOBAL.dispatch(serverPlayer, pos, hit)
-            : WorldUiDispatchResult.pass();
+        return beacon.openBeaconSettings(serverPlayer) ? InteractionResult.SUCCESS : InteractionResult.PASS;
     }
 
     @Override public Optional<BlockPos> resolveWorldUiController(

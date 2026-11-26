@@ -6,7 +6,6 @@ import cn.or15.cargoverse.client.gui.terminal.PlayerTradePointDisplay;
 import cn.or15.cargoverse.client.worldui.WorldUiRenderContext;
 import cn.or15.cargoverse.client.worldui.WorldUiRendererRegistry;
 import cn.or15.cargoverse.client.worldui.WorldUiWorldRenderer;
-import cn.or15.cargoverse.client.worldui.button.WorldUiLargeButtonComponentRenderer;
 import cn.or15.cargoverse.client.worldui.button.WorldUiButtonComponentRenderer;
 import cn.or15.cargoverse.client.worldui.terminal.PlayerTradePointViewState;
 import cn.or15.cargoverse.worldui.WorldUiTargetSnapshot;
@@ -55,10 +54,6 @@ public final class PlayerTradePointRenderer
                 PlayerTradePointWorldUi.EJECT, target.requireSurface(PlayerTradePointWorldUi.EJECT.buttonId()),
                 origin, level, PlayerTradePointWorldUi.DEFINITION_ID, core.getBlockPos(), state,
                 poseStack, buffers, packedLight);
-            for (var button : PlayerTradePointWorldUi.LARGE_BUTTONS) {
-                renderButton(button, core, level, state, target, origin,
-                    poseStack, buffers, packedLight);
-            }
         }
         WorldUiWorldRenderer.render(target, new PlayerTradePointViewState(
             core.uiRevision(), core.ownerDisplayName(), core.walletBalance(),
@@ -113,16 +108,6 @@ public final class PlayerTradePointRenderer
         DISPLAY.render(context, state);
     }
 
-    private void renderButton(
-        cn.or15.cargoverse.worldui.button.WorldUiLargeButtonInstance button,
-        PlayerTradePointBlockEntity core, ClientLevel level, BlockState state,
-        WorldUiTargetSnapshot target, Vec3 origin, PoseStack poseStack,
-        MultiBufferSource buffers, int packedLight) {
-        WorldUiLargeButtonComponentRenderer.renderPlaced(button,
-            target.requireSurface(button.buttonId()), origin, level,
-            PlayerTradePointWorldUi.DEFINITION_ID, core.getBlockPos(), state,
-            poseStack, buffers, font, packedLight);
-    }
 
     @Override public AABB getRenderBoundingBox(PlayerTradePointBlockEntity core) {
         BlockState state = core.getBlockState();

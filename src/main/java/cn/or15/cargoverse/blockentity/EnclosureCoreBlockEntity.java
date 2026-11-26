@@ -27,6 +27,7 @@ import net.minecraft.world.phys.Vec3;
 /** A native-entity storage endpoint. Topology is derived from blocks, never persisted as a second authority. */
 public final class EnclosureCoreBlockEntity extends BlockEntity implements PlayerTradePointBoundComponent, cn.or15.cargoverse.worldui.WorldUiController {
     private UUID tradePointId, ownerId;
+    private UUID placedBy;
     private int displayPerimeter,displayArea;
     private boolean displayComplete;
     private long uiRevision;
@@ -123,6 +124,15 @@ public final class EnclosureCoreBlockEntity extends BlockEntity implements Playe
     public EnclosureCoreBlockEntity(BlockPos pos, BlockState state) { super(ModBlockEntities.ENCLOSURE_CORE.get(), pos, state); }
     @Override public PlayerTradePointComponentType componentType() { return PlayerTradePointComponentType.ENCLOSURE_CORE; }
     @Override public UUID tradePointId() { return tradePointId; }
+    @Override public UUID placedBy() { return placedBy; }
+
+    @Override public void recordPlacement(UUID playerId) {
+        if (placedBy == null) {
+            placedBy = playerId;
+            setChanged();
+        }
+    }
+
     @Override public UUID ownerId() { return ownerId; }
     public EnclosureRegion region() {
         return !isRemoved() && level instanceof ServerLevel server ? EnclosureAreas.resolve(server, worldPosition).region() : null;
@@ -172,6 +182,7 @@ public final class EnclosureCoreBlockEntity extends BlockEntity implements Playe
         super.saveAdditional(tag, registries);
         if (tradePointId != null) tag.putUUID("TradePointId", tradePointId);
         if (ownerId != null) tag.putUUID("OwnerId", ownerId);
+        if (placedBy != null) tag.putUUID("PlacedBy", placedBy);
     }
     @Override protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.loadAdditional(tag, registries);
@@ -180,6 +191,7 @@ public final class EnclosureCoreBlockEntity extends BlockEntity implements Playe
             EnclosureReleaseVisibility.stage(level, tag.getIntArray("StagedEntities"), doorMotion.release());
         tradePointId = tag.hasUUID("TradePointId") ? tag.getUUID("TradePointId") : null;
         ownerId = tag.hasUUID("OwnerId") ? tag.getUUID("OwnerId") : null;
+        placedBy = tag.hasUUID("PlacedBy") ? tag.getUUID("PlacedBy") : null;
         displayArea=tag.getInt("DisplayArea");displayPerimeter=tag.getInt("DisplayPerimeter");displayComplete=tag.getBoolean("DisplayComplete");uiRevision=tag.getLong("UiRevision");
     }
 }

@@ -106,8 +106,8 @@ public final class PlayerTradeCoreGameTests {
         helper.assertTrue(wallet.isEmpty() && core.isOwner(owner) && core.walletBalance()==4321,
             "Slot interaction failed to consume the actual wallet in creative");
         core.addManager(other.getUUID(),"WalletOther");
-        helper.assertTrue(core.isWorldUiInteractionAllowed(other) && !core.ejectSettlementFromWorldUi(other)
-            && core.walletBalance()==4321 && core.isOperational(),"A non-owner ejected the wallet");
+        helper.assertTrue(!core.isWorldUiInteractionAllowed(other) && !core.ejectSettlementFromWorldUi(other)
+            && core.walletBalance()==4321 && core.isOperational(),"A non-owner could interact with the lever or eject the wallet");
         var oldId=core.tradePointId();var stale=new PlayerTradeCoreMenu(51,owner.getInventory(),core);
         helper.assertTrue(core.ejectSettlementFromWorldUi(owner),"Owner could not eject wallet");
         helper.assertTrue(!core.hasOwner() && !core.isOperational() && !core.hasSettlementUnit()
@@ -124,43 +124,36 @@ public final class PlayerTradeCoreGameTests {
         helper.succeed();
     }
 
-    @GameTest(template="rail_empty", timeoutTicks=25, batch="core_unclaimed_button")
-    public static void unclaimedCoreOnlyOpensFromItsAuthButton(GameTestHelper helper) {
-        var setup = PlayerTradeVaultGameTests.setup(helper);
-        var core = setup.core();
-        core.deregister();
+    @GameTest(template = "rail_empty", timeoutTicks = 25, batch = "core_body_permission")
+    public static void claimedCoreBodyMenuIsOwnerOnly(GameTestHelper helper) {
+        var core = PlayerTradeVaultGameTests.setup(helper).core();
         var level = helper.getLevel();
-        var player = FakePlayerFactory.get(level,new GameProfile(UUID.randomUUID(),"CoreButton"));
+        var others = FakePlayerFactory.get(level, new GameProfile(UUID.randomUUID(), "CoreManager"));
+        core.addManager(others.getUUID(), "CoreManager");
         var pos = core.getBlockPos();
-        var state = core.getBlockState();
-        // Aim away from every interactive surface: neither empty nor occupied hand opens a GUI.
-        player.setPos(Vec3.atCenterOf(pos).add(0,0,3));
-        player.setXRot(0); player.setYRot(0);
+        others.setPos(Vec3.atCenterOf(pos).add(0, 0, 3));
         var bodyHit = new net.minecraft.world.phys.BlockHitResult(Vec3.atCenterOf(pos),
-            net.minecraft.core.Direction.NORTH,pos,false);
-        helper.assertTrue(state.useWithoutItem(level,player,bodyHit)==net.minecraft.world.InteractionResult.PASS,
-            "Right-clicking unclaimed terminal body opened its GUI");
-        var stone = new ItemStack(Items.STONE);
-        helper.assertTrue(state.useItemOn(stone,level,player,net.minecraft.world.InteractionHand.MAIN_HAND,bodyHit)
-                ==net.minecraft.world.ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION,
-            "An occupied-hand body click bypassed the AUTH button");
-
-        var auth = core.worldUiTargetSnapshot().requireSurface("permissions");
-        var point = auth.point(auth.canvasWidth()/2.0,auth.canvasHeight()/2.0,0);
-        var eye = point.add(auth.normal().scale(2));
-        player.setPos(eye.x,eye.y-player.getEyeHeight(),eye.z);
-        var look = point.subtract(eye);
-        player.setYRot((float)Math.toDegrees(Math.atan2(-look.x,look.z)));
-        player.setXRot((float)-Math.toDegrees(Math.atan2(look.y,Math.sqrt(look.x*look.x+look.z*look.z))));
-        var buttonHit = new net.minecraft.world.phys.BlockHitResult(point,net.minecraft.core.Direction.UP,pos,false);
-        var result = cn.or15.cargoverse.worldui.action.WorldUiInteractionService.GLOBAL.dispatch(player,pos,buttonHit);
-        helper.assertTrue(result.kind()==cn.or15.cargoverse.worldui.action.WorldUiDispatchResult.Kind.HANDLED,
-            "Unclaimed core AUTH button did not open through normal World UI dispatch");
-        helper.assertTrue(!core.hasOwner(),"Opening the AUTH menu assigned ownership");
+            net.minecraft.core.Direction.NORTH, pos, false);
+        core.getBlockState().useWithoutItem(level, others, bodyHit);
+        helper.assertTrue(others.containerMenu == others.inventoryMenu && !core.isWorldUiInteractionAllowed(others),
+            "Station manager used a claimed core");
+        var owner = new net.neoforged.neoforge.common.util.FakePlayer(level, new GameProfile(core.ownerId(), "CoreOwner")) {
+            @Override public java.util.OptionalInt openMenu(net.minecraft.world.MenuProvider provider,
+                java.util.function.Consumer<net.minecraft.network.RegistryFriendlyByteBuf> writer) {
+                containerMenu = provider.createMenu(39, getInventory(), this);
+                return java.util.OptionalInt.of(39);
+            }
+        };
+        owner.setPos(others.position());
+        owner.setXRot(0);
+        owner.setYRot(0);
+        core.getBlockState().useWithoutItem(level, owner, bodyHit);
+        helper.assertTrue(owner.containerMenu instanceof cn.or15.cargoverse.menu.PlayerTradeCoreMenu,
+            "Owner could not open the core management menu from the body");
         helper.succeed();
     }
     @GameTest(template="rail_empty", timeoutTicks=65, batch="core_lever_authority")
-    public static void leverPullFinishesBeforeCheckingCurrentOwner(GameTestHelper helper) {
+    public static void onlyOwnerCanPullLeverAndEjectionWaitsForAnimation(GameTestHelper helper) {
         var core=PlayerTradeVaultGameTests.setup(helper).core();var level=helper.getLevel();
         var owner=FakePlayerFactory.get(level,new GameProfile(core.ownerId(),"LeverOwner"));
         var other=FakePlayerFactory.get(level,new GameProfile(UUID.randomUUID(),"LeverOther"));

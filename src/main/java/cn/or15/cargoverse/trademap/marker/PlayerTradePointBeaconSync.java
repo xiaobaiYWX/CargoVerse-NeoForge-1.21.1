@@ -14,23 +14,10 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.neoforged.neoforge.network.PacketDistributor;
 
-/** The single tower publishes an ordinary marker or a bound trade-point marker. */
+/** Publishes the trade-point marker of a bound tower. */
 public final class PlayerTradePointBeaconSync {
     public static void update(ServerLevel level, PlayerTradePointAuxiliaryBlockEntity beacon) {
-        publish(level, beacon, true);
-    }
-
-    public static void register(ServerLevel level, PlayerTradePointAuxiliaryBlockEntity beacon) {
-        publish(level, beacon, false);
-    }
-
-    public static void setBroadcasting(ServerLevel level, PlayerTradePointAuxiliaryBlockEntity beacon) {
-        update(level, beacon);
-    }
-
-    private static void publish(ServerLevel level, PlayerTradePointAuxiliaryBlockEntity beacon,
-                                boolean force) {
-        if (!PlayerTradeFacilityAccess.isStatic(level, beacon.getBlockPos())) {
+        if (!beacon.beaconBroadcasting()) {
             suspend(level, beacon);
             return;
         }
@@ -42,28 +29,12 @@ public final class PlayerTradePointBeaconSync {
         beacon.setPublishedBeaconPosition(beacon.getBlockPos());
         String id = markerId(level, beacon.getBlockPos());
         var data = TradeMapSharedMarkerSavedData.get(level.getServer());
-        if (beacon.tradePointId() == null) {
-            boolean changed = data.removePlayerTradePoint(id);
-            var marker = new TradeMapSharedMarkerSavedData.NavigationMarker(id,
-                level.dimension().location(), beacon.markerName(), beacon.getBlockPos(),
-                null, beacon.beaconBroadcasting());
-            changed |= data.upsertNavigation(marker);
-            if (force || changed) {
-                broadcast(level, new TradeMapTradePointMarkersPacket(List.of(), List.of(id)));
-                broadcastNavigation(level, beacon.beaconBroadcasting()
-                    ? new TradeMapNavigationMarkersPacket(List.of(TradeMapSharedMarkerSync.navigationEntry(marker)), List.of())
-                    : new TradeMapNavigationMarkersPacket(List.of(), List.of(id)));
-            }
-        } else {
-            boolean changed = data.removeNavigation(id);
-            var marker = marker(level, beacon);
-            changed |= data.upsertPlayerTradePoint(marker);
-            if (force || changed) {
-                broadcastNavigation(level, new TradeMapNavigationMarkersPacket(List.of(), List.of(id)));
-                broadcast(level, beacon.beaconBroadcasting()
-                    ? new TradeMapTradePointMarkersPacket(List.of(entry(marker)), List.of())
-                    : new TradeMapTradePointMarkersPacket(List.of(), List.of(id)));
-            }
+        if (data.removeNavigation(id)) {
+            broadcastNavigation(level, new TradeMapNavigationMarkersPacket(List.of(), List.of(id)));
+        }
+        var marker = marker(level, beacon);
+        if (data.upsertPlayerTradePoint(marker)) {
+            broadcast(level, new TradeMapTradePointMarkersPacket(List.of(entry(marker)), List.of()));
         }
     }
 
@@ -77,10 +48,12 @@ public final class PlayerTradePointBeaconSync {
     public static void remove(ServerLevel level, BlockPos pos) {
         String id = markerId(level, pos);
         var data = TradeMapSharedMarkerSavedData.get(level.getServer());
-        data.removePlayerTradePoint(id);
-        data.removeNavigation(id);
-        broadcast(level, new TradeMapTradePointMarkersPacket(List.of(), List.of(id)));
-        broadcastNavigation(level, new TradeMapNavigationMarkersPacket(List.of(), List.of(id)));
+        if (data.removePlayerTradePoint(id)) {
+            broadcast(level, new TradeMapTradePointMarkersPacket(List.of(), List.of(id)));
+        }
+        if (data.removeNavigation(id)) {
+            broadcastNavigation(level, new TradeMapNavigationMarkersPacket(List.of(), List.of(id)));
+        }
     }
 
     public static TradeMapTradePointMarkersPacket.Entry entry(
@@ -110,7 +83,7 @@ public final class PlayerTradePointBeaconSync {
         }
         return new TradeMapSharedMarkerSavedData.PlayerTradePointMarker(id,
             level.dimension().location(), beacon.markerName(), beacon.getBlockPos(),
-            beacon.ownerId(), beacon.beaconBroadcasting(), consumed, output);
+            beacon.ownerId(), true, consumed, output);
     }
 
     private static void broadcastNavigation(ServerLevel level, TradeMapNavigationMarkersPacket packet) {

@@ -135,13 +135,6 @@ final class CargoVerseClientPacketHandler implements ClientPacketDispatcher.Hand
     }
 
     @Override
-    public void syncTerminalConnectionSelection(
-        cn.or15.cargoverse.network.TerminalConnectionSelectionPacket packet) {
-        cn.or15.cargoverse.client.renderer.TerminalConnectionRenderer
-            .receive(packet);
-    }
-
-    @Override
     public void syncTradeMapNavigationMarkers(
         List<TradeMapNavigationMarkersPacket.Entry> entries,
         List<String> removedMarkerIds, boolean fullSnapshot) {

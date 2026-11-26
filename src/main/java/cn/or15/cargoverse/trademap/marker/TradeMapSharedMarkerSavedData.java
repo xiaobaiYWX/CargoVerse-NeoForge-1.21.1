@@ -40,8 +40,7 @@ public final class TradeMapSharedMarkerSavedData extends SavedData {
         CompoundTag tag, HolderLookup.Provider registries) {
         TradeMapSharedMarkerSavedData data = new TradeMapSharedMarkerSavedData();
         TradeMapSharedMarkerCodec.read(tag, data.structures,
-            data.navigationMarkers, data.playerTradePoints,
-            data.tradePointDiscoveries);
+            data.playerTradePoints, data.tradePointDiscoveries);
         return data;
     }
 

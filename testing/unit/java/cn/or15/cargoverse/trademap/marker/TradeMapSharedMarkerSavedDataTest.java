@@ -7,6 +7,7 @@ import net.minecraft.resources.ResourceLocation;
 import org.junit.jupiter.api.Test;
 
 import java.nio.file.Files;
+import java.util.List;
 import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -67,16 +68,20 @@ final class TradeMapSharedMarkerSavedDataTest {
     }
 
     @Test
-    void newUnboundBeaconRemainsNavigationMarkerAfterSaveReload() {
+    void legacyBeaconMarkersFollowTheNewBindingRuleOnReload() {
         var data = new TradeMapSharedMarkerSavedData();
         String id = "player_trade_point|minecraft:overworld|1|80|2";
         var marker = new TradeMapSharedMarkerSavedData.NavigationMarker(id,
             ResourceLocation.parse("minecraft:overworld"), "Waypoint", BlockPos.ZERO, null, true);
         data.upsertNavigation(marker);
+        String boundId = "player_trade_point|minecraft:overworld|2|80|2";
+        data.upsertPlayerTradePoint(new TradeMapSharedMarkerSavedData.PlayerTradePointMarker(boundId,
+            ResourceLocation.withDefaultNamespace("overworld"), "Harbor", BlockPos.ZERO.above(),
+            UUID.randomUUID(), false, List.of(), List.of()));
         var loaded = TradeMapSharedMarkerSavedData.load(
             data.save(new net.minecraft.nbt.CompoundTag(), null), null);
-        assertEquals(java.util.List.of(marker), loaded.navigationMarkers());
-        assertTrue(loaded.playerTradePoints().isEmpty());
+        assertTrue(loaded.navigationMarkers().isEmpty());
+        assertTrue(loaded.playerTradePoint(boundId).visibleTo(UUID.randomUUID()));
     }
 
     @Test

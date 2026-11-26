@@ -1,5 +1,6 @@
 package cn.or15.cargoverse.block;
 
+import cn.or15.cargoverse.playertrade.PlayerTradePointBoundComponent;
 import cn.or15.cargoverse.blockentity.PlayerTradePointAuxiliaryBlockEntity;
 import cn.or15.cargoverse.registry.ModBlockEntities;
 import cn.or15.cargoverse.worldui.WorldUiPart;
@@ -79,6 +80,11 @@ public final class PlayerWarehouseInformationCabinetBlock extends BaseEntityBloc
                                       @Nullable LivingEntity placer,
                                       ItemStack stack) {
         super.setPlacedBy(level, pos, state, placer, stack);
+        if (!level.isClientSide && state.getValue(PART) == Part.CONTROLLER
+            && placer instanceof Player player
+            && level.getBlockEntity(pos) instanceof PlayerTradePointBoundComponent component) {
+            component.recordPlacement(player.getUUID());
+        }
         if (level.isClientSide || state.getValue(PART) != Part.CONTROLLER) return;
         for (Part part : Part.values()) {
             if (part != Part.CONTROLLER) {
@@ -133,26 +139,14 @@ public final class PlayerWarehouseInformationCabinetBlock extends BaseEntityBloc
 
     @Override protected InteractionResult useWithoutItem(BlockState state,
         Level level, BlockPos pos, Player player, BlockHitResult hit) {
-        if(player instanceof ServerPlayer manager) {
-            var device=cn.or15.cargoverse.playertrade.PlayerTradeLogisticsEndpoints.resolve(manager.serverLevel(),pos);
-            if(device instanceof cn.or15.cargoverse.playertrade.PlayerTradePointBoundComponent
-                && cn.or15.cargoverse.playertrade.PlayerTradeStationBinding.canManage(manager,device)) {
-                // Preserve the device's existing surface controls (e.g. beacon compass calibration).
-                var action=cn.or15.cargoverse.worldui.action.WorldUiInteractionService.GLOBAL.dispatch(manager,pos,hit);
-                if(action.kind()!=cn.or15.cargoverse.worldui.action.WorldUiDispatchResult.Kind.PASS)return InteractionResult.SUCCESS;
-                if(cn.or15.cargoverse.menu.PlayerTradeInventoryMenu.open(manager,device))return InteractionResult.SUCCESS;
-            }
-        }
-
         if (level.isClientSide) return InteractionResult.SUCCESS;
-        BlockPos controller = controllerPosition(pos, state);
-        if (!(level.getBlockEntity(controller)
-            instanceof PlayerTradePointAuxiliaryBlockEntity cabinet)) {
-            return InteractionResult.PASS;
+        if (!(player instanceof ServerPlayer serverPlayer)) return InteractionResult.PASS;
+        if (dispatch(player, pos, hit).kind() != WorldUiDispatchResult.Kind.PASS) {
+            return InteractionResult.SUCCESS;
         }
-        return dispatch(player, pos, hit).kind()
-            == WorldUiDispatchResult.Kind.PASS
-            ? InteractionResult.PASS : InteractionResult.SUCCESS;
+        BlockPos controller = controllerPosition(pos, state);
+        return cn.or15.cargoverse.menu.PlayerTradeInventoryMenu.open(serverPlayer,
+            level.getBlockEntity(controller)) ? InteractionResult.SUCCESS : InteractionResult.PASS;
     }
 
     private static WorldUiDispatchResult dispatch(Player player, BlockPos pos,

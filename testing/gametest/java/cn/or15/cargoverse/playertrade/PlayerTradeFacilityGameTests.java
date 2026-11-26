@@ -147,8 +147,14 @@ public final class PlayerTradeFacilityGameTests {
         var level = helper.getLevel();
         BlockPos origin = helper.absolutePos(new BlockPos(4, 1, 4));
         place(level, origin, ModBlocks.PLAYER_TRADE_BEACON.get());
+        BlockPos corePos = origin.east(6);
+        place(level, corePos, ModBlocks.PLAYER_TRADE_POINT.get());
+        var core = (cn.or15.cargoverse.blockentity.PlayerTradePointBlockEntity) level.getBlockEntity(corePos);
+        core.setOwner(java.util.UUID.randomUUID(), "BeaconOwner");
+        var beacon = (cn.or15.cargoverse.blockentity.PlayerTradePointAuxiliaryBlockEntity) level.getBlockEntity(origin);
+        helper.assertTrue(beacon.bindTo(core), "Beacon could not bind");
         var data = cn.or15.cargoverse.trademap.marker.TradeMapSharedMarkerSavedData.get(level.getServer());
-        helper.assertTrue(data.navigationMarkers().stream().anyMatch(marker -> marker.position().equals(origin)),
+        helper.assertTrue(data.playerTradePoints().stream().anyMatch(marker -> marker.position().equals(origin)),
             "Static beacon did not publish its marker");
         var positions = new ArrayList<BlockPos>();
         for (var part : cn.or15.cargoverse.block.PlayerTradeBeaconBlock.Part.values()) {
@@ -158,10 +164,10 @@ public final class PlayerTradeFacilityGameTests {
         helper.assertTrue(body != null, "Beacon assembly failed");
         helper.runAfterDelay(4, () -> {
             var moved = (cn.or15.cargoverse.blockentity.PlayerTradePointAuxiliaryBlockEntity) level.getBlockEntity(body.getPlot().getCenterBlock());
-            helper.assertTrue(moved != null && moved.beaconBroadcasting()
+            helper.assertTrue(moved != null && !moved.beaconBroadcasting()
                 && moved.publishedBeaconPosition() == null,
-                "Suspending a beacon changed its configured broadcast state or retained its map address");
-            helper.assertTrue(data.navigationMarkers().stream().noneMatch(marker -> marker.position().equals(origin)
+                "Suspended beacon remained active or retained its map address");
+            helper.assertTrue(data.playerTradePoints().stream().noneMatch(marker -> marker.position().equals(origin)
                 || marker.position().equals(body.getPlot().getCenterBlock())),
                 "Mounted beacon retained its old marker or published plot coordinates");
             helper.succeed();

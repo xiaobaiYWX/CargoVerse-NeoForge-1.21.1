@@ -16,7 +16,10 @@ import org.lwjgl.glfw.GLFW;
 public final class TradePointInformationCabinetAdminScreen extends CargoScreen {
     static final ResourceLocation ATLAS = ResourceLocation.parse("cargoverse:textures/gui/natural_trade_point.png");
     private static final int WIDTH = 250;
-    private static final int HEIGHT = 89;
+    private static final int HEIGHT = 104;
+    private static final int APPLY_X = 225;
+    private static final int APPLY_Y = 80;
+    private static final int APPLY_SIZE = 18;
     private final BlockPos pos;
     private final String tradePointId;
     private String draft;
@@ -58,14 +61,17 @@ public final class TradePointInformationCabinetAdminScreen extends CargoScreen {
             }
         });
         uuid.setTooltip(Tooltip.create(text("copy_uuid", tradePointId)));
-        apply = addRenderableWidget(new CargoGuiButton(left + 80, top + 76, 90, 12, text("apply"), button -> confirm()));
+        apply = addRenderableWidget(CargoGuiButton.atlas(left + APPLY_X, top + APPLY_Y,
+            APPLY_SIZE, APPLY_SIZE, text("apply"), this::confirm));
         apply.active = !draft.isBlank();
+        apply.setTooltip(Tooltip.create(text("apply")));
     }
 
     @Override public void render(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
+        renderBackground(g, mouseX, mouseY, partialTick);
         g.blit(ATLAS, left, top, 0, 0, WIDTH, HEIGHT, 256, 256);
         g.drawString(font, title, left + 5, top + 3, 0xFF333333, false);
-        super.render(g, mouseX, mouseY, partialTick);
+        renderables.forEach(widget -> widget.render(g, mouseX, mouseY, partialTick));
     }
 
     @Override public boolean keyPressed(int key, int scanCode, int modifiers) {
