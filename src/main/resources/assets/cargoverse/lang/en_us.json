@@ -837,7 +837,6 @@
   "screen.cargoverse.cargo_transfer.signed_modifier": "Signed courier modifier: %s",
   "screen.cargoverse.cargo_transfer.license_progress": "License Experience",
   "screen.cargoverse.cargo_transfer.maximum": "MAX",
-  "screen.cargoverse.cargo_transfer.trade_contribution": "Trade contribution: +%s",
   "manufacturer.cargoverse.aui.reputation.0": "Stranger",
   "manufacturer.cargoverse.aui.reputation.1": "Registered Carrier",
   "manufacturer.cargoverse.aui.reputation.2": "Industrial Supply Partner",

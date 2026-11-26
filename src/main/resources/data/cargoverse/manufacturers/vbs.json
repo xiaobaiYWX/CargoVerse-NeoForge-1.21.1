@@ -64,16 +64,6 @@
         "buy_price_modifier": 0.92,
         "sell_price_modifier": 1.08
       }
-    ],
-    "trade_contribution": {
-      "value_per_point": 100,
-      "cargo_class_preferences": {
-        "agriculture": 1.5,
-        "food": 1.5,
-        "chemical_material": 1.5,
-        "construction_material": 1.5,
-        "processed_resource": 1.5
-      }
-    }
+    ]
   }
 }

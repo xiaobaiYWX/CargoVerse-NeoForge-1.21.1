@@ -1,7 +1,5 @@
 package cn.or15.cargoverse.cargo.data;
 
-import cn.or15.cargoverse.trade.TradePointDefinition;
-import cn.or15.cargoverse.trade.TradePointDefinitionReloadListener;
 import cn.or15.cargoverse.trade.TradePointTestData;
 import cn.or15.cargoverse.trade.resource.ResourceTableDefinition;
 import cn.or15.cargoverse.trade.resource.ResourceTables;
@@ -48,9 +46,7 @@ final class ManufacturerResourcesTest {
     }
 
     @Test
-    void manufacturerPreferencesRemainIndependentOfLocalNpcQuotes() throws Exception {
-        var data=CargoDataSet.fromJson(TradePointTestData.bundled("cargo_containers"),TradePointTestData.bundled("manufacturers"));
-        for(var manufacturer:data.manufacturers()) assertFalse(manufacturer.reputation().tradeContribution().cargoClassPreferences().isEmpty());
+    void formalNaturalStationTablesIncludeSalesAndAcquisitions() throws Exception {
         var tables=ResourceTables.fromJson(TradePointTestData.bundled(ResourceTableDefinition.DIRECTORY));
         assertTrue(tables.all().stream()
             .filter(table -> !table.id().getPath().startsWith("market/test_station/"))

@@ -1,14 +1,11 @@
 package cn.or15.cargoverse.cargo.data;
 
-import cn.or15.cargoverse.trade.CargoClass;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import net.minecraft.resources.ResourceLocation;
 
 import java.util.ArrayList;
-import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Map;
 import java.util.regex.Pattern;
 
 public record ManufacturerDefinition(
@@ -46,10 +43,7 @@ public record ManufacturerDefinition(
         );
     }
 
-    public record Reputation(
-        List<ReputationLevel> levels,
-        TradeContribution tradeContribution
-    ) {
+    public record Reputation(List<ReputationLevel> levels) {
         public Reputation {
             levels = List.copyOf(levels);
         }
@@ -106,9 +100,7 @@ public record ManufacturerDefinition(
                 throw new IllegalArgumentException("Removed reputation.signed_courier_bonus in "
                     + context + "; define price modifiers on each reputation level");
             }
-            return new Reputation(levels,
-                TradeContribution.fromJson(CargoDataJson.optionalObject(json,
-                    "trade_contribution", context + ".reputation"), context));
+            return new Reputation(levels);
         }
 
         public ReputationLevel levelFor(double points) {
@@ -126,69 +118,5 @@ public record ManufacturerDefinition(
                                   CargoDataText displayName,
                                   double buyPriceModifier,
                                   double sellPriceModifier) {
-    }
-
-    public record TradeContribution(double valuePerPoint,
-                                    Map<CargoClass, Double> cargoClassPreferences) {
-        public TradeContribution {
-            cargoClassPreferences = Map.copyOf(cargoClassPreferences);
-        }
-
-        static TradeContribution fromJson(JsonObject json, String context) {
-            String fieldContext = context + ".reputation.trade_contribution";
-            if (json.entrySet().isEmpty()) {
-                throw new IllegalArgumentException("Missing reputation.trade_contribution in " + context);
-            }
-            double valuePerPoint = CargoDataJson.requiredDouble(json,
-                "value_per_point", Double.MIN_NORMAL, 1.0E15D, fieldContext);
-            if (json.has("supply_preferences")) {
-                throw new IllegalArgumentException("Removed supply_preferences in "
-                    + fieldContext + "; use cargo_class_preferences");
-            }
-            Map<CargoClass, Double> preferences = cargoClassMultipliers(
-                CargoDataJson.optionalObject(json, "cargo_class_preferences", fieldContext),
-                fieldContext + ".cargo_class_preferences");
-            return new TradeContribution(valuePerPoint, preferences);
-        }
-
-        public double priorityFor(CargoClass cargoClass) {
-            return cargoClass == null ? 1.0D
-                : cargoClassPreferences.getOrDefault(cargoClass, 1.0D);
-        }
-
-        public double reputationFor(double cargoAmount, int cargoBaseValue,
-                                    CargoClass cargoClass) {
-            if (valuePerPoint <= 0.0D || cargoAmount <= 0
-                || cargoBaseValue <= 0) return 0.0D;
-            double result = cargoAmount * (double) cargoBaseValue
-                / valuePerPoint * priorityFor(cargoClass);
-            return Double.isFinite(result) ? Math.max(0.0D, result) : 0.0D;
-        }
-    }
-
-    private static Map<CargoClass, Double> cargoClassMultipliers(JsonObject json,
-                                                                 String context) {
-        Map<CargoClass, Double> result = new LinkedHashMap<>();
-        for (Map.Entry<String, JsonElement> entry : json.entrySet()) {
-            CargoClass cargoClass = CargoClass.from(entry.getKey());
-            if (cargoClass == CargoClass.NONE) {
-                throw new IllegalArgumentException("Unknown or unsupported cargo class "
-                    + entry.getKey() + " in " + context);
-            }
-            if (!entry.getValue().isJsonPrimitive()
-                || !entry.getValue().getAsJsonPrimitive().isNumber()) {
-                throw new IllegalArgumentException("Cargo class multiplier for "
-                    + entry.getKey() + " must be a number in " + context);
-            }
-            double multiplier = entry.getValue().getAsDouble();
-            if (!Double.isFinite(multiplier) || multiplier <= 0.0D
-                || multiplier > CargoDataJson.MAX_MULTIPLIER) {
-                throw new IllegalArgumentException("Cargo class multiplier for "
-                    + entry.getKey() + " must be finite and in (0, "
-                    + CargoDataJson.MAX_MULTIPLIER + "] in " + context);
-            }
-            result.put(cargoClass, multiplier);
-        }
-        return Map.copyOf(result);
     }
 }

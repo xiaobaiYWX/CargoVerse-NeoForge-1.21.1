@@ -64,17 +64,6 @@
         "buy_price_modifier": 0.92,
         "sell_price_modifier": 1.08
       }
-    ],
-    "trade_contribution": {
-      "value_per_point": 100,
-      "cargo_class_preferences": {
-        "electronics": 1.5,
-        "chemical_material": 1.5,
-        "tools_equipment": 1.5,
-        "processed_resource": 1.5,
-        "raw_resource": 1.5,
-        "general_supplies": 1.5
-      }
-    }
+    ]
   }
 }

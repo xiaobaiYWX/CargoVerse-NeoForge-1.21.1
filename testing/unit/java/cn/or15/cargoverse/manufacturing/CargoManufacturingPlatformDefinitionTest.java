@@ -177,8 +177,7 @@ class CargoManufacturingPlatformDefinitionTest {
   "code": "TEST",
   "display_name": "Test Manufacturer",
   "reputation": {
-    "levels": [{"level":0,"required_points":0,"display_name":"Neutral","buy_price_modifier":1,"sell_price_modifier":1}],
-    "trade_contribution":{"value_per_point":100,"cargo_class_preferences":{}}
+    "levels": [{"level":0,"required_points":0,"display_name":"Neutral","buy_price_modifier":1,"sell_price_modifier":1}]
   }
 }
 """)));

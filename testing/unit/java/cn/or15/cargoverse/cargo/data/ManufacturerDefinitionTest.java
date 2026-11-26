@@ -10,7 +10,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 final class ManufacturerDefinitionTest {
     @Test
-    void parsesLevelPriceBenefitsAndCargoClassSupplyPriority() {
+    void parsesReputationThresholdsAndPriceBenefits() {
         ManufacturerDefinition definition = parse("""
             {
               "schema_version": 1,
@@ -20,20 +20,12 @@ final class ManufacturerDefinitionTest {
                 "levels": [
                   {"level": 0, "required_points": 0, "display_name": "Stranger", "buy_price_modifier": 1, "sell_price_modifier": 1},
                   {"level": 1, "required_points": 100, "display_name": "Carrier", "buy_price_modifier": 0.95, "sell_price_modifier": 1.05}
-                ],
-                "trade_contribution": {
-                  "value_per_point": 100,
-                  "cargo_class_preferences": {"raw_resource": 1.5}
-                }
+                ]
               }
             }
             """);
 
-        var contribution = definition.reputation().tradeContribution();
-        assertEquals(15.0D, contribution.reputationFor(100, 10,
-            cn.or15.cargoverse.trade.CargoClass.RAW_RESOURCE));
-        assertEquals(10.0D, contribution.reputationFor(100, 10,
-            cn.or15.cargoverse.trade.CargoClass.AGRICULTURE));
+        assertEquals(0, definition.reputation().levelFor(99).level());
         assertEquals(1, definition.reputation().levelFor(100).level());
         assertEquals(0.95D, definition.reputation().levelFor(100)
             .buyPriceModifier());
@@ -57,7 +49,7 @@ final class ManufacturerDefinitionTest {
             {"schema_version":1,"code":"AUI","display_name":"AUI",
              "reputation":{"levels":[
                {"level":1,"required_points":10,"display_name":"Bad","buy_price_modifier":1,"sell_price_modifier":1}
-             ],"trade_contribution":{"value_per_point":100,"cargo_class_preferences":{}}}}
+             ]}}
             """));
     }
 
@@ -68,7 +60,7 @@ final class ManufacturerDefinitionTest {
              "reputation":{"levels":[
                {"level":0,"required_points":0,"display_name":"Neutral","buy_price_modifier":1,"sell_price_modifier":1},
                {"level":1,"required_points":10,"display_name":"Same","buy_price_modifier":1,"sell_price_modifier":1}
-             ],"trade_contribution":{"value_per_point":100,"cargo_class_preferences":{}}}}
+             ]}}
             """));
     }
 

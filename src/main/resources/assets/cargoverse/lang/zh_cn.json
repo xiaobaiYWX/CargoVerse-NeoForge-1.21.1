@@ -837,7 +837,6 @@
   "screen.cargoverse.cargo_transfer.signed_modifier": "签约运输人员价格修正：%s",
   "screen.cargoverse.cargo_transfer.license_progress": "许可证经验",
   "screen.cargoverse.cargo_transfer.maximum": "MAX",
-  "screen.cargoverse.cargo_transfer.trade_contribution": "贸易贡献：+%s",
   "manufacturer.cargoverse.aui.reputation.0": "陌生人员",
   "manufacturer.cargoverse.aui.reputation.1": "登记承运人",
   "manufacturer.cargoverse.aui.reputation.2": "工业合作承运人",

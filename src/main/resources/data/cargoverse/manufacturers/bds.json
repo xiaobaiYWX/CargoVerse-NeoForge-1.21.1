@@ -64,16 +64,6 @@
         "buy_price_modifier": 0.92,
         "sell_price_modifier": 1.08
       }
-    ],
-    "trade_contribution": {
-      "value_per_point": 100,
-      "cargo_class_preferences": {
-        "tools_equipment": 1.5,
-        "vehicle": 1.5,
-        "mechanical_parts": 1.5,
-        "construction_material": 1.5,
-        "electronics": 1.5
-      }
-    }
+    ]
   }
 }
