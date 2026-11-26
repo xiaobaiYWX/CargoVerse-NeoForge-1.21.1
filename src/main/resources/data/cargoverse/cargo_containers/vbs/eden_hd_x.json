@@ -3,7 +3,7 @@
   "template": "cargoverse:cargo/vbs/harvest_g2/vbs_harvest_g2_x",
   "manufacturer": "cargoverse:vbs",
   "display_name": "VBS Harvest 保鲜货柜 X 型",
-  "description": "归档型号，已关闭制造。",
+  "description": "Harvest服务于绿洲农业联盟的农产与育苗航线。调温、防雨和按需照明让运输计划能够照顾货物本身，而不只是集配站的发船时间。这份X型旧批次图纸仍留在档案中，页边的修订记号记录着它曾经走过的路。",
   "size_class": "X",
   "trade_currency": "cargoverse:void_byte",
   "dispatch_points": 6,

@@ -3,7 +3,7 @@
   "template": "cargoverse:cargo/aui/vulcan_g2/aui_vulcan_g2_l",
   "manufacturer": "cargoverse:aui",
   "display_name": "AUI Vulcan 干燥工业柜 L 型",
-  "description": "归档型号，已关闭制造。",
+  "description": "Vulcan来自露天工地的采购清单。天穹联合工业为它保留了围护与防雨结构，工务部门则把那些被雨水浸坏的旧货单留作设计评审的附件。这份L型旧批次图纸仍留在档案中，页边的修订记号记录着它曾经走过的路。",
   "size_class": "L",
   "trade_currency": "cargoverse:void_byte",
   "dispatch_points": 4,

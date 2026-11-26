@@ -3,7 +3,7 @@
   "template": "cargoverse:cargo/bds/sentinel_g2/bds_sentinel_g2_l",
   "manufacturer": "cargoverse:bds",
   "display_name": "BDS Sentinel 保护货柜 L 型",
-  "description": "实际物品运输货柜；承载形态与运输保护以本定义为准。",
+  "description": "Sentinel以缓冲、正放和遮光照看铁壁的装备补给。随柜文件包含验收单和部署安排，至于这次为何换防，通常只写在另一份合同里。供航线设施集中换装。交接单上的每一项，都对应某处仍在值守的岗位。",
   "size_class": "L",
   "trade_currency": "cargoverse:void_byte",
   "dispatch_points": 4,

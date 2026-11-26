@@ -4,7 +4,7 @@
   "trade_currency": "cargoverse:void_byte",
   "template": "cargoverse:cargo/hri/crucible_g2/hri_crucible_g2_m",
   "display_name": "HRI Crucible 样品液罐 M 型",
-  "description": "液体运输罐柜；容量按1000mB为一个单位，实际载荷与保护由数据包定义。",
+  "description": "Crucible把液体样品的密封、温压调节与遮光安排在同一罐体内。地平线研究院习惯随货附上观察记录，未确认的性质会留下空白，而不会写成“安全”。用于少量样液的复核运输。研究员宁愿多等一班船，也不愿让不同批次的记录混在一起。",
   "size_class": "M",
   "dispatch_points": 2,
   "empty_mass": 80,

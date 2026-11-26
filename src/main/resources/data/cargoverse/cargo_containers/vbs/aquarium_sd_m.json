@@ -4,7 +4,7 @@
   "trade_currency": "cargoverse:void_byte",
   "template": "cargoverse:cargo/vbs/aquarium_g2/vbs_aquarium_g2_m",
   "display_name": "VBS Aquarium 加强缓冲生物舱 M 型",
-  "description": "加强缓冲生物舱，适用于所有已准入物种，以较少舱位与较高空重换取更强冲击保护。",
+  "description": "Aquarium在生物舱的温压调节之外安排了更充分的缓冲。绿洲农业联盟接受较少的舱位，换取运输中对颠簸的更多照顾；这个名字也被沿用至今。面向需要谨慎转运的小批生物。接收者关心的第一件事，通常不是这趟航程有没有准点。",
   "size_class": "M",
   "dispatch_points": 2,
   "empty_mass": 17,

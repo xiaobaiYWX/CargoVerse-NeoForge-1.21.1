@@ -3,7 +3,7 @@
   "template": "cargoverse:start_cargo/rex/patchwork_s",
   "manufacturer": "cargoverse:rex",
   "display_name": "REX Patchwork 拾荒货柜 S型",
-  "description": "专用初始固体货柜，无任何保护能力；每名玩家同时只能持有一个初始货柜，不占调度点。",
+  "description": "Patchwork是REX给新人的起步装配图，结构简单，没有专项保护设备。工匠要求保留旧材料上还能辨认的编号，说以后也许有用。回收员批注：别急着磨掉前主人的名字，说不定他下周就来买。",
   "size_class": "S",
   "trade_currency": "cargoverse:void_byte",
   "dispatch_points": 0,

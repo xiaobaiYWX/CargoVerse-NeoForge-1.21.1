@@ -1,0 +1,15 @@
+{
+  "type": "create:crushing",
+  "ingredients": [
+    {
+      "item": "minecraft:brick"
+    }
+  ],
+  "processing_time": 200,
+  "results": [
+    {
+      "id": "cargoverse:fine_ceramic_powder",
+      "count": 2
+    }
+  ]
+}

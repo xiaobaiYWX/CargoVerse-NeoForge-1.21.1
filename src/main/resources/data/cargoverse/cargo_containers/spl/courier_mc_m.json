@@ -3,7 +3,7 @@
   "template": "cargoverse:cargo/spl/courier_g2/spl_courier_g2_m",
   "manufacturer": "cargoverse:spl",
   "display_name": "SPL Courier 周转货柜 M 型",
-  "description": "实际物品运输货柜；承载形态与运输保护以本定义为准。",
+  "description": "Courier在云港密集的班次间反复周转。分拣员检查封签、目的地与转运编号，对里面究竟装着什么，则保持着训练有素的冷淡。支线集配的常客。一个柜子的行程结束时，下一张运单通常已经等在柜外。",
   "size_class": "M",
   "trade_currency": "cargoverse:void_byte",
   "dispatch_points": 2,

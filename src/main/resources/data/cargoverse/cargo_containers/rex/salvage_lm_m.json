@@ -3,7 +3,7 @@
   "template": "cargoverse:cargo/rex/salvage_g2/rex_salvage_g2_m",
   "manufacturer": "cargoverse:rex",
   "display_name": "REX Salvage 修复货柜 M 型",
-  "description": "实际物品运输货柜；承载形态与运输保护以本定义为准。",
+  "description": "Salvage经过REX工坊的防雨与缓冲整修，旧壳体上的痕迹却常被留下。有些货柜已换过几位主人，协会的回收单可能认识他们每一个。常从遗迹边缘带回杂乱的回收物。清点人习惯先拍下装箱顺序，再开始讨论它们的价值。",
   "size_class": "M",
   "trade_currency": "cargoverse:void_byte",
   "dispatch_points": 2,

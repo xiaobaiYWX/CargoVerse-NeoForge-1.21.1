@@ -1,0 +1,23 @@
+{
+  "type": "create:compacting",
+  "ingredients": [
+    {
+      "item": "create:iron_sheet"
+    },
+    {
+      "item": "create:iron_sheet"
+    },
+    {
+      "item": "cargoverse:industrial_components"
+    },
+    {
+      "item": "cargoverse:industrial_components"
+    }
+  ],
+  "results": [
+    {
+      "id": "cargoverse:containment_panels",
+      "count": 4
+    }
+  ]
+}

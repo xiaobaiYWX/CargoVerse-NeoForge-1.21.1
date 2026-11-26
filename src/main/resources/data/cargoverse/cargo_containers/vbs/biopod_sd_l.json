@@ -3,7 +3,7 @@
   "template": "cargoverse:cargo/vbs/biopod_g2/vbs_biopod_g2_l",
   "manufacturer": "cargoverse:vbs",
   "display_name": "VBS BioPod 通用生物舱 L 型",
-  "description": "通用生物运输舱，提供调温、稳压、遮光与基础缓冲，适用于所有已准入物种。",
+  "description": "BioPod用调温、稳压与基础缓冲照看VBS的生物货运。克隆培养站让出货名单迅速变长，饲养员也逐渐改用批次号区分那些过于相像的乘客。用于集中转运。码头人员核对舱位时，接收方往往还在最后检查围栏与栖居场所。",
   "size_class": "L",
   "trade_currency": "cargoverse:void_byte",
   "dispatch_points": 4,

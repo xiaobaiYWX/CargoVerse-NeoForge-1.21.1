@@ -3,7 +3,7 @@
   "template": "cargoverse:cargo/bds/fortress_g2/bds_fortress_g2_xl",
   "manufacturer": "cargoverse:bds",
   "display_name": "BDS Fortress 重型防护柜 XL 型",
-  "description": "实际物品运输货柜；承载形态与运输保护以本定义为准。",
+  "description": "Fortress是铁壁防务面对重载护送任务时的选择。加强缓冲、正放与防雨结构占去了重量预算，采购部门为此争论过，前线接收人员没有。它常随大型设施补给队抵港。柜门开启时，值班员最想看到的只是清单上的东西一件不少地等待交接。",
   "size_class": "XL",
   "trade_currency": "cargoverse:void_byte",
   "dispatch_points": 8,

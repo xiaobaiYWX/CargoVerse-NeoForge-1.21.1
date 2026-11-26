@@ -3,7 +3,7 @@
   "template": "cargoverse:start_cargo/bds/rampart_s",
   "manufacturer": "cargoverse:bds",
   "display_name": "BDS Rampart 哨勤货柜 S型",
-  "description": "专用初始固体货柜，无任何保护能力；每名玩家同时只能持有一个初始货柜，不占调度点。",
+  "description": "Rampart是铁壁后勤体系的起步货柜，没有专项保护设备，也不因防务铭牌而更耐打。新人先从普通物资学会配载与交接。军需员批注：送错营地的货物也会有人签收，这才是问题。",
   "size_class": "S",
   "trade_currency": "cargoverse:void_byte",
   "dispatch_points": 0,

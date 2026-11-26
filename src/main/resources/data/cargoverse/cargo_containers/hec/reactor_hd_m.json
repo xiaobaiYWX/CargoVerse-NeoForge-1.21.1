@@ -3,7 +3,7 @@
   "template": "cargoverse:cargo/hec/apollo_g2/hec_apollo_g2_m",
   "manufacturer": "cargoverse:hec",
   "display_name": "HEC Apollo 温稳封装柜 M 型",
-  "description": "归档型号，已关闭制造。",
+  "description": "Apollo把调温、隔热与遮光纳入同一套运输规程。赫利俄斯的操作手册写得十分克制，检查表上却没有哪一栏允许凭经验略过。这份M型旧批次图纸仍留在档案中，页边的修订记号记录着它曾经走过的路。",
   "size_class": "M",
   "trade_currency": "cargoverse:void_byte",
   "dispatch_points": 2,

@@ -3,7 +3,7 @@
   "template": "cargoverse:start_cargo/spl/parcel_s",
   "manufacturer": "cargoverse:spl",
   "display_name": "SPL Parcel 轻邮货柜 S型",
-  "description": "专用初始固体货柜，无任何保护能力；每名玩家同时只能持有一个初始货柜，不占调度点。",
+  "description": "Parcel是云港交给新承运人的简单起步柜，没有专项保护设备。使用者负责判断货物是否适合，调度台负责确认它要去哪里。分拣员批注：地址写清楚。其他故事到站之后再讲。",
   "size_class": "S",
   "trade_currency": "cargoverse:void_byte",
   "dispatch_points": 0,

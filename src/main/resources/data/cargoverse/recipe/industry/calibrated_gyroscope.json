@@ -1,0 +1,28 @@
+{
+  "type": "create:mechanical_crafting",
+  "accept_mirrored": false,
+  "category": "misc",
+  "pattern": [
+    "BCB",
+    "CPI"
+  ],
+  "key": {
+    "B": {
+      "item": "create:brass_sheet"
+    },
+    "C": {
+      "item": "create:cogwheel"
+    },
+    "P": {
+      "item": "create:precision_mechanism"
+    },
+    "I": {
+      "item": "cargoverse:industrial_components"
+    }
+  },
+  "result": {
+    "id": "cargoverse:calibrated_gyroscope",
+    "count": 4
+  },
+  "show_notification": false
+}

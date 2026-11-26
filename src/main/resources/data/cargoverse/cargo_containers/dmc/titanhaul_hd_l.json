@@ -3,7 +3,7 @@
   "template": "cargoverse:cargo/dmc/boreal_g2/dmc_boreal_g2_l",
   "manufacturer": "cargoverse:dmc",
   "display_name": "DMC Boreal 矿料重载柜 L 型",
-  "description": "归档型号，已关闭制造。",
+  "description": "Boreal沿用了深岩矿业对矿区设备的一贯取舍：先考虑载荷，再考虑体面。围护与基础缓冲伴着一批批矿料出井，外面的新漆很快便会失去意义。这份L型旧批次图纸仍留在档案中，页边的修订记号记录着它曾经走过的路。",
   "size_class": "L",
   "trade_currency": "cargoverse:void_byte",
   "dispatch_points": 4,

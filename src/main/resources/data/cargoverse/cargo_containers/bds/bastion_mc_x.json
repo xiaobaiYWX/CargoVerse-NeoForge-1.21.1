@@ -3,7 +3,7 @@
   "template": "cargoverse:cargo/bds/sentinel_g2/bds_sentinel_g2_x",
   "manufacturer": "cargoverse:bds",
   "display_name": "BDS Sentinel 保护货柜 X 型",
-  "description": "实际物品运输货柜；承载形态与运输保护以本定义为准。",
+  "description": "Sentinel以缓冲、正放和遮光照看铁壁的装备补给。随柜文件包含验收单和部署安排，至于这次为何换防，通常只写在另一份合同里。用于成批部署的装备运输。铁壁宁愿让船长提前安排运力，也不愿在出发前删掉保护环节。",
   "size_class": "X",
   "trade_currency": "cargoverse:void_byte",
   "dispatch_points": 6,

@@ -3,7 +3,7 @@
   "template": "cargoverse:cargo/aui/titan_g2/aui_titan_g2_x",
   "manufacturer": "cargoverse:aui",
   "display_name": "AUI Titan 大宗干货柜 X 型",
-  "description": "实际物品运输货柜；承载形态与运输保护以本定义为准。",
+  "description": "Titan是天穹联合工业为大宗货单给出的朴素答案：把更多空间交给普通货物。设计部门没有把它包装成万能设备，干线承运人反而因此信任它。它的常客是工厂采购员，谈判时先问下一班运力，再问这一班的价格。",
   "size_class": "X",
   "trade_currency": "cargoverse:void_byte",
   "dispatch_points": 6,

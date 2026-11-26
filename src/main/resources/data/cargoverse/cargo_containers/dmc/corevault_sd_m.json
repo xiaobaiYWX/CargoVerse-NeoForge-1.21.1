@@ -3,7 +3,7 @@
   "template": "cargoverse:cargo/dmc/corevault_g2/dmc_corevault_g2_m",
   "manufacturer": "cargoverse:dmc",
   "display_name": "DMC CoreVault 干燥精矿柜 M 型",
-  "description": "实际物品运输货柜；承载形态与运输保护以本定义为准。",
+  "description": "CoreVault用于运送值得单独登记的精矿。深岩矿业为它配置密封与防雨结构；采样员则坚持在封柜前，再抄一遍矿脉编号。为集中转运精选矿料准备。深岩的验收员先核对产地记录，随后才肯在重量一栏签字。",
   "size_class": "M",
   "trade_currency": "cargoverse:void_byte",
   "dispatch_points": 2,

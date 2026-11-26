@@ -3,7 +3,7 @@
   "template": "cargoverse:cargo/hec/cryovault_g2/hec_cryovault_g2_s",
   "manufacturer": "cargoverse:hec",
   "display_name": "HEC CryoVault 深冷货柜 S 型",
-  "description": "归档型号，已关闭制造。",
+  "description": "CryoVault的旧图纸留在赫利俄斯的冷储工程档案中。S型的审核页密密麻麻写着批注，几处签字旁还保留着复核日期。今天再翻看这份图纸，仍能认出能源集团那种不愿省略任何检查步骤的习惯。",
   "size_class": "S",
   "trade_currency": "cargoverse:void_byte",
   "dispatch_points": 1,

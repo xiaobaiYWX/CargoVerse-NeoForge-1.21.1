@@ -3,7 +3,7 @@
   "template": "cargoverse:cargo/hec/reclaimer_g2/hec_reclaimer_g2_l",
   "manufacturer": "cargoverse:hec",
   "display_name": "HEC Reclaimer 工业废料柜 L 型",
-  "description": "归档型号，已关闭制造。 本期未开放该内容形态。",
+  "description": "Reclaimer曾出现在赫利俄斯的工业回收计划里。L型图纸与几份没有结案的物料清单收在一起，封面写着“回收责任不随交付结束”。如今留下的档案，比这项计划后来如何收场记载得更加完整。",
   "size_class": "L",
   "trade_currency": "cargoverse:void_byte",
   "dispatch_points": 4,

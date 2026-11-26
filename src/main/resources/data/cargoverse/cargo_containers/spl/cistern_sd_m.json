@@ -4,7 +4,7 @@
   "trade_currency": "cargoverse:void_byte",
   "template": "cargoverse:cargo/spl/cistern_g2/spl_cistern_g2_m",
   "display_name": "SPL Cistern 常规液罐 M 型",
-  "description": "液体运输罐柜；容量按1000mB为一个单位，实际载荷与保护由数据包定义。",
+  "description": "Cistern把液体运输纳入云港物流的日常班表。密封罐体服务于常规补给，采购单上没有复杂的环境调节要求，只有收货地址和下一次补货日期。为小站补给准备的规格。储罐里的余量还没见底，站务员便开始留意天边的航灯。",
   "size_class": "M",
   "dispatch_points": 2,
   "empty_mass": 65,

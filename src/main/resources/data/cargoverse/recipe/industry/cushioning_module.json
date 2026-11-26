@@ -1,0 +1,25 @@
+{
+  "type": "create:mechanical_crafting",
+  "accept_mirrored": false,
+  "category": "misc",
+  "pattern": [
+    "WSW",
+    "F F"
+  ],
+  "key": {
+    "W": {
+      "tag": "minecraft:wool"
+    },
+    "S": {
+      "item": "minecraft:slime_ball"
+    },
+    "F": {
+      "item": "cargoverse:standard_fasteners"
+    }
+  },
+  "result": {
+    "id": "cargoverse:cushioning_module",
+    "count": 4
+  },
+  "show_notification": false
+}

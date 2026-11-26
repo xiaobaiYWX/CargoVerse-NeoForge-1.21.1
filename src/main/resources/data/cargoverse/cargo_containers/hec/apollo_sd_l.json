@@ -3,7 +3,7 @@
   "template": "cargoverse:cargo/hec/apollo_g2/hec_apollo_g2_x",
   "manufacturer": "cargoverse:hec",
   "display_name": "HEC Apollo 温稳封装柜 X 型",
-  "description": "实际物品运输货柜；承载形态与运输保护以本定义为准。",
+  "description": "Apollo以调温、隔热和遮光照看温敏货物。赫利俄斯要求每一项保存条件都有记录，附近居民希望厂区排放也能得到这样的待遇。为集中供货准备的大型封装柜。能源集团的签字栏越来越多，承运人也逐渐明白了它们的来由。",
   "size_class": "X",
   "trade_currency": "cargoverse:void_byte",
   "dispatch_points": 6,

@@ -4,7 +4,7 @@
   "trade_currency": "cargoverse:void_byte",
   "template": "cargoverse:cargo/rex/reliquary_g2/rex_reliquary_g2_m",
   "display_name": "REX Reliquary 遗物保藏柜 M 型",
-  "description": "实际物品运输货柜；承载形态与运输保护以本定义为准。",
+  "description": "Reliquary用缓冲、隔热和遮光照看打捞发现。某些交接单采用研究院常用的记录格式，收货单位却被省略；REX只提醒船员别把附件弄丢。供一组相关遗物共同转运。协会的鉴定员相信，被放在一起的东西，有时比单独一件更接近真相。",
   "size_class": "M",
   "dispatch_points": 2,
   "empty_mass": 80,

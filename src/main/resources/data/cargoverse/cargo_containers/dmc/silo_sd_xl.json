@@ -4,7 +4,7 @@
   "trade_currency": "cargoverse:void_byte",
   "template": "cargoverse:cargo/dmc/silo_g2/dmc_silo_g2_xl",
   "display_name": "DMC Silo 密闭粉料柜 XL 型",
-  "description": "实际物品运输货柜；承载形态与运输保护以本定义为准。",
+  "description": "Silo的订单来自那些不愿让粉料散落在运输途中、再从账面上消失的工厂。深岩矿业把围护与密封列为它的本职，省下华丽的产品宣传。干线运输用的大容积粉料柜。它把许多个班次的产量送往远方，矿区留下的只有下一班机器声。",
   "size_class": "XL",
   "dispatch_points": 8,
   "empty_mass": 475,

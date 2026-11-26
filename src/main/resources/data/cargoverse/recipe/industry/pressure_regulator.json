@@ -1,0 +1,28 @@
+{
+  "type": "create:mechanical_crafting",
+  "accept_mirrored": false,
+  "category": "misc",
+  "pattern": [
+    "PBP",
+    "JTJ"
+  ],
+  "key": {
+    "P": {
+      "item": "create:fluid_pipe"
+    },
+    "B": {
+      "item": "create:brass_sheet"
+    },
+    "J": {
+      "item": "cargoverse:sealing_joints"
+    },
+    "T": {
+      "item": "create:electron_tube"
+    }
+  },
+  "result": {
+    "id": "cargoverse:pressure_regulator",
+    "count": 2
+  },
+  "show_notification": false
+}

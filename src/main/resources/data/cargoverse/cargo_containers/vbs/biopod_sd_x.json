@@ -3,7 +3,7 @@
   "template": "cargoverse:cargo/vbs/biopod_g2/vbs_biopod_g2_x",
   "manufacturer": "cargoverse:vbs",
   "display_name": "VBS BioPod 通用生物舱 X 型",
-  "description": "通用生物运输舱，提供调温、稳压、遮光与基础缓冲，适用于所有已准入物种。",
+  "description": "BioPod用调温、稳压与基础缓冲照看VBS的生物货运。克隆培养站让出货名单迅速变长，饲养员也逐渐改用批次号区分那些过于相像的乘客。服务于区域生态设施的调配。运输队启程之前，下一处安置场地通常已经准备了很久。",
   "size_class": "X",
   "trade_currency": "cargoverse:void_byte",
   "dispatch_points": 6,

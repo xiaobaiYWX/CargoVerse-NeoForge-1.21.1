@@ -3,7 +3,7 @@
   "template": "cargoverse:cargo/hri/explorer_g2/hri_explorer_g2_m",
   "manufacturer": "cargoverse:hri",
   "display_name": "HRI Explorer 环境样品柜 M 型",
-  "description": "实际物品运输货柜；承载形态与运输保护以本定义为准。",
+  "description": "Explorer为研究院样品调节温压并遮光。运单常把保存条件写得很细，项目名称却只有编号；有时接收它的研究员也没有权限知道更多。用于将一处调查区域的样品集中送回。样品编号彼此相邻，结论却未必相同。",
   "size_class": "M",
   "trade_currency": "cargoverse:void_byte",
   "dispatch_points": 2,

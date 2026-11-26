@@ -3,7 +3,7 @@
   "template": "cargoverse:cargo/spl/express_g2/spl_express_g2_s",
   "manufacturer": "cargoverse:spl",
   "display_name": "SPL Express 正放快运柜 S 型",
-  "description": "实际物品运输货柜；承载形态与运输保护以本定义为准。",
+  "description": "Express是云港物流留给急件的一小块空间。缓冲与正放结构服务于那些经不起颠簸、也不能随意翻转的包裹。调度台会为它重新核对交接顺序。小柜未必装着昂贵的东西，也可能只是某个偏远工坊等了很久的替换件。",
   "size_class": "S",
   "trade_currency": "cargoverse:void_byte",
   "dispatch_points": 1,

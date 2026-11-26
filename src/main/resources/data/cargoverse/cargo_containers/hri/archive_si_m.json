@@ -3,7 +3,7 @@
   "template": "cargoverse:cargo/hri/explorer_g2/hri_explorer_g2_m",
   "manufacturer": "cargoverse:hri",
   "display_name": "HRI Explorer 环境样品柜 M 型",
-  "description": "归档型号，已关闭制造。",
+  "description": "Explorer为地平线研究院保存样品的温度、气压与避光环境。研究员在意的不只是样品是否抵达，还在意途中是否改变了它原本值得研究的部分。这份M型旧批次图纸仍留在档案中，页边的修订记号记录着它曾经走过的路。",
   "size_class": "M",
   "trade_currency": "cargoverse:void_byte",
   "dispatch_points": 2,

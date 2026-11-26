@@ -3,7 +3,7 @@
   "template": "cargoverse:start_cargo/hri/scout_s",
   "manufacturer": "cargoverse:hri",
   "display_name": "HRI Scout 勘察货柜 S型",
-  "description": "专用初始固体货柜，无任何保护能力；每名玩家同时只能持有一个初始货柜，不占调度点。",
+  "description": "Scout不带样品环境调节设备，研究院用它接收新承运人运来的普通补给。入门手册把允许承运的内容讲得很清楚，某些目的地却只有代号。助理批注：第一次送货别跟着别人进门，他们可能也不知道自己去了哪。",
   "size_class": "S",
   "trade_currency": "cargoverse:void_byte",
   "dispatch_points": 0,

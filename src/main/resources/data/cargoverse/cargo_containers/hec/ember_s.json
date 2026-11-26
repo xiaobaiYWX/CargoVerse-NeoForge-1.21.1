@@ -3,7 +3,7 @@
   "template": "cargoverse:start_cargo/hec/ember_s",
   "manufacturer": "cargoverse:hec",
   "display_name": "HEC Ember 工勤货柜 S型",
-  "description": "专用初始固体货柜，无任何保护能力；每名玩家同时只能持有一个初始货柜，不占调度点。",
+  "description": "Ember是一只没有专项保护设备的工勤起步柜。赫利俄斯附上的检查表十分齐全，附近设施的采购员常靠它收到第一批普通零件。出库员批注：柜内发现油污请登记，柜外的请找别的部门。",
   "size_class": "S",
   "trade_currency": "cargoverse:void_byte",
   "dispatch_points": 0,

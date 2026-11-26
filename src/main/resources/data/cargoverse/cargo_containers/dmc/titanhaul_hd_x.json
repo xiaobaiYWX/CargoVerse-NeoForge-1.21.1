@@ -3,7 +3,7 @@
   "template": "cargoverse:cargo/dmc/boreal_g2/dmc_boreal_g2_x",
   "manufacturer": "cargoverse:dmc",
   "display_name": "DMC Boreal 矿料重载柜 X 型",
-  "description": "实际物品运输货柜；承载形态与运输保护以本定义为准。",
+  "description": "Boreal的围护与基础缓冲服务于矿区不停增长的出货量。深岩管理层愿意为少损失一柜矿料批预算，休息室的维修申请却还在排队。为成规模的矿业航线准备。它的到港时间，常与冶炼厂换班的钟点写在一起。",
   "size_class": "X",
   "trade_currency": "cargoverse:void_byte",
   "dispatch_points": 6,

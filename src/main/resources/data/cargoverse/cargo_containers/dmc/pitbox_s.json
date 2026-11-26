@@ -3,7 +3,7 @@
   "template": "cargoverse:start_cargo/dmc/pitbox_s",
   "manufacturer": "cargoverse:dmc",
   "display_name": "DMC Pitbox 矿勤货柜 S型",
-  "description": "专用初始固体货柜，无任何保护能力；每名玩家同时只能持有一个初始货柜，不占调度点。",
+  "description": "Pitbox没有专项保护设备，是深岩交给新承运人的简单货柜。装配图和第一张提货单常一起送到，后者已经填好了截止日期。工头批注：别问什么时候培训，先把空柜装好。",
   "size_class": "S",
   "trade_currency": "cargoverse:void_byte",
   "dispatch_points": 0,

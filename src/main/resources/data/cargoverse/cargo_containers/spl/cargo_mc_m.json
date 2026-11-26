@@ -3,7 +3,7 @@
   "template": "cargoverse:cargo/spl/courier_g2/spl_courier_g2_m",
   "manufacturer": "cargoverse:spl",
   "display_name": "SPL Courier 周转货柜 M 型",
-  "description": "归档型号，已关闭制造。",
+  "description": "Courier按云港物流的周转经验设计。它很少成为广告里的主角，却不断出现在分拨表、交接单和额外加开的航班上。这份M型旧批次图纸仍留在档案中，页边的修订记号记录着它曾经走过的路。",
   "size_class": "M",
   "trade_currency": "cargoverse:void_byte",
   "dispatch_points": 2,

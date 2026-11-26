@@ -3,7 +3,7 @@
   "template": "cargoverse:cargo/vbs/harvest_g2/vbs_harvest_g2_s",
   "manufacturer": "cargoverse:vbs",
   "display_name": "VBS Harvest 保鲜货柜 S 型",
-  "description": "实际物品运输货柜；承载形态与运输保护以本定义为准。",
+  "description": "Harvest服务于绿洲农业联盟的农产与育苗航线。调温、防雨和按需照明让运输计划能够照顾货物本身，而不只是集配站的发船时间。小农圃常用它送出第一批收成。收货人认得柜上的产地，比认得承运人的名字还早。",
   "size_class": "S",
   "trade_currency": "cargoverse:void_byte",
   "dispatch_points": 1,

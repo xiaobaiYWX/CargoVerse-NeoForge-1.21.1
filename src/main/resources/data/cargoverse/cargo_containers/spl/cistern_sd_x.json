@@ -4,7 +4,7 @@
   "trade_currency": "cargoverse:void_byte",
   "template": "cargoverse:cargo/spl/cistern_g2/spl_cistern_g2_x",
   "display_name": "SPL Cistern 常规液罐 X 型",
-  "description": "液体运输罐柜。",
+  "description": "Cistern把液体运输纳入云港物流的日常班表。密封罐体服务于常规补给，采购单上没有复杂的环境调节要求，只有收货地址和下一次补货日期。适合区域集中供应。它到港时，往往有几家收货单位同时来确认卸货次序。",
   "size_class": "X",
   "dispatch_points": 6,
   "empty_mass": 260,

@@ -1,0 +1,37 @@
+{
+  "type": "create:mixing",
+  "heat_requirement": "heated",
+  "ingredients": [
+    {
+      "item": "cargoverse:fine_ceramic_powder"
+    },
+    {
+      "item": "cargoverse:fine_ceramic_powder"
+    },
+    {
+      "item": "cargoverse:fine_ceramic_powder"
+    },
+    {
+      "item": "cargoverse:fine_ceramic_powder"
+    },
+    {
+      "tag": "minecraft:sand"
+    },
+    {
+      "tag": "minecraft:sand"
+    },
+    {
+      "tag": "minecraft:sand"
+    },
+    {
+      "tag": "minecraft:sand"
+    }
+  ],
+  "processing_time": 200,
+  "results": [
+    {
+      "id": "cargoverse:refined_desiccant",
+      "count": 8
+    }
+  ]
+}

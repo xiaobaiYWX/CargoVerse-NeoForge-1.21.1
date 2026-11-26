@@ -4,7 +4,7 @@
   "trade_currency": "cargoverse:void_byte",
   "template": "cargoverse:cargo/hec/boreas_g2/hec_boreas_g2_l",
   "display_name": "HEC Boreas 温控液罐 L 型",
-  "description": "温敏工业液体运输柜，提供密封、隔热、主动调温与遮光保护。",
+  "description": "Boreas用于需要照看温度的工业液体。密封罐体之外，调温、隔热与遮光共同构成它的工作边界，赫利俄斯将其写成了逐项交接的操作规程。往返于化工港与用液工厂。驾驶舱里的航线图，常与它的交接记录一起被摊开。",
   "size_class": "L",
   "dispatch_points": 4,
   "empty_mass": 190,
