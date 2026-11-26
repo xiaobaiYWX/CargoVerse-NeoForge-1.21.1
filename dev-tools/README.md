@@ -5,4 +5,4 @@
 本目录与模组工程一起维护，不参与模组运行时资源打包。工程脚本仍见 [`tools/`](../tools/README.md)，测试入口见 [`testing/`](../testing/README.md)。
 
 - [Minecraft 程序化动态贴图生成器](procedural-texture-generator/index.html)：离线 HTML 工具，生成无缝像素动画并导出 Minecraft 贴图、Sprite Sheet 或 PNG 序列。见[使用说明](procedural-texture-generator/README.md)。
-- [粒子源码可视化编辑器](particle-source-editor/index.html)：离线编辑粒子与发射器、三维预览，导出 NeoForge 1.21.1 Java 源码和贴图，不需要额外运行时读取器。见[使用说明](particle-source-editor/README.md)。
+- [粒子源码可视化编辑器](particle-source-editor/index.html)：滑条、可视化行为步骤与代码双向编辑，离线三维预览，导出 NeoForge 1.21.1 Java 源码和贴图，不需要额外运行时读取器。见[使用说明](particle-source-editor/README.md)。

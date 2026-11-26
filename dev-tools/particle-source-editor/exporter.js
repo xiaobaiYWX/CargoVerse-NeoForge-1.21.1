@@ -1,6 +1,7 @@
 (function(root){
   'use strict';
   const E=typeof module!=='undefined'?require('./engine.js'):root.ParticleLab;
+  const B=typeof module!=='undefined'?require('./behavior.js'):root.ParticleBehavior;
   function sources(input){
     const s=E.validate(input),N=s.name,P=s.package,dir='src/main/java/'+P.replaceAll('.','/')+'/',res='src/main/resources/assets/'+s.namespace+'/';
     const f=n=>Number(n).toString()+(Number.isInteger(n)?'.0':'');
@@ -37,6 +38,22 @@ public final class ${N}Motion {
         p[4]+=ACCEL; p[0]+=p[3]; p[1]+=p[4]; p[2]+=p[5];
         p[3]*=DRAG; p[4]*=DRAG; p[5]*=DRAG;
     }
+    /** Base GUI curves, then ordered visual-program steps; velocities persist between ticks. */
+    public static double[] behavior(double[] p, int age) {
+        double lifetime=LIFETIME, t=(double)age/lifetime;
+        double vx=p[3], vy=p[4], vz=p[5];
+        double size=curve(${f(s.size0)},${f(s.size1)},${f(s.size2)},t);
+        double alpha=curve(${f(s.alpha0)},${f(s.alpha1)},${f(s.alpha2)},t);
+        double rotation=age*${f(s.spin)};
+${B.compile(s.behaviors).map(b=>`        if (${B.print(b.when)}) {
+            double value=${B.print(b.value)};
+            if (!Double.isFinite(value)) throw new IllegalArgumentException("Non-finite particle expression");
+            ${b.target} ${b.op} value;
+            if (!Double.isFinite(${b.target})) throw new IllegalArgumentException("Particle expression overflow");
+        }`).join('\n')}
+        p[3]=Math.max(-4,Math.min(4,vx)); p[4]=Math.max(-4,Math.min(4,vy)); p[5]=Math.max(-4,Math.min(4,vz));
+        return new double[]{Math.max(0,Math.min(8,size)),Math.max(0,Math.min(1,alpha)),Math.max(-360000,Math.min(360000,rotation))};
+    }
 }
 `;
     files[dir+N+'Particles.java']=header+`import net.minecraft.core.particles.SimpleParticleType;
@@ -61,11 +78,13 @@ import net.minecraft.core.particles.SimpleParticleType;
 public final class ${N}Particle extends TextureSheetParticle {
     private final SpriteSet sprites;
     private final double[] motion;
+    private double[] style;
     public ${N}Particle(ClientLevel level, double x, double y, double z,
             double vx, double vy, double vz, SpriteSet sprites) {
         super(level,x,y,z);
         this.sprites=sprites;
         this.motion=new double[]{x,y,z,vx,vy,vz};
+        this.style=${N}Motion.behavior(motion,0);
         this.xd=vx; this.yd=vy; this.zd=vz;
         this.lifetime=${N}Motion.LIFETIME; this.hasPhysics=false;
         this.roll=0; this.oRoll=0; updateAppearance();
@@ -73,8 +92,9 @@ public final class ${N}Particle extends TextureSheetParticle {
     private void updateAppearance() {
         double t=Math.min(1.0,(double)age/lifetime);
         // quadSize is half the billboard width in Minecraft.
-        this.quadSize=(float)(${N}Motion.curve(${f(s.size0)},${f(s.size1)},${f(s.size2)},t)/2);
-        this.alpha=(float)${N}Motion.curve(${f(s.alpha0)},${f(s.alpha1)},${f(s.alpha2)},t);
+        this.quadSize=(float)(style[0]/2);
+        this.alpha=(float)style[1];
+        this.roll=(float)(style[2]*Math.PI/180);
         int start=0x${s.color0.slice(1)}, end=0x${s.color1.slice(1)};
         this.setColor((float)(((start>>16&255)*(1-t)+(end>>16&255)*t)/255),
             (float)(((start>>8&255)*(1-t)+(end>>8&255)*t)/255),
@@ -85,10 +105,10 @@ public final class ${N}Particle extends TextureSheetParticle {
     @Override public void tick() {
         this.xo=this.x; this.yo=this.y; this.zo=this.z; this.oRoll=this.roll;
         if (++this.age>=this.lifetime) { this.remove(); return; }
+        style=${N}Motion.behavior(motion,age);
         ${N}Motion.advance(motion);
         this.setPos(motion[0],motion[1],motion[2]);
         this.xd=motion[3]; this.yd=motion[4]; this.zd=motion[5];
-        this.roll=(float)(age*${f(s.spin)}*Math.PI/180);
         updateAppearance();
     }
     @Override public ParticleRenderType getRenderType() { return ParticleRenderType.PARTICLE_SHEET_TRANSLUCENT; }
@@ -143,7 +163,7 @@ public final class ${N}Emitter {
     const frames=s.texture==='custom'?s.frames:1;
     files[res+'particles/'+s.id+'.json']=JSON.stringify({textures:Array.from({length:frames},(_,i)=>s.namespace+':'+s.id+'_'+i)},null,2);
     files['editor-project.json']=JSON.stringify(s,null,2);
-    files['接入说明.md']=`# ${N} 粒子源码包\n\n目标：Minecraft 1.21.1 / NeoForge 21.1 / Java 21。此包不是完整模组，不需要额外粒子读取器。\n\n1. 将 src/main/java 和 src/main/resources 合并进目标工程，检查同名类、资源 ID 是否冲突。\n2. 在现有 @Mod 构造函数中调用一次：\n\n\`\`\`java\n${P}.${N}Particles.register(modEventBus);\n\`\`\`\n\n客户端 Provider 由 ${N}Client 自动注册。命名空间必须与目标模组 ID 一致。\n\n3. 在客户端逻辑中为每个发射源持有一个 ${N}Emitter 实例，每个游戏 tick 调用一次 tick(clientLevel,x,y,z)。不要从渲染回调逐帧调用，也不要每 tick 新建实例。\n\n\`\`\`java\n// 客户端对象的字段：\nprivate final ${N}Emitter emitter = new ${N}Emitter(${s.seed});\n// 客户端 tick 中（导入 ${P}.${N}Emitter）：\nemitter.tick(clientLevel, originX, originY, originZ);\n// 停止产生新粒子；已产生的粒子自然消失：\nemitter.stop();\n\`\`\`\n\n发射持续 ${s.mode==='burst'?1:s.duration} tick，粒子寿命 ${s.lifetime} tick。重播需创建新的发射器实例；切换世界时丢弃旧实例。服务器触发时请在项目已有网络或客户端状态逻辑中通知各客户端，勿在专用服务器加载 Particle、Client、Emitter 类。\n\n4. 单个粒子可在游戏中通过 /particle ${s.namespace}:${s.id} ~ ~1 ~ 0 0 0 0 1 测试。此命令不包含编辑器的发射器分布；完整效果需调用 Emitter。\n\n行为：每秒20 tick；先加竖直加速度，再移动，最后乘阻力；无碰撞。尺寸为 billboard 全宽，透明度/尺寸曲线在出生、中点、结束处线性插值，颜色从起点到终点线性变化。贴图沿寿命播放一次。所有粒子使用同一固定寿命。\n\n预览是无环境遮挡的浏览器 billboard 模拟，游戏光照、透明排序、粒子数量设置和光影可能改变外观；常亮仅指定 lightmap，不是 Bloom。运动数学与随机数发生器已写入 ${N}Motion，不依赖编辑器。\n\neditor-project.json 仅供重新编辑，不需放入游戏。PNG序列与原生 particles/${s.id}.json 必须一同保留；新粒子类型需重新编译模组。\n`;
+    files['接入说明.md']=`# ${N} 粒子源码包\n\n目标：Minecraft 1.21.1 / NeoForge 21.1 / Java 21。此包不是完整模组，不需要额外粒子读取器。\n\n1. 将 src/main/java 和 src/main/resources 合并进目标工程，检查同名类、资源 ID 是否冲突。\n2. 在现有 @Mod 构造函数中调用一次：\n\n\`\`\`java\n${P}.${N}Particles.register(modEventBus);\n\`\`\`\n\n客户端 Provider 由 ${N}Client 自动注册。命名空间必须与目标模组 ID 一致。\n\n3. 在客户端逻辑中为每个发射源持有一个 ${N}Emitter 实例，每个游戏 tick 调用一次 tick(clientLevel,x,y,z)。不要从渲染回调逐帧调用，也不要每 tick 新建实例。\n\n\`\`\`java\n// 客户端对象的字段：\nprivate final ${N}Emitter emitter = new ${N}Emitter(${s.seed});\n// 客户端 tick 中（导入 ${P}.${N}Emitter）：\nemitter.tick(clientLevel, originX, originY, originZ);\n// 停止产生新粒子；已产生的粒子自然消失：\nemitter.stop();\n\`\`\`\n\n发射持续 ${s.mode==='burst'?1:s.duration} tick，粒子寿命 ${s.lifetime} tick。重播需创建新的发射器实例；切换世界时丢弃旧实例。服务器触发时请在项目已有网络或客户端状态逻辑中通知各客户端，勿在专用服务器加载 Particle、Client、Emitter 类。\n\n4. 单个粒子可在游戏中通过 /particle ${s.namespace}:${s.id} ~ ~1 ~ 0 0 0 0 1 测试。此命令不包含编辑器的发射器分布；完整效果需调用 Emitter。\n\n行为：每秒20 tick；基础外观 → 行为步骤 → 竖直加速度 → 移动 → 阻力；无碰撞。行为在出生时也执行一次，速度修改累积，尺寸/透明度/旋转每 tick 从基础曲线重新计算。行为结束后各轴速度限制为 ±4，尺寸 0–8，透明度 0–1，旋转 ±360000 度。尺寸为 billboard 全宽，透明度/尺寸曲线在出生、中点、结束处线性插值，颜色从起点到终点线性变化。贴图沿寿命播放一次。所有粒子使用同一固定寿命。\n\n预览是无环境遮挡的浏览器 billboard 模拟，游戏光照、透明排序、粒子数量设置和光影可能改变外观；常亮仅指定 lightmap，不是 Bloom。运动数学与随机数发生器已写入 ${N}Motion，不依赖编辑器。\n\neditor-project.json 仅供重新编辑，不需放入游戏。PNG序列与原生 particles/${s.id}.json 必须一同保留；新粒子类型需重新编译模组。\n`;
     return files;
   }
   if(typeof module!=='undefined')module.exports={sources};else root.ParticleExporter={sources};

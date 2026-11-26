@@ -1,5 +1,7 @@
 (function(root){
   'use strict';
+  const B=typeof module!=='undefined'?require('./behavior.js'):root.ParticleBehavior;
+  const compiled=new WeakMap();
   const fields={
     emission:[['duration','发射时长 / tick',1,400,1],['rate','连续发射 / 个·秒⁻¹',1,100,1],['burst','爆发数量',1,500,1],['radius','发射范围 / 方块',0,2,.05],['speed','速度 / 方块·tick⁻¹',0,.5,.005],['spread','速度随机比例',0,1,.05],['cone','扩散半角 / °',0,180,1],['yaw','方向方位 / °',-180,180,1],['elevation','方向仰角 / °',-90,90,1]],
     life:[['lifetime','粒子寿命 / tick',2,200,1],['accel','竖直加速度 / 方块·tick⁻²',-.03,.03,.001],['drag','每 tick 速度保留',.8,1,.005],['spin','自转 / °·tick⁻¹',-20,20,.5]],
@@ -14,10 +16,10 @@
     jet:{title:'推进喷流',subtitle:'JET',config:{name:'Jet',id:'jet',texture:'soft',elevation:-90,rate:75,speed:.22,cone:9,lifetime:16,accel:0,drag:1,size0:.16,size1:.12,size2:.02,alpha0:.9,alpha1:.7,color0:'#e6fbff',color1:'#398aff',fullbright:true}}
   };
   const clone=x=>JSON.parse(JSON.stringify(x));
-  function defaults(key='steam'){return clone({...base,...presets[key].config});}
+  function defaults(key='steam'){return clone({...base,...presets[key].config,version:2,behaviors:[]});}
   const keywords=new Set('abstract assert boolean break byte case catch char class const continue default do double else enum extends final finally float for goto if implements import instanceof int interface long native new package private protected public return short static strictfp super switch synchronized this throw throws transient try void volatile while true false null record var yield _'.split(' '));
   function validate(input){
-    if(!input||input.version!==1)throw Error('不支持的工程版本');
+    if(!input||![1,2].includes(input.version))throw Error('不支持的工程版本');
     const s=clone(input);
     for(const [k,,lo,hi,step] of Object.values(fields).flat())if(!Number.isFinite(s[k])||s[k]<lo||s[k]>hi||(step===1&&!Number.isInteger(s[k])))throw Error('参数超出范围：'+k);
     for(const [k,choices] of Object.entries({mode:['continuous','burst'],shape:['point','disk','box'],texture:['soft','spark','ring','pixel','custom']}))if(!choices.includes(s[k]))throw Error('无效选项：'+k);
@@ -32,7 +34,7 @@
     if(s.frames>s.columns*s.rows)throw Error('帧数超过贴图网格容量');
     if(s.image!==null&&(typeof s.image!=='string'||!/^data:image\/png;base64,[A-Za-z0-9+/=]+$/.test(s.image)||s.image.length>2800000))throw Error('仅支持最大 2 MB 的 PNG');
     if(s.texture==='custom'&&!s.image)throw Error('请先导入 PNG');
-    return Object.fromEntries(Object.keys(base).map(k=>[k,s[k]]));
+    return {...Object.fromEntries(Object.keys(base).map(k=>[k,s[k]])),version:2,behaviors:B.validate(s.behaviors||[])};
   }
   function random(seed){let state=seed|0;return ()=>{state=(Math.imul(state,1664525)+1013904223)|0;return (state>>>0)/4294967296;};}
   const lerp=(a,b,t)=>a+(b-a)*t;
@@ -44,9 +46,11 @@
     const yaw=s.yaw*Math.PI/180,e=s.elevation*Math.PI/180;
     const ct=1-r()*(1-Math.cos(s.cone*Math.PI/180)),st=Math.sqrt(Math.max(0,1-ct*ct)),az=r()*Math.PI*2;
     const a=st*Math.cos(az),b=st*Math.sin(az),speed=s.speed*(1+(r()*2-1)*s.spread);
-    return {x,y,z,ox:x,oy:y,oz:z,vx:(Math.cos(e)*Math.sin(yaw)*ct+Math.cos(yaw)*a-Math.sin(e)*Math.sin(yaw)*b)*speed,vy:(Math.sin(e)*ct+Math.cos(e)*b)*speed,vz:(Math.cos(e)*Math.cos(yaw)*ct-Math.sin(yaw)*a-Math.sin(e)*Math.cos(yaw)*b)*speed,age:0};
+    const p={x,y,z,ox:x,oy:y,oz:z,vx:(Math.cos(e)*Math.sin(yaw)*ct+Math.cos(yaw)*a-Math.sin(e)*Math.sin(yaw)*b)*speed,vy:(Math.sin(e)*ct+Math.cos(e)*b)*speed,vz:(Math.cos(e)*Math.cos(yaw)*ct-Math.sin(yaw)*a-Math.sin(e)*Math.cos(yaw)*b)*speed,age:0};
+    behavior(s,p);return p;
   }
-  function advance(s,p){p.ox=p.x;p.oy=p.y;p.oz=p.z;p.age++;p.vy+=s.accel;p.x+=p.vx;p.y+=p.vy;p.z+=p.vz;p.vx*=s.drag;p.vy*=s.drag;p.vz*=s.drag;}
+  function behavior(s,p){if(!compiled.has(s))compiled.set(s,B.compile(s.behaviors||[]));const t=p.age/s.lifetime,v=B.run(compiled.get(s),{vx:p.vx,vy:p.vy,vz:p.vz,age:p.age,lifetime:s.lifetime,t,size:curve(s.size0,s.size1,s.size2,t),alpha:curve(s.alpha0,s.alpha1,s.alpha2,t),rotation:p.age*s.spin});for(const k of Object.keys(B.targets))p[k]=v[k];}
+  function advance(s,p){p.ox=p.x;p.oy=p.y;p.oz=p.z;p.age++;if(p.age>=s.lifetime)return;behavior(s,p);p.vy+=s.accel;p.x+=p.vx;p.y+=p.vy;p.z+=p.vz;p.vx*=s.drag;p.vy*=s.drag;p.vz*=s.drag;}
   function simulation(s){
     let rng=random(s.seed),tick=0,carry=0,particles=[];
     return {get particles(){return particles;},get tick(){return tick;},step(){
