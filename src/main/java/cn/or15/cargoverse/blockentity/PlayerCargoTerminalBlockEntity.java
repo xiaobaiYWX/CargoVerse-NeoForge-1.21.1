@@ -20,6 +20,7 @@ import cn.or15.cargoverse.menu.PlayerCargoSalesMenu;
 import cn.or15.cargoverse.menu.PlayerCargoAcquisitionMenu;
 import cn.or15.cargoverse.trade.PlayerCargoSalesCatalogue;
 import cn.or15.cargoverse.trade.visual.CargoDroneFlight;
+import cn.or15.cargoverse.trade.visual.CargoDroneVisuals;
 import cn.or15.cargoverse.cargo.CargoContainerInstance;
 
 import net.minecraft.core.BlockPos;
@@ -254,6 +255,7 @@ public final class PlayerCargoTerminalBlockEntity
 
     @Override public void onLoad() {
         super.onLoad();
+        CargoDroneVisuals.syncClientFlight(this);
         if (!(level instanceof ServerLevel serverLevel)) return;
         if (!PlayerTradeFacilityAccess.isStatic(level, worldPosition)) return;
         if (tradePointId != null
@@ -294,6 +296,7 @@ public final class PlayerCargoTerminalBlockEntity
         areaVisible = !tag.contains("AreaVisible", Tag.TAG_BYTE) || tag.getBoolean("AreaVisible");
         preview = CargoStructurePreviewSnapshot.readFromTag(tag.getCompound("ContainerPreview"));
         transferFlight = CargoDroneFlight.read(tag.getCompound("TransferFlight"));
+        CargoDroneVisuals.syncClientFlight(this);
         double mass = tag.getDouble("UnloadingMass");
         unloadingMass = Double.isFinite(mass) ? Math.max(0,mass) : 0;
         if (tag.contains("RequestedUnits")) {

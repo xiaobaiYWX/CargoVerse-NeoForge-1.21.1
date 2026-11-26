@@ -8,10 +8,25 @@ import cn.or15.cargoverse.cargo.CargoInstanceRepository;
 import cn.or15.cargoverse.physics.CargoPhysicsAdapters;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.phys.Vec3;
+
+import java.util.function.Consumer;
 
 /** Shared world-space target sampling for cosmetic cargo drone flights. */
 public final class CargoDroneVisuals {
+    private static volatile Consumer<BlockEntity> clientFlightListener = terminal -> {};
+
+    public static void bindClientFlightListener(Consumer<BlockEntity> listener) {
+        clientFlightListener = listener;
+    }
+
+    public static void syncClientFlight(BlockEntity terminal) {
+        if (terminal.getLevel() != null && terminal.getLevel().isClientSide()) {
+            clientFlightListener.accept(terminal);
+        }
+    }
+
     public static void committed(ServerLevel level, BlockPos terminalPos, long cargoId) {
         var terminal=level.getBlockEntity(terminalPos);
         boolean playerTerminal = terminal instanceof PlayerCargoTerminalBlockEntity;

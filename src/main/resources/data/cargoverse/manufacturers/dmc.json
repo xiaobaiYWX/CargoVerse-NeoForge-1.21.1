@@ -7,7 +7,7 @@
   "description": {
     "translate": "manufacturer.cargoverse.dmc.description"
   },
-  "starter_container": "cargoverse:dmc/starter_boreal_sd_m",
+  "starter_container": "cargoverse:dmc/pitbox_s",
   "reputation": {
     "levels": [
       {

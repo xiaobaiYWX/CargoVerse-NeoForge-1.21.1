@@ -8,37 +8,31 @@
       "ingredient": {
         "item": "minecraft:iron_ingot"
       },
-      "count": 128
+      "count": 256
     },
     {
       "ingredient": {
-        "item": "minecraft:glass"
+        "item": "cargoverse:standard_fasteners"
       },
       "count": 64
     },
     {
       "ingredient": {
-        "item": "minecraft:blue_ice"
+        "item": "cargoverse:industrial_components"
       },
-      "count": 8
+      "count": 32
     },
     {
       "ingredient": {
-        "item": "create:fluid_pipe"
+        "item": "cargoverse:life_support_module"
       },
       "count": 16
     },
     {
       "ingredient": {
-        "item": "create:fluid_tank"
+        "item": "cargoverse:cushioning_module"
       },
       "count": 8
-    },
-    {
-      "ingredient": {
-        "item": "minecraft:white_wool"
-      },
-      "count": 16
     }
   ],
   "blueprint_cost": {

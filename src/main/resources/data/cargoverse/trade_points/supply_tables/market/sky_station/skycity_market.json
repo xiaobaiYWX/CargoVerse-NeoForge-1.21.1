@@ -1,0 +1,150 @@
+{
+  "schema_version": 1,
+  "stages": [
+    [
+      {
+        "id": "industrial_components",
+        "item": "cargoverse:industrial_components",
+        "quantity": 8,
+        "reputation": 4
+      },
+      {
+        "id": "standard_fasteners",
+        "item": "cargoverse:standard_fasteners",
+        "quantity": 8,
+        "reputation": 4
+      },
+      {
+        "id": "processed_produce",
+        "item": "cargoverse:processed_produce",
+        "quantity": 8,
+        "reputation": 3
+      },
+      {
+        "id": "textile_bundle",
+        "item": "cargoverse:textile_bundle",
+        "quantity": 8,
+        "reputation": 3
+      }
+    ],
+    [
+      {
+        "id": "industrial_components",
+        "item": "cargoverse:industrial_components",
+        "quantity": 16,
+        "reputation": 7
+      },
+      {
+        "id": "standard_fasteners",
+        "item": "cargoverse:standard_fasteners",
+        "quantity": 16,
+        "reputation": 7
+      },
+      {
+        "id": "refined_desiccant",
+        "item": "cargoverse:refined_desiccant",
+        "quantity": 16,
+        "reputation": 6
+      },
+      {
+        "id": "cushioning_module",
+        "item": "cargoverse:cushioning_module",
+        "quantity": 16,
+        "reputation": 6
+      }
+    ],
+    [
+      {
+        "id": "industrial_components",
+        "item": "cargoverse:industrial_components",
+        "quantity": 32,
+        "reputation": 9
+      },
+      {
+        "id": "standard_fasteners",
+        "item": "cargoverse:standard_fasteners",
+        "quantity": 32,
+        "reputation": 9
+      },
+      {
+        "id": "thermal_control_unit",
+        "item": "cargoverse:thermal_control_unit",
+        "quantity": 32,
+        "reputation": 8
+      },
+      {
+        "id": "coolant",
+        "type": "liquid",
+        "fluid": "cargoverse:coolant",
+        "quantity": 32,
+        "reputation": 8
+      }
+    ],
+    [
+      {
+        "id": "industrial_components",
+        "item": "cargoverse:industrial_components",
+        "quantity": 64,
+        "reputation": 11
+      },
+      {
+        "id": "standard_fasteners",
+        "item": "cargoverse:standard_fasteners",
+        "quantity": 64,
+        "reputation": 11
+      },
+      {
+        "id": "life_support_module",
+        "item": "cargoverse:life_support_module",
+        "quantity": 64,
+        "reputation": 10
+      },
+      {
+        "id": "thermal_control_unit",
+        "item": "cargoverse:thermal_control_unit",
+        "quantity": 64,
+        "reputation": 10
+      }
+    ],
+    [
+      {
+        "id": "industrial_components",
+        "item": "cargoverse:industrial_components",
+        "quantity": 128,
+        "reputation": 14
+      },
+      {
+        "id": "standard_fasteners",
+        "item": "cargoverse:standard_fasteners",
+        "quantity": 128,
+        "reputation": 14
+      },
+      {
+        "id": "flight_control_assembly",
+        "item": "cargoverse:flight_control_assembly",
+        "quantity": 128,
+        "reputation": 14
+      },
+      {
+        "id": "life_support_module",
+        "item": "cargoverse:life_support_module",
+        "quantity": 128,
+        "reputation": 14
+      }
+    ]
+  ],
+  "repeatable": [
+    {
+      "id": "spruce_planks",
+      "item": "minecraft:spruce_planks",
+      "quantity": 2,
+      "reputation": 8
+    },
+    {
+      "id": "string",
+      "item": "minecraft:string",
+      "quantity": 2,
+      "reputation": 8
+    }
+  ]
+}

@@ -13,6 +13,8 @@ import java.util.List;
 final class NaturalCargoCatalogueCard {
     static final ResourceLocation ATLAS = ResourceLocation.parse("cargoverse:textures/gui/natural_cargo_sales.png");
     private static final int LOCK_SHADE = 0x99000000;
+    private static final int STATUS_DEPTH = 200;
+    private static final int QUANTITY_DEPTH = 250;
 
     private NaturalCargoCatalogueCard() {}
 
@@ -25,20 +27,21 @@ final class NaturalCargoCatalogueCard {
             graphics.renderOutline(x, y, 40, 33, 0xffffffff);
             graphics.blit(ATLAS, x + 15, y - 2, 40, 234, 10, 7, 227, 256);
         }
+        if (locked || soldOut) {
+            // Draw status overlays above the raised item models.
+            graphics.pose().pushPose();
+            graphics.pose().translate(0, 0, STATUS_DEPTH);
+            if (locked) renderLock(graphics, x, y);
+            else graphics.blit(ATLAS, x, y + 5, 40, 14, 40, 241, 44, 15, 227, 256);
+            graphics.pose().popPose();
+        }
+
         int width = font.width(amount);
         float scale = Math.min(.7F, 30F / Math.max(1, width));
         graphics.pose().pushPose();
-        graphics.pose().translate(x + 20, y + 26, 0);
+        graphics.pose().translate(x + 20, y + 26, QUANTITY_DEPTH);
         graphics.pose().scale(scale, scale, 1);
         graphics.drawString(font, amount, -width / 2, 0, 0xffffffff, false);
-        graphics.pose().popPose();
-
-        if (!locked && !soldOut) return;
-        // Draw status overlays above the raised item models.
-        graphics.pose().pushPose();
-        graphics.pose().translate(0, 0, 200);
-        if (locked) renderLock(graphics, x, y);
-        else graphics.blit(ATLAS, x, y + 5, 40, 14, 40, 241, 44, 15, 227, 256);
         graphics.pose().popPose();
     }
 
@@ -50,9 +53,9 @@ final class NaturalCargoCatalogueCard {
         graphics.blit(ATLAS, x + 15, y + 6, 129, 241, 11, 15, 227, 256);
     }
 
-    static List<Component> lockTooltip(String key, int unlockLevel) {
+    static List<Component> lockTooltip(String key, int unlockLevel, Component tradeUnit) {
         return List.of(ItemCargoNames.name(key),
             Component.translatable("screen.cargoverse.natural_cargo.unlock_prosperity", unlockLevel)
-                .withStyle(ChatFormatting.GOLD));
+                .withStyle(ChatFormatting.GOLD), tradeUnit);
     }
 }

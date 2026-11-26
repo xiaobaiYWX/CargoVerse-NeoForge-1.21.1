@@ -66,7 +66,7 @@ public final class TradePointStructureInstanceSavedData extends SavedData {
         Instance current = this.instances.get(safeId);
         Instance updated = new Instance(
             safeId,
-            safe(definitionId),
+            current == null ? safe(definitionId) : current.definitionId(),
             safe(structureId),
             safe(dimensionId),
             origin.immutable(),
@@ -120,10 +120,6 @@ public final class TradePointStructureInstanceSavedData extends SavedData {
         return this.instances.get(safe(instanceId));
     }
 
-    /** Natural structure instances are immutable to the terminal connector. */
-    public synchronized boolean isGeneratedStructureInstance(String instanceId) {
-        return this.instances.containsKey(safe(instanceId));
-    }
 
     public synchronized Instance find(String structureId, String dimensionId,
                                       BlockPos origin) {

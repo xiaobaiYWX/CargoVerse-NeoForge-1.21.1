@@ -1,20 +1,12 @@
 {
   "schema_version": 1,
   "manufacturer": "cargoverse:vbs",
-  "display_name": "绿洲生物工程站",
+  "display_name": "绿洲农业贸易港",
   "node_role": "biotech_supplier",
   "ticks_per_day": 24000,
   "tech_level": 4,
   "prosperity": {
     "initial_level": 0
-  },
-  "activity": {
-    "initial_activity": 0,
-    "expected_daily_trade_value": 8100,
-    "max_daily_load": 2,
-    "input_trade_weight": 1,
-    "output_trade_weight": 1,
-    "response_rate": 0.25
   },
   "pricing": {
     "dynamic_price": {
@@ -25,7 +17,7 @@
       "daily_recovery_step": 0.05
     }
   },
-  "supply_table": "cargoverse:manufacturers/vbs",
+  "supply_table": "cargoverse:factory/sky_station/biosystems_station",
   "resource_table": "cargoverse:factory/sky_station/biosystems_station",
   "modules": {
     "registration_point": {

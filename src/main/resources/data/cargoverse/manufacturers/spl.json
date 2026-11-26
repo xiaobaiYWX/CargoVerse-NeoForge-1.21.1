@@ -7,7 +7,7 @@
   "description": {
     "translate": "manufacturer.cargoverse.spl.description"
   },
-  "starter_container": "cargoverse:spl/starter_courier_mc_s",
+  "starter_container": "cargoverse:spl/parcel_s",
   "reputation": {
     "levels": [
       {

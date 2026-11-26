@@ -87,7 +87,7 @@ public final class NaturalTransportExperienceGameTests {
         var wallet = new ItemStack(ModItems.VOID_SETTLEMENT_UNIT.get());
         VoidSettlementUnitItem.setBalance(wallet, 1000);
         player.getInventory().setItem(0, wallet);
-        var registration = new RegistrationPointDefinition(ResourceLocation.parse("test:registration"), "Test", "cargo", "S", List.of(), 0);
+        var registration = new RegistrationPointDefinition(ResourceLocation.parse("test:registration"), "Test", "cargo", "S");
         PlayerShippingProfileSavedData.get(level).register(player.getUUID(), "NaturalCourier", 0, origin,
             ResourceLocation.parse("cargoverse:skyport"), registration);
         var data = CargoDataReloadListener.INSTANCE.get();
@@ -128,8 +128,10 @@ public final class NaturalTransportExperienceGameTests {
         var award = NaturalTransportExperienceService.quote(level, destination, mixed.load(), 8*64, offer);
         helper.assertTrue(award.eligibleUnits() == 8 && award.licenseExperience() == 16,
             "Natural destination did not award all delivered items");
-        helper.assertTrue(NaturalTransportExperienceService.quote(level, manual, mixed.load(), 5, offer).equals(NaturalTransportExperienceService.Award.NONE),
-            "Manually placed destination was considered naturally generated");
+        int manualQuantity = 5 * mixed.load().content().measure().transferStep();
+        helper.assertTrue(NaturalTransportExperienceService.quote(level, manual, mixed.load(), manualQuantity, offer)
+                .equals(new NaturalTransportExperienceService.Award(5, 10)),
+            "Manually placed natural station did not award configured experience");
         for (String checkpoint : List.of("unload.trade_recorded", "unload.license_recorded")) {
             try (var failure = CargoTradeFaults.failAt(checkpoint)) {
                 helper.assertTrue(!CargoUnloaderTransactionService.tryUnload(player, destination, id, 8).success(),
@@ -171,7 +173,7 @@ public final class NaturalTransportExperienceGameTests {
             VoidSettlementUnitItem.setBalance(wallet, 1000);
             player.getInventory().setItem(0, wallet);
             var registration = new RegistrationPointDefinition(ResourceLocation.parse("test:warehouse_registration"),
-                "Test", "cargo", "S", List.of(), 0);
+                "Test", "cargo", "S");
             PlayerShippingProfileSavedData.get(level).register(player.getUUID(), "WarehouseCourier", 0, destination,
                 ResourceLocation.parse("cargoverse:skyport"), registration);
             var licenses = CargoShippingLicenseSavedData.get(level);
@@ -235,7 +237,7 @@ public final class NaturalTransportExperienceGameTests {
         var level = helper.getLevel();
         var playerId = UUID.randomUUID();
         var registration = new RegistrationPointDefinition(ResourceLocation.parse("test:cost_registration"),
-            "Test", "cargo", "S", List.of(), 0);
+            "Test", "cargo", "S");
         PlayerShippingProfileSavedData.get(level).register(playerId, "CostCourier", 0, "cost-origin",
             ResourceLocation.parse("cargoverse:skyport"), registration);
         var data = CargoDataReloadListener.INSTANCE.get();

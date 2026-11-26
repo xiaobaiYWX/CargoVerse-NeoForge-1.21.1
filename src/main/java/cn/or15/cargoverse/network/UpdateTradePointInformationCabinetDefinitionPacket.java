@@ -2,6 +2,7 @@ package cn.or15.cargoverse.network;
 
 import cn.or15.cargoverse.CargoVerseMod;
 import cn.or15.cargoverse.blockentity.TradePointInformationCabinetBlockEntity;
+import cn.or15.cargoverse.trade.TradePointIds;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.RegistryFriendlyByteBuf;
@@ -14,7 +15,7 @@ import net.neoforged.neoforge.network.handling.IPayloadContext;
 
 /** Rebinds the information-cabinet UUID anchor to a loaded definition. */
 public record UpdateTradePointInformationCabinetDefinitionPacket(
-    BlockPos pos, String tradePointDefinitionId
+    BlockPos pos, String tradePointId, String tradePointDefinitionId
 ) implements CustomPacketPayload {
     public static final Type<UpdateTradePointInformationCabinetDefinitionPacket> TYPE =
         new Type<>(ResourceLocation.fromNamespaceAndPath(CargoVerseMod.MOD_ID,
@@ -26,6 +27,7 @@ public record UpdateTradePointInformationCabinetDefinitionPacket(
 
     public UpdateTradePointInformationCabinetDefinitionPacket {
         pos = pos.immutable();
+        tradePointId = TradePointIds.normalize(tradePointId);
         tradePointDefinitionId = normalizeDefinition(tradePointDefinitionId);
     }
 
@@ -38,13 +40,14 @@ public record UpdateTradePointInformationCabinetDefinitionPacket(
         UpdateTradePointInformationCabinetDefinitionPacket packet,
         FriendlyByteBuf buffer) {
         buffer.writeBlockPos(packet.pos);
+        buffer.writeUtf(packet.tradePointId, TradePointIds.MAX_LENGTH);
         buffer.writeUtf(packet.tradePointDefinitionId, 256);
     }
 
     private static UpdateTradePointInformationCabinetDefinitionPacket decode(
         FriendlyByteBuf buffer) {
         return new UpdateTradePointInformationCabinetDefinitionPacket(
-            buffer.readBlockPos(), buffer.readUtf(256));
+            buffer.readBlockPos(), buffer.readUtf(TradePointIds.MAX_LENGTH), buffer.readUtf(256));
     }
 
     public static void handle(
@@ -52,15 +55,10 @@ public record UpdateTradePointInformationCabinetDefinitionPacket(
         IPayloadContext context) {
         context.enqueueWork(() -> {
             if (!(context.player() instanceof ServerPlayer player)
-                || !ServerPacketValidation.canEditAdministrativeBlock(player, packet.pos)) return;
+                || !player.isAlive() || !ServerPacketValidation.canEditAdministrativeBlock(player, packet.pos)) return;
             if (!(player.serverLevel().getBlockEntity(packet.pos)
-                instanceof TradePointInformationCabinetBlockEntity cabinet)) return;
-            if (cabinet.isStructureLocked()) {
-                player.displayClientMessage(Component.translatable(
-                    "message.cargoverse.terminal_connector.structure_locked"),
-                    true);
-                return;
-            }
+                instanceof TradePointInformationCabinetBlockEntity cabinet)
+                || !packet.tradePointId.equals(cabinet.tradePointId()) || !cabinet.isWorldUiStructureValid()) return;
             if (!cabinet.setTradePointDefinitionId(
                 packet.tradePointDefinitionId)) {
                 player.displayClientMessage(Component.translatable(

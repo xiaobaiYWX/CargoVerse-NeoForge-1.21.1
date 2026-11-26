@@ -1,6 +1,6 @@
 {
   "schema_version": 4,
-  "display_name": "飞艇总装与航修港 · 航修配载附棚",
+  "display_name": "天穹工业贸易港 · 货柜制造",
   "recipes": [
     {
       "id": "aui_vulcan_sd_l",
@@ -13,6 +13,46 @@
     {
       "id": "aui_hermes_mc_m",
       "cargo_container_definition": "cargoverse:aui/hermes_mc_m"
+    },
+    {
+      "id": "aui_vulcan_sd_m",
+      "cargo_container_definition": "cargoverse:aui/vulcan_sd_m"
+    },
+    {
+      "id": "aui_vulcan_sd_x",
+      "cargo_container_definition": "cargoverse:aui/vulcan_sd_x"
+    },
+    {
+      "id": "aui_hermes_mc_s",
+      "cargo_container_definition": "cargoverse:aui/hermes_mc_s"
+    },
+    {
+      "id": "aui_hermes_mc_l",
+      "cargo_container_definition": "cargoverse:aui/hermes_mc_l"
+    },
+    {
+      "id": "aui_atlas_sd_s",
+      "cargo_container_definition": "cargoverse:aui/atlas_sd_s"
+    },
+    {
+      "id": "aui_atlas_sd_m",
+      "cargo_container_definition": "cargoverse:aui/atlas_sd_m"
+    },
+    {
+      "id": "aui_atlas_sd_l",
+      "cargo_container_definition": "cargoverse:aui/atlas_sd_l"
+    },
+    {
+      "id": "aui_atlas_sd_x",
+      "cargo_container_definition": "cargoverse:aui/atlas_sd_x"
+    },
+    {
+      "id": "aui_titan_hd_l",
+      "cargo_container_definition": "cargoverse:aui/titan_hd_l"
+    },
+    {
+      "id": "aui_titan_hd_xl",
+      "cargo_container_definition": "cargoverse:aui/titan_hd_xl"
     }
   ]
 }

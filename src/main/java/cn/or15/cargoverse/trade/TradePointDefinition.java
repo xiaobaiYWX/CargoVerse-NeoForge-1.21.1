@@ -10,12 +10,11 @@ import java.util.*;
 /** Configuration only; concrete trade goods belong to the persisted resource-table catalog. */
 public record TradePointDefinition(ResourceLocation id, ResourceLocation manufacturer, String displayName,
     String nodeRole, long ticksPerDay,
-    int techLevel, Prosperity prosperityConfig, Activity activityConfig, Pricing pricing,
+    int techLevel, Prosperity prosperityConfig, Pricing pricing,
     ResourceLocation resourceTable, Map<String, ModuleDefinition> modules, TradePointSupplyTable supplyTable) {
     public TradePointDefinition(ResourceLocation id, ResourceLocation manufacturer, String displayName,
-        String nodeRole, long ticksPerDay, int techLevel, Prosperity prosperityConfig, Activity activityConfig,
-        Pricing pricing, ResourceLocation resourceTable, Map<String, ModuleDefinition> modules) {
-        this(id, manufacturer, displayName, nodeRole, ticksPerDay, techLevel, prosperityConfig, activityConfig,
+        String nodeRole, long ticksPerDay, int techLevel, Prosperity prosperityConfig, Pricing pricing, ResourceLocation resourceTable, Map<String, ModuleDefinition> modules) {
+        this(id, manufacturer, displayName, nodeRole, ticksPerDay, techLevel, prosperityConfig,
             pricing, resourceTable, modules, null);
     }
     public static final String DIRECTORY = "trade_points/trade_points_definitions";
@@ -43,15 +42,6 @@ public record TradePointDefinition(ResourceLocation id, ResourceLocation manufac
         if (requirements.size() > 100) throw new IllegalArgumentException("Too many prosperity levels in " + context);
         int initialLevel = integer(p, "initial_level", 0, json.has("supply_table") ? 100 : requirements.size(), context);
         Prosperity prosperity = new Prosperity(initialLevel, requirements);
-        JsonObject a = object(json, "activity", context);
-        for (String removed : List.of("activity_window_days", "expected_daily_trades", "activity_step", "restock_quantity_range")) {
-            if (a.has(removed)) throw new IllegalArgumentException("Removed activity field " + removed + " in " + context);
-        }
-        if (a.has("production_multiplier")) throw new IllegalArgumentException("Removed activity field production_multiplier in " + context);
-        Activity activity = new Activity(number(a, "initial_activity", 0, 1, context),
-            number(a, "expected_daily_trade_value", Double.MIN_NORMAL, 1e15, context),
-            number(a, "max_daily_load", 0, 1000, context), number(a, "input_trade_weight", 0, 1000, context),
-            number(a, "output_trade_weight", 0, 1000, context), number(a, "response_rate", 0, 1, context));
         JsonObject price = object(json, "pricing", context), dynamic = object(price, "dynamic_price", context);
         for (String removed : List.of("buy_price_multiplier", "sell_price_multiplier")) {
             if (price.has(removed)) {
@@ -69,7 +59,7 @@ public record TradePointDefinition(ResourceLocation id, ResourceLocation manufac
             manufacturer(json, context),
             CargoDataJson.requiredString(json, "display_name", context),
             CargoDataJson.requiredString(json, "node_role", context), integer(json, "ticks_per_day", 1, Integer.MAX_VALUE, context),
-            integer(json, "tech_level", 0, Integer.MAX_VALUE, context), prosperity, activity, pricing, resourceTable, modules);
+            integer(json, "tech_level", 0, Integer.MAX_VALUE, context), prosperity, pricing, resourceTable, modules);
     }
     public void validateResourceTable(ResourceTables tables) {
         if (resourceTable != null && tables.get(resourceTable).isEmpty())
@@ -78,7 +68,7 @@ public record TradePointDefinition(ResourceLocation id, ResourceLocation manufac
     public static TradePointDefinition fallback(ResourceLocation id) {
         return new TradePointDefinition(id, null,
             id.toString(), "resource_site", DEFAULT_TICKS_PER_DAY, 0,
-            new Prosperity(0, List.of(30,80,180,400,800)), new Activity(0,1000,2,1,1,0.25),
+            new Prosperity(0, List.of(30,80,180,400,800)),
             new Pricing(false,0.7,1.3,0.03,0.05),
             null, Map.of());
     }
@@ -91,15 +81,12 @@ public record TradePointDefinition(ResourceLocation id, ResourceLocation manufac
             throw new IllegalArgumentException("A trade-point module cannot be reached through supply: " + id);
         }
         return new TradePointDefinition(id, manufacturer, displayName, nodeRole, ticksPerDay, techLevel,
-            prosperityConfig, activityConfig, pricing, resourceTable, modules, table);
+            prosperityConfig, pricing, resourceTable, modules, table);
     }
     public int initialProsperityLevel() { return prosperityConfig.initialLevel(); }
-    public double initialActivity() { return activityConfig.initialActivity(); }
     public int maxProsperityLevel() { return supplyTable == null ? prosperityConfig.upgradeExperience().size() : supplyTable.stages().size(); }
     public int prosperityRequirementForNextLevel(int level) { return level >= prosperityConfig.upgradeExperience().size() ? Integer.MAX_VALUE : prosperityConfig.upgradeExperience().get(Math.max(0, level)); }
     public record Prosperity(int initialLevel, List<Integer> upgradeExperience) { public Prosperity { upgradeExperience = List.copyOf(upgradeExperience); } }
-    public record Activity(double initialActivity, double expectedDailyTradeValue, double maxDailyLoad,
-        double inputTradeWeight, double outputTradeWeight, double responseRate) {}
     public record Pricing(boolean dynamicEnabled,
         double minModifier, double maxModifier, double tradeStep, double dailyRecoveryStep) {}
     public record ModuleDefinition(int minProsperityLevel, List<DefinitionCandidate> definitionsPool) {

@@ -25,7 +25,6 @@ public record CargoTransferOrderPacket(
     double thirdMaximum,
     double marketModifier, double signedModifier,
     int licenseCurrent, int licenseDelta, int licenseMaximum,
-    double tradePointContribution,
     boolean confirmable, Component status, int operationStep,
     ManufacturerExperience manufacturerExperience
 ) implements CustomPacketPayload {
@@ -38,16 +37,15 @@ public record CargoTransferOrderPacket(
     double thirdMaximum,
     double marketModifier, double signedModifier,
     int licenseCurrent, int licenseDelta, int licenseMaximum,
-    double tradePointContribution,
     boolean confirmable, Component status
 ) {
-        this(terminalPos, token, operation, phase, cargoGood, cargoName, transferredUnits, mass, containerCurrent, containerMaximum, containerDelta, walletCurrent, walletDelta, currencyName, thirdMetric, thirdCurrent, thirdDelta, thirdMaximum, marketModifier, signedModifier, licenseCurrent, licenseDelta, licenseMaximum, tradePointContribution, confirmable, status, cn.or15.cargoverse.cargo.content.CargoSelectors.kind(cargoGood).measure().transferStep(), ManufacturerExperience.NONE);
+        this(terminalPos, token, operation, phase, cargoGood, cargoName, transferredUnits, mass, containerCurrent, containerMaximum, containerDelta, walletCurrent, walletDelta, currencyName, thirdMetric, thirdCurrent, thirdDelta, thirdMaximum, marketModifier, signedModifier, licenseCurrent, licenseDelta, licenseMaximum, confirmable, status, cn.or15.cargoverse.cargo.content.CargoSelectors.kind(cargoGood).measure().transferStep(), ManufacturerExperience.NONE);
     }
     public CargoTransferOrderPacket withOperationStep(int step) {
         return new CargoTransferOrderPacket(terminalPos, token, operation, phase, cargoGood, cargoName,
             transferredUnits, mass, containerCurrent, containerMaximum, containerDelta, walletCurrent, walletDelta,
             currencyName, thirdMetric, thirdCurrent, thirdDelta, thirdMaximum, marketModifier, signedModifier,
-            licenseCurrent, licenseDelta, licenseMaximum, tradePointContribution, confirmable, status,
+            licenseCurrent, licenseDelta, licenseMaximum, confirmable, status,
             step, manufacturerExperience);
     }
     private static final int MAX_TEXT = 256;
@@ -84,7 +82,6 @@ public record CargoTransferOrderPacket(
         licenseCurrent = Math.max(0, licenseCurrent);
         licenseDelta = Math.max(0, licenseDelta);
         licenseMaximum = Math.max(0, licenseMaximum);
-        tradePointContribution = finite(tradePointContribution);
         status = status == null ? Component.empty() : status;
         manufacturerExperience = operation == Operation.SUPPLY && manufacturerExperience != null
             ? manufacturerExperience : ManufacturerExperience.NONE;
@@ -120,7 +117,6 @@ public record CargoTransferOrderPacket(
         buffer.writeVarInt(packet.licenseCurrent);
         buffer.writeVarInt(packet.licenseDelta);
         buffer.writeVarInt(packet.licenseMaximum);
-        buffer.writeDouble(packet.tradePointContribution);
         buffer.writeBoolean(packet.confirmable);
         writeComponent(buffer, packet.status);
         buffer.writeVarInt(packet.operationStep);
@@ -138,7 +134,7 @@ public record CargoTransferOrderPacket(
             buffer.readEnum(Metric.class), buffer.readDouble(),
             buffer.readDouble(), buffer.readDouble(), buffer.readDouble(),
             buffer.readDouble(), buffer.readVarInt(),
-            buffer.readVarInt(), buffer.readVarInt(), buffer.readDouble(),
+            buffer.readVarInt(), buffer.readVarInt(),
             buffer.readBoolean(), readComponent(buffer), buffer.readVarInt(),
             operation == Operation.SUPPLY ? ManufacturerExperience.read(buffer) : ManufacturerExperience.NONE);
     }
@@ -204,7 +200,6 @@ public record CargoTransferOrderPacket(
         STOCK,
         UNLIMITED_STOCK,
         REPUTATION,
-        TRADE_POINT_CONTRIBUTION,
         PLAYER_STOCK,
         SUPPLY_REMAINING,
         ACQUISITION_REMAINING
@@ -214,6 +209,6 @@ public record CargoTransferOrderPacket(
         Operation operation, Component reason) {
         return new CargoTransferOrderPacket(pos, token, operation, Phase.FAILURE,
             "", "---", 0, 0, 0, 0, 0, 0, 0, "VB", Metric.STOCK,
-            0, 0, 0, 0, 0, 0, 0, 0, 0, false, reason);
+            0, 0, 0, 0, 0, 0, 0, 0, false, reason);
     }
 }

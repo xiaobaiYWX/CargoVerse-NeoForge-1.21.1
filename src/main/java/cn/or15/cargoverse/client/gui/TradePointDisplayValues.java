@@ -7,14 +7,6 @@ import java.util.Locale;
 
 /** Shared trade-point value formatting for ordinary and world-facing displays. */
 public final class TradePointDisplayValues {
-    public static double activity(double value) {
-        return Double.isNaN(value) ? 0.0D : Math.max(0.0D, Math.min(1.0D, value));
-    }
-
-    public static String activityPercent(double value) {
-        return Math.round(activity(value) * 100.0D) + "%";
-    }
-
     public static String tradeValue(double value) {
         DecimalFormat format = new DecimalFormat("#,##0.##",
             DecimalFormatSymbols.getInstance(Locale.ROOT));

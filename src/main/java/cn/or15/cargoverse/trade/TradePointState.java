@@ -4,31 +4,30 @@ import cn.or15.cargoverse.cargo.data.CargoDataReloadListener;
 import cn.or15.cargoverse.trade.resource.TradePointResourceCatalog;
 import java.util.*;
 
-public record TradePointState(String tradePointId, int prosperityLevel, double prosperityExperience, double activity,
-    long totalTradeValue, int totalCargoBought, int totalCargoSold, long lastTradeGameTime, int inactiveDays,
-    double currentDayTradeValue, long lastActivityDay, TradePointResourceCatalog resourceCatalog,
+public record TradePointState(String tradePointId, int prosperityLevel, double prosperityExperience,
+    long totalTradeValue, int totalCargoBought, int totalCargoSold, long lastTradeGameTime,
+    long currentDayTradeValue, long lastSettledDay, TradePointResourceCatalog resourceCatalog,
     Map<String, Double> outputCargoUnits,
     Map<String, Integer> currentDayAcquisitionUnits,
     Map<String, Integer> currentDayShopSales,
     Map<String, ItemMarketEconomyState> cargoGoodEconomy, TradePointSupplyProgress supply) {
-    public TradePointState(String tradePointId, int prosperityLevel, double prosperityExperience, double activity,
-        long totalTradeValue, int totalCargoBought, int totalCargoSold, long lastTradeGameTime, int inactiveDays,
-        double currentDayTradeValue, long lastActivityDay, TradePointResourceCatalog resourceCatalog,
+    public TradePointState(String tradePointId, int prosperityLevel, double prosperityExperience,
+        long totalTradeValue, int totalCargoBought, int totalCargoSold, long lastTradeGameTime,
+        long currentDayTradeValue, long lastSettledDay, TradePointResourceCatalog resourceCatalog,
         Map<String, Double> outputCargoUnits, Map<String, Integer> currentDayAcquisitionUnits,
         Map<String, Integer> currentDayShopSales, Map<String, ItemMarketEconomyState> cargoGoodEconomy) {
-        this(tradePointId, prosperityLevel, prosperityExperience, activity, totalTradeValue, totalCargoBought, totalCargoSold,
-            lastTradeGameTime, inactiveDays, currentDayTradeValue, lastActivityDay, resourceCatalog, outputCargoUnits,
+        this(tradePointId, prosperityLevel, prosperityExperience, totalTradeValue, totalCargoBought, totalCargoSold,
+            lastTradeGameTime, currentDayTradeValue, lastSettledDay, resourceCatalog, outputCargoUnits,
             currentDayAcquisitionUnits, currentDayShopSales, cargoGoodEconomy, TradePointSupplyProgress.EMPTY);
     }
     public TradePointState {
         tradePointId = TradePointStateSupport.safe(tradePointId);
         prosperityLevel = Math.max(0, Math.min(100, prosperityLevel));
         prosperityExperience = finite(prosperityExperience);
-        activity = Math.min(1, finite(activity));
         totalTradeValue = Math.max(0,totalTradeValue);
         totalCargoBought = Math.max(0,totalCargoBought); totalCargoSold = Math.max(0,totalCargoSold);
-        inactiveDays = Math.max(0,inactiveDays);
-        currentDayTradeValue = finite(currentDayTradeValue); lastActivityDay = Math.max(0,lastActivityDay);
+        currentDayTradeValue = Math.max(0L, currentDayTradeValue);
+        lastSettledDay = Math.max(0L, lastSettledDay);
         Objects.requireNonNull(resourceCatalog);
         Objects.requireNonNull(supply);
         outputCargoUnits = TradePointStateSupport.immutableCargoUnits(outputCargoUnits);
@@ -49,14 +48,14 @@ public record TradePointState(String tradePointId, int prosperityLevel, double p
         return initial(id,time,config,catalog);
     }
     static TradePointState empty(String id, long time) {
-        return new TradePointState(id, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+        return new TradePointState(id, 0, 0, 0, 0, 0, 0, 0,
             TradePointStateSupport.dayIndex(time,
                 TradePointDefinition.DEFAULT_TICKS_PER_DAY),
             TradePointResourceCatalog.EMPTY, Map.of(), Map.of(), Map.of(),
             Map.of());
     }
     static TradePointState initial(String id,long time,TradePointDefinition config,TradePointResourceCatalog catalog) {
-        return new TradePointState(id,config.initialProsperityLevel(),0,config.initialActivity(),0,0,0,0,0,0,
+        return new TradePointState(id,config.initialProsperityLevel(),0,0,0,0,0,0,
             TradePointStateSupport.dayIndex(time,config.ticksPerDay()),catalog,
             catalog.initialSaleInventory(), Map.of(), Map.of(), Map.of());
     }
@@ -85,34 +84,41 @@ public record TradePointState(String tradePointId, int prosperityLevel, double p
         return acquisitions().stream().map(row -> row.cargoGood().toString()).toList();
     }
 
+    TradePointState withLifetimeTotals(TradePointState previous) {
+        return new TradePointState(tradePointId, prosperityLevel, prosperityExperience,
+            previous.totalTradeValue(), previous.totalCargoBought(), previous.totalCargoSold(),
+            previous.lastTradeGameTime(), currentDayTradeValue, lastSettledDay, resourceCatalog,
+            outputCargoUnits, currentDayAcquisitionUnits, currentDayShopSales, cargoGoodEconomy, supply);
+    }
+
     TradePointState withSupply(int level, TradePointSupplyProgress progress) {
-        return new TradePointState(tradePointId, level, 0, activity, totalTradeValue, totalCargoBought,
-            totalCargoSold, lastTradeGameTime, inactiveDays, currentDayTradeValue, lastActivityDay,
+        return new TradePointState(tradePointId, level, 0, totalTradeValue, totalCargoBought,
+            totalCargoSold, lastTradeGameTime, currentDayTradeValue, lastSettledDay,
             resourceCatalog, outputCargoUnits, currentDayAcquisitionUnits, currentDayShopSales, cargoGoodEconomy, progress);
     }
 
     public double prosperity() { return prosperityLevel; }
     public TradePointState withCargoGoodEconomy(Map<String,ItemMarketEconomyState> economy) {
-        return new TradePointState(tradePointId,prosperityLevel,prosperityExperience,activity,totalTradeValue,totalCargoBought,totalCargoSold,
-            lastTradeGameTime,inactiveDays,currentDayTradeValue,lastActivityDay,resourceCatalog,outputCargoUnits,currentDayAcquisitionUnits,currentDayShopSales,economy,supply);
+        return new TradePointState(tradePointId,prosperityLevel,prosperityExperience,totalTradeValue,totalCargoBought,totalCargoSold,
+            lastTradeGameTime,currentDayTradeValue,lastSettledDay,resourceCatalog,outputCargoUnits,currentDayAcquisitionUnits,currentDayShopSales,economy,supply);
     }
     public TradePointState withOutputInventory(Map<String,Double> outputs) {
-        return new TradePointState(tradePointId,prosperityLevel,prosperityExperience,activity,totalTradeValue,totalCargoBought,totalCargoSold,
-            lastTradeGameTime,inactiveDays,currentDayTradeValue,lastActivityDay,resourceCatalog,outputs,currentDayAcquisitionUnits,currentDayShopSales,cargoGoodEconomy,supply);
+        return new TradePointState(tradePointId,prosperityLevel,prosperityExperience,totalTradeValue,totalCargoBought,totalCargoSold,
+            lastTradeGameTime,currentDayTradeValue,lastSettledDay,resourceCatalog,outputs,currentDayAcquisitionUnits,currentDayShopSales,cargoGoodEconomy,supply);
     }
     public TradePointState withCurrentDayAcquisitionUnits(
         Map<String,Integer> acquisitions) {
         return new TradePointState(tradePointId,prosperityLevel,
-            prosperityExperience,activity,totalTradeValue,totalCargoBought,
-            totalCargoSold,lastTradeGameTime,inactiveDays,currentDayTradeValue,
-            lastActivityDay,resourceCatalog,outputCargoUnits,acquisitions,
+            prosperityExperience,totalTradeValue,totalCargoBought,
+            totalCargoSold,lastTradeGameTime,currentDayTradeValue,
+            lastSettledDay,resourceCatalog,outputCargoUnits,acquisitions,
             currentDayShopSales,cargoGoodEconomy,supply);
     }
     public TradePointState withCurrentDayShopSales(Map<String,Integer> sales) {
         return new TradePointState(tradePointId,prosperityLevel,
-            prosperityExperience,activity,totalTradeValue,totalCargoBought,
-            totalCargoSold,lastTradeGameTime,inactiveDays,currentDayTradeValue,
-            lastActivityDay,resourceCatalog,outputCargoUnits,
+            prosperityExperience,totalTradeValue,totalCargoBought,
+            totalCargoSold,lastTradeGameTime,currentDayTradeValue,
+            lastSettledDay,resourceCatalog,outputCargoUnits,
             currentDayAcquisitionUnits,sales,cargoGoodEconomy,supply);
     }
     private static Map<String,Integer> dailyAcquisitions(

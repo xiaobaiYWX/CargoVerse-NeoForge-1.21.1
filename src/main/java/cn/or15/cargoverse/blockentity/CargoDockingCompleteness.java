@@ -11,7 +11,7 @@ import java.util.Set;
 final class CargoDockingCompleteness {
     private CargoDockingCompleteness() {}
 
-    /** Cheap necessary condition before guiding; orientation and one-to-one geometry are checked later. */
+    /** Counts the whole group, including members that are outside the current matching tolerance. */
     static boolean hasEnoughConnectors(CargoDockingPortBlockEntity main, CargoDockingPortBlockEntity passive) {
         if (main == null || passive == null || main.getLevel() != passive.getLevel()) return false;
         SubLevel source = main.getLatestSubLevel(), target = passive.getLatestSubLevel();
@@ -39,15 +39,19 @@ final class CargoDockingCompleteness {
 
     static CargoDockingSupportSnapshot prepare(ServerLevel level, CargoDockingPortBlockEntity main,
                                                CargoDockingPortBlockEntity passive) {
+        CargoDockingSupportSnapshot snapshot = match(level, main, passive);
+        return isComplete(passive, snapshot) ? snapshot : null;
+    }
+
+    static CargoDockingSupportSnapshot match(ServerLevel level, CargoDockingPortBlockEntity main,
+                                             CargoDockingPortBlockEntity passive) {
         if (main == null || passive == null || main.getLatestSubLevel() == null
             || passive.getLatestSubLevel() == null) return null;
-        if (!hasEnoughConnectors(main, passive)) return null;
         registerConnectors(level, main.getLatestSubLevel());
         registerConnectors(level, passive.getLatestSubLevel());
-        CargoDockingSupportSnapshot snapshot = CargoDockingSupportValidator.validate(level,
+        return CargoDockingSupportValidator.validate(level,
             CargoDockingGroupKey.from(main), passive.getLatestSubLevel().getUniqueId(),
             main.getBlockPos(), passive.getBlockPos(), null);
-        return isComplete(passive, snapshot) ? snapshot : null;
     }
 
     static boolean isComplete(CargoDockingPortBlockEntity passive, CargoDockingSupportSnapshot snapshot) {

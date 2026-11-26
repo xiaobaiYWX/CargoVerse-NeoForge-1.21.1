@@ -19,6 +19,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
+import org.joml.Quaterniond;
 import org.joml.Vector3d;
 
 import java.util.concurrent.atomic.AtomicReference;
@@ -80,16 +81,32 @@ public final class CargoDockingGameTests {
     }
 
     @GameTest(template = TEMPLATE, batch = "sable_ordinary_03_runtime_restore", setupTicks = 5, timeoutTicks = 180)
-    public static void serializedConnectionRestoresAfterRuntimeHandleIsLost(GameTestHelper helper) {
-        ServerSubLevel connectorBody = spawnConnector(helper, new Vector3d(4.0D, 2.0D, 4.0D));
-        ServerSubLevel passiveBody = spawnPassive(helper, new Vector3d(4.0D, 2.0D, 4.0D));
-        alignInitialAnchors(helper, connectorBody, passiveBody);
+    public static void rotatedUpFacingPortsLockAndRestoreAfterRuntimeHandleIsLost(GameTestHelper helper) {
+        ServerSubLevel connectorBody = spawnConnector(helper, new Vector3d(4, 2, 4), Direction.UP);
+        ServerSubLevel passiveBody = spawnPassive(helper, new Vector3d(4, 2, 4), Direction.UP);
         BlockPos connectorPos = connectorBody.getPlot().getCenterBlock();
+        BlockPos passivePos = passiveBody.getPlot().getCenterBlock();
+        helper.runAtTickTime(1, () -> {
+            var connector = requireDockingPort(helper, connectorPos, "up-facing connector");
+            var passive = requireDockingPort(helper, passivePos, "up-facing port");
+            helper.assertTrue(connector.getFacing() == Direction.UP && passive.getFacing() == Direction.UP
+                && !CargoDockingGeometry.directionsOpposed(connector, passive),
+                "Before rotation both endpoints should face the same way");
+            var pose = passiveBody.logicalPose();
+            pose.orientation().rotateX(Math.PI);
+            SubLevelContainer.getContainer(helper.getLevel()).physicsSystem().getPhysicsHandle(passiveBody)
+                .teleport(new Vector3d(pose.position()), new Quaterniond(pose.orientation()));
+        });
+        alignInitialAnchors(helper, connectorBody, passiveBody);
         AtomicReference<CargoDockingPortBlockEntity> restoredReference = new AtomicReference<>();
 
         helper.runAtTickTime(2, () -> {
             CargoDockingPortBlockEntity connector = requireDockingPort(helper, connectorPos, "connector");
+            var passive = requireDockingPort(helper, passivePos, "rotated port");
+            helper.assertTrue(CargoDockingGeometry.directionsOpposed(connector, passive),
+                "Rotation must turn matching local facings into opposed world normals");
             connector.handleRedstoneSignal(true);
+            helper.assertTrue(connector.canPairWith(passive), "Search rejected opposed world normals with identical local facings");
         });
         helper.runAtTickTime(3, () -> {
             CargoDockingPortBlockEntity connector = requireDockingPort(helper, connectorPos, "connector");
@@ -98,8 +115,9 @@ public final class CargoDockingGameTests {
         helper.startSequence().thenWaitUntil(() -> {
             ServerLevel level = helper.getLevel();
             CargoDockingPortBlockEntity connector = requireDockingPort(helper, connectorPos, "connector");
-            helper.assertTrue(connector.hasOtherPort(),
-                "Fixture did not establish a connection before reload simulation");
+            helper.assertTrue(connector.hasOtherPort() && !connector.constraintController().isAligning()
+                && connector.pairingService().isDockStillValid(),
+                "Rotated endpoints did not retain their connection after alignment");
             CargoDockingPortBlockEntity connectedPassive = connector.getOtherPort();
             double preBreakDistance = connectedPassive == null ? Double.POSITIVE_INFINITY
                 : CargoDockingGeometry.tipDistance(level, connector, connectedPassive);
@@ -245,8 +263,6 @@ public final class CargoDockingGameTests {
             var level = helper.getLevel();
             var main = requireDockingPort(helper, mainPos, "main");
             var passive = requireDockingPort(helper, passivePos, "passive");
-            main.setDock(passive);
-            helper.assertTrue(!main.hasOtherPort(), "Partial cargo docking created a constraint");
             helper.assertTrue(!main.pairingService().restore(level, passive),
                 "Restore bypassed full cargo coverage");
             activeBody.getPlot().getEmbeddedLevelAccessor().setBlock(new BlockPos(0, 0, 1),
@@ -254,13 +270,12 @@ public final class CargoDockingGameTests {
                     .setValue(CargoDockingConnectorBlock.FACING, Direction.EAST), Block.UPDATE_ALL);
             var secondary = requireDockingPort(helper, mainPos.south(), "secondary");
             secondary.setDockingFrequency(1);
-            main.setDock(passive);
-            helper.assertTrue(!main.hasOtherPort(), "Two separate groups jointly covered one cargo");
+            helper.assertTrue(!main.pairingService().restore(level, passive), "Two separate groups jointly covered one cargo");
             secondary.setDockingFrequency(0);
             main.setDock(passive);
             helper.assertTrue(main.hasOtherPort(), "Complete cargo docking did not connect; mainDistance="
                 + CargoDockingGeometry.tipDistance(level, main, passive)
-                + ", opposed=" + CargoDockingGeometry.directionsOpposed(level, main, passive)
+                + ", opposed=" + CargoDockingGeometry.directionsOpposed(main, passive)
                 + ", secondaryDistance=" + CargoDockingGeometry.tipDistance(level, secondary,
                     requireDockingPort(helper, passivePos.south(), "secondary passive")));
             helper.assertTrue(secondary.constraintController().currentHandle() == null,
@@ -317,7 +332,7 @@ public final class CargoDockingGameTests {
     }
 
     @GameTest(template = TEMPLATE, batch = "sable_ordinary_08_count_timeout", setupTicks = 5, timeoutTicks = 90)
-    public static void insufficientGroupDoesNotGuideOrExtendThreeSecondSearch(GameTestHelper helper) {
+    public static void insufficientGroupGuidesButTearsOffAfterAlignment(GameTestHelper helper) {
         var level = helper.getLevel();
         var source = SableTestHelper.spawnSubLevel(SubLevelContainer.getContainer(level),
             SableTestHelper.absolutePosition(helper, new Vector3d(4, 2, 4)), accessor -> {
@@ -346,67 +361,119 @@ public final class CargoDockingGameTests {
                 "Four same-group connectors should pass the three-port count check");
             for (int z = 2; z < 4; z++)
                 requireDockingPort(helper, sourcePos.south(z), "excluded member").setDockingFrequency(6);
-            helper.assertTrue(CargoDockingGeometry.directionsOpposed(level, main, passive)
-                && CargoDockingGeometry.tipsWithin(level, main, passive, 5),
+            helper.assertTrue(CargoDockingGeometry.directionsOpposed(main, passive)
+                && CargoDockingGeometry.tipsWithin(level, main, passive, CargoDockingPairingService.MAGNET_PAIR_DISTANCE),
                 "Count-check fixture is not otherwise eligible for guiding");
             main.handleRedstoneSignal(true);
-            helper.assertTrue(!main.canGuideWith(passive, 5), "Insufficient group was allowed to guide");
+            helper.assertTrue(main.canGuideWith(passive, CargoDockingPairingService.MAGNET_PAIR_DISTANCE),
+                "Insufficient group could not guide");
             main.pairingService().search(level);
-            helper.assertTrue(!main.pairingService().hasTarget(), "Insufficient candidate became a guide target");
+            helper.assertTrue(main.pairingService().hasTarget(), "Insufficient group did not acquire a target");
+            alignAnchors(level, source, cargo);
+            main.pairingService().search(level);
+            helper.assertTrue(main.hasOtherPort() && main.constraintController().isAligning()
+                && main.connectorState() == CargoDockingConnectorBlock.ConnectorState.CONNECTED,
+                "Insufficient group did not enter temporary alignment");
+            helper.assertTrue(CargoDockingConnectorGroupManager.validConnectorCount(level,
+                    CargoDockingGroupKey.from(main)) == 2,
+                "Temporary dock did not display the two matched connectors");
+            helper.assertTrue(CargoDockingConnectorGroupManager.loadTargets(level).isEmpty(),
+                "Temporary dock entered the load diagnostic index");
+            helper.assertTrue(!main.saveWithoutMetadata(level.registryAccess()).contains("RestoreEndpoint"),
+                "Temporary dock was saved as a restorable connection");
         });
         helper.runAtTickTime(4, () -> requireDockingPort(helper, sourcePos, "main").handleRedstoneSignal(false));
-        helper.runAtTickTime(20, () -> {
-            var main = requireDockingPort(helper, sourcePos, "main during countdown");
-            int remaining = main.saveWithoutMetadata(level.registryAccess()).getInt("SearchTicksRemaining");
-            helper.assertTrue(main.connectorState() == CargoDockingConnectorBlock.ConnectorState.SEARCHING
-                && remaining > 0 && remaining < 60, "Impossible target refreshed or skipped the countdown");
-            helper.assertTrue(!main.pairingService().hasTarget(), "Impossible target extended the guide window");
-            helper.assertTrue(CargoDockingGeometry.tipsWithin(level, main,
-                requireDockingPort(helper, passivePos, "candidate during countdown"), 5),
-                "Count-check candidate left guide range during the countdown");
+        helper.runAtTickTime(8, () -> {
+            var main = requireDockingPort(helper, sourcePos, "main during alignment");
+            helper.assertTrue(main.hasOtherPort() && main.constraintController().isAligning(),
+                "Temporary dock released before alignment finished");
         });
-        helper.runAtTickTime(66, () -> {
-            for (int z = 0; z < 2; z++) {
-                var member = requireDockingPort(helper, sourcePos.south(z), "timed-out member");
+        helper.runAtTickTime(17, () -> {
+            for (int z = 0; z < 4; z++) {
+                var member = requireDockingPort(helper, sourcePos.south(z), "connector after tear-off");
                 helper.assertTrue(member.connectorState() == CargoDockingConnectorBlock.ConnectorState.OFF
-                    && !member.hasOtherPort(), "Insufficient group did not return to OFF after three seconds");
+                    && !member.hasOtherPort(), "Insufficient group did not return to OFF after alignment");
+                var visual = new CompoundTag();
+                member.write(visual, level.registryAccess(), true);
+                helper.assertTrue(visual.contains("TearOffTick") == (z < 2),
+                    "Only the connectors that actually engaged should receive the tear-off effect");
             }
+            var passive = requireDockingPort(helper, passivePos, "passive after tear-off");
+            helper.assertTrue(!passive.hasOtherPort() && CargoDockingPortIndex.owningGroup(level, passivePos) == null,
+                "Temporary dock retained its constraint or interface reservation");
+            helper.succeed();
+        });
+    }
+
+    @GameTest(template = TEMPLATE, batch = "sable_ordinary_matched_timeout", setupTicks = 5, timeoutTicks = 40)
+    public static void matchedTargetCannotExtendSearch(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var source = spawnConnector(helper, new Vector3d(4, 2, 4));
+        var cargo = spawnPassive(helper, new Vector3d(6, 2, 4));
+        helper.runAtTickTime(3, () -> {
+            var main = requireDockingPort(helper, source.getPlot().getCenterBlock(), "searching connector");
+            var passive = requireDockingPort(helper, cargo.getPlot().getCenterBlock(), "matched target");
+            main.handleRedstoneSignal(true);
+            main.tick();
+            main.pairingService().search(level);
+            helper.assertTrue(main.canGuideWith(passive, CargoDockingPairingService.MAGNET_PAIR_DISTANCE)
+                && main.pairingService().hasTarget() && !main.hasOtherPort(),
+                "Fixture did not acquire an eligible target outside locking tolerance");
+
+            // Advance the connector countdown without a physics step, keeping the target in range but out of contact.
+            for (int tick = 1; tick < CargoDockingStateMachine.SEARCH_DURATION_TICKS - 1; tick++) main.tick();
+            helper.assertTrue(main.pairingService().hasTarget()
+                && main.connectorState() == CargoDockingConnectorBlock.ConnectorState.SEARCHING,
+                "Matched target did not stay in range through the final search tick");
+            main.tick();
+            helper.assertTrue(!main.pairingService().hasTarget() && !main.hasOtherPort()
+                && main.connectorState() == CargoDockingConnectorBlock.ConnectorState.OFF,
+                "Matched target extended search past three seconds");
             helper.succeed();
         });
     }
 
     private static ServerSubLevel spawnConnector(GameTestHelper helper, Vector3d position) {
+        return spawnConnector(helper, position, Direction.EAST);
+    }
+
+    private static ServerSubLevel spawnConnector(GameTestHelper helper, Vector3d position, Direction facing) {
         return SableTestHelper.spawnSubLevel(SubLevelContainer.getContainer(helper.getLevel()),
             SableTestHelper.absolutePosition(helper, position), accessor -> accessor.setBlock(
                 BlockPos.ZERO,
                 ModBlocks.CARGO_DOCKING_CONNECTOR.get().defaultBlockState()
-                    .setValue(CargoDockingConnectorBlock.FACING, Direction.EAST),
+                    .setValue(CargoDockingConnectorBlock.FACING, facing),
                 Block.UPDATE_ALL));
     }
 
     private static void alignInitialAnchors(GameTestHelper helper, ServerSubLevel first, ServerSubLevel second) {
         // Sable spawn positions refer to body poses, whose pivots change while initial mass is built.
         // Initialize this reload/matching fixture by actual model anchors, not equal body origins.
-        var handle = SubLevelContainer.getContainer(helper.getLevel()).physicsSystem().getPhysicsHandle(second);
         for (int tick = 1; tick <= 3; tick++) {
-            helper.runAtTickTime(tick, () -> {
-                var a = dev.ryanhcode.sable.Sable.HELPER.projectOutOfSubLevel(helper.getLevel(),
-                    net.minecraft.world.phys.Vec3.atCenterOf(first.getPlot().getCenterBlock()));
-                var b = dev.ryanhcode.sable.Sable.HELPER.projectOutOfSubLevel(helper.getLevel(),
-                    net.minecraft.world.phys.Vec3.atCenterOf(second.getPlot().getCenterBlock()));
-                second.logicalPose().position().add(a.x - b.x, a.y - b.y, a.z - b.z);
-                handle.teleport(new Vector3d(second.logicalPose().position()),
-                    new org.joml.Quaterniond(second.logicalPose().orientation()));
-            });
+            helper.runAtTickTime(tick, () -> alignAnchors(helper.getLevel(), first, second));
         }
     }
 
+    private static void alignAnchors(ServerLevel level, ServerSubLevel first, ServerSubLevel second) {
+        var a = dev.ryanhcode.sable.Sable.HELPER.projectOutOfSubLevel(level,
+            net.minecraft.world.phys.Vec3.atCenterOf(first.getPlot().getCenterBlock()));
+        var b = dev.ryanhcode.sable.Sable.HELPER.projectOutOfSubLevel(level,
+            net.minecraft.world.phys.Vec3.atCenterOf(second.getPlot().getCenterBlock()));
+        second.logicalPose().position().add(a.x - b.x, a.y - b.y, a.z - b.z);
+        SubLevelContainer.getContainer(level).physicsSystem().getPhysicsHandle(second).teleport(
+            new Vector3d(second.logicalPose().position()), new Quaterniond(second.logicalPose().orientation()));
+    }
+
     private static ServerSubLevel spawnPassive(GameTestHelper helper, Vector3d position) {
+        return spawnPassive(helper, position, Direction.WEST);
+    }
+
+    private static ServerSubLevel spawnPassive(GameTestHelper helper, Vector3d position, Direction facing) {
         return SableTestHelper.spawnSubLevel(SubLevelContainer.getContainer(helper.getLevel()),
             SableTestHelper.absolutePosition(helper, position), accessor -> accessor.setBlock(
                 BlockPos.ZERO,
                 ModBlocks.CARGO_DOCKING_PORT.get().defaultBlockState()
-                    .setValue(CargoDockingPortBlock.FACING, Direction.WEST),
+                    .setValue(CargoDockingPortBlock.FACING, facing),
                 Block.UPDATE_ALL));
     }
 

@@ -31,11 +31,23 @@ final class CargoDockingStateMachine {
             if (state == CargoDockingConnectorBlock.ConnectorState.SEARCHING
                 && this.pairing.hasOtherPort()) {
                 this.port.setConnectorState(CargoDockingConnectorBlock.ConnectorState.CONNECTED);
+                state = CargoDockingConnectorBlock.ConnectorState.CONNECTED;
+            }
+            if (state == CargoDockingConnectorBlock.ConnectorState.SEARCHING && this.searchTicksRemaining == 0) {
+                CargoDockingConnectorGroupManager.searchTimedOut(this.port);
+                return;
             }
             if (state == CargoDockingConnectorBlock.ConnectorState.CONNECTED
                 && !CargoDockingConnectorGroupManager.isPhysicalMain(this.port)) return;
             if (this.pairing.hasLogicalPeer()) {
-                if (!this.pairing.hasOtherPort() || !this.pairing.isDockStillValid()) {
+                if (this.pairing.isTemporaryDock()) {
+                    if (!this.pairing.hasOtherPort() || !this.pairing.isDockStillValid()
+                        || !this.port.constraintController().isAligning()) {
+                        CargoDockingConnectorGroupManager.tearOff(this.port);
+                    } else {
+                        this.pairing.smooth(level);
+                    }
+                } else if (!this.pairing.hasOtherPort() || !this.pairing.isDockStillValid()) {
                     this.port.suspendPairingForRestore();
                 } else {
                     this.pairing.smooth(level);
@@ -96,11 +108,6 @@ final class CargoDockingStateMachine {
         this.port.setChanged();
     }
 
-    void resetSearchTimerLocal() {
-        this.searchTicksRemaining = SEARCH_DURATION_TICKS;
-        this.port.setChanged();
-    }
-
     void markConnectedLocal() {
         this.searchTicksRemaining = 0;
         this.magnetPoweredLastTick = true;
@@ -143,12 +150,7 @@ final class CargoDockingStateMachine {
             this.port.setConnectorState(CargoDockingConnectorBlock.ConnectorState.CONNECTED);
             return;
         }
-        if (this.pairing.hasTarget()) {
-            CargoDockingConnectorGroupManager.refreshSearch(this.port);
-        } else if (this.searchTicksRemaining > 0) {
-            this.searchTicksRemaining--;
-        }
-        if (this.searchTicksRemaining <= 0) {
+        if (--this.searchTicksRemaining == 0) {
             CargoDockingConnectorGroupManager.searchTimedOut(this.port);
         }
     }

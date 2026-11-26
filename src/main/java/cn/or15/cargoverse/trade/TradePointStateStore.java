@@ -20,6 +20,8 @@ final class TradePointStateStore {
         return initial;
     }
 
+    boolean hasCapacity() { return states.size() < SavedDataLimits.MAX_ENTRIES; }
+
     boolean contains(String id) {
         return this.states.containsKey(TradePointStateSupport.safe(id));
     }

@@ -70,6 +70,12 @@ public final class SableGameTestIsolation {
         removeAllSubLevels(level);
     }
 
+    @BeforeBatch(batch = "sable_ordinary_matched_timeout")
+    @AfterBatch(batch = "sable_ordinary_matched_timeout")
+    public static void afterOrdinaryMatchedTimeout(ServerLevel level) {
+        removeAllSubLevels(level);
+    }
+
     @BeforeBatch(batch = "sable_mass_trim")
     @AfterBatch(batch = "sable_mass_trim")
     public static void afterMassTrim(ServerLevel level) {

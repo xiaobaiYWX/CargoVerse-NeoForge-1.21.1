@@ -3,6 +3,7 @@ package cn.or15.cargoverse.client.renderer;
 import cn.or15.cargoverse.block.CargoBuilderBlock;
 import cn.or15.cargoverse.blockentity.CargoBuilderBlockEntity;
 import cn.or15.cargoverse.client.effect.animation.ModPartialModels;
+import cn.or15.cargoverse.registry.ModParticles;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
@@ -12,16 +13,21 @@ import dev.engine_room.flywheel.lib.model.baked.PartialModel;
 import net.createmod.catnip.render.CachedBuffers;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
-import net.minecraft.client.renderer.*;
-import net.minecraft.core.BlockPos;
-import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.client.renderer.LevelRenderer;
+import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.RenderType;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.Mth;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.phys.*;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
 
 import java.util.Map;
 import java.util.WeakHashMap;
+
+import static cn.or15.cargoverse.client.renderer.CargoBuilderDroneMotion.MODEL_CENTER;
+import static cn.or15.cargoverse.client.renderer.CargoBuilderDroneMotion.WELDER_PIVOT;
 
 /** Two visual drones share the folded model, with independently animated hinges and rotors. */
 final class CargoBuilderDrones {
@@ -32,22 +38,31 @@ final class CargoBuilderDrones {
             RIGHT_ROTOR = part("right_rotor"),
             LEFT_ROTOR = part("left_rotor");
     private final Map<CargoBuilderBlockEntity, Flight> flights = new WeakHashMap<>();
-    private static long particleTick = Long.MIN_VALUE;
-    private static int particleCount;
+    private static final int MAX_SPARKS_PER_TICK = 24;
+    private static final double TAKEOFF_END = 40;
 
     private static final class Flight {
-        long job, particles = Long.MIN_VALUE;
+        long job;
         double changed;
         double frame = Double.NaN;
         double workTime;
-        final boolean[] welding = new boolean[2];
-        final double[] workHeight = new double[2];
-        final Vec3[] positions = new Vec3[2], departures = new Vec3[2];
-        final double[] yaw = new double[2];
-        final double[] spin = new double[2];
-        final CargoBuilderDroneSound[] sound = new CargoBuilderDroneSound[2];
-        final long[] nextWeldSound = new long[2];
-        boolean returning;
+        CargoBuilderDroneMotion.Track track;
+        CargoBuilderDroneMotion.WorkRoute route;
+        final Drone[] drones = {new Drone(), new Drone()};
+    }
+
+    private static final class Drone {
+        final DroneFlightEffects effects = new DroneFlightEffects();
+        CargoBuilderDroneMotion.Landing landing;
+        Vec3 position;
+        Vec3 departure;
+        Vec3 weldNozzle;
+        float yaw;
+        float departureYaw;
+        double spin;
+        float rotorStrength;
+        int sparkRemainder;
+        long nextWeldSoundTick;
     }
 
     private static PartialModel part(String name) {
@@ -65,7 +80,7 @@ final class CargoBuilderDrones {
         if (camera.distanceToSqr(be.getBlockPos().getCenter()) > 64 * 64) return;
         double now = level.getGameTime() + partial;
         var f = flights.computeIfAbsent(be, ignored -> new Flight());
-        double delta = Double.isFinite(f.frame) ? Math.max(0, Math.min(2, now - f.frame)) : 0;
+        double delta = Double.isFinite(f.frame) ? Math.clamp(now - f.frame, 0, 2) : 0;
         f.frame = now;
         var facing = be.getBlockState().getValue(CargoBuilderBlock.FACING);
         boolean active = be.busy() && !be.preview.isEmpty();
@@ -73,108 +88,73 @@ final class CargoBuilderDrones {
         if (job != f.job) {
             f.job = job;
             f.changed = now;
-            f.returning = !active;
             f.workTime = 0;
-            java.util.Arrays.fill(f.welding, false);
-            for (int i = 0; i < 2; i++)
-                f.departures[i] =
-                        f.positions[i] == null
-                                ? CargoBuilderDroneMotion.dock(facing, i)
-                                : f.positions[i];
+            if (active) {
+                var origin = Vec3.atLowerCornerOf(be.outputOrigin.subtract(be.getBlockPos()));
+                f.track = new CargoBuilderDroneMotion.Track(
+                    origin, be.preview.sizeX(), be.preview.sizeY(), be.preview.sizeZ());
+                f.route = new CargoBuilderDroneMotion.WorkRoute(f.track, facing, job ^ be.getBlockPos().asLong());
+            } else {
+                f.route = null;
+            }
+            for (int i = 0; i < f.drones.length; i++) {
+                var drone = f.drones[i];
+                var dock = CargoBuilderDroneMotion.dock(facing, i);
+                drone.departure = drone.position == null ? dock : drone.position;
+                drone.departureYaw = drone.position == null ? facing.toYRot() : drone.yaw;
+                drone.sparkRemainder = 0;
+                drone.landing = active ? null : f.track.landing(drone.departure, dock);
+            }
         }
         double elapsed = Math.max(0, now - f.changed);
         boolean printing = be.printing();
-        if (printing) f.workTime += delta;
-        double progress =
-                be.duration > 0
-                        ? Math.min(1, (be.progress + (printing ? partial : 0)) / be.duration)
-                        : 0;
-        Vec3 origin = Vec3.atLowerCornerOf(be.outputOrigin.subtract(be.getBlockPos()));
-        boolean emit =
-                printing
-                        && elapsed >= 40
-                        && f.particles != level.getGameTime()
-                        && level.getGameTime() % 6 == Math.floorMod(be.getBlockPos().asLong(), 6)
-                        && camera.distanceToSqr(be.getBlockPos().getCenter()) < 32 * 32
-                        && !Minecraft.getInstance().isPaused();
-        if (emit) f.particles = level.getGameTime();
-        for (int i = 0; i < 2; i++) {
-            var cycle = CargoBuilderDroneMotion.workCycle(Math.max(0, f.workTime - 40), i);
-            if (cycle.welding() && !f.welding[i]) f.workHeight[i] = progress;
-            f.welding[i] = cycle.welding();
-            double workProgress = cycle.welding() ? f.workHeight[i] : progress;
-            Vec3 dock = CargoBuilderDroneMotion.dock(facing, i), at = dock, target = null;
-            double unfold = 0, rotor = 0, toolDeploy = 0;
+        if (active && printing && elapsed > TAKEOFF_END) f.workTime += Math.min(delta, elapsed - TAKEOFF_END);
+        Vec3 base = Vec3.atLowerCornerOf(be.getBlockPos());
+        // A fixed light sample prevents flashes as a drone crosses block or chunk boundaries.
+        int light = LevelRenderer.getLightColor(level, be.getBlockPos().above(2));
+        for (int i = 0; i < f.drones.length; i++) {
+            var drone = f.drones[i];
+            Vec3 at;
+            boolean welding = false;
+            double unfold = 0, toolDeploy = 0;
             if (active) {
-                double phase = cycle.phase();
-                Vec3 orbit =
-                        CargoBuilderDroneMotion.orbit(
-                                origin,
-                                be.preview.sizeX(),
-                                be.preview.sizeY(),
-                                be.preview.sizeZ(),
-                                workProgress,
-                                phase);
-                if (printing || f.positions[i] == null || elapsed < 40) {
-                    at =
-                            elapsed < 12
-                                    ? dock
-                                    : CargoBuilderDroneMotion.travel(
-                                            f.departures[i], orbit, (elapsed - 12) / 28);
-                } else at = f.positions[i];
+                if (elapsed < TAKEOFF_END) {
+                    var first = f.route.firstPosition(i);
+                    double takeoff = (elapsed - 12) / (TAKEOFF_END - 12);
+                    at = CargoBuilderDroneMotion.travel(drone.departure, first, takeoff);
+                    float workYaw = lookAt(first, f.track.weldPoint(first));
+                    drone.yaw = Mth.rotLerp((float) CargoBuilderDroneMotion.smooth(takeoff), drone.departureYaw, workYaw);
+                } else {
+                    var work = f.route.sample(f.workTime, i);
+                    at = work.position();
+                    drone.yaw = lookAt(at, f.track.weldPoint(at));
+                    welding = printing && work.welding();
+                }
                 unfold = CargoBuilderDroneMotion.smooth(elapsed / 12);
-                rotor = unfold;
                 // The welding arm extends below the body: deploy only after leaving the pad.
                 toolDeploy = CargoBuilderDroneMotion.smooth((elapsed - 20) / 16);
-                target =
-                        CargoBuilderDroneMotion.workPoint(
-                                origin,
-                                be.preview.sizeX(),
-                                be.preview.sizeY(),
-                                be.preview.sizeZ(),
-                                workProgress,
-                                at);
-                if (elapsed > 12)
-                    f.yaw[i] = Math.toDegrees(Math.atan2(target.x - at.x, target.z - at.z));
-            } else if (f.returning && elapsed < 40) {
-                at = CargoBuilderDroneMotion.travel(f.departures[i], dock, elapsed / 28);
-                unfold = 1 - CargoBuilderDroneMotion.smooth((elapsed - 28) / 12);
-                rotor = unfold;
+            } else if (drone.landing != null && elapsed < drone.landing.duration() + 12) {
+                var landing = drone.landing;
+                at = landing.position(elapsed);
+                unfold = 1 - CargoBuilderDroneMotion.smooth((elapsed - landing.duration()) / 12);
                 toolDeploy = 1 - CargoBuilderDroneMotion.smooth(elapsed / 14);
+                drone.yaw = Mth.rotLerp((float) CargoBuilderDroneMotion.smooth(elapsed / landing.duration()),
+                    drone.departureYaw, facing.toYRot());
             } else {
-                f.yaw[i] = facing.toYRot();
+                drone.landing = null;
+                at = CargoBuilderDroneMotion.dock(facing, i);
+                drone.yaw = facing.toYRot();
             }
-            f.positions[i] = at;
-            f.spin[i] = (f.spin[i] + delta * 48 * rotor) % 360;
-            Vec3 world = at.add(Vec3.atLowerCornerOf(be.getBlockPos()));
-            updateSound(be, f, i, world, rotor);
-            if (printing
-                    && elapsed >= 40
-                    && cycle.welding()
-                    && target != null
-                    && !Minecraft.getInstance().isPaused()
-                    && camera.distanceToSqr(world) < 24 * 24
-                    && level.getGameTime() >= f.nextWeldSound[i]) {
-                Vec3 weld = target.add(Vec3.atLowerCornerOf(be.getBlockPos()));
-                level.playLocalSound(
-                        weld.x,
-                        weld.y,
-                        weld.z,
-                        SoundEvents.FIRE_EXTINGUISH,
-                        SoundSource.BLOCKS,
-                        0.25F,
-                        1.15F + i * 0.08F,
-                        false);
-                f.nextWeldSound[i] = level.getGameTime() + 12;
-            }
-            int light =
-                    level.hasChunkAt(BlockPos.containing(world))
-                            ? LevelRenderer.getLightColor(level, BlockPos.containing(world))
-                            : LightTexture.FULL_BRIGHT;
+            drone.position = at;
+            drone.spin = (drone.spin + delta * 48 * unfold) % 360;
+            drone.rotorStrength = (float) unfold;
+            float toolPitch = (float) (135 * toolDeploy);
+            drone.weldNozzle = welding
+                ? CargoBuilderDroneMotion.weldingNozzle(at.add(base), drone.yaw, toolPitch) : null;
             poses.pushPose();
             poses.translate(at.x, at.y, at.z);
-            poses.mulPose(Axis.YP.rotationDegrees((float) f.yaw[i]));
-            poses.translate(-8.5 / 16, 0, -8.5 / 16);
+            poses.mulPose(Axis.YP.rotationDegrees(drone.yaw));
+            poses.translate(-MODEL_CENTER / 16, 0, -MODEL_CENTER / 16);
             draw(BODY, be.getBlockState(), poses, buffers, light);
             hinge(
                     RIGHT,
@@ -182,7 +162,7 @@ final class CargoBuilderDrones {
                     11,
                     13,
                     90 * unfold,
-                    f.spin[i],
+                    drone.spin,
                     be.getBlockState(),
                     poses,
                     buffers,
@@ -193,54 +173,36 @@ final class CargoBuilderDrones {
                     6,
                     4,
                     -90 * unfold,
-                    -f.spin[i],
+                    -drone.spin,
                     be.getBlockState(),
                     poses,
                     buffers,
                     light);
             poses.pushPose();
-            pivot(poses, 8.5, 1, 11);
-            poses.mulPose(Axis.XP.rotationDegrees((float) (135 * toolDeploy)));
-            pivot(poses, -8.5, -1, -11);
+            pivot(poses, WELDER_PIVOT.x, WELDER_PIVOT.y, WELDER_PIVOT.z);
+            poses.mulPose(Axis.XP.rotationDegrees(toolPitch));
+            pivot(poses, -WELDER_PIVOT.x, -WELDER_PIVOT.y, -WELDER_PIVOT.z);
             draw(TOOL, be.getBlockState(), poses, buffers, light);
             poses.popPose();
             poses.popPose();
-            if (emit && cycle.welding() && target != null)
-                sparks(level, be, world, target, f.yaw[i]);
         }
     }
 
-    private static void updateSound(
-            CargoBuilderBlockEntity be, Flight flight, int drone, Vec3 at, double rotor) {
-        var sound = flight.sound[drone];
-        if (rotor <= 0.03
-                || Minecraft.getInstance()
-                                .gameRenderer
-                                .getMainCamera()
-                                .getPosition()
-                                .distanceToSqr(at)
-                        > 32 * 32) {
-            if (sound != null) sound.finish();
-            flight.sound[drone] = null;
-        } else if (sound == null || sound.isStopped()) {
-            sound = new CargoBuilderDroneSound(be, at, (float) rotor, drone);
-            flight.sound[drone] = sound;
-            Minecraft.getInstance().getSoundManager().play(sound);
-        } else sound.update(at, (float) rotor);
+    private static float lookAt(Vec3 from, Vec3 target) {
+        return (float) Math.toDegrees(Math.atan2(target.x - from.x, target.z - from.z));
     }
 
     AABB bounds(CargoBuilderBlockEntity be) {
         AABB bounds = new AABB(be.getBlockPos()).inflate(2);
         var f = flights.get(be);
-        if (f != null)
-            for (var at : f.positions)
-                if (at != null)
-                    bounds =
-                            bounds.minmax(
-                                    new AABB(
-                                                    at.add(Vec3.atLowerCornerOf(be.getBlockPos())),
-                                                    at.add(Vec3.atLowerCornerOf(be.getBlockPos())))
-                                            .inflate(1.5));
+        if (f == null) return bounds;
+        var base = Vec3.atLowerCornerOf(be.getBlockPos());
+        for (var drone : f.drones) {
+            if (drone.position != null) {
+                var point = drone.position.add(base);
+                bounds = bounds.minmax(new AABB(point, point).inflate(1.5));
+            }
+        }
         return bounds;
     }
 
@@ -261,7 +223,7 @@ final class CargoBuilderDrones {
         pivot(p, -x, -7, -8);
         draw(arm, state, p, b, light);
         pivot(p, rotorX, 3.5, 8.5);
-        p.mulPose(Axis.XP.rotationDegrees((float) (spin % 360)));
+        p.mulPose(Axis.XP.rotationDegrees((float) spin));
         pivot(p, -rotorX, -3.5, -8.5);
         draw(rotor, state, p, b, light);
         p.popPose();
@@ -278,27 +240,53 @@ final class CargoBuilderDrones {
                 .renderInto(p, b.getBuffer(RenderType.cutout()));
     }
 
-    private static void sparks(
-            ClientLevel level,
-            CargoBuilderBlockEntity be,
-            Vec3 drone,
-            Vec3 localTarget,
-            double yaw) {
-        if (particleTick != level.getGameTime()) {
-            particleTick = level.getGameTime();
-            particleCount = 0;
+    void tickEffects(Minecraft minecraft) {
+        ClientLevel level = minecraft.level;
+        if (minecraft.isPaused() && level != null) return;
+        Vec3 camera = minecraft.gameRenderer.getMainCamera().getPosition();
+        int remaining = MAX_SPARKS_PER_TICK;
+        var entries = flights.entrySet().iterator();
+        while (entries.hasNext()) {
+            var entry = entries.next();
+            var builder = entry.getKey();
+            var flight = entry.getValue();
+            if (level == null || builder.getLevel() != level || builder.isRemoved()) {
+                for (var drone : flight.drones) drone.effects.stop(minecraft);
+                entries.remove();
+                continue;
+            }
+            boolean currentFrame = level.getGameTime() - flight.frame <= 4;
+            boolean printing = currentFrame && builder.printing() && flight.job == builder.visualJobId();
+            Vec3 base = Vec3.atLowerCornerOf(builder.getBlockPos());
+            for (int i = 0; i < flight.drones.length; i++) {
+                var drone = flight.drones[i];
+                var position = currentFrame && drone.rotorStrength > 0 ? drone.position.add(base) : null;
+                drone.effects.tick(minecraft, level, builder, position, 3.5 / 16, drone.rotorStrength, i);
+                if (printing && drone.weldNozzle != null) {
+                    remaining -= tickWelding(level, drone, camera, i, remaining);
+                } else drone.sparkRemainder = 0;
+            }
         }
-        if (particleCount + 4 > 24) return;
-        particleCount += 4;
-        Vec3 target = localTarget.add(Vec3.atLowerCornerOf(be.getBlockPos()));
-        double r = Math.toRadians(yaw);
-        Vec3 tool = drone.add(Math.sin(r) * 0.47, -0.25, Math.cos(r) * 0.47);
-        for (int j = 1; j <= 3; j++) {
-            Vec3 at = tool.lerp(target, j / 4.0),
-                    velocity = target.subtract(tool).normalize().scale(0.08);
-            level.addParticle(
-                    ParticleTypes.END_ROD, at.x, at.y, at.z, velocity.x, velocity.y, velocity.z);
+    }
+
+    private static int tickWelding(ClientLevel level, Drone drone, Vec3 camera, int index, int budget) {
+        var nozzle = drone.weldNozzle;
+        double distance = camera.distanceToSqr(nozzle);
+        long tick = level.getGameTime();
+        if (distance < 24 * 24 && tick >= drone.nextWeldSoundTick) {
+            level.playLocalSound(nozzle.x, nozzle.y, nozzle.z, SoundEvents.FIRE_EXTINGUISH,
+                SoundSource.BLOCKS, 0.25F, 1.15F + index * 0.08F, false);
+            drone.nextWeldSoundTick = tick + 12;
         }
-        level.addParticle(ParticleTypes.ELECTRIC_SPARK, target.x, target.y, target.z, 0, 0.03, 0);
+        if (budget == 0 || distance >= 32 * 32) return 0;
+
+        // The exported 28 sparks per second are 7 every 5 ticks per welding drone.
+        int pending = drone.sparkRemainder + 7;
+        drone.sparkRemainder = pending % 5;
+        int count = Math.min(pending / 5, budget);
+        for (int spark = 0; spark < count; spark++) {
+            level.addParticle(ModParticles.SPARKS_CONTINUED.get(), nozzle.x, nozzle.y, nozzle.z, 0, 0, 0);
+        }
+        return count;
     }
 }

@@ -10,6 +10,7 @@ import cn.or15.cargoverse.shop.ItemVendingMachinePurchaseService;
 import cn.or15.cargoverse.trade.TradePointDayProcessor;
 import cn.or15.cargoverse.trade.TradePointIds;
 import cn.or15.cargoverse.trade.TradePointInstanceBindingTarget;
+import cn.or15.cargoverse.trade.TradePointTerminalBindingService;
 import cn.or15.cargoverse.trade.TradePointRegistrationService;
 import cn.or15.cargoverse.worldui.WorldUiController;
 import cn.or15.cargoverse.worldui.WorldUiTargetSnapshot;
@@ -252,6 +253,7 @@ public final class ItemVendingMachineBlockEntity extends BlockEntity
     @Override
     public void onLoad() {
         super.onLoad();
+        TradePointTerminalBindingService.trackLoaded(this);
         if (level instanceof ServerLevel) refreshDisplay();
     }
 

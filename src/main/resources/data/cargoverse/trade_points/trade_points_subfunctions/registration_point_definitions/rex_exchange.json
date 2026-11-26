@@ -2,11 +2,5 @@
   "schema_version": 1,
   "display_name": "遗民贸易协会",
   "license_type": "遗民贸易协会合约特派员",
-  "initial_license_level": "S",
-  "registration_rewards": {
-    "items": []
-  },
-  "reputation_rewards": {
-    "reputation_rewards": 50
-  }
+  "initial_license_level": "S"
 }

@@ -27,21 +27,22 @@ public final class NaturalCargoSalesScreen extends CargoMenuScreen<NaturalCargoS
             addRenderableWidget(new CargoGuiButton(leftPos+4+(cell%5)*44,topPos+68+(cell/5)*36,40,33,
                 Component.empty(),button->{
                     int index=scrollRow*5+offset;
-                    if(index<menu.rows().size() && !menu.rows().get(index).locked())
-                        minecraft.gameMode.handleInventoryButtonClick(menu.containerId,index+1);
+                    if(index<menu.catalogueRows().size() && !menu.catalogueRows().get(index).locked())
+                        minecraft.gameMode.handleInventoryButtonClick(menu.containerId,
+                            menu.selectionButton(menu.catalogueRows().get(index)));
                 }) {
                     @Override protected void renderFace(GuiGraphics g,int mx,int my,float partial) {
                         int index=scrollRow*5+offset;
-                        active=index<menu.rows().size() && !menu.rows().get(index).locked();
+                        active=index<menu.catalogueRows().size() && !menu.catalogueRows().get(index).locked();
                         if(!active)return;
-                        setMessage(ItemCargoNames.name(menu.rows().get(index).key()));
+                        setMessage(ItemCargoNames.name(menu.catalogueRows().get(index).key()));
                     }
                 });
         }
         addRenderableWidget(CargoGuiButton.atlas(leftPos + 202, topPos + 183, 18, 18,
             Component.translatable("gui.done"), this::saveAndExit));
     }
-    private int maxScroll() {return Math.max(0,(menu.rows().size()+4)/5-3);}
+    private int maxScroll() {return Math.max(0,(menu.catalogueRows().size()+4)/5-3);}
     @Override public boolean mouseScrolled(double x,double y,double dx,double dy) {
         if(x>=leftPos&&x<leftPos+imageWidth&&y>=topPos+64&&y<topPos+177) {
             scrollRow=Math.clamp(scrollRow-(int)Math.signum(dy),0,maxScroll());return true;
@@ -52,20 +53,20 @@ public final class NaturalCargoSalesScreen extends CargoMenuScreen<NaturalCargoS
         g.blit(ATLAS,leftPos,topPos,0,0,227,208,227,256);
         g.drawString(font,title,leftPos+4,topPos+3,0xff333333,false);
         scrollRow=Math.min(scrollRow,maxScroll());
-        var selected=menu.rows().stream().filter(row->!row.locked() && row.key().equals(menu.selected())).findFirst().orElse(null);
+        var selected=menu.catalogueRows().stream().filter(row->!row.locked() && row.key().equals(menu.selected())).findFirst().orElse(null);
         header(g,8,"market",selected==null?"---":selected.marketPrice()+" VB");
         header(g,82,"current",selected==null?"---":selected.currentPrice()+" VB");
         header(g,156,"change",change(selected));
         if(selected!=null)g.drawString(font,font.plainSubstrByWidth(ItemCargoNames.name(selected.key()).getString(),215),leftPos+5,topPos+53,0xffffffff,false);
         else g.drawString(font,text("empty"),leftPos+5,topPos+53,0xffffffff,false);
         for(int i=0;i<15;i++) {
-            int index=scrollRow*5+i;if(index>=menu.rows().size())break;
-            var row=menu.rows().get(index);int x=leftPos+4+(i%5)*44,y=topPos+68+(i/5)*36;
+            int index=scrollRow*5+i;if(index>=menu.catalogueRows().size())break;
+            var row=menu.catalogueRows().get(index);int x=leftPos+4+(i%5)*44,y=topPos+68+(i/5)*36;
             NaturalCargoCatalogueCard.render(g,font,x,y,row.key(),quantity(row),
                 row.key().equals(menu.selected()),row.locked(),row.soldOut());
         }
         if(maxScroll()>0) {
-            int h=Math.max(8,108*3/((menu.rows().size()+4)/5));
+            int h=Math.max(8,108*3/((menu.catalogueRows().size()+4)/5));
             int y=topPos+68+(108-h)*scrollRow/maxScroll();
             g.fill(leftPos+223,topPos+68,leftPos+225,topPos+176,0x55000000);
             g.fill(leftPos+223,y,leftPos+225,y+h,0xffd4c0a3);
@@ -86,24 +87,29 @@ public final class NaturalCargoSalesScreen extends CargoMenuScreen<NaturalCargoS
         return (value.signum()>0?"+":"")+value.toPlainString()+"%";
     }
     static String quantity(NaturalCargoSalesRow row) {
-        return catalogueStock(row.key(), row.stock(), row.operationStep(), row.unlimited());
+        return catalogueCount(row.key(), row.stock(), row.operationStep(), row.unlimited());
     }
-    private static Component text(String key) {return Component.translatable("screen.cargoverse.cargo_sales."+key);}
+    private static Component text(String key, Object... args) {
+        return Component.translatable("screen.cargoverse.cargo_sales." + key, args);
+    }
     @Override public void render(GuiGraphics g,int mx,int my,float partial) {
         super.render(g,mx,my,partial);
         for(int cell=0;cell<15;cell++) {
-            int index=scrollRow*5+cell;if(index>=menu.rows().size())break;
+            int index=scrollRow*5+cell;if(index>=menu.catalogueRows().size())break;
             if(GuiButtonFeedback.contains(leftPos+4+(cell%5)*44,topPos+68+(cell/5)*36,40,33,mx,my)) {
-                var row=menu.rows().get(index);
+                var row=menu.catalogueRows().get(index);
+                String unit=CargoSelectors.kind(row.key()).unit();
+                Component tradeUnit = text("unit", row.operationStep() + " " + unit);
                 if(row.locked()) {
-                    g.renderComponentTooltip(font,NaturalCargoCatalogueCard.lockTooltip(row.key(),row.unlockProsperityLevel()),mx,my);
+                    g.renderComponentTooltip(font,NaturalCargoCatalogueCard.lockTooltip(row.key(),row.unlockProsperityLevel(),tradeUnit),mx,my);
                     break;
                 }
-                String unit=CargoSelectors.kind(row.key()).unit();
+                String available = row.unlimited() ? text("unlimited").getString()
+                    : catalogueStock(row.key(), row.stock(), row.operationStep(), false);
                 g.renderComponentTooltip(font,List.of(ItemCargoNames.name(row.key()),
                     Component.literal(row.key()).withStyle(net.minecraft.ChatFormatting.DARK_GRAY),
-                    Component.translatable("screen.cargoverse.cargo_sales.unit",row.operationStep()+" "+unit),
-                    Component.translatable("screen.cargoverse.cargo_sales.available",row.unlimited()?text("unlimited").getString():quantity(row))),mx,my);
+                    tradeUnit,
+                    text("available", available)),mx,my);
                 break;
             }
         }

@@ -61,18 +61,18 @@ class TradePointRegistrationStoreTest {
         TradePointEconomySavedData data = new TradePointEconomySavedData();
         TradePointDefinition first = withoutResourceTable(TradePointTestData.definition());
         var secondJson = TradePointTestData.config();
-        secondJson.getAsJsonObject("activity")
-            .addProperty("initial_activity", 0.75D);
+        secondJson.getAsJsonObject("prosperity")
+            .addProperty("initial_level", 2);
         TradePointDefinition second = withoutResourceTable(
             TradePointTestData.definition(secondJson));
 
         data.registerTradePoint("point", registration(
             "test:resource/general/first", Map.of()));
-        assertEquals(0.0D, data.getOrCreate("point", 0L, first).activity());
+        assertEquals(0, data.getOrCreate("point", 0L, first).prosperityLevel());
 
         data.registerTradePoint("point", registration(
             "test:resource/general/second", Map.of()));
-        assertEquals(0.75D, data.getOrCreate("point", 0L, second).activity());
+        assertEquals(2, data.getOrCreate("point", 0L, second).prosperityLevel());
     }
 
     private static TradePointRegistration registration(String definition,
@@ -88,7 +88,7 @@ class TradePointRegistrationStoreTest {
         TradePointDefinition source) {
         return new TradePointDefinition(source.id(), source.manufacturer(),
             source.displayName(), source.nodeRole(), source.ticksPerDay(),
-            source.techLevel(), source.prosperityConfig(), source.activityConfig(),
+            source.techLevel(), source.prosperityConfig(),
             source.pricing(), null, source.modules());
     }
 }

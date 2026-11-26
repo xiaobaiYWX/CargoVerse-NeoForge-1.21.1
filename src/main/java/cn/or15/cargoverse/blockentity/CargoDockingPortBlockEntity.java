@@ -21,6 +21,7 @@ import java.util.List;
 
 /** Lifecycle facade for standard docking state, pairing, constraints, frequency and persistence. */
 public class CargoDockingPortBlockEntity extends SmartBlockEntity {
+    private static final String TEAR_OFF_TICK = "TearOffTick";
     private final CargoDockingConstraintController constraintController;
     private final CargoDockingPairingService pairingService;
     private final CargoDockingStateMachine stateMachine;
@@ -28,6 +29,7 @@ public class CargoDockingPortBlockEntity extends SmartBlockEntity {
     private final CargoDockingRestorer restorer;
     private final CargoDockingClientAnimation clientAnimation = new CargoDockingClientAnimation();
     private boolean endpointIndexed;
+    private long tearOffTick = Long.MIN_VALUE;
 
     public CargoDockingPortBlockEntity(BlockPos pos, BlockState blockState) {
         super(ModBlockEntities.CARGO_DOCKING_PORT.get(), pos, blockState);
@@ -74,8 +76,9 @@ public class CargoDockingPortBlockEntity extends SmartBlockEntity {
         if (this.level instanceof ServerLevel serverLevel) {
             if (this.restorer.process(serverLevel)) return;
             this.stateMachine.tick(serverLevel);
-        } else if (this.level != null && this.level.isClientSide) {
-            if (this.isActiveConnector()) this.clientAnimation.tick(this.connectorState());
+        } else if (this.level != null && this.level.isClientSide && this.isActiveConnector()
+            && this.clientAnimation.tick(this.connectorState())) {
+            CargoDockingEffects.lockStarted(this);
         }
     }
 
@@ -134,16 +137,17 @@ public class CargoDockingPortBlockEntity extends SmartBlockEntity {
         this.stateMachine.disableConnectorLocal();
     }
 
-    void resetSearchTimerLocal() {
-        this.stateMachine.resetSearchTimerLocal();
-    }
-
     void markConnectedLocal() {
         this.stateMachine.markConnectedLocal();
     }
 
     void clearPhysicalDockLocal() {
         this.pairingService.reset();
+    }
+
+    void syncTearOff(long tick) {
+        this.tearOffTick = tick;
+        this.notifyUpdate();
     }
 
     void suspendPairingForRestore() {
@@ -230,6 +234,9 @@ public class CargoDockingPortBlockEntity extends SmartBlockEntity {
             this.stateMachine, this.frequency,
             this.restorer.pendingIdentity() != null ? this.restorer.pendingIdentity()
                 : this.pairingService.restoreIdentity());
+        if (clientPacket && this.level != null && this.tearOffTick >= this.level.getGameTime() - 4) {
+            tag.putLong(TEAR_OFF_TICK, this.tearOffTick);
+        }
     }
 
     @Override
@@ -237,6 +244,14 @@ public class CargoDockingPortBlockEntity extends SmartBlockEntity {
         super.read(tag, registries, clientPacket);
         this.frequency = CargoDockingPortPersistence.read(tag, this.isActiveConnector(),
             this.stateMachine, this.restorer);
+        if (clientPacket && this.level != null && this.level.isClientSide && tag.contains(TEAR_OFF_TICK)) {
+            long tick = tag.getLong(TEAR_OFF_TICK);
+            if (tick > this.tearOffTick) {
+                this.tearOffTick = tick;
+                this.clientAnimation.snapOpen();
+                CargoDockingEffects.tornOff(this);
+            }
+        }
     }
 
     public SubLevel getLatestSubLevel() {

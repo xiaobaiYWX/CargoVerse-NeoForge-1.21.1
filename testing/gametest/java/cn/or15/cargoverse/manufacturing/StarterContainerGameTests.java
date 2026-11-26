@@ -21,7 +21,7 @@ import java.util.*;
 @GameTestHolder("cargoverse_builder")
 @PrefixGameTestTemplate(false)
 public final class StarterContainerGameTests {
-    private static final String BASIC = "cargoverse:aui/starter_atlas_sd_s";
+    private static final String BASIC = "cargoverse:aui/origin_s";
 
     @GameTest(template = "rail_empty", timeoutTicks = 30, batch = "starter_reservation")
     public static void simultaneousBuildersShareOneStarterSlotEvenAbovePointBudget(
@@ -82,7 +82,7 @@ public final class StarterContainerGameTests {
                 decoded.ownedBy(player.getUUID()).stream()
                         .anyMatch(a -> a.containerId() == id && a.starterContainer()),
                 "Starter flag did not persist");
-        second.inputs.setItem(0, CargoBlueprints.create("cargoverse:spl/starter_courier_mc_s"));
+        second.inputs.setItem(0, CargoBlueprints.create("cargoverse:spl/parcel_s"));
         player.setPos(second.getBlockPos().getCenter());
         h.assertTrue(
                 !second.start(player) && second.status.equals("starter_owned"),
@@ -125,6 +125,10 @@ public final class StarterContainerGameTests {
                                     && asset.physical() != null
                                     && asset.starterContainer(),
                             "Starter did not complete normally");
+                    h.assertTrue(PlayerLicenseCancellationService.cancel(player), "Cancellation failed");
+                    h.assertTrue(repo.peekById(id) != null && repo.ownsStarterContainer(player.getUUID()),
+                        "Cancellation removed completed starter");
+                    CargoBuilderGameTests.registerBuilder(h, player);
                     var second =
                             CargoBuilderGameTests.setup(h, Direction.NORTH, new BlockPos(3, 1, 12))
                                     .builder();
@@ -143,77 +147,106 @@ public final class StarterContainerGameTests {
                 });
     }
 
-    @GameTest(template = "rail_empty", timeoutTicks = 30, batch = "starter_free_print")
-    public static void printerAllowsRepeatedFreeBlueprintsWithoutCreatingAssets(GameTestHelper h) {
-        var s = CargoBuilderGameTests.setup(h, Direction.NORTH);
-        var player = s.owner();
+
+    @GameTest(template = "rail_empty", timeoutTicks = 30, batch = "starter_registration")
+    public static void registrationGiftsOnlySigningBlueprintAndCanRepeatAfterCancellation(GameTestHelper h) {
+        var player = CargoBuilderGameTests.setup(h, Direction.NORTH).owner();
+        PlayerLicenseCancellationService.cancel(player);
+        player.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
         var level = h.getLevel();
-        var pos = h.absolutePos(new BlockPos(10, 1, 10));
-        var state = ModBlocks.CARGO_MANUFACTURING_PLATFORM.get().defaultBlockState();
-        level.setBlock(pos, state, 3);
-        CargoManufacturingPlatformBlock.placeMissingParts(level, pos, Direction.NORTH);
-        var be = (CargoManufacturingPlatformBlockEntity) level.getBlockEntity(pos);
-        String point = "starter-print-" + UUID.randomUUID();
-        TradePointEconomySavedData.get(level)
-                .registerTradePoint(
-                        point,
-                        new TradePointRegistration(
-                                "cargoverse:market/test_station/a",
-                                level.dimension().location().toString(),
-                                new BlockPos(1000000, 80, 1000000),
-                                Map.of(
-                                        CargoManufacturingOfferService.MODULE_ID,
-                                        new TradePointModuleBinding(
-                                                0,
-                                                ResourceLocation.parse(
-                                                        "cargoverse:market/test_station/all_containers")))));
-        be.bindTradePointInstance(point);
-        var catalog = CargoManufacturingOfferService.catalog(level, point);
-        var selected =
-                catalog.offers().stream()
-                        .filter(o -> o.container().container().id().toString().equals(BASIC))
-                        .findFirst()
-                        .orElseThrow();
-        h.assertTrue(
-                selected.price() == 0
-                        && CargoManufacturingRecipes.INSTANCE
-                                        .get(ResourceLocation.parse(BASIC))
-                                        .blueprintCost()
-                                        .amount()
-                                == 0,
-                "Starter fee was not zero");
-        while (be.display().recipeIndex() != catalog.offers().indexOf(selected)) be.changeRecipe(1);
-        var repo = CargoInstanceRepository.get(level);
-        repo.save(
-                new CargoContainerInstance(
-                        repo.allocateId(),
-                        player.getUUID(),
-                        "owned-basic",
-                        BASIC,
-                        CargoContainerSnapshot.EMPTY,
-                        CargoLoad.EMPTY,
-                        null,
-                        "active",
-                        "",
-                        0,
-                        0,
-                        BlockPos.ZERO,
-                        true));
-        int before = repo.ownedBy(player.getUUID()).size();
-        player.getInventory().clearContent();
-        for (int i = 0; i < 3; i++) {
-            player.setItemInHand(InteractionHand.MAIN_HAND, CargoBlueprints.blank());
-            h.assertTrue(
-                    be.interactFuser(player) && be.makeSelected(player),
-                    "Free starter printing failed without wallet");
-            h.assertTrue(
-                    BASIC.equals(CargoBlueprints.recipe(be.blueprint()).toString()),
-                    "Wrong starter recipe printed");
-            h.assertTrue(be.interactFuser(player), "Printed blueprint could not be collected");
+        var profiles = cn.or15.cargoverse.player.PlayerShippingProfileSavedData.get(level);
+        String[][] stations = {
+            {"aui", "factory/sky_station/airship_yard", "aui_industry"},
+            {"spl", "market/sky_station/skycity_market", "spl_logistics"},
+            {"dmc", "factory/sky_station/heavy_works", "dmc_mining"},
+            {"vbs", "factory/sky_station/biosystems_station", "oasis_agriculture"},
+            {"hec", "factory/sky_station/chemical_works", "hec_energy"},
+            {"hri", "factory/sky_station/precision_center", "hri_research"},
+            {"bds", "factory/sky_station/defense_arsenal", "bds_defense"},
+            {"rex", "resource/sky_station/remnant_exchange", "rex_exchange"}
+        };
+        for (var station : stations) {
+            var terminal = registrationTerminal(h, station[1], station[2]);
+            var manufacturer = ResourceLocation.parse("cargoverse:" + station[0]);
+            var data = cn.or15.cargoverse.cargo.data.CargoDataReloadListener.INSTANCE.get();
+            var recipe = data.manufacturingForContainer(data.manufacturer(manufacturer)
+                .orElseThrow().starterContainer()).orElseThrow();
+            player.getInventory().clearContent();
+            for (int cycle = 1; cycle <= 2; cycle++) {
+                cn.or15.cargoverse.registration.PlayerRegistrationService.register(player, terminal);
+                h.assertTrue(manufacturer.equals(profiles.licenseManufacturer(player.getUUID())), "Wrong signing manufacturer");
+                h.assertTrue(profiles.manufacturerReputation(player.getUUID(), manufacturer) == 0,
+                    "Registration granted reputation");
+                int total = 0;
+                for (var stack : player.getInventory().items) if (!stack.isEmpty()) {
+                    h.assertTrue(recipe.id().equals(CargoBlueprints.recipe(stack)), "Unexpected reward or wrong blueprint");
+                    total += stack.getCount();
+                }
+                h.assertTrue(total == cycle, "Expected exactly one new printed blueprint");
+                cn.or15.cargoverse.registration.PlayerRegistrationService.register(player, terminal);
+                int after = player.getInventory().items.stream().mapToInt(net.minecraft.world.item.ItemStack::getCount).sum();
+                h.assertTrue(after == total, "Duplicate active registration granted another blueprint");
+                h.assertTrue(PlayerLicenseCancellationService.cancel(player), "Cancellation failed");
+            }
         }
-        h.assertTrue(
-                repo.ownedBy(player.getUUID()).size() == before,
-                "Printing reserved a starter asset");
+        h.succeed();
+    }
+
+    @GameTest(template = "rail_empty", timeoutTicks = 30, batch = "starter_full_inventory")
+    public static void fullInventoryDropsRegistrationBlueprint(GameTestHelper h) {
+        var player = CargoBuilderGameTests.setup(h, Direction.NORTH).owner();
+        PlayerLicenseCancellationService.cancel(player);
+        player.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
+        for (int i = 0; i < player.getInventory().items.size(); i++)
+            player.getInventory().setItem(i, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.STONE, 64));
+        var terminal = registrationTerminal(h, "market/sky_station/skycity_market", "spl_logistics");
+        cn.or15.cargoverse.registration.PlayerRegistrationService.register(player, terminal);
+        var drops = h.getLevel().getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class,
+            player.getBoundingBox().inflate(3), entity -> ResourceLocation.parse("cargoverse:spl/parcel_s")
+                .equals(CargoBlueprints.recipe(entity.getItem())));
+        h.assertTrue(drops.size() == 1 && drops.getFirst().getItem().getCount() == 1,
+            "Full inventory lost or duplicated the blueprint");
+        drops.forEach(net.minecraft.world.entity.Entity::discard);
+        h.succeed();
+    }
+
+    private static cn.or15.cargoverse.blockentity.LicenseRegistrationTerminalBlockEntity registrationTerminal(
+            GameTestHelper h, String definition, String registration) {
+        String point = "starter-registration-" + UUID.randomUUID();
+        TradePointEconomySavedData.get(h.getLevel()).registerTradePoint(point,
+            new TradePointRegistration("cargoverse:" + definition,
+                h.getLevel().dimension().location().toString(), new BlockPos(1000000, 80, 1000000),
+                Map.of("registration_point", new TradePointModuleBinding(0, ResourceLocation.parse("cargoverse:" + registration)))));
+        var terminal = new cn.or15.cargoverse.blockentity.LicenseRegistrationTerminalBlockEntity(
+            h.absolutePos(new BlockPos(5, 1, 5)), ModBlocks.LICENSE_REGISTRATION_TERMINAL_PLACEHOLDER.get().defaultBlockState());
+        terminal.setLevel(h.getLevel());
+        terminal.bindTradePointInstance(point);
+        return terminal;
+    }
+
+    @GameTest(template = "rail_empty", timeoutTicks = 30, batch = "starter_no_print")
+    public static void printersExcludeStartersAndRejectStaleSelections(GameTestHelper h) {
+        var player = CargoBuilderGameTests.setup(h, Direction.NORTH).owner();
+        var level = h.getLevel();
+        String point = "starter-print-" + UUID.randomUUID();
+        TradePointEconomySavedData.get(level).registerTradePoint(point,
+            new TradePointRegistration("cargoverse:market/test_station/a", level.dimension().location().toString(),
+                new BlockPos(1000000, 80, 1000000), Map.of(CargoManufacturingOfferService.MODULE_ID,
+                    new TradePointModuleBinding(0, ResourceLocation.parse("cargoverse:market/test_station/all_containers")))));
+        var offers = CargoManufacturingOfferService.catalog(level, point).offers();
+        h.assertTrue(!offers.isEmpty() && offers.stream().noneMatch(o -> o.container().container().isStarter()),
+            "Trade-point printer offered starter blueprints");
+        var entries = cn.or15.cargoverse.menu.CargoBlueprintPrinterMenu.catalog();
+        h.assertTrue(!entries.isEmpty() && entries.stream().noneMatch(entry ->
+            cn.or15.cargoverse.cargo.data.CargoDataReloadListener.INSTANCE.get().container(
+                CargoManufacturingRecipes.INSTANCE.get(ResourceLocation.parse(entry.id())).container()).orElseThrow().isStarter()),
+            "Operator printer offered starter blueprints");
+        var pos = h.absolutePos(new BlockPos(4, 1, 4));
+        level.setBlock(pos, ModBlocks.CARGO_BLUEPRINT_PRINTER.get().defaultBlockState(), 3);
+        player.setPos(pos.getCenter());
+        var menu = new cn.or15.cargoverse.menu.CargoBlueprintPrinterMenu(1, player.getInventory(), pos,
+            List.of(new cn.or15.cargoverse.menu.CargoBlueprintPrinterMenu.Entry(BASIC, "stale starter")));
+        h.assertTrue(!menu.clickMenuButton(player, 1), "Server accepted a stale starter printer selection");
         h.succeed();
     }
 }

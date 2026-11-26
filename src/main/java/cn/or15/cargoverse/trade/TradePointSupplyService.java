@@ -65,7 +65,7 @@ public final class TradePointSupplyService {
         return new CargoTransferPreview(draft.operation(), load.goodId(), content.displayName(), units,
             content.transport().massFor(units), load.units(), content.capacityIn(asset.container()), -units, 0, 0, "",
             "", CargoTransferOrderPacket.Metric.SUPPLY_REMAINING, candidate.remaining(), -units,
-            demand == null ? 0 : demand.target(), 0, 0, 0, 0, 0, 0, reason == null, status,
+            demand == null ? 0 : demand.target(), 0, 0, 0, 0, 0, reason == null, status,
             CargoDataReloadListener.INSTANCE.revision(), measure.transferStep())
             .withProjection(candidate.station().state().prosperityLevel() + ":" + candidate.station().state().supply().generation()
                 + ":" + (demand == null ? "" : demand.id()), experience);

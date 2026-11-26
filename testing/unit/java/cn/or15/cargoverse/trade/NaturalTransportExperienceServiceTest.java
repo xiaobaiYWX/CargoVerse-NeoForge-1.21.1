@@ -4,7 +4,7 @@ import static org.junit.jupiter.api.Assertions.*;
 import org.junit.jupiter.api.Test;
 
 class NaturalTransportExperienceServiceTest {
-    @Test void generatedDestinationAwardsEveryDeliveredItemWithoutOriginFiltering() {
+    @Test void registeredDestinationAwardsEveryDeliveredItemWithoutOriginFiltering() {
         assertEquals(new NaturalTransportExperienceService.Award(10, 20),
             NaturalTransportExperienceService.calculate(10, true, 2, 1));
     }

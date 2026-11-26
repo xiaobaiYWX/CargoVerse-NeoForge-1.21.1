@@ -49,7 +49,7 @@ public final class TradePointCommodityPanelBlockEntity extends TradePointDisplay
 
         long time = level.getGameTime();
         var state = TradePointEconomySavedData.get(level).currentState(id);
-        if (state == null || state.lastActivityDay() < time / definition.ticksPerDay()) {
+        if (state == null || state.lastSettledDay() < time / definition.ticksPerDay()) {
             state = TradePointDayProcessor.recoveredState(level, id);
         }
         return new Display(true, definition.manufacturer(), currentOffer(state, definition, time));

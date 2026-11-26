@@ -8,31 +8,25 @@
       "ingredient": {
         "item": "minecraft:iron_ingot"
       },
-      "count": 32
+      "count": 64
     },
     {
       "ingredient": {
-        "item": "minecraft:glass"
-      },
-      "count": 8
-    },
-    {
-      "ingredient": {
-        "item": "minecraft:white_wool"
+        "item": "cargoverse:standard_fasteners"
       },
       "count": 16
     },
     {
       "ingredient": {
-        "item": "minecraft:redstone"
+        "item": "cargoverse:industrial_components"
       },
-      "count": 8
+      "count": 12
     },
     {
       "ingredient": {
-        "item": "minecraft:sponge"
+        "item": "cargoverse:sealing_joints"
       },
-      "count": 2
+      "count": 4
     }
   ],
   "blueprint_cost": {

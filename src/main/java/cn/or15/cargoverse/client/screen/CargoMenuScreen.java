@@ -15,6 +15,12 @@ abstract class CargoMenuScreen<M extends AbstractContainerMenu> extends Abstract
     static String catalogueStock(String key, int amount, int step, boolean unlimited) {
         if (unlimited) return "∞";
         if (CargoSelectors.kind(key) == CargoKind.SOLID) return CargoSelectors.quantity(key, amount);
+        return catalogueCount(key, amount, step, false);
+    }
+
+    static String catalogueCount(String key, int amount, int step, boolean unlimited) {
+        if (unlimited) return "∞";
+        if (CargoSelectors.kind(key) == CargoKind.SOLID) return Integer.toString(amount);
         return BigDecimal.valueOf(amount).divide(BigDecimal.valueOf(step), 6, RoundingMode.HALF_UP)
             .stripTrailingZeros().toPlainString();
     }

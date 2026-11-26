@@ -64,7 +64,7 @@ dependencies {
     testRuntimeOnly files(layout.buildDirectory.file("extracted-sable/sable-companion-common-1.21.1-1.6.0.jar"))
 }
 
-// Reuse the two empty scene sizes. Logistics routes need more horizontal space.
+// Logistics needs more horizontal space. The builder also needs clearance for raised output.
 def scenes = [
     cargoverse_beacon: true, cargoverse_storage_links: true, cargoverse_station: true, cargoverse: false, cargoverse_logistics: true, cargoverse_transport: true,
     cargoverse_logistics_budget: true, cargoverse_transport_model: true,
@@ -78,9 +78,14 @@ def generateGameTestStructures = tasks.register('generateGameTestStructures') {
         scenes.each { namespace, large ->
             def target = generated.get().file("data/${namespace}/structure/rail_empty.nbt").asFile
             target.parentFile.mkdirs()
-            target.bytes = Base64.decoder.decode(large
+            def encoded = large
                 ? 'H4sIAAAAAAACCiWKMQqDQBAAJ3iJniGkzVusrVPar7LCEj3D3VZ5fTishmGmh4b7KC6T5mJHgmeJhGI/bagRXsC1MtJ+ZVN37YFLR3jLrjx2S7pkWX0Qy0Ru83Ysn1InIp0mNzc9nT8XIfCncgAAAA=='
-                : 'H4sIAAAAAAAEACWKuwqAMBAEV3wmIv6PtbWl/SknHMYoyVV+vQkWyzLMWKBEP5PSyiHK7YExGlRRXi6RJWDS6vwG7UOOVdkmLDpUC12M4RLPe6BDJ5KQ8mZz937GHCXq2Kuo8M/4ADfMyU9yAAAA')
+                : 'H4sIAAAAAAAEACWKuwqAMBAEV3wmIv6PtbWl/SknHMYoyVV+vQkWyzLMWKBEP5PSyiHK7YExGlRRXi6RJWDS6vwG7UOOVdkmLDpUC12M4RLPe6BDJ5KQ8mZz937GHCXq2Kuo8M/4ADfMyU9yAAAA'
+            if (namespace == 'cargoverse_builder') {
+                // 24 × 6 × 24 empty structure. Other namespaces retain their original roof height.
+                encoded = 'H4sIAAAAAAACCiXKsQqAMBAD0IhSrSKufouzs6P7WU441CrtTX69LQ4hPJIWKNHNpLRyiHJ7YIgWVZSXS+QRGFNMbov6oZNVuU0sGlQLXYz+Es8u0K4TSYCF2c7bHTGfkhr2Kir8Gx+7BFFVcgAAAA=='
+            }
+            target.bytes = Base64.decoder.decode(encoded)
         }
     }
 }

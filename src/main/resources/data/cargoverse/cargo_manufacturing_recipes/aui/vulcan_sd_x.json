@@ -8,31 +8,19 @@
       "ingredient": {
         "item": "minecraft:iron_ingot"
       },
-      "count": 112
+      "count": 256
     },
     {
       "ingredient": {
-        "item": "minecraft:glass"
+        "item": "cargoverse:standard_fasteners"
       },
-      "count": 28
+      "count": 64
     },
     {
       "ingredient": {
-        "item": "minecraft:white_wool"
+        "item": "cargoverse:industrial_components"
       },
-      "count": 28
-    },
-    {
-      "ingredient": {
-        "item": "minecraft:comparator"
-      },
-      "count": 7
-    },
-    {
-      "ingredient": {
-        "item": "minecraft:sponge"
-      },
-      "count": 7
+      "count": 32
     }
   ],
   "blueprint_cost": {

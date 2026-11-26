@@ -46,7 +46,7 @@ final class CargoDockingConstraintSmoother {
         Quaterniond initialOrientation = new Quaterniond(firstBody.logicalPose().orientation()).invert()
             .mul(secondBody.logicalPose().orientation());
         return new CargoDockingConstraintSmoother(initialPosition, initialOrientation,
-            targetRelativeOrientation(level, first, second, firstBody, secondBody));
+            targetRelativeOrientation(first, second, firstBody, secondBody));
     }
 
     FixedConstraintHandle step(ServerLevel level, CargoDockingPortBlockEntity first,

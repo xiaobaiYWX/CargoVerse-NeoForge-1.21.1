@@ -109,6 +109,11 @@ public final class AutomaticCargoMachineBlockEntity extends SmartBlockEntity {
         sendData();
     }
 
+    @Override public void onLoad() {
+        super.onLoad();
+        CargoDroneVisuals.syncClientFlight(this);
+    }
+
     @Override public void tick() {
         super.tick();
         if (!beamEnabled()) return;
@@ -207,7 +212,10 @@ public final class AutomaticCargoMachineBlockEntity extends SmartBlockEntity {
         if (tag.contains("ExistingOnly")) existingOnly = tag.getBoolean("ExistingOnly");
         fixedAmount = tag.getBoolean("FixedAmount");
         if (!clientPacket && isLoading()) loadingSettings = AutomaticCargoLoading.Settings.read(tag.getCompound("LoadingSettings"));
-        if (clientPacket) flight = CargoDroneFlight.read(tag.getCompound("Flight"));
+        if (clientPacket) {
+            flight = CargoDroneFlight.read(tag.getCompound("Flight"));
+            CargoDroneVisuals.syncClientFlight(this);
+        }
     }
 
     private static final class RangeBehaviour extends ScrollValueBehaviour {

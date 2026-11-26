@@ -71,7 +71,6 @@ final class LivingCargoTransferBackend implements CargoTransferBackend {
                         0,
                         0,
                         0,
-                        0,
                         p.allowed(),
                         Component.translatable(
                                 p.allowed()
@@ -180,14 +179,6 @@ final class LivingCargoTransferBackend implements CargoTransferBackend {
                 progress.nextLevel().isBlank()
                         ? 0
                         : CargoNumbers.saturatedAdd(xp, progress.remainingScore());
-        double activity =
-                unloading && !playerPoint
-                        ? TradePointProgressionService.tradeActivityValue(
-                                CargoMeasure.ENTITIES.operations(p.amount()),
-                                acquisition == null ? 0 : acquisition.unitPrice(),
-                                true,
-                                TradePointDefinitionResolver.resolve(level, draft.tradePointId()))
-                        : 0;
         double third = point == null ? p.stock() : finiteQuota
                 ? TradePointAcquisitionLimit.remainingNative(point, acquisition, CargoMeasure.ENTITIES) : 0;
         return new CargoTransferPreview(
@@ -221,7 +212,6 @@ final class LivingCargoTransferBackend implements CargoTransferBackend {
                 xp,
                 award.licenseExperience(),
                 next,
-                activity,
                 p.allowed(),
                 Component.translatable(
                         p.allowed()
@@ -295,7 +285,6 @@ final class LivingCargoTransferBackend implements CargoTransferBackend {
                         before.licenseCurrent(),
                         before.licenseDelta(),
                         before.licenseMaximum(),
-                        before.tradePointContribution(),
                         false,
                         message)
                 .withOperationStep(1);

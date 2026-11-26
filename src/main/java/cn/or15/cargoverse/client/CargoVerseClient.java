@@ -1,6 +1,8 @@
 package cn.or15.cargoverse.client;
 
 import cn.or15.cargoverse.CargoVerseMod;
+import cn.or15.cargoverse.client.effect.particle.DirectionalAirflowParticle;
+import cn.or15.cargoverse.client.effect.particle.WeldingSparkParticle;
 import cn.or15.cargoverse.client.screen.PlayerShippingProfileScreen;
 import cn.or15.cargoverse.client.screen.PlayerTradeInventoryScreen;
 import cn.or15.cargoverse.client.gui.instrument.HolographicProjection;
@@ -11,6 +13,7 @@ import cn.or15.cargoverse.registry.ModFluids;
 import cn.or15.cargoverse.registry.ModMenus;
 import cn.or15.cargoverse.registry.ModBlockEntities;
 import cn.or15.cargoverse.client.renderer.CargoDockingConnectorRenderer;
+import cn.or15.cargoverse.client.renderer.CargoBuilderRenderer;
 import cn.or15.cargoverse.client.renderer.InstrumentTestRenderer;
 import cn.or15.cargoverse.client.renderer.TradePointInformationCabinetRenderer;
 import cn.or15.cargoverse.client.renderer.WarehouseInformationCabinetRenderer;
@@ -20,6 +23,7 @@ import cn.or15.cargoverse.client.renderer.CargoManufacturingPlatformRenderer;
 import cn.or15.cargoverse.client.renderer.ItemVendingMachineRenderer;
 import cn.or15.cargoverse.client.renderer.LicenseRegistrationTerminalRenderer;
 import cn.or15.cargoverse.client.renderer.PlayerCargoTerminalRenderer;
+import cn.or15.cargoverse.client.renderer.TradeCargoDroneRenderer;
 import cn.or15.cargoverse.client.renderer.PlayerTradePointRenderer;
 import cn.or15.cargoverse.client.renderer.PlayerTradePointAuxiliaryRenderer;
 import cn.or15.cargoverse.network.ClientPacketDispatcher;
@@ -38,7 +42,10 @@ import net.neoforged.neoforge.client.extensions.common.IClientFluidTypeExtension
 import net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsEvent;
 import net.neoforged.neoforge.fluids.FluidType;
 import cn.or15.cargoverse.registry.ModParticles;
+import cn.or15.cargoverse.trade.visual.CargoDroneVisuals;
 import net.minecraft.client.renderer.item.ItemProperties;
+import net.minecraft.client.Minecraft;
+import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.minecraft.client.resources.model.ModelResourceLocation;
 import net.minecraft.resources.ResourceLocation;
 import cn.or15.cargoverse.client.trademap.TradeMapFillMaterialReloadListener;
@@ -63,6 +70,7 @@ public final class CargoVerseClient {
 
     @SubscribeEvent
     public static void onClientSetup(FMLClientSetupEvent event) {
+        CargoDroneVisuals.bindClientFlightListener(TradeCargoDroneRenderer::trackFlight);
         event.enqueueWork(() -> ItemProperties.register(ModItems.CARGO_BLUEPRINT.get(),
             CargoBlueprintItem.WRITTEN_PROPERTY,
             (stack, level, entity, seed) -> CargoBlueprints.isBlank(stack) ? 0.0F : 1.0F));
@@ -82,6 +90,19 @@ public final class CargoVerseClient {
     @SubscribeEvent
     public static void onRegisterParticleProviders(RegisterParticleProvidersEvent event) {
         ModParticles.registerProviders(event);
+        event.registerSpriteSet(ModParticles.SPARKS_OUTBREAK.get(),
+            sprites -> new WeldingSparkParticle.Provider(sprites, 30));
+        event.registerSpriteSet(ModParticles.SPARKS_CONTINUED.get(),
+            sprites -> new WeldingSparkParticle.Provider(sprites, 1));
+        event.registerSpriteSet(ModParticles.DIRECTIONAL_AIRFLOW.get(),
+            DirectionalAirflowParticle.Provider::new);
+    }
+
+    @SubscribeEvent
+    public static void tickDroneEffects(ClientTickEvent.Post event) {
+        var minecraft = Minecraft.getInstance();
+        CargoBuilderRenderer.tickDroneEffects(minecraft);
+        TradeCargoDroneRenderer.tickDroneEffects(minecraft);
     }
 
     public static final ModelResourceLocation TRADE_POINT_INFORMATION_CABINET =
@@ -138,6 +159,7 @@ public final class CargoVerseClient {
 
     @SubscribeEvent
     public static void onRegisterScreens(RegisterMenuScreensEvent event) {
+        event.register(ModMenus.NATURAL_TRADE_POINT_BINDING.get(), cn.or15.cargoverse.client.screen.NaturalTradePointBindingScreen::new);
         event.register(ModMenus.AUTOMATIC_CARGO_UNLOADER.get(), cn.or15.cargoverse.client.screen.AutomaticCargoUnloaderScreen::new);
         event.register(ModMenus.AUTOMATIC_CARGO_LOADER.get(), cn.or15.cargoverse.client.screen.AutomaticCargoLoaderScreen::new);
         event.register(ModMenus.PLAYER_CARGO_ACQUISITION.get(),cn.or15.cargoverse.client.screen.PlayerCargoAcquisitionScreen::new);

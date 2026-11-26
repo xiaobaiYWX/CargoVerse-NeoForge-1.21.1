@@ -4,6 +4,8 @@ import cn.or15.cargoverse.admin.CargoVerseAdminModeSavedData;
 import cn.or15.cargoverse.blockentity.TradePointInformationCabinetBlockEntity;
 import cn.or15.cargoverse.network.OpenTradePointInformationCabinetAdminScreenPacket;
 import cn.or15.cargoverse.registry.ModBlockEntities;
+import cn.or15.cargoverse.trade.TradePointTerminalBindingService;
+import net.minecraft.server.level.ServerLevel;
 import com.mojang.serialization.MapCodec;
 import java.util.List;
 import net.minecraft.core.BlockPos;
@@ -129,8 +131,8 @@ public final class TradePointInformationCabinetBlock extends BaseEntityBlock {
             part -> part.position(controllerPos, facing), () -> {
                 if (level.getBlockEntity(controllerPos)
                     instanceof TradePointInformationCabinetBlockEntity terminal) {
-                    if (!terminal.isStructureLocked()) {
-                        terminal.unbindAllManualTerminals();
+                    if (level instanceof ServerLevel server) {
+                        TradePointTerminalBindingService.unbindLoadedTerminals(server, terminal.tradePointId());
                     }
                     terminal.unregisterDefinition();
                 }
@@ -188,7 +190,7 @@ public final class TradePointInformationCabinetBlock extends BaseEntityBlock {
         BlockPos controllerPos = controllerPosition(pos, state);
         if (!(serverPlayer.serverLevel().getBlockEntity(controllerPos)
             instanceof TradePointInformationCabinetBlockEntity terminal)) return false;
-        if (terminal.isStructureLocked()) return false;
+        if (!terminal.isWorldUiStructureValid()) return false;
         PacketDistributor.sendToPlayer(serverPlayer,
             new OpenTradePointInformationCabinetAdminScreenPacket(
                 controllerPos, terminal.tradePointId(),

@@ -8,25 +8,19 @@
       "ingredient": {
         "item": "minecraft:iron_ingot"
       },
-      "count": 168
+      "count": 256
     },
     {
       "ingredient": {
-        "item": "minecraft:oak_planks"
+        "item": "cargoverse:standard_fasteners"
       },
-      "count": 84
+      "count": 64
     },
     {
       "ingredient": {
-        "item": "minecraft:chain"
+        "item": "cargoverse:industrial_components"
       },
-      "count": 28
-    },
-    {
-      "ingredient": {
-        "item": "minecraft:redstone"
-      },
-      "count": 14
+      "count": 32
     }
   ],
   "blueprint_cost": {

@@ -1,6 +1,6 @@
 {
   "schema_version": 4,
-  "display_name": "绿洲生物工程站 · 生态工程舱与医用封装间",
+  "display_name": "绿洲农业贸易港 · 货柜制造",
   "recipes": [
     {
       "id": "hec_apollo_sd_s",
@@ -15,8 +15,16 @@
       "cargo_container_definition": "cargoverse:spl/cistern_sd_m"
     },
     {
-      "id": "starter_hec_apollo_sd_s",
-      "cargo_container_definition": "cargoverse:hec/starter_apollo_sd_s"
+      "id": "vbs_harvest_lm_s",
+      "cargo_container_definition": "cargoverse:vbs/harvest_lm_s"
+    },
+    {
+      "id": "vbs_harvest_lm_m",
+      "cargo_container_definition": "cargoverse:vbs/harvest_lm_m"
+    },
+    {
+      "id": "vbs_harvest_lm_l",
+      "cargo_container_definition": "cargoverse:vbs/harvest_lm_l"
     }
   ]
 }

@@ -53,7 +53,8 @@ public final class CargoManufacturingOfferService {
         CargoManufacturingPlatformDefinition.Recipe recipe
     ) {
         return CargoContainerOfferService.resolve(
-            recipe.cargoContainerDefinition().toString()).map(container ->
+            recipe.cargoContainerDefinition().toString())
+            .filter(container -> !container.container().isStarter()).map(container ->
             new Offer(slotKey(recipe), definition, recipe, container,
                 roundedCost(recipe.currencyCost().amount())));
     }

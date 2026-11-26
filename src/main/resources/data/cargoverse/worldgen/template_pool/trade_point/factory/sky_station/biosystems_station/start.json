@@ -9,6 +9,24 @@
         "processors": "minecraft:empty",
         "projection": "rigid"
       }
+    },
+    {
+      "weight": 1,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "cargoverse:trade_points/resource/sky_station/aquaculture_station",
+        "processors": "minecraft:empty",
+        "projection": "rigid"
+      }
+    },
+    {
+      "weight": 1,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "cargoverse:trade_points/resource/sky_station/terrace_farm",
+        "processors": "minecraft:empty",
+        "projection": "rigid"
+      }
     }
   ]
 }

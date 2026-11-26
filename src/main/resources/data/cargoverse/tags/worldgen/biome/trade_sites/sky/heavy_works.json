@@ -5,6 +5,11 @@
     "minecraft:taiga",
     "minecraft:old_growth_spruce_taiga",
     "minecraft:windswept_hills",
-    "minecraft:windswept_forest"
+    "minecraft:windswept_forest",
+    "minecraft:badlands",
+    "minecraft:wooded_badlands",
+    "minecraft:desert",
+    "minecraft:windswept_gravelly_hills",
+    "minecraft:eroded_badlands"
   ]
 }

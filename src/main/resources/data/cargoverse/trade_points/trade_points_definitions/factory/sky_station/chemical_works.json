@@ -1,20 +1,12 @@
 {
   "schema_version": 1,
   "manufacturer": "cargoverse:hec",
-  "display_name": "工业化学品供应站",
+  "display_name": "赫利俄斯能源贸易港",
   "node_role": "chemical_supplier",
   "ticks_per_day": 24000,
   "tech_level": 3,
   "prosperity": {
     "initial_level": 0
-  },
-  "activity": {
-    "initial_activity": 0,
-    "expected_daily_trade_value": 3400,
-    "max_daily_load": 2,
-    "input_trade_weight": 1,
-    "output_trade_weight": 1,
-    "response_rate": 0.25
   },
   "pricing": {
     "dynamic_price": {
@@ -25,7 +17,7 @@
       "daily_recovery_step": 0.05
     }
   },
-  "supply_table": "cargoverse:manufacturers/hec",
+  "supply_table": "cargoverse:factory/sky_station/chemical_works",
   "resource_table": "cargoverse:factory/sky_station/chemical_works",
   "modules": {
     "registration_point": {

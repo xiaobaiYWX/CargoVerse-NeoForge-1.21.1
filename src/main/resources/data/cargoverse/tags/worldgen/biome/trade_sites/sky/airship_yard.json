@@ -7,6 +7,12 @@
     "minecraft:stony_shore",
     "minecraft:ocean",
     "minecraft:deep_ocean",
-    "minecraft:windswept_savanna"
+    "minecraft:windswept_savanna",
+    "minecraft:forest",
+    "minecraft:birch_forest",
+    "minecraft:taiga",
+    "minecraft:old_growth_pine_taiga",
+    "minecraft:sunflower_plains",
+    "minecraft:savanna_plateau"
   ]
 }

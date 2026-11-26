@@ -11,6 +11,7 @@ import cn.or15.cargoverse.trade.TradePointDefinition;
 import cn.or15.cargoverse.trade.TradePointDefinitionResolver;
 import cn.or15.cargoverse.trade.TradePointIds;
 import cn.or15.cargoverse.trade.TradePointInstanceBindingTarget;
+import cn.or15.cargoverse.trade.TradePointTerminalBindingService;
 import cn.or15.cargoverse.trade.TradePointPricingService;
 import cn.or15.cargoverse.trade.TradePointState;
 import cn.or15.cargoverse.worldui.WorldUiController;
@@ -118,6 +119,7 @@ public final class WarehouseInformationCabinetBlockEntity extends BlockEntity
     @Override
     public void onLoad() {
         super.onLoad();
+        TradePointTerminalBindingService.trackLoaded(this);
         if (this.level instanceof ServerLevel) refreshInventory();
     }
 

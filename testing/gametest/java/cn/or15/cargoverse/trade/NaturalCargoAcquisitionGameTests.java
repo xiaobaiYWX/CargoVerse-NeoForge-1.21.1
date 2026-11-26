@@ -47,7 +47,7 @@ public class NaturalCargoAcquisitionGameTests {
         player.setPos(pos.getCenter());
         PlayerShippingProfileSavedData.get(level).register(player.getUUID(),"AcquisitionTest",0,point,
             ResourceLocation.parse("cargoverse:skyport"),new RegistrationPointDefinition(
-                ResourceLocation.parse("test:acquisition_license"),"Test","cargo","S",List.of(),0));
+                ResourceLocation.parse("test:acquisition_license"),"Test","cargo","S"));
         var box=data.container(ResourceLocation.parse("cargoverse:aui/atlas_sd_s")).orElseThrow();
         var good=data.good(ResourceLocation.parse("minecraft:iron_ingot")).orElseThrow();
         var equipment=new CargoContainerSnapshot(box.displayName(),"",box.template().toString(),box.manufacturer().toString(),"S",1,

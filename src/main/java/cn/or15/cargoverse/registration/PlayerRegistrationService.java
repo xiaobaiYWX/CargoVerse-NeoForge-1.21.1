@@ -6,12 +6,11 @@ import cn.or15.cargoverse.player.PlayerProfileDefinitionReloadListener;
 import cn.or15.cargoverse.player.PlayerShippingProfileSavedData;
 import cn.or15.cargoverse.trade.CargoShippingLicenseSavedData;
 import cn.or15.cargoverse.trade.TradePointDefinitionResolver;
-import net.minecraft.core.registries.BuiltInRegistries;
+import cn.or15.cargoverse.manufacturing.builder.CargoBlueprints;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.item.ItemStack;
 
-/** Creates a player license, its starter entitlement and one-time item rewards. */
+/** Creates a license and grants the signing manufacturer's printed starter blueprint. */
 public final class PlayerRegistrationService {
     private PlayerRegistrationService() {}
 
@@ -34,7 +33,16 @@ public final class PlayerRegistrationService {
         if (tradePoint.manufacturer() == null) return message("unavailable");
         var manufacturer = CargoDataReloadListener.INSTANCE.get()
             .manufacturer(tradePoint.manufacturer()).orElse(null);
-        if (manufacturer == null) return message("unavailable");
+        if (manufacturer == null || manufacturer.starterContainer() == null)
+            return message("unavailable");
+        // Validate the gift before registering; recipe IDs need not match container IDs.
+        var data = CargoDataReloadListener.INSTANCE.get();
+        var starter = data.container(manufacturer.starterContainer()).orElse(null);
+        var recipe = data.manufacturingForContainer(manufacturer.starterContainer()).orElse(null);
+        if (starter == null || !starter.isStarter() || !starter.manufacturable()
+            || !starter.manufacturer().equals(manufacturer.id()) || recipe == null)
+            return message("unavailable");
+        var blueprint = CargoBlueprints.create(recipe.id().toString());
         String issuingAuthority = manufacturer.displayName().toComponent()
             .getString();
         var registration = profiles.register(player.getUUID(), player.getGameProfile().getName(),
@@ -42,15 +50,7 @@ public final class PlayerRegistrationService {
             tradePoint.manufacturer(), definition);
         if (registration.newlyRegistered()) {
             CargoShippingLicenseSavedData.get(level).setExperience(player.getUUID(), license.requiredExperience());
-            for (var reward : definition.items()) {
-                var item = BuiltInRegistries.ITEM.get(reward.item());
-                int remaining = reward.count();
-                while (remaining > 0) {
-                    ItemStack stack = new ItemStack(item, Math.min(remaining, item.getDefaultMaxStackSize()));
-                    remaining -= stack.getCount();
-                    if (!player.getInventory().add(stack)) player.drop(stack, false);
-                }
-            }
+            if (!player.getInventory().add(blueprint)) player.drop(blueprint, false);
         }
         return Component.translatable(registration.newlyRegistered()
             ? "message.cargoverse.player_shipping_profile.registered"

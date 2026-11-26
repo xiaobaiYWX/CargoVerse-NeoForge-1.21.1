@@ -41,12 +41,9 @@ function loadEconomy(workspace, site) {
     schema_version: number('schema_version'), manufacturer: first('manufacturer'), display_name: first('display_name'),
     node_role: first('node_role'), ticks_per_day: number('ticks_per_day'), tech_level: number('tech_level'),
     prosperity: {initial_level: number('prosperity.initial_level'), upgrade_experience: JSON.parse(first('prosperity.upgrade_experience'))},
-    activity: {initial_activity: number('activity.initial_activity'), expected_daily_trade_value: number('activity.expected_daily_trade_value'),
-      max_daily_load: number('activity.max_daily_load'), input_trade_weight: 1, output_trade_weight: 1, response_rate: number('activity.response_rate')},
     pricing: {dynamic_price: {enabled: false, min_modifier: 0.7, max_modifier: 1.3, trade_step: 0.03, daily_recovery_step: 0.05}},
     resource_table: site.definition, modules: {},
   };
-  assert.equal(first('activity.input_trade_weight / output_trade_weight'), '1 / 1');
   assert.equal(first('pricing.dynamic_price.enabled'), 'false');
   const tableFile = path.join(workspace, DOCS, '06_资源表', site.definition.substring(11) + '.md');
   const source = fs.readFileSync(tableFile, 'utf8');

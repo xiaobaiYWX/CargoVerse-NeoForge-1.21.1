@@ -42,7 +42,7 @@ final class CargoDockingSupportValidator {
             if (retained != null && !retainedPassives.contains(retainedPos)
                 && eligible(level, group, peerStructure, retained, mainPassive)
                 && CargoDockingGeometry.tipDistance(level, connector, retained) <= RETAIN_DISTANCE
-                && CargoDockingGeometry.directionsOpposed(level, connector, retained)) {
+                && CargoDockingGeometry.directionsOpposed(connector, retained)) {
                 BlockPos connectorPos = connector.getBlockPos().immutable();
                 BlockPos passivePos = retained.getBlockPos().immutable();
                 retainedMatches.put(connectorPos, passivePos);
@@ -63,7 +63,7 @@ final class CargoDockingSupportValidator {
                 if (retainedPassives.contains(passive.getBlockPos())) continue;
                 double distance = CargoDockingGeometry.tipDistance(level, connector, passive);
                 if (distance <= ENTRY_DISTANCE
-                    && CargoDockingGeometry.directionsOpposed(level, connector, passive)) {
+                    && CargoDockingGeometry.directionsOpposed(connector, passive)) {
                     edges.add(new Candidate(connector.getBlockPos().immutable(),
                         passive.getBlockPos().immutable(), distance, false));
                 }

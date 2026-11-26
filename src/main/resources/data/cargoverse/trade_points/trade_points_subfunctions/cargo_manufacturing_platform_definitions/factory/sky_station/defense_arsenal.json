@@ -1,6 +1,6 @@
 {
   "schema_version": 4,
-  "display_name": "铁壁防务装备站 · 防务装备封装工坊",
+  "display_name": "铁壁防务贸易港 · 货柜制造",
   "recipes": [
     {
       "id": "bds_sentinel_mc_s",
@@ -19,8 +19,12 @@
       "cargo_container_definition": "cargoverse:bds/bastion_mc_x"
     },
     {
-      "id": "starter_bds_sentinel_mc_s",
-      "cargo_container_definition": "cargoverse:bds/starter_sentinel_mc_s"
+      "id": "bds_fortress_hd_xl",
+      "cargo_container_definition": "cargoverse:bds/fortress_hd_xl"
+    },
+    {
+      "id": "spl_courier_mc_s",
+      "cargo_container_definition": "cargoverse:spl/courier_mc_s"
     }
   ]
 }

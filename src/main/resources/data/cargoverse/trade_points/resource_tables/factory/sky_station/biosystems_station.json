@@ -51,7 +51,7 @@
         "capacity": 4096,
         "daily_restock": 1024
       },
-      "min_prosperity_level": 0
+      "min_prosperity_level": 2
     },
     {
       "rule_id": "sell_cargoverse_life_support_module",
@@ -62,7 +62,7 @@
         "capacity": 1024,
         "daily_restock": 256
       },
-      "min_prosperity_level": 2
+      "min_prosperity_level": 3
     },
     {
       "rule_id": "sell_cargoverse_nutrient_solution",
@@ -74,7 +74,189 @@
         "capacity": 4096,
         "daily_restock": 1024
       },
+      "min_prosperity_level": 2
+    },
+    {
+      "rule_id": "sell_minecraft_cod",
+      "item": "minecraft:cod",
+      "unit_price": 5,
+      "stock": {
+        "initial": 2,
+        "capacity": 4,
+        "daily_restock": 1
+      }
+    },
+    {
+      "rule_id": "sell_minecraft_salmon",
+      "min_prosperity_level": 3,
+      "item": "minecraft:salmon",
+      "unit_price": 7,
+      "stock": {
+        "initial": 2,
+        "capacity": 4,
+        "daily_restock": 1
+      }
+    },
+    {
+      "rule_id": "sell_minecraft_kelp",
+      "item": "minecraft:kelp",
+      "unit_price": 2,
+      "stock": {
+        "initial": 2,
+        "capacity": 4,
+        "daily_restock": 1
+      }
+    },
+    {
+      "rule_id": "sell_minecraft_bone",
+      "item": "minecraft:bone",
+      "unit_price": 3,
+      "stock": {
+        "initial": 2,
+        "capacity": 4,
+        "daily_restock": 1
+      }
+    },
+    {
+      "rule_id": "sell_minecraft_ink_sac",
+      "min_prosperity_level": 1,
+      "item": "minecraft:ink_sac",
+      "unit_price": 6,
+      "stock": {
+        "initial": 2,
+        "capacity": 4,
+        "daily_restock": 1
+      }
+    },
+    {
+      "rule_id": "sell_cargoverse_processed_produce",
+      "item": "cargoverse:processed_produce",
+      "unit_price": 16,
+      "stock": {
+        "initial": 2048,
+        "capacity": 4096,
+        "daily_restock": 1024
+      },
       "min_prosperity_level": 0
+    },
+    {
+      "rule_id": "sell_cargoverse_frozen_spawn_culture",
+      "item": "cargoverse:frozen_spawn_culture",
+      "unit_price": 32,
+      "stock": {
+        "initial": 2048,
+        "capacity": 4096,
+        "daily_restock": 1024
+      },
+      "min_prosperity_level": 2
+    },
+    {
+      "rule_id": "sell_minecraft_wheat",
+      "item": "minecraft:wheat",
+      "unit_price": 3,
+      "stock": {
+        "initial": 2,
+        "capacity": 4,
+        "daily_restock": 1
+      }
+    },
+    {
+      "rule_id": "sell_minecraft_sugar_cane",
+      "item": "minecraft:sugar_cane",
+      "unit_price": 3,
+      "stock": {
+        "initial": 2,
+        "capacity": 4,
+        "daily_restock": 1
+      }
+    },
+    {
+      "rule_id": "sell_minecraft_oak_log",
+      "min_prosperity_level": 1,
+      "item": "minecraft:oak_log",
+      "unit_price": 12,
+      "stock": {
+        "initial": 2,
+        "capacity": 4,
+        "daily_restock": 1
+      }
+    },
+    {
+      "rule_id": "sell_minecraft_wheat_seeds",
+      "item": "minecraft:wheat_seeds",
+      "unit_price": 2,
+      "stock": {
+        "initial": 2,
+        "capacity": 4,
+        "daily_restock": 1
+      }
+    },
+    {
+      "rule_id": "sell_minecraft_bread",
+      "item": "minecraft:bread",
+      "unit_price": 5,
+      "stock": {
+        "initial": 2,
+        "capacity": 4,
+        "daily_restock": 1
+      }
+    },
+    {
+      "rule_id": "sell_minecraft_porkchop",
+      "item": "minecraft:porkchop",
+      "unit_price": 6,
+      "stock": {
+        "initial": 2,
+        "capacity": 4,
+        "daily_restock": 1
+      }
+    },
+    {
+      "rule_id": "sell_living_cow",
+      "min_prosperity_level": 4,
+      "type": "living",
+      "entity": "minecraft:cow",
+      "unit_price": 96,
+      "stock": {
+        "initial": 2,
+        "capacity": 4,
+        "daily_restock": 1
+      }
+    },
+    {
+      "rule_id": "sell_living_pig",
+      "min_prosperity_level": 2,
+      "type": "living",
+      "entity": "minecraft:pig",
+      "unit_price": 64,
+      "stock": {
+        "initial": 2,
+        "capacity": 4,
+        "daily_restock": 1
+      }
+    },
+    {
+      "rule_id": "sell_living_sheep",
+      "min_prosperity_level": 3,
+      "type": "living",
+      "entity": "minecraft:sheep",
+      "unit_price": 72,
+      "stock": {
+        "initial": 2,
+        "capacity": 4,
+        "daily_restock": 1
+      }
+    },
+    {
+      "rule_id": "sell_cargoverse_seedling_tray",
+      "item": "cargoverse:seedling_tray",
+      "unit_price": 32,
+      "stock": {
+        "initial": 2048,
+        "capacity": 4096,
+        "daily_restock": 1024
+      },
+      "min_prosperity_level": 1
     }
   ],
   "acquisitions": [
@@ -84,27 +266,6 @@
       "unit_price": 2,
       "daily_limit": 64,
       "license_experience_per_item": 0
-    },
-    {
-      "rule_id": "buy_minecraft_bone",
-      "item": "minecraft:bone",
-      "unit_price": 4,
-      "daily_limit": 64,
-      "license_experience_per_item": 1
-    },
-    {
-      "rule_id": "buy_minecraft_kelp",
-      "item": "minecraft:kelp",
-      "unit_price": 3,
-      "daily_limit": 64,
-      "license_experience_per_item": 1
-    },
-    {
-      "rule_id": "buy_minecraft_sugar_cane",
-      "item": "minecraft:sugar_cane",
-      "unit_price": 4,
-      "daily_limit": 64,
-      "license_experience_per_item": 1
     },
     {
       "rule_id": "buy_minecraft_egg",
@@ -130,14 +291,6 @@
       "license_experience_per_item": 1
     },
     {
-      "rule_id": "buy_minecraft_bread",
-      "min_prosperity_level": 2,
-      "item": "minecraft:bread",
-      "unit_price": 6,
-      "daily_limit": 64,
-      "license_experience_per_item": 2
-    },
-    {
       "rule_id": "buy_minecraft_slime_ball",
       "min_prosperity_level": 3,
       "item": "minecraft:slime_ball",
@@ -157,28 +310,16 @@
       "item": "cargoverse:standard_fasteners",
       "unit_price": 20,
       "license_experience_per_item": 1,
-      "min_prosperity_level": 0
-    },
-    {
-      "rule_id": "buy_cargoverse_processed_produce",
-      "item": "cargoverse:processed_produce",
-      "unit_price": 20,
-      "license_experience_per_item": 1,
-      "min_prosperity_level": 0
+      "min_prosperity_level": 0,
+      "daily_limit": 0
     },
     {
       "rule_id": "buy_cargoverse_textile_bundle",
       "item": "cargoverse:textile_bundle",
       "unit_price": 20,
       "license_experience_per_item": 1,
-      "min_prosperity_level": 0
-    },
-    {
-      "rule_id": "buy_cargoverse_frozen_spawn_culture",
-      "item": "cargoverse:frozen_spawn_culture",
-      "unit_price": 44,
-      "license_experience_per_item": 3,
-      "min_prosperity_level": 0
+      "min_prosperity_level": 0,
+      "daily_limit": 0
     },
     {
       "rule_id": "buy_cargoverse_frozen_calibration_reagent",
@@ -186,7 +327,7 @@
       "unit_price": 88,
       "license_experience_per_item": 6,
       "daily_limit": 1024,
-      "min_prosperity_level": 2
+      "min_prosperity_level": 5
     },
     {
       "rule_id": "buy_cargoverse_cushioning_module",
@@ -194,7 +335,7 @@
       "unit_price": 52,
       "license_experience_per_item": 1,
       "daily_limit": 1024,
-      "min_prosperity_level": 2
+      "min_prosperity_level": 0
     },
     {
       "rule_id": "buy_cargoverse_thermal_control_unit",
@@ -210,7 +351,98 @@
       "fluid": "cargoverse:hydraulic_oil",
       "unit_price": 44,
       "license_experience_per_item": 3,
+      "min_prosperity_level": 2
+    },
+    {
+      "rule_id": "buy_minecraft_carrot",
+      "item": "minecraft:carrot",
+      "unit_price": 4,
+      "daily_limit": 64,
+      "license_experience_per_item": 1
+    },
+    {
+      "rule_id": "buy_create_mechanical_pump",
+      "min_prosperity_level": 4,
+      "item": "create:mechanical_pump",
+      "unit_price": 110,
+      "daily_limit": 24,
+      "license_experience_per_item": 2
+    },
+    {
+      "rule_id": "buy_create_fluid_pipe",
+      "min_prosperity_level": 1,
+      "item": "create:fluid_pipe",
+      "unit_price": 12,
+      "daily_limit": 64,
+      "license_experience_per_item": 2
+    },
+    {
+      "rule_id": "buy_minecraft_glass",
+      "item": "minecraft:glass",
+      "unit_price": 10,
+      "daily_limit": 64,
+      "license_experience_per_item": 2
+    },
+    {
+      "rule_id": "buy_create_builders_tea",
+      "min_prosperity_level": 2,
+      "item": "create:builders_tea",
+      "unit_price": 18,
+      "daily_limit": 64,
+      "license_experience_per_item": 2
+    },
+    {
+      "rule_id": "buy_cargoverse_sealing_joints",
+      "item": "cargoverse:sealing_joints",
+      "unit_price": 52,
+      "license_experience_per_item": 1,
+      "daily_limit": 1024,
       "min_prosperity_level": 0
+    },
+    {
+      "rule_id": "buy_create_mechanical_harvester",
+      "min_prosperity_level": 4,
+      "item": "create:mechanical_harvester",
+      "unit_price": 230,
+      "daily_limit": 16,
+      "license_experience_per_item": 2
+    },
+    {
+      "rule_id": "buy_create_mechanical_plough",
+      "min_prosperity_level": 3,
+      "item": "create:mechanical_plough",
+      "unit_price": 170,
+      "daily_limit": 16,
+      "license_experience_per_item": 2
+    },
+    {
+      "rule_id": "buy_create_shaft",
+      "item": "create:shaft",
+      "unit_price": 12,
+      "daily_limit": 64,
+      "license_experience_per_item": 2
+    },
+    {
+      "rule_id": "buy_minecraft_dried_kelp",
+      "item": "minecraft:dried_kelp",
+      "unit_price": 4,
+      "daily_limit": 64,
+      "license_experience_per_item": 1
+    },
+    {
+      "rule_id": "buy_create_fluid_tank",
+      "min_prosperity_level": 2,
+      "item": "create:fluid_tank",
+      "unit_price": 85,
+      "daily_limit": 32,
+      "license_experience_per_item": 2
+    },
+    {
+      "rule_id": "buy_minecraft_gravel",
+      "item": "minecraft:gravel",
+      "unit_price": 3,
+      "daily_limit": 64,
+      "license_experience_per_item": 1
     }
   ]
 }

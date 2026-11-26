@@ -88,7 +88,7 @@ final class ItemCargoTransferBackend implements CargoTransferBackend {
             thirdAfter - before.thirdCurrent(), before.thirdMaximum(),
             before.marketModifier(), before.signedModifier(), before.licenseCurrent(),
             before.licenseDelta(), before.licenseMaximum(),
-            before.tradePointContribution(), false,
+            false,
             message).withOperationStep(before.operationStep());
     }
 
@@ -142,7 +142,7 @@ final class ItemCargoTransferBackend implements CargoTransferBackend {
             CurrencyService.availableValue(player, CurrencyService.DEFAULT_CURRENCY_ID), unloading ? preview.price() : -preview.price(),
             CurrencyService.DEFAULT_CURRENCY_ID, CurrencyService.displayAbbreviation(CurrencyService.DEFAULT_CURRENCY_ID),
             CargoTransferOrderPacket.Metric.PLAYER_STOCK, preview.stock(), unloading ? preview.amount() : -preview.amount(), 0,
-            0, 0, 0, 0, 0, 0, preview.allowed(), preview.allowed() ? unloading ? Component.translatable(LANG+"ready") : loadingStatus(asset, good)
+            0, 0, 0, 0, 0, preview.allowed(), preview.allowed() ? unloading ? Component.translatable(LANG+"ready") : loadingStatus(asset, good)
                 : Component.translatable("message.cargoverse.player_trade_point.reason." + preview.reason()),
             CargoDataReloadListener.INSTANCE.revision()).withOperationStep(good.measure().transferStep());
     }
@@ -214,7 +214,7 @@ final class ItemCargoTransferBackend implements CargoTransferBackend {
                 : CargoTransferOrderPacket.Metric.UNLIMITED_STOCK,
             inventoryTracked ? stock : 0.0D,
             inventoryTracked ? -units : 0.0D, 0.0D,
-            market, signed, 0, 0, 0, 0.0D,
+            market, signed, 0, 0, 0,
             confirmable, confirmable ? loadingStatus(asset, good)
                 : Component.translatable(LOAD_REASON + reason), CargoDataReloadListener.INSTANCE.revision()).withOperationStep(good.measure().transferStep());
     }
@@ -311,8 +311,6 @@ final class ItemCargoTransferBackend implements CargoTransferBackend {
         int licenseMaximum = licenseProgress.nextLevel().isBlank() ? 0
             : CargoNumbers.saturatedAdd(licenseCurrent,
                 licenseProgress.remainingScore());
-        double contribution = tradePointContribution(level,
-            draft.tradePointId(), unitPrice, load.content().measure().operations(units));
         boolean confirmable = reason == null;
         return new CargoTransferPreview(
             CargoTransferOrderPacket.Operation.UNLOAD, load.cargoGood(),
@@ -321,22 +319,10 @@ final class ItemCargoTransferBackend implements CargoTransferBackend {
             wallet, payout, currencyId,
             CurrencyService.displayAbbreviation(currencyId), metric,
             thirdCurrent, thirdDelta, thirdMaximum, market, signed,
-            licenseCurrent, licenseDelta, licenseMaximum, contribution,
+            licenseCurrent, licenseDelta, licenseMaximum,
             confirmable,
             Component.translatable(confirmable ? LANG + "ready"
                 : UNLOAD_REASON + reason),
             CargoDataReloadListener.INSTANCE.revision()).withOperationStep(load.content().measure().transferStep());
     }
-
-
-    private static double tradePointContribution(ServerLevel level,
-                                                 String tradePointId,
-                                                 double baseValue,
-                                                 double units) {
-        TradePointDefinition definition = TradePointDefinitionResolver.resolve(
-            level, tradePointId);
-        return TradePointProgressionService.tradeActivityValue(units,
-            baseValue, true, definition);
-    }
-
 }

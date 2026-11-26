@@ -1,6 +1,6 @@
 {
   "schema_version": 4,
-  "display_name": "精密电子与测绘中心 · 研究运输柜与仪器配载中心",
+  "display_name": "地平线科研贸易港 · 货柜制造",
   "recipes": [
     {
       "id": "hri_explorer_si_s",
@@ -19,8 +19,12 @@
       "cargo_container_definition": "cargoverse:aui/vulcan_sd_m"
     },
     {
-      "id": "starter_hri_explorer_si_s",
-      "cargo_container_definition": "cargoverse:hri/starter_explorer_si_s"
+      "id": "hri_crucible_si_l",
+      "cargo_container_definition": "cargoverse:hri/crucible_si_l"
+    },
+    {
+      "id": "hri_crucible_si_m",
+      "cargo_container_definition": "cargoverse:hri/crucible_si_m"
     }
   ]
 }

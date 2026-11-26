@@ -21,6 +21,7 @@ public final class NaturalCargoSalesMenu extends AbstractContainerMenu {
     private final String point;
     private final List<String> keys;
     private List<NaturalCargoSalesRow> rows=List.of(),lastRows;
+    private List<NaturalCargoSalesRow> catalogueRows = List.of();
     private String selected="",lastSelected="";
     private long refreshed=Long.MIN_VALUE;
     public NaturalCargoSalesMenu(int id,Inventory inventory,FriendlyByteBuf data) {
@@ -34,10 +35,21 @@ public final class NaturalCargoSalesMenu extends AbstractContainerMenu {
             .resourceCatalog().saleGoods().stream().sorted().limit(NaturalCargoSalesSnapshotPacket.MAX_ROWS).toList();
     }
     public List<NaturalCargoSalesRow> rows() {return rows;}
+    public List<NaturalCargoSalesRow> catalogueRows() { return catalogueRows; }
     public String selected() {return selected;}
+
+    public int selectionButton(NaturalCargoSalesRow row) {
+        // The server interprets buttons using the original snapshot order.
+        return rows.indexOf(row) + 1;
+    }
+
     public void acceptSnapshot(List<NaturalCargoSalesRow> rows,String selected) {
         if(!viewer.level().isClientSide)return;
-        this.rows=List.copyOf(rows);this.selected=selected;
+        this.rows = List.copyOf(rows);
+        this.catalogueRows = this.rows.stream()
+            .sorted(Comparator.comparingInt(NaturalCargoSalesRow::unlockProsperityLevel))
+            .toList();
+        this.selected = selected;
     }
     @Override public boolean stillValid(Player player) {
         if(player!=viewer || player.isSpectator() || player.distanceToSqr(pos.getCenter())>64 || !player.level().isLoaded(pos))return false;

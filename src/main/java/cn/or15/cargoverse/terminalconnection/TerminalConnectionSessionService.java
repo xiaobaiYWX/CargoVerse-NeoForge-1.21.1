@@ -1,8 +1,6 @@
 package cn.or15.cargoverse.terminalconnection;
 
-import cn.or15.cargoverse.admin.CargoVerseAdminModeSavedData;
 import cn.or15.cargoverse.blockentity.PlayerTradePointBlockEntity;
-import cn.or15.cargoverse.blockentity.TradePointInformationCabinetBlockEntity;
 import cn.or15.cargoverse.network.TerminalConnectionSelectionPacket;
 import cn.or15.cargoverse.registry.ModItems;
 import cn.or15.cargoverse.session.PlayerSessionStore;
@@ -19,8 +17,6 @@ import net.neoforged.neoforge.network.PacketDistributor;
 public final class TerminalConnectionSessionService {
     public static final double PLAYER_BINDING_RANGE = 32.0D;
     public static final double PLAYER_BINDING_RANGE_SQUARED = PLAYER_BINDING_RANGE * PLAYER_BINDING_RANGE;
-    public static final double REGULAR_BINDING_RANGE = 128.0D;
-    public static final double REGULAR_BINDING_RANGE_SQUARED = REGULAR_BINDING_RANGE * REGULAR_BINDING_RANGE;
     private static final PlayerSessionStore<Selection> SESSIONS = new PlayerSessionStore<>();
 
     public static void registerGameEvents(IEventBus bus) { SESSIONS.registerGameEvents(bus); }
@@ -33,15 +29,6 @@ public final class TerminalConnectionSessionService {
     public static PlayerTradePointBlockEntity selectedPlayerCore(ServerPlayer player) {
         var controller = selected(player);
         return controller instanceof PlayerTradePointBlockEntity core ? core : null;
-    }
-
-    public static void selectRegular(ServerPlayer player, TradePointInformationCabinetBlockEntity core) {
-        select(player, new Selection(new WeakReference<>(core), core.tradePointId()));
-    }
-
-    public static TradePointInformationCabinetBlockEntity selectedRegularCore(ServerPlayer player) {
-        var controller = selected(player);
-        return controller instanceof TradePointInformationCabinetBlockEntity core ? core : null;
     }
 
     public static boolean clear(ServerPlayer player) {
@@ -90,14 +77,9 @@ public final class TerminalConnectionSessionService {
         // Selection checks never load a chunk or retarget a replacement at the same coordinates.
         if (!level.getChunkSource().hasChunk(pos.getX() >> 4, pos.getZ() >> 4)
             || level.getBlockEntity(pos) != core) return false;
-        if (core instanceof PlayerTradePointBlockEntity point) {
-            return point.tradePointId().toString().equals(selection.coreId()) && point.isOwner(player)
-                && distanceSquared(player.position(), pos) <= PLAYER_BINDING_RANGE_SQUARED;
-        }
-        return core instanceof TradePointInformationCabinetBlockEntity point
-            && CargoVerseAdminModeSavedData.get(level).isEnabled(player.getUUID())
-            && selection.coreId().equals(point.tradePointId())
-            && distanceSquared(player.position(), pos) <= REGULAR_BINDING_RANGE_SQUARED;
+        return core instanceof PlayerTradePointBlockEntity point
+            && point.tradePointId().toString().equals(selection.coreId()) && point.isOwner(player)
+            && distanceSquared(player.position(), pos) <= PLAYER_BINDING_RANGE_SQUARED;
     }
 
     private record Selection(WeakReference<BlockEntity> controller, String coreId) {}

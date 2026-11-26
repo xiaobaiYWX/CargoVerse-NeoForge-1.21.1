@@ -13,7 +13,9 @@ import net.minecraft.world.level.levelgen.structure.StructurePiece;
 import net.minecraft.world.level.levelgen.structure.StructureStart;
 
 import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Set;
 import java.util.UUID;
 
@@ -62,6 +64,7 @@ public final class TradePointStructureGenerationBridge {
         BlockPos.MutableBlockPos cursor = new BlockPos.MutableBlockPos();
         BlockPos mainTerminalPos = null;
         Set<Long> visited = new HashSet<>();
+        List<BlockPos> boundTerminals = new ArrayList<>();
         for (StructurePiece piece : start.getPieces()) {
             BoundingBox pieceBox = piece.getBoundingBox();
             if (!pieceBox.intersects(chunkBox)) {
@@ -90,10 +93,14 @@ public final class TradePointStructureGenerationBridge {
                         if (blockEntity instanceof TradePointRegistrationAnchor anchor) {
                             anchor.bindTradePointRegistration(instanceId,
                                 definitionId.toString());
-                            mainTerminalPos = cursor.immutable();
-                        } else if (blockEntity
-                            instanceof TradePointInstanceBindingTarget target) {
-                            target.bindTradePointInstance(instanceId);
+                            if (instanceId.equals(anchor.effectiveTradePointId())) {
+                                mainTerminalPos = cursor.immutable();
+                                level.getChunk(cursor).setUnsaved(true);
+                            }
+                        } else if (blockEntity instanceof TradePointInstanceBindingTarget target) {
+                            if (TradePointTerminalBindingService.initializeGenerated(blockEntity, instanceId))
+                                level.getChunk(cursor).setUnsaved(true);
+                            if (instanceId.equals(target.boundTradePointInstanceId())) boundTerminals.add(cursor.immutable());
                         }
                     }
                 }
@@ -116,8 +123,16 @@ public final class TradePointStructureGenerationBridge {
                 dimensionId.toString(),
                 origin
             );
+            var economy = TradePointEconomySavedData.get(serverLevel);
+            for (BlockPos terminal : boundTerminals) {
+                var chunk = serverLevel.getChunkSource().getChunkNow(terminal.getX() >> 4, terminal.getZ() >> 4);
+                if (chunk == null || (chunk.getBlockEntity(terminal) instanceof TradePointInstanceBindingTarget target
+                    && instanceId.equals(target.boundTradePointInstanceId()))) economy.addTerminal(instanceId, terminal);
+            }
             if (capturedMainTerminalPos != null) {
                 data.setMainTerminal(instanceId, capturedMainTerminalPos);
+                var registered = economy.registrationFor(instanceId);
+                if (registered != null) data.updateDefinition(instanceId, registered.definitionId());
             }
         });
     }

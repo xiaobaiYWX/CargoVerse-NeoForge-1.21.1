@@ -8,31 +8,25 @@
       "ingredient": {
         "item": "minecraft:iron_ingot"
       },
-      "count": 336
+      "count": 512
     },
     {
       "ingredient": {
-        "item": "minecraft:copper_ingot"
+        "item": "cargoverse:standard_fasteners"
+      },
+      "count": 128
+    },
+    {
+      "ingredient": {
+        "item": "cargoverse:industrial_components"
       },
       "count": 96
     },
     {
       "ingredient": {
-        "item": "minecraft:chain"
+        "item": "cargoverse:cushioning_module"
       },
-      "count": 48
-    },
-    {
-      "ingredient": {
-        "item": "minecraft:piston"
-      },
-      "count": 12
-    },
-    {
-      "ingredient": {
-        "item": "minecraft:white_wool"
-      },
-      "count": 24
+      "count": 16
     }
   ],
   "blueprint_cost": {

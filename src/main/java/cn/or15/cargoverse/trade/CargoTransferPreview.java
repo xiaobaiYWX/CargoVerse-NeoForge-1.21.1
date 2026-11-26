@@ -21,7 +21,6 @@ record CargoTransferPreview(CargoTransferOrderPacket.Operation operation,
                             double marketModifier, double signedModifier,
                             int licenseCurrent,
                             int licenseDelta, int licenseMaximum,
-                            double tradePointContribution,
                             boolean confirmable, Component status,
                             long dataRevision, int operationStep, String nativeFingerprint,
                             ManufacturerExperience manufacturerExperience) {
@@ -38,10 +37,9 @@ record CargoTransferPreview(CargoTransferOrderPacket.Operation operation,
                             double marketModifier, double signedModifier,
                             int licenseCurrent,
                             int licenseDelta, int licenseMaximum,
-                            double tradePointContribution,
                             boolean confirmable, Component status,
                             long dataRevision, int operationStep) {
-        this(operation, cargoGood, cargoName, transferredUnits, mass, containerCurrent, containerMaximum, containerDelta, walletCurrent, walletDelta, currencyId, currencyName, thirdMetric, thirdCurrent, thirdDelta, thirdMaximum, marketModifier, signedModifier, licenseCurrent, licenseDelta, licenseMaximum, tradePointContribution, confirmable, status, dataRevision, operationStep, "", ManufacturerExperience.NONE);
+        this(operation, cargoGood, cargoName, transferredUnits, mass, containerCurrent, containerMaximum, containerDelta, walletCurrent, walletDelta, currencyId, currencyName, thirdMetric, thirdCurrent, thirdDelta, thirdMaximum, marketModifier, signedModifier, licenseCurrent, licenseDelta, licenseMaximum, confirmable, status, dataRevision, operationStep, "", ManufacturerExperience.NONE);
     }
     CargoTransferPreview withNativeFingerprint(String value) {
         return withProjection(value, manufacturerExperience);
@@ -51,7 +49,7 @@ record CargoTransferPreview(CargoTransferOrderPacket.Operation operation,
         return new CargoTransferPreview(operation, cargoGood, cargoName, transferredUnits, mass, containerCurrent,
             containerMaximum, containerDelta, walletCurrent, walletDelta, currencyId, currencyName, thirdMetric,
             thirdCurrent, thirdDelta, thirdMaximum, marketModifier, signedModifier, licenseCurrent, licenseDelta,
-            licenseMaximum, tradePointContribution, confirmable, status, dataRevision, operationStep, fingerprint,
+            licenseMaximum, confirmable, status, dataRevision, operationStep, fingerprint,
             experience);
     }
 
@@ -68,13 +66,12 @@ record CargoTransferPreview(CargoTransferOrderPacket.Operation operation,
                             double marketModifier, double signedModifier,
                             int licenseCurrent,
                             int licenseDelta, int licenseMaximum,
-                            double tradePointContribution,
                             boolean confirmable, Component status,
                             long dataRevision) {
-        this(operation, cargoGood, cargoName, transferredUnits, mass, containerCurrent, containerMaximum, containerDelta, walletCurrent, walletDelta, currencyId, currencyName, thirdMetric, thirdCurrent, thirdDelta, thirdMaximum, marketModifier, signedModifier, licenseCurrent, licenseDelta, licenseMaximum, tradePointContribution, confirmable, status, dataRevision, cn.or15.cargoverse.cargo.content.CargoSelectors.kind(cargoGood).measure().transferStep());
+        this(operation, cargoGood, cargoName, transferredUnits, mass, containerCurrent, containerMaximum, containerDelta, walletCurrent, walletDelta, currencyId, currencyName, thirdMetric, thirdCurrent, thirdDelta, thirdMaximum, marketModifier, signedModifier, licenseCurrent, licenseDelta, licenseMaximum, confirmable, status, dataRevision, cn.or15.cargoverse.cargo.content.CargoSelectors.kind(cargoGood).measure().transferStep());
     }
     CargoTransferPreview withOperationStep(int step) {
-        return new CargoTransferPreview(operation, cargoGood, cargoName, transferredUnits, mass, containerCurrent, containerMaximum, containerDelta, walletCurrent, walletDelta, currencyId, currencyName, thirdMetric, thirdCurrent, thirdDelta, thirdMaximum, marketModifier, signedModifier, licenseCurrent, licenseDelta, licenseMaximum, tradePointContribution, confirmable, status, dataRevision, step, nativeFingerprint, manufacturerExperience);
+        return new CargoTransferPreview(operation, cargoGood, cargoName, transferredUnits, mass, containerCurrent, containerMaximum, containerDelta, walletCurrent, walletDelta, currencyId, currencyName, thirdMetric, thirdCurrent, thirdDelta, thirdMaximum, marketModifier, signedModifier, licenseCurrent, licenseDelta, licenseMaximum, confirmable, status, dataRevision, step, nativeFingerprint, manufacturerExperience);
     }
     CargoTransferPreview withStatus(Component value) {
         return copy(confirmable, value);
@@ -91,7 +88,7 @@ record CargoTransferPreview(CargoTransferOrderPacket.Operation operation,
             currencyName, thirdMetric, thirdCurrent, thirdDelta,
             thirdMaximum, marketModifier, signedModifier,
             licenseCurrent, licenseDelta, licenseMaximum,
-            tradePointContribution, canConfirm, message, dataRevision, operationStep, nativeFingerprint, manufacturerExperience);
+            canConfirm, message, dataRevision, operationStep, nativeFingerprint, manufacturerExperience);
     }
 
     String fingerprint() {
@@ -106,8 +103,7 @@ record CargoTransferPreview(CargoTransferOrderPacket.Operation operation,
             + Double.doubleToLongBits(signedModifier) + "|"
             + licenseCurrent
             + "|" + licenseDelta + "|" + licenseMaximum
-            + "|" + Double.doubleToLongBits(tradePointContribution) + "|"
-            + confirmable + "|" + dataRevision + "|" + operationStep + "|" + nativeFingerprint
+            + "|" + confirmable + "|" + dataRevision + "|" + operationStep + "|" + nativeFingerprint
             + "|" + manufacturerExperience;
     }
 
@@ -120,6 +116,6 @@ record CargoTransferPreview(CargoTransferOrderPacket.Operation operation,
             thirdMetric, thirdCurrent, thirdDelta, thirdMaximum,
             marketModifier, signedModifier, licenseCurrent,
             licenseDelta, licenseMaximum,
-            tradePointContribution, confirmable, status, operationStep, manufacturerExperience);
+            confirmable, status, operationStep, manufacturerExperience);
     }
 }

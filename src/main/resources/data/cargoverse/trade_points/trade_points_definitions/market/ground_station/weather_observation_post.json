@@ -8,14 +8,6 @@
   "prosperity": {
     "initial_level": 0
   },
-  "activity": {
-    "initial_activity": 0,
-    "expected_daily_trade_value": 1800,
-    "max_daily_load": 2,
-    "input_trade_weight": 1,
-    "output_trade_weight": 1,
-    "response_rate": 0.25
-  },
   "pricing": {
     "dynamic_price": {
       "enabled": false,
@@ -25,7 +17,7 @@
       "daily_recovery_step": 0.05
     }
   },
-  "supply_table": "cargoverse:factory/sky_station/precision_center",
+  "supply_table": "cargoverse:market/ground_station/weather_observation_post",
   "resource_table": "cargoverse:market/ground_station/weather_observation_post",
   "modules": {}
 }

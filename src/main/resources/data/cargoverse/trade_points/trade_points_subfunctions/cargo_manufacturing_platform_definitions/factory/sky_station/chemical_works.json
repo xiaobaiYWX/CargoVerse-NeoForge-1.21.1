@@ -1,6 +1,6 @@
 {
   "schema_version": 4,
-  "display_name": "工业化学品供应站 · 化工罐柜与遮光封装工坊",
+  "display_name": "赫利俄斯能源贸易港 · 货柜制造",
   "recipes": [
     {
       "id": "hec_apollo_sd_s",
@@ -15,8 +15,16 @@
       "cargo_container_definition": "cargoverse:hec/apollo_sd_l"
     },
     {
-      "id": "starter_hec_apollo_sd_s",
-      "cargo_container_definition": "cargoverse:hec/starter_apollo_sd_s"
+      "id": "hec_boreas_hd_l",
+      "cargo_container_definition": "cargoverse:hec/boreas_hd_l"
+    },
+    {
+      "id": "hec_boreas_hd_s",
+      "cargo_container_definition": "cargoverse:hec/boreas_hd_s"
+    },
+    {
+      "id": "hec_boreas_hd_m",
+      "cargo_container_definition": "cargoverse:hec/boreas_hd_m"
     }
   ]
 }

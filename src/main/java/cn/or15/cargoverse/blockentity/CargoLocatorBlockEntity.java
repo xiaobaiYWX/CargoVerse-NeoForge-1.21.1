@@ -8,6 +8,7 @@ import cn.or15.cargoverse.locator.CargoOperationArea;
 import cn.or15.cargoverse.registry.ModBlockEntities;
 import cn.or15.cargoverse.trade.TradePointIds;
 import cn.or15.cargoverse.trade.TradePointInstanceBindingTarget;
+import cn.or15.cargoverse.trade.TradePointTerminalBindingService;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
@@ -141,6 +142,7 @@ public final class CargoLocatorBlockEntity extends BlockEntity
     @Override
     public void onLoad() {
         super.onLoad();
+        TradePointTerminalBindingService.trackLoaded(this);
         register();
     }
 

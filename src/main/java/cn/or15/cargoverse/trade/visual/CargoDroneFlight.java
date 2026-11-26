@@ -33,25 +33,32 @@ public record CargoDroneFlight(long startedTick, Vec3 target, boolean collecting
     public Pose sample(Vec3 dock, double now) {
         if (!active(now)) return new Pose(dock, dock, !collecting, false);
         double age = now - startedTick;
-        var lift = dock.add(0, Math.max(2, target.y - dock.y + 2), 0);
-        var hover = target.add(0, 2, 0);
-        Vec3 drone;
-        if (age < 20) drone = blend(dock, lift, age / 20);
-        else if (age < 70) drone = blend(lift, hover, (age - 20) / 50);
-        else if (age < 90) drone = hover;
-        else if (age < 150) drone = blend(hover, lift, (age - 90) / 60);
-        else drone = blend(lift, dock, (age - 150) / 20);
+        Vec3 drone = dronePosition(dock, age);
         if (collecting) {
             if (age < 70) return new Pose(drone, target, false, true);
-            Vec3 box = age < 90 ? blend(target.add(0, -.8, 0), hover, (age - 70) / 20) : drone;
+            Vec3 box = age < 90 ? blend(target.add(0, -.8, 0), drone, (age - 70) / 20) : drone;
             return new Pose(drone, box, true, true);
         }
         if (age < 70) return new Pose(drone, drone, true, true);
         if (age < 90) {
             double fall = (age - 70) / 20;
-            return new Pose(drone, hover.lerp(target.add(0, -.8, 0), fall * fall), true, true);
+            return new Pose(drone, drone.lerp(target.add(0, -.8, 0), fall * fall), true, true);
         }
         return new Pose(drone, target, false, true);
+    }
+
+    public Vec3 positionAt(Vec3 dock, double now) {
+        return active(now) ? dronePosition(dock, now - startedTick) : dock;
+    }
+
+    private Vec3 dronePosition(Vec3 dock, double age) {
+        var lift = dock.add(0, Math.max(2, target.y - dock.y + 2), 0);
+        var hover = target.add(0, 2, 0);
+        if (age < 20) return blend(dock, lift, age / 20);
+        if (age < 70) return blend(lift, hover, (age - 20) / 50);
+        if (age < 90) return hover;
+        if (age < 150) return blend(hover, lift, (age - 90) / 60);
+        return blend(lift, dock, (age - 150) / 20);
     }
 
     private static Vec3 blend(Vec3 from, Vec3 to, double value) {

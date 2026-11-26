@@ -8,14 +8,6 @@
   "prosperity": {
     "initial_level": 0
   },
-  "activity": {
-    "initial_activity": 0,
-    "expected_daily_trade_value": 1200,
-    "max_daily_load": 2,
-    "input_trade_weight": 1,
-    "output_trade_weight": 1,
-    "response_rate": 0.25
-  },
   "pricing": {
     "dynamic_price": {
       "enabled": false,

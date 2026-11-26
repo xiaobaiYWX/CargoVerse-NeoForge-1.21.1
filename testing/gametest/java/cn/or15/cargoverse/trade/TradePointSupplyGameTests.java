@@ -62,19 +62,26 @@ public class TradePointSupplyGameTests {
         var second = FakePlayerFactory.get(level, new GameProfile(UUID.randomUUID(), "SupplierTwo"));
         first.setPos(controller.getCenter());
         second.setPos(controller.getCenter());
-        first.getInventory().setItem(0, new ItemStack(ModItems.TERMINAL_CONNECTION_TOOL.get()));
         var admin = cn.or15.cargoverse.admin.CargoVerseAdminModeSavedData.get(level);
         admin.setEnabled(first.getUUID(), true);
-        TradePointTerminalBindingService.use(first, cabinet.getBlockPos(), cabinet.getBlockState());
-        TradePointTerminalBindingService.use(first, controller, terminal.getBlockState());
+        var stations = TradePointTerminalBindingService.nearby(level, terminal);
+        int button = java.util.stream.IntStream.range(0, stations.size())
+            .filter(i -> point.equals(stations.get(i).id())).findFirst().orElseThrow() + 1;
+        var menu = new cn.or15.cargoverse.menu.NaturalTradePointBindingMenu(96, first.getInventory(), terminal, stations);
+        helper.assertTrue(menu.clickMenuButton(first, button), "Generated station did not accept an added supply terminal");
+        helper.assertTrue(menu.clickMenuButton(first, 0) && !TradePointEconomySavedData.get(level).boundTerminals(point).contains(controller),
+            "Retrofitted supply terminal could not be unbound");
+        helper.assertTrue(menu.clickMenuButton(first, button), "Supply terminal could not be rebound");
+        helper.assertTrue(TradePointTerminalBindingService.canEdit(first, helper.getBlockEntity(locatorPos)),
+            "Generated locator binding could not be edited");
         admin.setEnabled(first.getUUID(), false);
         helper.assertTrue(point.equals(terminal.boundTradePointInstanceId())
-            && cabinet.manuallyBoundTerminalPositions().contains(controller), "Could not retrofit a generated station");
+            && TradePointEconomySavedData.get(level).boundTerminals(point).contains(controller), "Could not retrofit a generated station");
         var wallet = new ItemStack(ModItems.VOID_SETTLEMENT_UNIT.get());
         VoidSettlementUnitItem.setBalance(wallet, 100);
         second.getInventory().setItem(0, wallet);
 
-        helper.assertTrue(terminal.setRequestedUnits(256), "Could not set the supply quantity");
+        helper.assertTrue(terminal.setRequestedUnits(1024), "Could not set the supply quantity");
         var economy = TradePointEconomySavedData.get(level);
         var state = economy.getOrCreate(point, level.getGameTime(), definition);
         String unlock = "create:redstone_link";
@@ -87,8 +94,8 @@ public class TradePointSupplyGameTests {
             helper.absolutePos(locatorPos.above()), 1, 1, 1, 1);
         long id = repository.allocateId();
 
-        var openingExperience = deliver(helper, terminal, first, id, equipment, box.id(), physical, "minecraft:copper_ingot", 64, 0);
-        helper.assertTrue(openingExperience.equals(new ManufacturerExperience("HRI", 0, 4, 100)),
+        var openingExperience = deliver(helper, terminal, first, id, equipment, box.id(), physical, "cargoverse:industrial_components", 256, 0);
+        helper.assertTrue(openingExperience.equals(new ManufacturerExperience("HRI", 0, 2, 100)),
             "Supply confirmation did not show the manufacturer's starting balance and gain");
         state = economy.currentState(point);
         helper.assertTrue(state.prosperityLevel() == 0 && state.sale(unlock).isEmpty(), "A partial demand unlocked the next stage");
@@ -96,16 +103,20 @@ public class TradePointSupplyGameTests {
         helper.assertTrue(resumed.currentState(point).supply().equals(state.supply()), "Partial demand did not survive save and load");
 
         id = repository.allocateId();
-        deliver(helper, terminal, second, id, equipment, box.id(), physical, "minecraft:copper_ingot", 65, 1);
-        var remainingExperience = deliver(helper, terminal, second, id, equipment, box.id(), physical, "minecraft:glass", 64, 0);
-        helper.assertTrue(remainingExperience.equals(new ManufacturerExperience("HRI", 4, 6, 100)),
+        deliver(helper, terminal, second, id, equipment, box.id(), physical, "cargoverse:industrial_components", 257, 1);
+        deliver(helper, terminal, second, id, equipment, box.id(), physical, "cargoverse:standard_fasteners", 512, 0);
+        deliver(helper, terminal, second, id, equipment, box.id(), physical, "cargoverse:cushioning_module", 512, 0);
+        helper.assertTrue(economy.currentState(point).prosperityLevel() == 0,
+            "Three completed demands unlocked a four-demand stage");
+        var remainingExperience = deliver(helper, terminal, second, id, equipment, box.id(), physical, "cargoverse:textile_bundle", 512, 0);
+        helper.assertTrue(remainingExperience.equals(new ManufacturerExperience("HRI", 9, 3, 100)),
             "Supply confirmation did not use the submitting player's experience");
         state = economy.currentState(point);
         helper.assertTrue(state.prosperityLevel() == 1 && state.supply().generation() == 1
             && state.sale(unlock).isPresent(), "Completed supply stage did not unlock level one");
         var profiles = PlayerShippingProfileSavedData.get(level);
-        helper.assertTrue(profiles.manufacturerReputation(first.getUUID(), definition.manufacturer()) == 4
-            && profiles.manufacturerReputation(second.getUUID(), definition.manufacturer()) == 10,
+        helper.assertTrue(profiles.manufacturerReputation(first.getUUID(), definition.manufacturer()) == 2
+            && profiles.manufacturerReputation(second.getUUID(), definition.manufacturer()) == 12,
             "Reputation did not follow each player's contribution");
         helper.assertTrue(CurrencyService.availableValue(second, CurrencyService.DEFAULT_CURRENCY_ID) == 100,
             "Supplying cargo changed the wallet");

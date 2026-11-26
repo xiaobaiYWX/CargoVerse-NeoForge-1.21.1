@@ -7,7 +7,7 @@ class ResourceTablesTest {
     @Test void formalLivingRoutesHaveFiniteSupplyDemandAndSupportedLandSpecies() throws Exception {
         var tables = ResourceTables.fromJson(TradePointTestData.bundled(ResourceTableDefinition.DIRECTORY));
         var sources = new java.util.HashSet<net.minecraft.resources.ResourceLocation>();
-        var destination = tables.all().stream().filter(t -> t.id().getPath().equals("market/sky_station/civic_distribution"))
+        var destination = tables.all().stream().filter(t -> t.id().getPath().equals("market/sky_station/skycity_market"))
             .findFirst().orElseThrow();
         var demand = destination.acquisitions().stream()
             .filter(r -> r.identity().kind() == cn.or15.cargoverse.cargo.content.CargoKind.LIVING)
@@ -49,7 +49,7 @@ class ResourceTablesTest {
     @Test void naturalTablesProvideTwoSidedMarketsAndTestStationsHaveReciprocalActualItemQuotes() throws Exception {
         var source=TradePointTestData.bundled(ResourceTableDefinition.DIRECTORY);
         var tables=ResourceTables.fromJson(source);
-        assertEquals(42,tables.all().size());
+        assertEquals(26,tables.all().size());
         for(var definition:tables.all()) {
             if (definition.id().getPath().startsWith("market/test_station/")) continue;
             assertFalse(definition.sales().isEmpty()); assertFalse(definition.acquisitions().isEmpty());

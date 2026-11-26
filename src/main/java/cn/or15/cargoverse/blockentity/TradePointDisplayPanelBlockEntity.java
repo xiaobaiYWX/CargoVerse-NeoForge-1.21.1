@@ -1,9 +1,9 @@
 package cn.or15.cargoverse.blockentity;
 
 import cn.or15.cargoverse.block.TradePointDisplayPanelBlock;
-import cn.or15.cargoverse.trade.TradePointEconomySavedData;
 import cn.or15.cargoverse.trade.TradePointIds;
 import cn.or15.cargoverse.trade.TradePointInstanceBindingTarget;
+import cn.or15.cargoverse.trade.TradePointTerminalBindingService;
 import cn.or15.cargoverse.trade.TradePointScreenSize;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
@@ -39,8 +39,7 @@ public class TradePointDisplayPanelBlockEntity extends BlockEntity implements Tr
         if (this.size == size && pendingStructureInstanceId.isBlank() && generatedInstanceId.isBlank()) return;
         this.size = size;
         pendingStructureInstanceId = "";
-        if (!generatedInstanceId.isBlank()) instanceId = generatedInstanceId;
-        changed();
+        if (!TradePointTerminalBindingService.initializeGenerated(this, generatedInstanceId)) changed();
     }
 
     @Override public void bindTradePointInstance(String id) {
@@ -54,18 +53,10 @@ public class TradePointDisplayPanelBlockEntity extends BlockEntity implements Tr
         return instanceId;
     }
 
-    public void detachManualBinding(ServerLevel level) {
-        if (instanceId.isBlank()) return;
-        var registration = TradePointEconomySavedData.get(level).registrationFor(instanceId);
-        if (registration != null && level.dimension().location().toString().equals(registration.dimensionId())
-            && level.isLoaded(registration.pos())
-            && level.getBlockEntity(registration.pos()) instanceof TradePointInformationCabinetBlockEntity cabinet) {
-            cabinet.removeManuallyBoundTerminal(worldPosition);
-        }
-    }
 
     @Override public void onLoad() {
         super.onLoad();
+        TradePointTerminalBindingService.trackLoaded(this);
         if (!getBlockState().getValue(TradePointDisplayPanelBlock.CONTROLLER) && level instanceof ServerLevel server) {
             server.scheduleTick(worldPosition, getBlockState().getBlock(), 1);
         }

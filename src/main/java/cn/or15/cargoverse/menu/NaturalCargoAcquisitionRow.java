@@ -47,6 +47,7 @@ public record NaturalCargoAcquisitionRow(String key, int remaining, int operatio
             int unlockLevel=entry.minProsperityLevel()>state.prosperityLevel()?entry.minProsperityLevel():0;
             result.add(new NaturalCargoAcquisitionRow(key,remaining,step,entry.unitPrice(),price,!entry.dailyLimitEnabled(),unlockLevel));
         }
+        result.sort(Comparator.comparingInt(NaturalCargoAcquisitionRow::unlockProsperityLevel));
         return List.copyOf(result);
     }
     public void write(FriendlyByteBuf buffer) {

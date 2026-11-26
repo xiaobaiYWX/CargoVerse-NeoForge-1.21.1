@@ -7,7 +7,7 @@
   "description": {
     "translate": "manufacturer.cargoverse.rex.description"
   },
-  "starter_container": "cargoverse:rex/starter_salvage_lm_s",
+  "starter_container": "cargoverse:rex/patchwork_s",
   "reputation": {
     "levels": [
       {

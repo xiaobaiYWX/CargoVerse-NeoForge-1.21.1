@@ -9,6 +9,7 @@ import cn.or15.cargoverse.player.PlayerShippingProfileSavedData;
 import cn.or15.cargoverse.registry.ModBlockEntities;
 import cn.or15.cargoverse.trade.TradePointIds;
 import cn.or15.cargoverse.trade.TradePointInstanceBindingTarget;
+import cn.or15.cargoverse.trade.TradePointTerminalBindingService;
 import cn.or15.cargoverse.block.LicenseRegistrationTerminalPlaceholderBlock;
 import cn.or15.cargoverse.worldui.WorldUiController;
 import cn.or15.cargoverse.worldui.WorldUiTargetSnapshot;
@@ -27,7 +28,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 
-/** Registration contract is selected by the bound trade point; blueprints are handled by the separate printer. */
+/** Registration contract is selected by the bound trade point; registration grants the manufacturer's printed starter blueprint. */
 public final class LicenseRegistrationTerminalBlockEntity extends BlockEntity
     implements TradePointInstanceBindingTarget, WorldUiController {
     private static final int DISPLAY_REFRESH_INTERVAL = 20;
@@ -176,6 +177,7 @@ public final class LicenseRegistrationTerminalBlockEntity extends BlockEntity
 
     @Override public void onLoad() {
         super.onLoad();
+        TradePointTerminalBindingService.trackLoaded(this);
         refreshDisplay();
     }
 

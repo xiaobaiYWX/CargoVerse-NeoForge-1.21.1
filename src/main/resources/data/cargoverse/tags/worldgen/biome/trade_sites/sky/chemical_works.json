@@ -4,6 +4,22 @@
     "minecraft:desert",
     "minecraft:badlands",
     "minecraft:eroded_badlands",
-    "minecraft:stony_shore"
+    "minecraft:stony_shore",
+    "minecraft:savanna",
+    "minecraft:taiga",
+    "minecraft:old_growth_pine_taiga",
+    "minecraft:cold_ocean",
+    "minecraft:deep_cold_ocean",
+    "minecraft:snowy_taiga",
+    "minecraft:frozen_ocean",
+    "minecraft:river",
+    "minecraft:frozen_river",
+    "minecraft:swamp",
+    "minecraft:mangrove_swamp",
+    "minecraft:beach",
+    "minecraft:ocean",
+    "minecraft:lukewarm_ocean",
+    "minecraft:warm_ocean",
+    "minecraft:deep_lukewarm_ocean"
   ]
 }

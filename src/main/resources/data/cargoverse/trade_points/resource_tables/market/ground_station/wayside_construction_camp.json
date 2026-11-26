@@ -41,7 +41,7 @@
         "capacity": 64,
         "daily_restock": 16
       },
-      "min_prosperity_level": 2
+      "min_prosperity_level": 0
     }
   ],
   "acquisitions": [
@@ -165,7 +165,7 @@
       "unit_price": 52,
       "license_experience_per_item": 1,
       "daily_limit": 64,
-      "min_prosperity_level": 2
+      "min_prosperity_level": 0
     }
   ]
 }

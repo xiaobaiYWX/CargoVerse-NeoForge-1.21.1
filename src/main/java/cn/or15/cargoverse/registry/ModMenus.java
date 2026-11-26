@@ -2,6 +2,7 @@ package cn.or15.cargoverse.registry;
 
 import cn.or15.cargoverse.CargoVerseMod;
 import cn.or15.cargoverse.menu.PlayerTradeInventoryMenu;
+import cn.or15.cargoverse.menu.NaturalTradePointBindingMenu;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.inventory.MenuType;
 import net.neoforged.neoforge.common.extensions.IMenuTypeExtension;
@@ -47,6 +48,9 @@ public final class ModMenus {
     public static final DeferredHolder<MenuType<?>,MenuType<cn.or15.cargoverse.menu.NaturalCargoSalesMenu>> NATURAL_CARGO_SALES=MENUS.register("natural_cargo_sales",()->IMenuTypeExtension.create(cn.or15.cargoverse.menu.NaturalCargoSalesMenu::new));
 
     public static final DeferredHolder<MenuType<?>,MenuType<cn.or15.cargoverse.menu.NaturalCargoAcquisitionMenu>> NATURAL_CARGO_ACQUISITION=MENUS.register("natural_cargo_acquisition",()->IMenuTypeExtension.create(cn.or15.cargoverse.menu.NaturalCargoAcquisitionMenu::new));
+
+    public static final DeferredHolder<MenuType<?>, MenuType<NaturalTradePointBindingMenu>> NATURAL_TRADE_POINT_BINDING =
+        MENUS.register("natural_trade_point_binding", () -> IMenuTypeExtension.create(NaturalTradePointBindingMenu::new));
 
     private ModMenus() {
     }

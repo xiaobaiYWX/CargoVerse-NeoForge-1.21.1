@@ -30,7 +30,7 @@
         "capacity": 256,
         "daily_restock": 64
       },
-      "min_prosperity_level": 0
+      "min_prosperity_level": 2
     }
   ],
   "acquisitions": [
@@ -109,7 +109,7 @@
       "unit_price": 44,
       "license_experience_per_item": 3,
       "daily_limit": 256,
-      "min_prosperity_level": 0
+      "min_prosperity_level": 1
     },
     {
       "rule_id": "buy_cargoverse_survey_film",
@@ -117,7 +117,7 @@
       "unit_price": 44,
       "license_experience_per_item": 3,
       "daily_limit": 256,
-      "min_prosperity_level": 0
+      "min_prosperity_level": 2
     },
     {
       "rule_id": "buy_cargoverse_cushioning_module",
@@ -125,7 +125,7 @@
       "unit_price": 52,
       "license_experience_per_item": 1,
       "daily_limit": 64,
-      "min_prosperity_level": 2
+      "min_prosperity_level": 0
     }
   ]
 }

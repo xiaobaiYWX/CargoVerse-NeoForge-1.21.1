@@ -7,7 +7,6 @@
 | 原文件 | 游戏资源文件 | 源图尺寸 |
 | --- | --- | --- |
 | 时钟.png | clock.png | 134×151 |
-| 活跃度.png | activity.png | 154×94 |
 | 贸易额.png | trade_value.png | 139×133 |
 | 进度条.png | progress_filled.png | 57×96 |
 | 进度条_空.png | progress_empty.png | 57×96 |

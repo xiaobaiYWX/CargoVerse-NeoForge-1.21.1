@@ -33,7 +33,7 @@ class IconMonitorTest {
     @Test
     void settledFramesAreReusedAndResetStillInvalidatesThem() {
         var state = new IconMonitor().createAnimationState();
-        var first = icon("activity", 28, 17);
+        var first = icon("clock", 28, 17);
         var second = icon("trade_value", 27, 26);
         var initial = state.frame(first, 0L);
         org.junit.jupiter.api.Assertions.assertSame(initial, state.frame(first, 1L));
@@ -73,7 +73,7 @@ class IconMonitorTest {
     void iconChangeRunsOneCompleteScanBeforeSettling() {
         IconMonitor monitor = new IconMonitor();
         IconMonitor.AnimationState state = monitor.createAnimationState();
-        IconMonitor.Icon first = icon("activity", 28, 17);
+        IconMonitor.Icon first = icon("clock", 28, 17);
         IconMonitor.Icon second = icon("trade_value", 27, 26);
         long start = 1_000_000_000L;
 
@@ -91,7 +91,7 @@ class IconMonitorTest {
     void clearingAnUnusedMonitorPreventsAHiddenIconFromLeakingBackIn() {
         IconMonitor monitor = new IconMonitor();
         IconMonitor.AnimationState state = monitor.createAnimationState();
-        IconMonitor.Icon first = icon("activity", 28, 17);
+        IconMonitor.Icon first = icon("clock", 28, 17);
         IconMonitor.Icon second = icon("trade_value", 27, 26);
 
         assertFalse(state.frame(first, 100L).transitioning());

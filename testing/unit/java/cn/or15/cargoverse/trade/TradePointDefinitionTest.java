@@ -20,9 +20,6 @@ class TradePointDefinitionTest {
             JsonObject value = config(); value.add(field, new JsonObject());
             assertThrows(IllegalArgumentException.class, () -> definition(value));
         }
-        JsonObject value = config();
-        value.getAsJsonObject("activity").add("production_multiplier", new JsonObject());
-        assertThrows(IllegalArgumentException.class, () -> definition(value));
     }
     @Test void validatesResourceTableReference() {
         assertThrows(IllegalArgumentException.class, () -> definition().validateResourceTable(ResourceTables.EMPTY));

@@ -12,7 +12,7 @@ import net.neoforged.bus.api.IEventBus;
 /** 主要贸易点系统：普通终端、自然贸易点功能方块及其经济交互。 */
 public final class MainTradePointSystem {
     public static void registerGameEvents(IEventBus gameBus) {
-        // 连接工具同时服务普通贸易点与玩家贸易点，由主要贸易点系统统一托管。
+        // 自然贸易点的管理手势与玩家端连接工具共用交互路由。
         gameBus.register(TerminalConnectionInteractionHandler.class);
         TerminalConnectionSessionService.registerGameEvents(gameBus);
     }

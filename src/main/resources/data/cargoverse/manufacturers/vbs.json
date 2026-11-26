@@ -7,7 +7,7 @@
   "description": {
     "translate": "manufacturer.cargoverse.vbs.description"
   },
-  "starter_container": "cargoverse:vbs/starter_harvest_lm_s",
+  "starter_container": "cargoverse:vbs/seedbox_s",
   "reputation": {
     "levels": [
       {

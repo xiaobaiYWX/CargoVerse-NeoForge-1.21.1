@@ -59,6 +59,36 @@ const structureRoot = path.join(data, 'structure');
 const packaged = walk(path.join(structureRoot, 'cargo')).filter(file => file.endsWith('.nbt'))
  .map(file => 'cargoverse:' + path.relative(structureRoot, file).split(path.sep).join('/').slice(0, -4));
 assert.deepEqual(new Set(packaged), templates);
+const starters = require('./container-template-catalog.json').starter_templates;
+assert.equal(starters.length, 8);
+for (const row of starters) {
+ const def = read(path.join(data, 'cargo_containers', row.id.slice(11) + '.json'));
+ assert(def.tags.includes('starter'));
+ assert.deepEqual(def.abilities, {});
+ assert.equal(def.size_class, 'S');
+ assert.equal(def.capacity, 2048);
+ assert.equal(def.dispatch_points, 0);
+ assert.equal(def.template, row.template);
+ assert(!templates.has(row.template));
+ templates.add(row.template);
+ const bytes = fs.readFileSync(path.join(structureRoot, row.template.slice(11) + '.nbt'));
+ assert.equal(crypto.createHash('sha256').update(bytes).digest('hex'), row.sha256);
+ const structure = decode(bytes);
+ assert.deepEqual(structure.size, row.dimensions);
+ assert.equal(structure.entities.length, 0);
+ const seen = new Set(), markers = new Set();
+ for (const block of structure.blocks) {
+  assert(block.pos.every((v, i) => v >= 0 && v < structure.size[i]));
+  assert(!seen.has(block.pos.join(','))); seen.add(block.pos.join(','));
+  markers.add(structure.palette[block.state].Name);
+  if (block.nbt) {
+   for (const key of ['Owner', 'aeroclaims:Placer', 'Items', 'CargoId', 'PhysicsId']) assert(!(key in block.nbt));
+   assert(!block.nbt.AssignedMass && !block.nbt.Speed && !block.nbt.Running);
+  }
+ }
+ for (const marker of ['cargo_mass_placeholder', 'cargo_type_decal_marker', 'cargo_docking_port'])
+  assert(markers.has('cargoverse:' + marker));
+}
 for (const file of definitions) {
  const definition = read(file);
  if (definition.tags.includes('missing_template')) {

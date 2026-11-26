@@ -3,7 +3,6 @@ package cn.or15.cargoverse.client.gui.terminal;
 import cn.or15.cargoverse.client.ClientTerminalClock;
 import cn.or15.cargoverse.client.gui.CargoUiPalette;
 import cn.or15.cargoverse.client.gui.ProsperityArtwork;
-import cn.or15.cargoverse.client.gui.instrument.DeltaIndicator;
 import cn.or15.cargoverse.client.gui.instrument.IconMonitor;
 import cn.or15.cargoverse.client.gui.instrument.InstrumentStateCache;
 import cn.or15.cargoverse.client.gui.instrument.InstrumentInfo;
@@ -28,8 +27,6 @@ public final class TradePointInformationCabinetDisplay {
     private static final SplitFlapDisplay COUNTDOWN = new SplitFlapDisplay(
         COUNTDOWN_SLOTS, SplitFlapDisplay.Alignment.CENTER,
         InstrumentInfo.localized("trade_day_countdown"));
-    private static final DeltaIndicator ACTIVITY_CHANGE = new DeltaIndicator(2, 0,
-        InstrumentInfo.localized("trade_activity"));
     private static final SplitFlapDisplay TRADE_VALUE = new SplitFlapDisplay(
         TRADE_VALUE_SLOTS, SplitFlapDisplay.Alignment.RIGHT,
         InstrumentInfo.localized("daily_trade_value"));
@@ -38,17 +35,13 @@ public final class TradePointInformationCabinetDisplay {
     private static final StatusLight PROSPERITY_LIGHT = new StatusLight(
         InstrumentInfo.localized("prosperity_status"));
     private static final ResourceLocation CLOCK = element("clock");
-    private static final ResourceLocation ACTIVITY = element("activity");
     private static final ResourceLocation TRADE_VALUE_ICON = element("trade_value");
     private static final Component COUNTDOWN_LABEL = label("countdown");
-    private static final Component ACTIVITY_LABEL = label("activity");
     private static final Component TRADE_VALUE_LABEL = label("trade_value");
-    private static final SurfaceRect CLOCK_BOUNDS = new SurfaceRect(10, 8, 20, 23);
-    private static final SurfaceRect COUNTDOWN_BOUNDS = new SurfaceRect(10, 34, 108, 43);
-    private static final SurfaceRect ACTIVITY_ICON_BOUNDS = new SurfaceRect(10, 84, 25, 16);
-    private static final SurfaceRect ACTIVITY_BOUNDS = new SurfaceRect(9, 102, 110, 45);
-    private static final SurfaceRect TRADE_ICON_BOUNDS = new SurfaceRect(10, 154, 21, 20);
-    private static final SurfaceRect TRADE_VALUE_BOUNDS = new SurfaceRect(10, 174, 108, 40);
+    private static final SurfaceRect CLOCK_BOUNDS = new SurfaceRect(10, 25, 20, 23);
+    private static final SurfaceRect COUNTDOWN_BOUNDS = new SurfaceRect(10, 51, 108, 43);
+    private static final SurfaceRect TRADE_ICON_BOUNDS = new SurfaceRect(10, 137, 21, 20);
+    private static final SurfaceRect TRADE_VALUE_BOUNDS = new SurfaceRect(10, 157, 108, 40);
     private static final IconMonitor.Icon[] PROSPERITY_ICONS = createProsperityIcons();
 
     private final InstrumentStateCache<AnimationState> animations =
@@ -79,9 +72,6 @@ public final class TradePointInformationCabinetDisplay {
             case "countdown" -> {
                 COUNTDOWN.renderAnimated(context, "", COUNTDOWN_BOUNDS,
                     WorldUiRenderLayers.CONTENT, animation.countdown);
-                ACTIVITY_CHANGE.renderAnimatedMessage(context, 0.0D, "",
-                    ACTIVITY_BOUNDS, WorldUiRenderLayers.CONTENT,
-                    animation.activity);
                 TRADE_VALUE.renderAnimated(context, "", TRADE_VALUE_BOUNDS,
                     WorldUiRenderLayers.CONTENT, animation.tradeValue);
             }
@@ -116,24 +106,15 @@ public final class TradePointInformationCabinetDisplay {
                                       TradePointInformationCabinetViewState state,
                                       AnimationState animation) {
         context.drawTexture(CLOCK, CLOCK_BOUNDS, WorldUiRenderLayers.CONTENT);
-        context.drawText(COUNTDOWN_LABEL, 35, 12, 0.78D,
+        context.drawText(COUNTDOWN_LABEL, 35, 29, 0.78D,
             WorldUiRenderLayers.FOREGROUND);
         COUNTDOWN.renderAnimated(context,
             ClientTerminalClock.formatTicks(state.remainingTicks()),
             COUNTDOWN_BOUNDS, WorldUiRenderLayers.CONTENT, animation.countdown);
 
-        context.drawTexture(ACTIVITY, ACTIVITY_ICON_BOUNDS, WorldUiRenderLayers.CONTENT);
-        context.drawText(ACTIVITY_LABEL, 40, 87, 0.82D,
-            WorldUiRenderLayers.FOREGROUND);
-        long activityDeltaPercent = Math.clamp(
-            Math.round(state.activityDelta() * 100.0D), -99L, 99L);
-        ACTIVITY_CHANGE.renderAnimated(context,
-            state.activity() * 2.0D - 1.0D, activityDeltaPercent, "",
-            ACTIVITY_BOUNDS, WorldUiRenderLayers.CONTENT, animation.activity);
-
         context.drawTexture(TRADE_VALUE_ICON, TRADE_ICON_BOUNDS,
             WorldUiRenderLayers.CONTENT);
-        context.drawText(TRADE_VALUE_LABEL, 36, 159, 0.82D,
+        context.drawText(TRADE_VALUE_LABEL, 36, 142, 0.82D,
             WorldUiRenderLayers.FOREGROUND);
         TRADE_VALUE.renderAnimated(context, tradeValueText(state.currentDayTradeValue()),
             TRADE_VALUE_BOUNDS, WorldUiRenderLayers.CONTENT, animation.tradeValue);
@@ -186,11 +167,9 @@ public final class TradePointInformationCabinetDisplay {
             ? StatusLight.State.GREEN : StatusLight.State.OFF;
     }
 
-    static String tradeValueText(double tradeValue) {
-        long rounded = Double.isFinite(tradeValue)
-            ? Math.max(0L, Math.round(tradeValue)) : 0L;
-        if (rounded > 99_999L) return "99999+";
-        return String.format(Locale.ROOT, "%,d", rounded);
+    static String tradeValueText(long tradeValue) {
+        if (tradeValue > 99_999L) return "99999+";
+        return String.format(Locale.ROOT, "%,d", Math.max(0L, tradeValue));
     }
 
     private static double fitScale(WorldUiRenderContext context, Component text,
@@ -222,8 +201,6 @@ public final class TradePointInformationCabinetDisplay {
     private static final class AnimationState {
         private final SplitFlapDisplay.AnimationState countdown =
             COUNTDOWN.createAnimationState();
-        private final DeltaIndicator.AnimationState activity =
-            ACTIVITY_CHANGE.createAnimationState();
         private final SplitFlapDisplay.AnimationState tradeValue =
             TRADE_VALUE.createAnimationState();
         private final IconMonitor.AnimationState[] prosperityIcons = createIconStates();

@@ -6,39 +6,33 @@
   "item_costs": [
     {
       "ingredient": {
-        "item": "minecraft:iron_ingot"
+        "item": "minecraft:copper_ingot"
       },
-      "count": 16
+      "count": 32
     },
     {
       "ingredient": {
-        "item": "minecraft:oak_planks"
+        "item": "cargoverse:standard_fasteners"
       },
       "count": 8
     },
     {
       "ingredient": {
-        "item": "minecraft:glass"
+        "item": "cargoverse:sealing_joints"
       },
       "count": 4
     },
     {
       "ingredient": {
-        "item": "minecraft:redstone"
+        "item": "cargoverse:thermal_control_unit"
+      },
+      "count": 1
+    },
+    {
+      "ingredient": {
+        "item": "cargoverse:high_purity_ceramic_powder"
       },
       "count": 2
-    },
-    {
-      "ingredient": {
-        "item": "minecraft:blue_ice"
-      },
-      "count": 1
-    },
-    {
-      "ingredient": {
-        "item": "create:fluid_tank"
-      },
-      "count": 1
     }
   ],
   "blueprint_cost": {

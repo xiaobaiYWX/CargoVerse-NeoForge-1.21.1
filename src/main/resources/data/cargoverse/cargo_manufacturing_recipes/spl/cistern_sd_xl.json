@@ -6,33 +6,21 @@
   "item_costs": [
     {
       "ingredient": {
-        "item": "minecraft:iron_ingot"
+        "item": "minecraft:copper_ingot"
       },
-      "count": 224
+      "count": 512
     },
     {
       "ingredient": {
-        "item": "minecraft:oak_planks"
+        "item": "cargoverse:standard_fasteners"
       },
-      "count": 112
+      "count": 128
     },
     {
       "ingredient": {
-        "item": "minecraft:glass"
+        "item": "cargoverse:sealing_joints"
       },
-      "count": 56
-    },
-    {
-      "ingredient": {
-        "item": "minecraft:redstone"
-      },
-      "count": 28
-    },
-    {
-      "ingredient": {
-        "item": "create:fluid_tank"
-      },
-      "count": 14
+      "count": 64
     }
   ],
   "blueprint_cost": {

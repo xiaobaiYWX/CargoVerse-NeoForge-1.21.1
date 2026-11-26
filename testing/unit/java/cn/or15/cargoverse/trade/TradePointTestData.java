@@ -26,8 +26,6 @@ public final class TradePointTestData {
              "display_name":"直接显示的名称","node_role":"resource_site",
              "ticks_per_day":24000,"tech_level":2,
              "prosperity":{"initial_level":0,"upgrade_experience":[30,80,180,400,800]},
-             "activity":{"initial_activity":0,"expected_daily_trade_value":1000,"max_daily_load":2,
-               "input_trade_weight":1,"output_trade_weight":1,"response_rate":0.25},
              "pricing":{"dynamic_price":{"enabled":false,"min_modifier":0.7,"max_modifier":1.3,
                  "trade_step":0.03,"daily_recovery_step":0.05}},
              "resource_table":"test:resource/general/test","modules":{}}

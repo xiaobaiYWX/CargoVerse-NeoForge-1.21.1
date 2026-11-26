@@ -52,9 +52,7 @@ public final class NativeFluidTransportGameTests {
                                 ResourceLocation.parse("test:fluid_registration"),
                                 "Test",
                                 "cargo",
-                                "M",
-                                List.of(),
-                                0));
+                                "M"));
         return player;
     }
 

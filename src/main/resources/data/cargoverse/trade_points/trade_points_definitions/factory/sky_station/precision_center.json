@@ -1,20 +1,12 @@
 {
   "schema_version": 1,
   "manufacturer": "cargoverse:hri",
-  "display_name": "精密电子与测绘中心",
+  "display_name": "地平线科研贸易港",
   "node_role": "research_supplier",
   "ticks_per_day": 24000,
   "tech_level": 4,
   "prosperity": {
     "initial_level": 0
-  },
-  "activity": {
-    "initial_activity": 0,
-    "expected_daily_trade_value": 10500,
-    "max_daily_load": 2,
-    "input_trade_weight": 1,
-    "output_trade_weight": 1,
-    "response_rate": 0.25
   },
   "pricing": {
     "dynamic_price": {

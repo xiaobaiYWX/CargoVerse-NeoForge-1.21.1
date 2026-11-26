@@ -19,6 +19,10 @@ final class TradePointRegistrationStore {
     }
 
     Change register(String id, TradePointRegistration candidate) {
+        return register(id, candidate, true);
+    }
+
+    Change register(String id, TradePointRegistration candidate, boolean keepModules) {
         String key = TradePointStateSupport.safe(id);
         if (candidate == null) return Change.NONE;
         String definition = TradePointStateSupport.safe(candidate.definitionId());
@@ -29,7 +33,7 @@ final class TradePointRegistrationStore {
             && this.registrations.size() >= SavedDataLimits.MAX_ENTRIES) return Change.NONE;
         TradePointRegistration previous = this.registrations.get(key);
         Map<String, TradePointModuleBinding> modules = candidate.modules();
-        if (previous != null && previous.definitionId().equals(definition)) {
+        if (keepModules && previous != null && previous.definitionId().equals(definition)) {
             Map<String, TradePointModuleBinding> merged = new LinkedHashMap<>();
             modules.forEach((moduleId, selected) -> {
                 TradePointModuleBinding existing = previous.modules().get(moduleId);

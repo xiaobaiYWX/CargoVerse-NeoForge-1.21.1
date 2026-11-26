@@ -9,7 +9,7 @@ import net.minecraft.server.level.ServerLevel;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
-/** Activity counts base-value cargo throughput, never payment prices or click counts. */
+/** Records settled payments and the native cargo amounts used by market statistics. */
 public final class TradePointTransactionService {
     private TradePointTransactionService() {
     }
@@ -27,25 +27,19 @@ public final class TradePointTransactionService {
     /** Records a direct-VB item-shop purchase without ItemCargoKey throughput. */
     public static void recordShopSale(ServerLevel level, String id,
                                       long paymentValue) {
-        recordEquipmentPurchase(level, id, paymentValue);
-    }
-
-    public static void recordEquipmentPurchase(ServerLevel level, String id,
-                                               long value) {
         if (!TradePointRegistrationService.isActive(level, id)) return;
         var data = TradePointEconomySavedData.get(level);
         if (data == null) return;
         var state = TradePointDayProcessor.recoveredState(level, id);
         data.put(new TradePointState(state.tradePointId(),
-            state.prosperityLevel(), state.prosperityExperience(), state.activity(),
-            add(state.totalTradeValue(), value), state.totalCargoBought(),
-            state.totalCargoSold(), level.getGameTime(), state.inactiveDays(),
-            state.currentDayTradeValue(), state.lastActivityDay(),
+            state.prosperityLevel(), state.prosperityExperience(),
+            add(state.totalTradeValue(), paymentValue), state.totalCargoBought(),
+            state.totalCargoSold(), level.getGameTime(),
+            add(state.currentDayTradeValue(), paymentValue), state.lastSettledDay(),
             state.resourceCatalog(), state.outputCargoUnits(),
             state.currentDayAcquisitionUnits(), state.currentDayShopSales(),
             state.cargoGoodEconomy(), state.supply()));
     }
-
 
     private static void recordTrade(ServerLevel level, String id, String good,
                                     int value, int units,
@@ -63,19 +57,18 @@ public final class TradePointTransactionService {
             case LIVING -> cargo.entityProperties(CargoSelectors.entityId(good)).isPresent() ? CargoMeasure.ENTITIES : null;
         };
         if (measure == null) return;
-        data.put(applyCargoTrade(state, config, good, TradePointPricingService.baseUnitPrice(state, good, input),
-            value, units, input, level.getGameTime(), measure));
+        data.put(applyCargoTrade(state, config, good, value, units, input, level.getGameTime(), measure));
     }
 
     static TradePointState applyCargoTrade(TradePointState state,
                                            TradePointDefinition config,
-                                           String good, double baseValue,
+                                           String good,
                                            int value, int units,
                                            boolean input,
                                            long time) {
-        return applyCargoTrade(state, config, good, baseValue, value, units, input, time, CargoMeasure.ITEMS);
+        return applyCargoTrade(state, config, good, value, units, input, time, CargoMeasure.ITEMS);
     }
-    static TradePointState applyCargoTrade(TradePointState state,TradePointDefinition config,String good,double baseValue,
+    static TradePointState applyCargoTrade(TradePointState state,TradePointDefinition config,String good,
         int value, int units, boolean input, long time, CargoMeasure measure) {
         units = Math.max(0, units);
         value = Math.max(0, value);
@@ -94,20 +87,16 @@ public final class TradePointTransactionService {
             addInt(old.boughtCount(), input ? units : 0),
             addInt(old.soldCount(), input ? 0 : units),
             add(old.tradeValue(), value), time));
-        double daily = state.currentDayTradeValue()
-            + TradePointProgressionService.tradeActivityValue(measure.operations(units), baseValue,
-                input, config);
         Map<String, Integer> dailyAcquisitions = input
             ? TradePointAcquisitionLimit.record(state, good, units, measure)
             : state.currentDayAcquisitionUnits();
         return new TradePointState(state.tradePointId(), state.prosperityLevel(),
-            0, state.activity(),
+            0,
             add(state.totalTradeValue(), value),
             addInt(state.totalCargoBought(), input ? units : 0),
             addInt(state.totalCargoSold(), input ? 0 : units), time,
-            state.inactiveDays(),
-            Double.isFinite(daily) ? daily : Double.MAX_VALUE,
-            state.lastActivityDay(), state.resourceCatalog(),
+            add(state.currentDayTradeValue(), value),
+            state.lastSettledDay(), state.resourceCatalog(),
             state.outputCargoUnits(), dailyAcquisitions,
             state.currentDayShopSales(), economy, state.supply());
     }

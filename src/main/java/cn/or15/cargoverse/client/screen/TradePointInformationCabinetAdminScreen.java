@@ -1,120 +1,97 @@
 package cn.or15.cargoverse.client.screen;
 
-import cn.or15.cargoverse.client.gui.CargoUiPalette;
+import cn.or15.cargoverse.client.gui.CargoGuiButton;
 import cn.or15.cargoverse.network.UpdateTradePointInformationCabinetDefinitionPacket;
-import cn.or15.cargoverse.trade.TradePointIds;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.EditBox;
+import net.minecraft.client.gui.components.Tooltip;
+import net.minecraft.client.gui.screens.ConfirmScreen;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
 import net.neoforged.neoforge.network.PacketDistributor;
+import org.lwjgl.glfw.GLFW;
 
 /** Administrator editor for the UUID anchor's trade-point definition. */
 public final class TradePointInformationCabinetAdminScreen extends CargoScreen {
-    private static final int PANEL_WIDTH = 250;
-    private static final int PANEL_HEIGHT = 126;
-    private static final int FIELD_WIDTH = 226;
-    private static final int FIELD_HEIGHT = 20;
-    private final BlockPos blockPos;
+    static final ResourceLocation ATLAS = ResourceLocation.parse("cargoverse:textures/gui/natural_trade_point.png");
+    private static final int WIDTH = 250;
+    private static final int HEIGHT = 89;
+    private final BlockPos pos;
     private final String tradePointId;
-    private final String originalDefinitionId;
-    private EditBox tradePointIdBox;
-    private EditBox definitionIdBox;
-    private boolean saved;
+    private String draft;
+    private int left;
+    private int top;
+    private CargoGuiButton apply;
 
-    public TradePointInformationCabinetAdminScreen(
-        BlockPos blockPos, String tradePointId, String definitionId) {
-        super(Component.translatable(
-            "screen.cargoverse.trade_point_information_cabinet_admin.title"));
-        this.blockPos = blockPos.immutable();
-        this.tradePointId = TradePointIds.effective(tradePointId);
-        this.originalDefinitionId = normalizeDefinition(definitionId);
+    public TradePointInformationCabinetAdminScreen(BlockPos pos, String tradePointId, String definitionId) {
+        super(text("title"));
+        this.pos = pos.immutable();
+        this.tradePointId = tradePointId;
+        this.draft = definitionId;
     }
 
-    @Override
-    protected void init() {
-        int left = (this.width - PANEL_WIDTH) / 2;
-        int top = (this.height - PANEL_HEIGHT) / 2;
-        this.tradePointIdBox = new EditBox(this.font, left + 12, top + 40,
-            FIELD_WIDTH, FIELD_HEIGHT, Component.translatable(
-                "screen.cargoverse.trade_point_information_cabinet_admin.trade_point_id"));
-        this.tradePointIdBox.setMaxLength(TradePointIds.MAX_LENGTH);
-        this.tradePointIdBox.setValue(this.tradePointId);
-        this.tradePointIdBox.setEditable(false);
-        addWidget(this.tradePointIdBox);
+    @Override protected void init() {
+        left = (width - WIDTH) / 2;
+        top = (height - HEIGHT) / 2;
+        var definition = addRenderableWidget(new EditBox(font, left + 56, top + 30, 137, 12, text("trade_point_definition_id")));
+        definition.setBordered(false);
+        definition.setMaxLength(256);
+        definition.setValue(draft);
+        definition.setHint(text("trade_point_definition_id"));
+        definition.setResponder(value -> {
+            draft = value;
+            apply.active = !draft.isBlank();
+        });
+        setInitialFocus(definition);
 
-        this.definitionIdBox = new EditBox(this.font, left + 12, top + 82,
-            FIELD_WIDTH, FIELD_HEIGHT, Component.translatable(
-                "screen.cargoverse.trade_point_information_cabinet_admin.trade_point_definition_id"));
-        this.definitionIdBox.setMaxLength(256);
-        this.definitionIdBox.setValue(this.originalDefinitionId);
-        addWidget(this.definitionIdBox);
-        setInitialFocus(this.definitionIdBox);
-        this.definitionIdBox.setFocused(true);
+        var uuid = addRenderableWidget(new CargoGuiButton(left + 52, top + 48, 145, 19,
+            text("trade_point_id"), button -> minecraft.keyboardHandler.setClipboard(tradePointId)) {
+            @Override protected void renderFace(GuiGraphics g, int x, int y, float partialTick) {
+                int textWidth = font.width(tradePointId);
+                float scale = Math.min(1F, 137F / Math.max(1, textWidth));
+                g.pose().pushPose();
+                g.pose().translate(getX() + getWidth() / 2F, getY() + (getHeight() - font.lineHeight * scale) / 2F, 0);
+                g.pose().scale(scale, scale, 1F);
+                g.drawString(font, tradePointId, -textWidth / 2, 0, 0xFFE8E8E8, false);
+                g.pose().popPose();
+            }
+        });
+        uuid.setTooltip(Tooltip.create(text("copy_uuid", tradePointId)));
+        apply = addRenderableWidget(new CargoGuiButton(left + 80, top + 76, 90, 12, text("apply"), button -> confirm()));
+        apply.active = !draft.isBlank();
     }
 
-    @Override
-    public void render(GuiGraphics graphics, int mouseX, int mouseY,
-                       float partialTick) {
-        super.render(graphics, mouseX, mouseY, partialTick);
-        graphics.fill(0, 0, this.width, this.height, 0x99000000);
-        int left = (this.width - PANEL_WIDTH) / 2;
-        int top = (this.height - PANEL_HEIGHT) / 2;
-        UiSkin.drawCargoVersePanel(graphics, left, top, PANEL_WIDTH, PANEL_HEIGHT);
-        graphics.drawCenteredString(this.font, this.title,
-            this.width / 2, top + 9, CargoUiPalette.DEFAULT_TEXT);
-        graphics.drawString(this.font, Component.translatable(
-                "screen.cargoverse.trade_point_information_cabinet_admin.trade_point_id"),
-            left + 12, top + 27, CargoUiPalette.DEFAULT_TEXT, false);
-        graphics.drawString(this.font, Component.translatable(
-                "screen.cargoverse.trade_point_information_cabinet_admin.trade_point_definition_id"),
-            left + 12, top + 69, CargoUiPalette.DEFAULT_TEXT, false);
-        if (this.tradePointIdBox != null) {
-            this.tradePointIdBox.render(graphics, mouseX, mouseY, partialTick);
-        }
-        if (this.definitionIdBox != null) {
-            this.definitionIdBox.render(graphics, mouseX, mouseY, partialTick);
-        }
-        graphics.drawCenteredString(this.font, Component.translatable(
-                "screen.cargoverse.trade_point_information_cabinet_admin.auto_save"),
-            this.width / 2, top + 109, CargoUiPalette.MUTED_TEXT);
+    @Override public void render(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
+        g.blit(ATLAS, left, top, 0, 0, WIDTH, HEIGHT, 256, 256);
+        g.drawString(font, title, left + 5, top + 3, 0xFF333333, false);
+        super.render(g, mouseX, mouseY, partialTick);
     }
 
-    @Override
-    public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
-        if (keyCode == 257 || keyCode == 335) {
-            onClose();
+    @Override public boolean keyPressed(int key, int scanCode, int modifiers) {
+        if (key == GLFW.GLFW_KEY_ENTER || key == GLFW.GLFW_KEY_KP_ENTER) {
+            confirm();
             return true;
         }
-        return super.keyPressed(keyCode, scanCode, modifiers);
+        return super.keyPressed(key, scanCode, modifiers);
     }
 
-    @Override
-    public void removed() {
-        save();
-        super.removed();
+    private void confirm() {
+        String definition = draft.trim();
+        if (definition.isBlank()) return;
+        minecraft.setScreen(new ConfirmScreen(confirmed -> {
+            if (confirmed) {
+                PacketDistributor.sendToServer(new UpdateTradePointInformationCabinetDefinitionPacket(pos, tradePointId, definition));
+                onClose();
+            } else {
+                minecraft.setScreen(this);
+            }
+        }, text("apply"), text("confirm_reset", definition), text("apply"), Component.translatable("gui.cancel")));
     }
 
-    @Override
-    public boolean isPauseScreen() {
-        return false;
-    }
+    @Override public boolean isPauseScreen() { return false; }
 
-    private void save() {
-        if (this.saved) return;
-        this.saved = true;
-        String definitionId = normalizeDefinition(this.definitionIdBox == null
-            ? this.originalDefinitionId : this.definitionIdBox.getValue());
-        if (!definitionId.equals(this.originalDefinitionId)) {
-            PacketDistributor.sendToServer(
-                new UpdateTradePointInformationCabinetDefinitionPacket(
-                    this.blockPos, definitionId));
-        }
-    }
-
-    private static String normalizeDefinition(String value) {
-        String normalized = value == null ? "" : value.trim();
-        return normalized.length() <= 256 ? normalized
-            : normalized.substring(0, 256);
+    private static Component text(String key, Object... args) {
+        return Component.translatable("screen.cargoverse.trade_point_information_cabinet_admin." + key, args);
     }
 }

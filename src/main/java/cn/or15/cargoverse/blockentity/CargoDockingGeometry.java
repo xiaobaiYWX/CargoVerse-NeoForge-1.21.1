@@ -29,20 +29,22 @@ final class CargoDockingGeometry {
         return firstTip.distanceTo(secondTip);
     }
 
-    static boolean directionsOpposed(ServerLevel level, CargoDockingPortBlockEntity first,
-                                      CargoDockingPortBlockEntity second) {
-        return globalDirection(level, first).dot(globalDirection(level, second)) <= FACING_DOT_TOLERANCE;
+    static boolean directionsOpposed(CargoDockingPortBlockEntity first, CargoDockingPortBlockEntity second) {
+        var firstBody = first.getLatestSubLevel();
+        var secondBody = second.getLatestSubLevel();
+        return firstBody != null && secondBody != null
+            && worldDirection(firstBody, first.getFacing()).dot(worldDirection(secondBody, second.getFacing()))
+                <= FACING_DOT_TOLERANCE;
     }
 
-    static Quaterniond targetRelativeOrientation(ServerLevel level, CargoDockingPortBlockEntity first,
-                                                  CargoDockingPortBlockEntity second,
+    static Quaterniond targetRelativeOrientation(CargoDockingPortBlockEntity first, CargoDockingPortBlockEntity second,
                                                   ServerSubLevel firstBody, ServerSubLevel secondBody) {
-        Vector3d firstNormal = globalDirection(level, first);
-        Vector3d secondNormal = globalDirection(level, second);
+        Vector3d firstNormal = worldDirection(firstBody, first.getFacing());
+        Vector3d secondNormal = worldDirection(secondBody, second.getFacing());
         Vector3d targetNormal = new Vector3d(firstNormal).negate();
         Quaterniond normalDelta = new Quaterniond().rotationTo(secondNormal, targetNormal);
-        Vector3d targetUp = projectedOntoPlane(globalUp(level, first), targetNormal);
-        Vector3d rotatedSecondUp = normalDelta.transform(globalUp(level, second), new Vector3d());
+        Vector3d targetUp = projectedOntoPlane(worldDirection(firstBody, localUp(first.getFacing())), targetNormal);
+        Vector3d rotatedSecondUp = normalDelta.transform(worldDirection(secondBody, localUp(second.getFacing())));
         rotatedSecondUp = projectedOntoPlane(rotatedSecondUp, targetNormal);
         if (targetUp.lengthSquared() > 1.0E-6D && rotatedSecondUp.lengthSquared() > 1.0E-6D) {
             targetUp.normalize();
@@ -67,26 +69,13 @@ final class CargoDockingGeometry {
 
     static Vector3d vector(Vec3 vec) { return new Vector3d(vec.x, vec.y, vec.z); }
 
-    private static Vector3d globalDirection(ServerLevel level, CargoDockingPortBlockEntity port) {
-        Vec3 center = Sable.HELPER.projectOutOfSubLevel(level, Vec3.atCenterOf(port.getBlockPos()));
-        Vec3 direction = Sable.HELPER.projectOutOfSubLevel(level,
-            Vec3.atCenterOf(port.getBlockPos()).add(Vec3.atLowerCornerOf(port.getFacing().getNormal()))).subtract(center);
-        if (direction.lengthSqr() < 1.0E-6D) direction = Vec3.atLowerCornerOf(port.getFacing().getNormal());
-        return vector(direction).normalize();
+    private static Vector3d worldDirection(SubLevel structure, Direction local) {
+        return structure.logicalPose().orientation()
+            .transform(new Vector3d(local.getStepX(), local.getStepY(), local.getStepZ()));
     }
 
-    private static Vector3d globalUp(ServerLevel level, CargoDockingPortBlockEntity port) {
-        Vec3 localCenter = Vec3.atCenterOf(port.getBlockPos());
-        Vec3 center = Sable.HELPER.projectOutOfSubLevel(level, localCenter);
-        Vec3 direction = Sable.HELPER.projectOutOfSubLevel(level,
-            localCenter.add(localUp(port.getFacing()))).subtract(center);
-        if (direction.lengthSqr() < 1.0E-6D) direction = localUp(port.getFacing());
-        return vector(direction).normalize();
-    }
-
-    private static Vec3 localUp(Direction facing) {
-        Direction up = facing.getAxis() == Direction.Axis.Y ? Direction.NORTH : Direction.UP;
-        return Vec3.atLowerCornerOf(up.getNormal());
+    private static Direction localUp(Direction facing) {
+        return facing.getAxis() == Direction.Axis.Y ? Direction.NORTH : Direction.UP;
     }
 
     private static Vector3d projectedOntoPlane(Vector3d vector, Vector3d normal) {

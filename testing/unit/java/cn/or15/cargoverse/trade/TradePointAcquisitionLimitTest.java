@@ -22,7 +22,7 @@ class TradePointAcquisitionLimitTest {
 
         assertEquals(10, TradePointAcquisitionLimit.remainingNative(state, FOOD, ITEMS));
         state = TradePointTransactionService.applyCargoTrade(state,
-            definition(), FOOD, 10, 60, 6, true, 1);
+            definition(), FOOD, 60, 6, true, 1);
         assertEquals(6, TradePointAcquisitionLimit.acquiredToday(state, FOOD));
         assertEquals(4, TradePointAcquisitionLimit.remainingNative(state, FOOD, ITEMS));
         assertTrue(TradePointAcquisitionLimit.accepts(state, FOOD, 4, ITEMS));
@@ -31,7 +31,7 @@ class TradePointAcquisitionLimitTest {
         TradePointState beforeRejectedTrade = state;
         assertThrows(IllegalStateException.class, () ->
             TradePointTransactionService.applyCargoTrade(beforeRejectedTrade,
-                definition(), FOOD, 10, 50, 5, true, 2));
+                definition(), FOOD, 50, 5, true, 2));
 
         var nextDay = TradePointDayProcessor.recover(state, 24_000,
             definition());
@@ -44,7 +44,7 @@ class TradePointAcquisitionLimitTest {
         var catalog=new TradePointResourceCatalog(List.of(),List.of(new TradePointResourceCatalog.AcquisitionEntry("food",id(FOOD),true,1)));
         var state=TradePointState.initial("port",0,definition(),catalog);
         var measure=cn.or15.cargoverse.cargo.content.CargoMeasure.items(64);
-        state=TradePointTransactionService.applyCargoTrade(state,definition(),FOOD,10,5,30,true,1,measure);
+        state=TradePointTransactionService.applyCargoTrade(state,definition(),FOOD,5,30,true,1,measure);
         assertEquals(34,TradePointAcquisitionLimit.remainingNative(state,FOOD,measure));
         assertTrue(TradePointAcquisitionLimit.accepts(state,FOOD,34,measure));
         assertFalse(TradePointAcquisitionLimit.accepts(state,FOOD,35,measure));
@@ -57,7 +57,7 @@ class TradePointAcquisitionLimitTest {
         assertEquals(Integer.MAX_VALUE,
             TradePointAcquisitionLimit.remainingNative(state, FOOD, ITEMS));
         state = TradePointTransactionService.applyCargoTrade(state,
-            definition(), FOOD, 10, 10_000, 1_000, true, 1);
+            definition(), FOOD, 10_000, 1_000, true, 1);
         assertTrue(state.currentDayAcquisitionUnits().isEmpty());
     }
 }

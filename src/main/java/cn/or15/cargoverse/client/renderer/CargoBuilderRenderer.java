@@ -18,6 +18,7 @@ import com.mojang.math.Axis;
 import dev.engine_room.flywheel.lib.model.baked.PartialModel;
 
 import net.createmod.catnip.render.CachedBuffers;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.*;
@@ -47,7 +48,7 @@ public final class CargoBuilderRenderer implements BlockEntityRenderer<CargoBuil
     private static final StatusLight OBSTRUCTION =
             new StatusLight(InstrumentInfo.localized("builder_obstruction"));
     private final Font font;
-    private final CargoBuilderDrones drones = new CargoBuilderDrones();
+    private static final CargoBuilderDrones DRONES = new CargoBuilderDrones();
     private final Map<CargoBuilderBlockEntity, Parts> cached = new WeakHashMap<>();
 
     private record Parts(
@@ -69,7 +70,7 @@ public final class CargoBuilderRenderer implements BlockEntityRenderer<CargoBuil
             int light,
             int overlay) {
         renderTerminal(be, partial, poses, buffers, light, overlay);
-        drones.render(be, partial, poses, buffers);
+        DRONES.render(be, partial, poses, buffers);
         var source = be.preview;
         if (source.isEmpty()) return;
         int layer =
@@ -115,7 +116,7 @@ public final class CargoBuilderRenderer implements BlockEntityRenderer<CargoBuil
 
     @Override
     public AABB getRenderBoundingBox(CargoBuilderBlockEntity be) {
-        AABB body = drones.bounds(be);
+        AABB body = DRONES.bounds(be);
         return be.preview.isEmpty()
                 ? body
                 : body.minmax(
@@ -126,6 +127,10 @@ public final class CargoBuilderRenderer implements BlockEntityRenderer<CargoBuil
                                                 be.preview.sizeX(),
                                                 be.preview.sizeY(),
                                                 be.preview.sizeZ()))));
+    }
+
+    public static void tickDroneEffects(Minecraft minecraft) {
+        DRONES.tickEffects(minecraft);
     }
 
     private void renderTerminal(

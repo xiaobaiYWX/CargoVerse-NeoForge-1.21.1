@@ -72,7 +72,7 @@ final class CargoDockingConnectorGroupManager {
     }
 
     static void onPhysicalDock(CargoDockingPortBlockEntity first, CargoDockingPortBlockEntity second,
-                               CargoDockingSupportSnapshot complete) {
+                               CargoDockingSupportSnapshot matches, boolean complete) {
         if (!(first.getLevel() instanceof ServerLevel level)) return;
         CargoDockingGroupKey firstKey = key(first);
         UUID targetStructure = structureId(second);
@@ -86,13 +86,26 @@ final class CargoDockingConnectorGroupManager {
         firstRuntime.supportSnapshot = null;
         firstRuntime.nextSupportValidationTick = level.getGameTime();
         CargoDockingPortIndex.recordOwningGroup(level, firstRuntime.passivePort, firstKey);
-        firstRuntime.loadTarget = new LoadTarget(firstKey, targetStructure,
-            first.constraintController().currentHandle(), complete.validConnectorCount());
-        ACTIVE_LOAD_TARGETS.computeIfAbsent(level, ignored -> new HashMap<>())
-            .put(firstKey, firstRuntime.loadTarget);
-        applyState(level, firstKey, CargoDockingConnectorBlock.ConnectorState.CONNECTED);
-        applySupportSnapshot(level, firstKey, firstRuntime, complete);
-        updateLoadTarget(first, firstRuntime);
+        if (complete) {
+            firstRuntime.loadTarget = new LoadTarget(firstKey, targetStructure,
+                first.constraintController().currentHandle(), matches.validConnectorCount());
+            ACTIVE_LOAD_TARGETS.computeIfAbsent(level, ignored -> new HashMap<>())
+                .put(firstKey, firstRuntime.loadTarget);
+        }
+        applySupportSnapshot(level, firstKey, firstRuntime, matches);
+    }
+
+    static void tearOff(CargoDockingPortBlockEntity source) {
+        if (!(source.getLevel() instanceof ServerLevel level)) return;
+        CargoDockingGroupKey key = key(source);
+        GroupRuntime runtime = key == null ? null : runtimeIfPresent(level, key);
+        if (runtime == null || runtime.supportSnapshot == null) return;
+        var engaged = runtime.supportSnapshot;
+        var group = members(level, key);
+        disconnect(level, key, runtime);
+        for (var member : group) {
+            if (engaged.connectorValid(member.getBlockPos())) member.syncTearOff(level.getGameTime());
+        }
     }
 
     static void refreshSupports(CargoDockingPortBlockEntity source) {
@@ -136,15 +149,6 @@ final class CargoDockingConnectorGroupManager {
         GroupRuntime runtime = runtime(level, key);
         return runtime.state != CargoDockingConnectorBlock.ConnectorState.CONNECTED
             || port.getBlockPos().equals(runtime.mainPort);
-    }
-
-    static void refreshSearch(CargoDockingPortBlockEntity source) {
-        if (!(source.getLevel() instanceof ServerLevel level)) return;
-        CargoDockingGroupKey key = key(source);
-        if (key == null) return;
-        for (CargoDockingPortBlockEntity member : members(level, key)) {
-            member.resetSearchTimerLocal();
-        }
     }
 
     static void searchTimedOut(CargoDockingPortBlockEntity source) {
@@ -202,7 +206,7 @@ final class CargoDockingConnectorGroupManager {
         if (runtime.peerStructure != null) disconnect(level, key);
         runtime.state = CargoDockingConnectorBlock.ConnectorState.SEARCHING;
         runtime.mainPort = null;
-        applyState(level, key, CargoDockingConnectorBlock.ConnectorState.SEARCHING);
+        for (CargoDockingPortBlockEntity member : members(level, key)) member.beginSearchLocal();
     }
 
     private static void setOff(ServerLevel level, CargoDockingGroupKey key) {
@@ -230,15 +234,6 @@ final class CargoDockingConnectorGroupManager {
         CargoDockingPortBlockEntity main = find(level, runtime.mainPort);
         if (main != null) main.clearPhysicalDockLocal();
         setOff(level, key, runtime);
-    }
-
-    private static void applyState(ServerLevel level, CargoDockingGroupKey key, CargoDockingConnectorBlock.ConnectorState state) {
-        for (CargoDockingPortBlockEntity member : members(level, key)) {
-            if (!member.isActiveConnector()) continue;
-            if (state == CargoDockingConnectorBlock.ConnectorState.SEARCHING) member.beginSearchLocal();
-            else if (state == CargoDockingConnectorBlock.ConnectorState.CONNECTED) member.markConnectedLocal();
-            else member.disableConnectorLocal();
-        }
     }
 
     private static List<CargoDockingPortBlockEntity> members(ServerLevel level, CargoDockingGroupKey key) {
@@ -292,9 +287,12 @@ final class CargoDockingConnectorGroupManager {
         }
         runtime.supportSnapshot = next;
         for (CargoDockingPortBlockEntity member : members(level, key)) {
-            member.setConnectorState(next.connectorValid(member.getBlockPos())
-                ? CargoDockingConnectorBlock.ConnectorState.CONNECTED
-                : CargoDockingConnectorBlock.ConnectorState.OFF);
+            if (next.connectorValid(member.getBlockPos())) {
+                if (member.connectorState() != CargoDockingConnectorBlock.ConnectorState.CONNECTED)
+                    member.markConnectedLocal();
+            } else if (member.connectorState() != CargoDockingConnectorBlock.ConnectorState.OFF) {
+                member.disableConnectorLocal();
+            }
         }
     }
 

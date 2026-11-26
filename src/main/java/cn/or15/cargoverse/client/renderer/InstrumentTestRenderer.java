@@ -69,12 +69,14 @@ public final class InstrumentTestRenderer
         new MicroficheReader(InstrumentInfo.localized("test_microfiche"));
     private static final HolographicProjection HOLOGRAPHIC_PROJECTION =
         new HolographicProjection(InstrumentInfo.localized("test_hologram"));
+    private static final IconMonitor.Icon TRADE_VALUE_ICON = icon("trade_value", 139, 133);
+    private static final IconMonitor.Icon CLOCK_ICON = icon("clock", 134, 151);
     private static final IconMonitor.Icon[] ICON_SAMPLES = {
-        icon("activity", 28, 17), icon("trade_value", 27, 26)
+        TRADE_VALUE_ICON, CLOCK_ICON
     };
     private static final MicroficheReader.Content[] MICROFICHE_SAMPLES = {
-        microficheContent("MICROFICHE", "ARCHIVE 01", ICON_SAMPLES[0]),
-        microficheContent("BLACK SIGNAL", "SLIDE 02", ICON_SAMPLES[1])
+        microficheContent("MICROFICHE", "ARCHIVE 01", TRADE_VALUE_ICON),
+        microficheContent("BLACK SIGNAL", "SLIDE 02", CLOCK_ICON)
     };
     private static final String[] CODE_SAMPLES = {
         "CV-A128", "SIGNAL", "READY", "CARGO"

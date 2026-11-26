@@ -1,5 +1,6 @@
 package cn.or15.cargoverse.terminalconnection;
 
+import cn.or15.cargoverse.menu.NaturalTradePointBindingMenu;
 import cn.or15.cargoverse.playertrade.PlayerTradePointBindingService;
 import cn.or15.cargoverse.registry.ModItems;
 import cn.or15.cargoverse.trade.TradePointTerminalBindingService;
@@ -11,25 +12,26 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.neoforge.common.util.TriState;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 
-/** Gives the connection tool priority over terminal surface controls. */
+/** Routes administrative setup gestures before terminal surface controls. */
 public final class TerminalConnectionInteractionHandler {
     @SubscribeEvent(priority = EventPriority.HIGHEST)
     public static void onRightClickBlock(
         PlayerInteractEvent.RightClickBlock event) {
-        if (event.getHand() != InteractionHand.MAIN_HAND
-            || !event.getEntity().getMainHandItem().is(
-                ModItems.TERMINAL_CONNECTION_TOOL.get())) return;
+        if (event.getHand() != InteractionHand.MAIN_HAND) return;
         var state = event.getLevel().getBlockState(event.getPos());
-        boolean playerTerminal = PlayerTradePointBindingService.recognizes(state);
-        boolean regularTerminal = TradePointTerminalBindingService.recognizes(state);
-        if (!playerTerminal && !regularTerminal) return;
-        if (!event.getLevel().isClientSide
-            && event.getEntity() instanceof ServerPlayer player) {
-            if (playerTerminal) {
+        if (TradePointTerminalBindingService.recognizes(state)
+            && event.getEntity() instanceof ServerPlayer player
+            && player.isShiftKeyDown() && player.getMainHandItem().isEmpty()) {
+            var terminal = TradePointTerminalBindingService.resolve(player, event.getPos(), state);
+            if (terminal == null) return;
+            NaturalTradePointBindingMenu.open(player, terminal);
+        } else if (event.getEntity().getMainHandItem().is(ModItems.TERMINAL_CONNECTION_TOOL.get())
+            && PlayerTradePointBindingService.recognizes(state)) {
+            if (event.getEntity() instanceof ServerPlayer player) {
                 PlayerTradePointBindingService.use(player, event.getPos(), state);
-            } else {
-                TradePointTerminalBindingService.use(player, event.getPos(), state);
             }
+        } else {
+            return;
         }
         event.setUseBlock(TriState.FALSE);
         event.setUseItem(TriState.FALSE);

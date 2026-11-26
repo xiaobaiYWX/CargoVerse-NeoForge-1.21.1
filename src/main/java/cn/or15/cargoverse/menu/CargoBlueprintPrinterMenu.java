@@ -36,7 +36,7 @@ public final class CargoBlueprintPrinterMenu extends AbstractContainerMenu {
                                     CargoContainerOfferService.resolve(
                                                     recipe.container().toString())
                                             .orElse(null);
-                            return offer == null
+                            return offer == null || offer.container().isStarter()
                                     ? null
                                     : new Entry(id.toString(), offer.container().displayName());
                         })
@@ -100,7 +100,8 @@ public final class CargoBlueprintPrinterMenu extends AbstractContainerMenu {
                 CargoManufacturingRecipes.INSTANCE.get(
                         net.minecraft.resources.ResourceLocation.parse(entry.id()));
         if (recipe == null
-                || CargoContainerOfferService.resolve(recipe.container().toString()).isEmpty())
+                || CargoContainerOfferService.resolve(recipe.container().toString())
+                        .filter(offer -> !offer.container().isStarter()).isEmpty())
             return false;
         paper.setItem(0, CargoBlueprints.create(entry.id()));
         broadcastChanges();

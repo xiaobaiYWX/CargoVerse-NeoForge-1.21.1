@@ -24,32 +24,27 @@ public final class TradePointDayProcessor {
         var config = TradePointDefinitionResolver.resolve(level,id);
         var state = recoveredState(level,id);
         long extra = Math.max(1,Math.min(10000,days));
-        long futureDay = state.lastActivityDay() > Long.MAX_VALUE-extra ? Long.MAX_VALUE : state.lastActivityDay()+extra;
+        long futureDay = state.lastSettledDay() > Long.MAX_VALUE-extra ? Long.MAX_VALUE : state.lastSettledDay()+extra;
         long time = futureDay > Long.MAX_VALUE/config.ticksPerDay() ? Long.MAX_VALUE : futureDay*config.ticksPerDay();
         var advanced = recover(state,time,config);
-        data.put(withDay(advanced,state.lastActivityDay()));
+        data.put(withDay(advanced,state.lastSettledDay()));
         return true;
     }
     static TradePointState recover(TradePointState state,long time,TradePointDefinition definition) {
-        return recoverInternal(state,time,definition);
-    }
-    private static TradePointState recoverInternal(TradePointState state,long time,TradePointDefinition definition) {
         long day = TradePointStateSupport.dayIndex(time,definition.ticksPerDay());
-        // Clock rollback never settles the same day twice or discards pending value.
-        if (day <= state.lastActivityDay()) return state;
-        long days = day-state.lastActivityDay();
-        var activity = TradePointProgressionService.recoverActivity(state.activity(),days,state.currentDayTradeValue(),definition);
+        // Clock rollback never settles the same day twice or discards pending trades.
+        if (day <= state.lastSettledDay()) return state;
+        long days = day-state.lastSettledDay();
         var stocks = TradePointInventoryService.recover(state, days);
-        long idle = state.currentDayTradeValue() > 0 ? days-1 : Math.min(Integer.MAX_VALUE,(long)state.inactiveDays()+Math.min(days,Integer.MAX_VALUE));
         var prices = TradePointPricingService.recoverPrices(state.cargoGoodEconomy(),definition,days);
-        return new TradePointState(state.tradePointId(),state.prosperityLevel(),state.prosperityExperience(),activity.activity(),
+        return new TradePointState(state.tradePointId(),state.prosperityLevel(),state.prosperityExperience(),
             state.totalTradeValue(),state.totalCargoBought(),state.totalCargoSold(),state.lastTradeGameTime(),
-            (int)Math.min(Integer.MAX_VALUE,idle),0,day,state.resourceCatalog(),
+            0,day,state.resourceCatalog(),
             stocks,Map.of(),Map.of(),prices,state.supply());
     }
     private static TradePointState withDay(TradePointState s,long day) {
-        return new TradePointState(s.tradePointId(),s.prosperityLevel(),s.prosperityExperience(),s.activity(),s.totalTradeValue(),
-            s.totalCargoBought(),s.totalCargoSold(),s.lastTradeGameTime(),s.inactiveDays(),s.currentDayTradeValue(),day,
+        return new TradePointState(s.tradePointId(),s.prosperityLevel(),s.prosperityExperience(),s.totalTradeValue(),
+            s.totalCargoBought(),s.totalCargoSold(),s.lastTradeGameTime(),s.currentDayTradeValue(),day,
             s.resourceCatalog(),s.outputCargoUnits(),
             s.currentDayAcquisitionUnits(),s.currentDayShopSales(),
             s.cargoGoodEconomy(),s.supply());

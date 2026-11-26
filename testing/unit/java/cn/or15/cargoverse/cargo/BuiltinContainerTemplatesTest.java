@@ -124,7 +124,7 @@ class BuiltinContainerTemplatesTest {
             }
         }
     }
-    @Test void manufacturingRecipesFollowActualSpecificationAndTestCatalogCoversEveryModel() throws Exception {
+    @Test void manufacturingRecipesFollowActualSpecificationAndTestCatalogCoversNonStarterModels() throws Exception {
         var definitions = definitions();
         var testIds = new HashSet<ResourceLocation>();
         try (var files = Files.walk(DATA.resolve("trade_points/trade_points_subfunctions/cargo_manufacturing_platform_definitions"))) {
@@ -141,7 +141,11 @@ class BuiltinContainerTemplatesTest {
                 }
             }
         }
-        assertEquals(definitions.values().stream().filter(CargoContainerDefinition::manufacturable).count(), testIds.size());
+        var expected = definitions.values().stream()
+            .filter(definition -> definition.manufacturable() && !definition.isStarter())
+            .map(CargoContainerDefinition::id)
+            .collect(java.util.stream.Collectors.toSet());
+        assertEquals(expected, testIds);
     }
     @Test void adjustedSpecificationValuesAndEightStarterRightsRemainExplicit() throws Exception {
         var definitions = definitions();

@@ -1,12 +1,10 @@
 package cn.or15.cargoverse.blockentity;
 
-import dev.ryanhcode.sable.sublevel.SubLevel;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.block.entity.BlockEntity;
 
 import static cn.or15.cargoverse.blockentity.CargoDockingGeometry.directionsOpposed;
-import static cn.or15.cargoverse.blockentity.CargoDockingGeometry.sameSubLevel;
 import static cn.or15.cargoverse.blockentity.CargoDockingGeometry.tipDistance;
 import static cn.or15.cargoverse.blockentity.CargoDockingGeometry.tipsWithin;
 
@@ -14,12 +12,13 @@ import static cn.or15.cargoverse.blockentity.CargoDockingGeometry.tipsWithin;
 final class CargoDockingPairingService {
     static final double LOCK_DISTANCE = 0.20D;
     static final double RESTORE_DISTANCE = 0.25D;
-    static final double MAGNET_PAIR_DISTANCE = 5.0D;
+    static final double MAGNET_PAIR_DISTANCE = 3.0D;
     private final CargoDockingPortBlockEntity port;
     private final CargoDockingConstraintController constraints;
     private BlockPos otherPortPos;
     private BlockPos magnetTargetPos;
     private CargoDockingEndpointIdentity logicalPeer;
+    private boolean temporaryDock;
 
     CargoDockingPairingService(CargoDockingPortBlockEntity port,
                                CargoDockingConstraintController constraints) {
@@ -33,6 +32,10 @@ final class CargoDockingPairingService {
 
     boolean hasLogicalPeer() {
         return this.logicalPeer != null;
+    }
+
+    boolean isTemporaryDock() {
+        return this.temporaryDock;
     }
 
     boolean hasTarget() {
@@ -57,62 +60,50 @@ final class CargoDockingPairingService {
         if (this.port.getLevel() instanceof ServerLevel level
             && CargoDockingPortIndex.supportOwner(level, other.getBlockPos()) != null) return false;
         if (!this.port.isMagnetPowered() || this.hasOtherPort() || other.hasOtherPort()) return false;
-        SubLevel selfSubLevel = this.port.getLatestSubLevel();
-        SubLevel otherSubLevel = other.getLatestSubLevel();
-        if (selfSubLevel == null || otherSubLevel == null || sameSubLevel(selfSubLevel, otherSubLevel)) {
-            return false;
-        }
-        return this.port.getFacing().getOpposite() == other.getFacing();
+        return directionsOpposed(this.port, other);
     }
 
     void setDock(CargoDockingPortBlockEntity other) {
+        this.setDock(other, true);
+    }
+
+    private void setDock(CargoDockingPortBlockEntity other, boolean allowTemporary) {
         if (!(this.port.getLevel() instanceof ServerLevel level) || other == null
             || other.getLevel() != level || this.hasOtherPort()) return;
         if (!this.port.isActiveConnector() || !other.isPassivePort()
             || other.hasOtherPort() || !CargoDockingConnectorGroupManager.canPair(this.port, other)
-            || !directionsOpposed(level, this.port, other)
+            || !directionsOpposed(this.port, other)
             || !tipsWithin(level, this.port, other, RESTORE_DISTANCE)) return;
         CargoDockingGroupKey group = CargoDockingGroupKey.from(this.port);
         CargoDockingGroupKey owner = CargoDockingPortIndex.supportOwner(level, other.getBlockPos());
         if (owner != null && !owner.equals(group)) return;
-        CargoDockingSupportSnapshot complete = CargoDockingCompleteness.prepare(level, this.port, other);
-        if (complete == null) return;
+        CargoDockingSupportSnapshot matches = CargoDockingCompleteness.match(level, this.port, other);
+        if (matches == null) return;
+        boolean complete = CargoDockingCompleteness.isComplete(other, matches);
+        if (!complete && (!allowTemporary || CargoDockingCompleteness.hasEnoughConnectors(this.port, other))) return;
+        var peer = CargoDockingEndpointIdentity.from(other);
+        if (peer == null) return;
         if (!this.constraints.connect(level, other)) return;
-        this.logicalPeer = CargoDockingEndpointIdentity.from(other);
-        if (this.logicalPeer == null) {
-            this.constraints.clear();
-            return;
-        }
+        this.logicalPeer = peer;
+        this.temporaryDock = !complete;
         this.otherPortPos = other.getBlockPos().immutable();
         other.pairingService().otherPortPos = this.port.getBlockPos().immutable();
         this.setMagnetTarget(null);
         CargoDockingPortIndex.recordPair(level, this.port, other);
         this.port.clearSearchTimer();
-        CargoDockingConnectorGroupManager.onPhysicalDock(this.port, other, complete);
+        CargoDockingConnectorGroupManager.onPhysicalDock(this.port, other, matches, complete);
         this.port.setChanged();
         other.setChanged();
     }
 
     boolean restore(ServerLevel level, CargoDockingPortBlockEntity other) {
-        if (other == null || other.getLevel() != level || !this.port.isActiveConnector()
-            || !other.isPassivePort() || this.hasOtherPort() || other.hasOtherPort()) return false;
-        if (!CargoDockingConnectorGroupManager.canPair(this.port, other)) return false;
-        CargoDockingGroupKey currentGroup = CargoDockingGroupKey.from(this.port);
-        CargoDockingGroupKey supportOwner = CargoDockingPortIndex.supportOwner(
-            level, other.getBlockPos());
-        if (supportOwner != null && !supportOwner.equals(currentGroup)) return false;
-        SubLevel self = this.port.getLatestSubLevel();
-        SubLevel peer = other.getLatestSubLevel();
-        if (self == null || peer == null || sameSubLevel(self, peer)
-            || this.port.getFacing().getOpposite() != other.getFacing()) return false;
-        if (!directionsOpposed(level, this.port, other)
-            || !tipsWithin(level, this.port, other, RESTORE_DISTANCE)) return false;
-        this.setDock(other);
+        if (this.port.getLevel() != level || this.hasOtherPort()) return false;
+        this.setDock(other, false);
         return this.hasOtherPort();
     }
 
     CargoDockingEndpointIdentity restoreIdentity() {
-        return this.port.isActiveConnector() ? this.logicalPeer : null;
+        return this.port.isActiveConnector() && !this.temporaryDock ? this.logicalPeer : null;
     }
 
     CargoDockingEndpointIdentity suspendForRestore() {
@@ -129,9 +120,7 @@ final class CargoDockingPairingService {
 
     boolean canGuideWith(CargoDockingPortBlockEntity other, double maxDistance) {
         return this.canPairWith(other) && this.port.getLevel() instanceof ServerLevel level
-            && directionsOpposed(level, this.port, other)
-            && tipsWithin(level, this.port, other, maxDistance)
-            && CargoDockingCompleteness.hasEnoughConnectors(this.port, other);
+            && tipsWithin(level, this.port, other, maxDistance);
     }
 
     void reset() {
@@ -146,6 +135,7 @@ final class CargoDockingPairingService {
         boolean changed = this.clearRuntimeState();
         if (this.logicalPeer != null) changed = true;
         this.logicalPeer = null;
+        this.temporaryDock = false;
         return changed;
     }
 
@@ -205,7 +195,7 @@ final class CargoDockingPairingService {
     boolean isDockStillValid() {
         CargoDockingPortBlockEntity other = this.otherPort();
         return other != null && this.constraints.isValid()
-            && this.port.getFacing().getOpposite() == other.getFacing()
+            && (this.constraints.isAligning() || directionsOpposed(this.port, other))
             && (this.port.isMagnetPowered() || other.isMagnetPowered());
     }
 

@@ -23,25 +23,23 @@ class TradePointInformationCabinetDisplayTest {
 
     @Test
     void tradeValueFitsTheSixFlapReadout() {
-        assertEquals("0", TradePointInformationCabinetDisplay.tradeValueText(-1.0D));
-        assertEquals("9,876", TradePointInformationCabinetDisplay.tradeValueText(9_876.0D));
-        assertEquals("99999+", TradePointInformationCabinetDisplay.tradeValueText(100_000.0D));
+        assertEquals("0", TradePointInformationCabinetDisplay.tradeValueText(-1L));
+        assertEquals("9,876", TradePointInformationCabinetDisplay.tradeValueText(9_876L));
+        assertEquals("99999+", TradePointInformationCabinetDisplay.tradeValueText(100_000L));
         assertEquals(TradePointInformationCabinetDisplay.TRADE_VALUE_SLOTS,
-            TradePointInformationCabinetDisplay.tradeValueText(100_000.0D).length());
+            TradePointInformationCabinetDisplay.tradeValueText(100_000L).length());
     }
 
     @Test
-    void viewStateClampsActivityAndItsSignedChangeIndependently() {
+    void viewStateClampsTradeValueAndCountdown() {
         TradePointInformationCabinetViewState state =
             new TradePointInformationCabinetViewState(3L, true,
-                " 云端农场 ", 9, 2.0D,
-                -2.0D, -4.0D, -20L, 42L);
+                " 云端农场 ", 9,
+                -4L, -20L, 42L);
 
         assertEquals("云端农场", state.displayName());
         assertEquals(5, state.prosperityLevel());
-        assertEquals(1.0D, state.activity());
-        assertEquals(-1.0D, state.activityDelta());
-        assertEquals(0.0D, state.currentDayTradeValue());
+        assertEquals(0L, state.currentDayTradeValue());
         assertEquals(0L, state.remainingTicks());
         assertEquals(42L, state.animationKey());
         assertTrue(TradePointInformationCabinetDisplay.prosperityIconVisible(5, 9));

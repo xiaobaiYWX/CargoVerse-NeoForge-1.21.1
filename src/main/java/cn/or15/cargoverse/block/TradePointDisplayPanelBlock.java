@@ -5,6 +5,7 @@ import cn.or15.cargoverse.blockentity.TradePointProsperityPanelBlockEntity;
 import cn.or15.cargoverse.blockentity.TradePointDisplayPanelBlockEntity;
 import cn.or15.cargoverse.registry.ModBlockEntities;
 import cn.or15.cargoverse.trade.TradePointScreenSize;
+import cn.or15.cargoverse.trade.TradePointTerminalBindingService;
 import com.mojang.serialization.MapCodec;
 import java.util.ArrayDeque;
 import java.util.HashSet;
@@ -100,7 +101,7 @@ public final class TradePointDisplayPanelBlock extends BaseEntityBlock {
             && (!newState.is(this) || state.getValue(FACING) != newState.getValue(FACING))) {
             if (server.getBlockEntity(pos) instanceof TradePointDisplayPanelBlockEntity panel) {
                 recoverLegacyMap(server, pos, panel);
-                panel.detachManualBinding(server);
+                TradePointTerminalBindingService.removeLoadedTerminal(panel);
             }
             for (Direction side : connections(state.getValue(FACING))) {
                 BlockPos neighbor = pos.relative(side);
@@ -131,6 +132,8 @@ public final class TradePointDisplayPanelBlock extends BaseEntityBlock {
     }
 
     public void stageStructurePanel(WorldGenLevel level, BlockPos pos, BlockState state, String instanceId) {
+        if (level.getBlockEntity(pos) instanceof TradePointDisplayPanelBlockEntity existing
+            && (!TradePointTerminalBindingService.needsInitialization(existing) || !existing.generatedInstanceId().isBlank())) return;
         // Generation only writes to its current chunk. Assembly waits for normal server ticks.
         BlockState loose = state.setValue(CONTROLLER, false);
         if (state != loose) level.setBlock(pos, loose, Block.UPDATE_CLIENTS);
@@ -193,7 +196,7 @@ public final class TradePointDisplayPanelBlock extends BaseEntityBlock {
 
     public static void dismantle(ServerLevel level, BlockPos pos, BlockState state) {
         if (level.getBlockEntity(pos) instanceof TradePointDisplayPanelBlockEntity panel) {
-            panel.detachManualBinding(level);
+            TradePointTerminalBindingService.removeLoadedTerminal(panel);
         }
         level.setBlock(pos, state.setValue(CONTROLLER, false), Block.UPDATE_CLIENTS);
         removePanelEntity(level, pos);

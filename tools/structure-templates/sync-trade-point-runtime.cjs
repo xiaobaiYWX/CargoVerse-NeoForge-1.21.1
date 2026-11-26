@@ -9,12 +9,14 @@ const {STATIONS, loadEconomy} = require('./ground-station-design.cjs');
 
 const RUNTIME_FIELDS = new Set([
   'InstanceId', 'TradePointId', 'TradePointDefinitionId', 'GeneratedTradePointId',
-  'LoadingPointIds', 'UnloadingPointIds', 'SpawnPointId',
+  'LoadingPointIds', 'UnloadingPointIds', 'SpawnPointId', 'ManuallyBoundTerminals',
+  'TradePointInstance', 'PendingStructureInstance',
+  'UiActivity', 'UiActivityDelta', 'UiCurrentDayTradeValue',
 ]);
 
-// Remove only instance-binding tags in CargoVerse block entities. All other NBT
+// Remove instance-binding and obsolete display tags from CargoVerse block entities. All other NBT
 // bytes, including geometry, block states, locator offsets and widths, survive.
-function releaseTemplate(compressed) {
+function releaseTemplate(compressed, runtimeFields = RUNTIME_FIELDS) {
   const raw = zlib.gunzipSync(compressed);
   let offset = 0;
   const removals = [];
@@ -48,10 +50,16 @@ function releaseTemplate(compressed) {
           entries.push({name, content, start, end: offset});
         }
         if (context.length === 3 && context[0] === 'blocks' && context[2] === 'nbt'
-            && entries.some(e => e.name === 'id' && e.content?.startsWith('cargoverse:'))) {
-          removals.push(...entries.filter(e => RUNTIME_FIELDS.has(e.name)));
+            && entries.some(e => e.name === 'id' && typeof e.content === 'string' && e.content.startsWith('cargoverse:'))) {
+          removals.push(...entries.filter(e => runtimeFields.has(e.name)));
+          if (runtimeFields === RUNTIME_FIELDS) {
+            const persistentData = entries.find(e => e.name === 'NeoForgeData')?.content;
+            if (Array.isArray(persistentData)) {
+              removals.push(...persistentData.filter(e => e.name === 'CargoVerseTradeBindingInitialized'));
+            }
+          }
         }
-        break;
+        return entries;
       }
       default: throw Error('Unsupported NBT tag ' + type);
     }

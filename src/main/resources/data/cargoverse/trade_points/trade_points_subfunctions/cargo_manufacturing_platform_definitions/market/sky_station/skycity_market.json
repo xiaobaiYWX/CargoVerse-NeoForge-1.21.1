@@ -1,14 +1,26 @@
 {
   "schema_version": 4,
-  "display_name": "天空城综合市场 · 市场周转补柜台",
+  "display_name": "云港综合贸易港 · 货柜制造",
   "recipes": [
     {
       "id": "spl_courier_mc_s",
       "cargo_container_definition": "cargoverse:spl/courier_mc_s"
     },
     {
-      "id": "starter_spl_courier_mc_s",
-      "cargo_container_definition": "cargoverse:spl/starter_courier_mc_s"
+      "id": "spl_courier_mc_m",
+      "cargo_container_definition": "cargoverse:spl/courier_mc_m"
+    },
+    {
+      "id": "spl_express_mc_s",
+      "cargo_container_definition": "cargoverse:spl/express_mc_s"
+    },
+    {
+      "id": "spl_cargo_mc_l",
+      "cargo_container_definition": "cargoverse:spl/cargo_mc_l"
+    },
+    {
+      "id": "aui_vulcan_sd_m",
+      "cargo_container_definition": "cargoverse:aui/vulcan_sd_m"
     }
   ]
 }

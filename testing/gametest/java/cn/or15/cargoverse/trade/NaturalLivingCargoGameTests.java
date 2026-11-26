@@ -44,9 +44,7 @@ public final class NaturalLivingCargoGameTests {
                                 ResourceLocation.parse("test:living_registration"),
                                 "Test",
                                 "cargo",
-                                "M",
-                                List.of(),
-                                0));
+                                "M"));
         return player;
     }
 

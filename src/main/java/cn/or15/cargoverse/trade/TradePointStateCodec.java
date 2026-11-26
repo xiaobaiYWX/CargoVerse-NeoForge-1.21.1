@@ -15,17 +15,27 @@ import java.util.Map;
 
 /** Owns the current NBT representation of all trade-point persistence stores. */
 final class TradePointStateCodec {
-    static final int DATA_VERSION = 16;
+    private static final int DATA_VERSION = 17;
+    private static final int LEGACY_DATA_VERSION = 16;
 
     private TradePointStateCodec() {
     }
 
+    static boolean accepts(CompoundTag tag) {
+        int version = tag.getInt("DataVersion");
+        return version == DATA_VERSION || version == LEGACY_DATA_VERSION;
+    }
+
     static Snapshot decode(CompoundTag tag) {
         int version = tag.getInt("DataVersion");
-        if (version != DATA_VERSION) {
+        if (!accepts(tag)) {
             return new Snapshot(Map.of(), Map.of());
         }
-        return new Snapshot(decodeStates(tag), decodeRegistrations(tag));
+        return new Snapshot(decodeStates(tag, version == LEGACY_DATA_VERSION), decodeRegistrations(tag));
+    }
+
+    static boolean needsRewrite(CompoundTag tag) {
+        return tag.getInt("DataVersion") == LEGACY_DATA_VERSION;
     }
 
     static CompoundTag encode(CompoundTag tag, Map<String, TradePointState> states,
@@ -74,20 +84,20 @@ final class TradePointStateCodec {
             tag.getLong("TradeValue"), tag.getLong("LastTradeGameTime"));
     }
 
-    private static Map<String, TradePointState> decodeStates(CompoundTag root) {
+    private static Map<String, TradePointState> decodeStates(CompoundTag root, boolean legacy) {
         Map<String, TradePointState> result = new LinkedHashMap<>();
         ListTag rows = root.getList("TradePoints", Tag.TAG_COMPOUND);
         for (int index = 0; index < Math.min(rows.size(), SavedDataLimits.MAX_ENTRIES); index++) {
             if (!(rows.get(index) instanceof CompoundTag row)) continue;
             try {
-                TradePointState state = decodeState(row);
+                TradePointState state = decodeState(row, legacy);
                 if (!state.tradePointId().isBlank()) result.put(state.tradePointId(), state);
             } catch (RuntimeException invalidState) { /* Reject malformed runtime entries as a unit. */ }
         }
         return Collections.unmodifiableMap(result);
     }
 
-    private static TradePointState decodeState(CompoundTag tag) {
+    private static TradePointState decodeState(CompoundTag tag, boolean legacy) {
         if (!tag.contains("ResourceCatalog", Tag.TAG_COMPOUND)) throw new IllegalArgumentException("Missing resource catalog");
         requireList(tag, "OutputCargoUnits");
         requireList(tag, "CargoGoodEconomy");
@@ -97,8 +107,8 @@ final class TradePointStateCodec {
         if (tag.contains("CurrentDayShopSales")) {
             requireList(tag, "CurrentDayShopSales");
         }
-        if (!tag.contains("CurrentDayTradeValue",Tag.TAG_DOUBLE) || !tag.contains("LastActivityDay",Tag.TAG_LONG))
-            throw new IllegalArgumentException("Missing daily activity state");
+        String dayKey = legacy ? "LastActivityDay" : "LastSettledDay";
+        if (!tag.contains(dayKey, Tag.TAG_LONG)) throw new IllegalArgumentException("Missing trade day state");
         Map<String, ItemMarketEconomyState> economy = new LinkedHashMap<>();
         if (tag.getList("CargoGoodEconomy",Tag.TAG_COMPOUND).size() > 512)
             throw new IllegalArgumentException("Too many saved cargo economies");
@@ -109,10 +119,10 @@ final class TradePointStateCodec {
             }
         }
         return new TradePointState(tag.getString("TradePointId"), tag.getInt("ProsperityLevel"),
-            tag.getDouble("ProsperityExperience"), tag.getDouble("Activity"),
+            tag.getDouble("ProsperityExperience"),
             tag.getLong("TotalTradeValue"), tag.getInt("TotalCargoBought"), tag.getInt("TotalCargoSold"),
-            tag.getLong("LastTradeGameTime"), tag.getInt("InactiveDays"), tag.getDouble("CurrentDayTradeValue"),
-            tag.getLong("LastActivityDay"), TradePointResourceCatalogCodec.decode(tag.getCompound("ResourceCatalog")),
+            tag.getLong("LastTradeGameTime"), legacy ? 0L : tag.getLong("DailyTradeValue"),
+            tag.getLong(dayKey), TradePointResourceCatalogCodec.decode(tag.getCompound("ResourceCatalog")),
             decodeCargoUnits(tag.getList("OutputCargoUnits", Tag.TAG_COMPOUND)),
             tag.contains("CurrentDayAcquisitionUnits", Tag.TAG_LIST)
                 ? decodeDailyAcquisitionUnits(tag.getList(
@@ -129,14 +139,12 @@ final class TradePointStateCodec {
         tag.putString("TradePointId", TradePointStateSupport.safe(state.tradePointId()));
         tag.putInt("ProsperityLevel", state.prosperityLevel());
         if (!TradePointSupplyProgress.EMPTY.equals(state.supply())) tag.put("Supply", state.supply().save());
-        tag.putDouble("Activity", state.activity());
         tag.putLong("TotalTradeValue", state.totalTradeValue());
         tag.putInt("TotalCargoBought", state.totalCargoBought());
         tag.putInt("TotalCargoSold", state.totalCargoSold());
         tag.putLong("LastTradeGameTime", state.lastTradeGameTime());
-        tag.putInt("InactiveDays", state.inactiveDays());
-        tag.putDouble("CurrentDayTradeValue",state.currentDayTradeValue());
-        tag.putLong("LastActivityDay",state.lastActivityDay());
+        tag.putLong("DailyTradeValue", state.currentDayTradeValue());
+        tag.putLong("LastSettledDay", state.lastSettledDay());
         tag.put("ResourceCatalog", TradePointResourceCatalogCodec.encode(state.resourceCatalog()));
         tag.put("OutputCargoUnits", encodeCargoUnits(state.outputCargoUnits()));
         tag.put("CurrentDayAcquisitionUnits", encodeDailyAcquisitionUnits(

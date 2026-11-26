@@ -2,7 +2,6 @@ package cn.or15.cargoverse.client.renderer;
 
 import cn.or15.cargoverse.CargoVerseMod;
 import cn.or15.cargoverse.blockentity.PlayerTradePointBlockEntity;
-import cn.or15.cargoverse.blockentity.TradePointInformationCabinetBlockEntity;
 import cn.or15.cargoverse.network.TerminalConnectionSelectionPacket;
 import cn.or15.cargoverse.registry.ModItems;
 import cn.or15.cargoverse.terminalconnection.TerminalConnectionSessionService;
@@ -51,10 +50,6 @@ public final class TerminalConnectionRenderer {
                 .isStatic(level, playerCore.getBlockPos())) return;
             targets = playerCore.connectionTargets();
             bindingRange = TerminalConnectionSessionService.PLAYER_BINDING_RANGE;
-        } else if (controller
-            instanceof TradePointInformationCabinetBlockEntity regularCore) {
-            targets = regularCore.manuallyBoundTerminalPositions();
-            bindingRange = TerminalConnectionSessionService.REGULAR_BINDING_RANGE;
         } else {
             return;
         }

@@ -1,30 +1,37 @@
 package cn.or15.cargoverse.trade;
 
-import cn.or15.cargoverse.admin.CargoVerseAdminModeSavedData;
 import cn.or15.cargoverse.block.CargoLocatorBlock;
 import cn.or15.cargoverse.block.CargoManufacturingPlatformBlock;
 import cn.or15.cargoverse.block.CargoUnloaderBlock;
 import cn.or15.cargoverse.block.ContainerLoaderBlock;
 import cn.or15.cargoverse.block.ItemVendingMachineBlock;
 import cn.or15.cargoverse.block.LicenseRegistrationTerminalPlaceholderBlock;
-import cn.or15.cargoverse.block.TradePointInformationCabinetBlock;
 import cn.or15.cargoverse.block.TradePointDisplayPanelBlock;
 import cn.or15.cargoverse.block.WarehouseInformationCabinetBlock;
 import cn.or15.cargoverse.blockentity.TradePointInformationCabinetBlockEntity;
-import cn.or15.cargoverse.blockentity.CargoUnloaderBlockEntity;
-import cn.or15.cargoverse.terminalconnection.TerminalConnectionSessionService;
+import cn.or15.cargoverse.network.ServerPacketValidation;
+import cn.or15.cargoverse.playertrade.PlayerTradeFacilityAccess;
+import cn.or15.cargoverse.worldui.WorldUiController;
 import net.minecraft.core.BlockPos;
-import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 
-/** Connector authority for manually placed, non-player trade-point terminals. */
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.List;
+
+/** Discovers and binds static natural trade-point terminals for the administrator menu. */
 public final class TradePointTerminalBindingService {
+    public static final int RANGE = 128;
+    public static final int MAX_STATIONS = 64;
+    private static final int RANGE_SQUARED = RANGE * RANGE;
+    private static final String INITIALIZED = "CargoVerseTradeBindingInitialized";
+
     public static boolean recognizes(BlockState state) {
-        return state.getBlock() instanceof TradePointInformationCabinetBlock
-            || state.getBlock() instanceof TradePointDisplayPanelBlock
+        return state.getBlock() instanceof TradePointDisplayPanelBlock
             || state.getBlock() instanceof ContainerLoaderBlock
             || state.getBlock() instanceof CargoUnloaderBlock
             || state.getBlock() instanceof CargoLocatorBlock
@@ -35,126 +42,142 @@ public final class TradePointTerminalBindingService {
                 instanceof LicenseRegistrationTerminalPlaceholderBlock;
     }
 
-    public static void use(ServerPlayer player, BlockPos clickedPos,
-                           BlockState clickedState) {
+    public static BlockEntity resolve(ServerPlayer player, BlockPos clicked, BlockState state) {
+        if (!player.isAlive() || !ServerPacketValidation.canEditAdministrativeBlock(player, clicked)) return null;
+        BlockEntity terminal = resolve(player.serverLevel(), clicked, state);
+        return canEdit(player, terminal) ? terminal : null;
+    }
+
+    public static boolean canEdit(ServerPlayer player, BlockEntity terminal) {
+        if (!(terminal instanceof TradePointInstanceBindingTarget)
+            || !player.isAlive() || terminal.isRemoved() || terminal.getLevel() != player.serverLevel()) return false;
         ServerLevel level = player.serverLevel();
-        if (!CargoVerseAdminModeSavedData.get(level)
-            .isEnabled(player.getUUID())) {
-            message(player, "admin_only");
-            return;
-        }
-        BlockEntity resolved = resolve(level, clickedPos, clickedState);
-        if (resolved instanceof TradePointInformationCabinetBlockEntity core) {
-            useCore(player, core);
-            return;
-        }
-        if (!(resolved instanceof TradePointInstanceBindingTarget target)) {
-            message(player, "invalid_target");
-            return;
-        }
-        if (player.isShiftKeyDown()) unbind(player, resolved, target);
-        else bind(player, resolved, target);
+        BlockPos pos = terminal.getBlockPos();
+        if (!ServerPacketValidation.canEditAdministrativeBlock(player, pos)
+            || level.getBlockEntity(pos) != terminal
+            || !PlayerTradeFacilityAccess.isStatic(level, pos)) return false;
+        if (terminal instanceof WorldUiController controller
+            && !controller.isWorldUiStructureValid()) return false;
+        return true;
     }
 
-    private static void useCore(ServerPlayer player,
-        TradePointInformationCabinetBlockEntity core) {
-        if (player.isShiftKeyDown()) {
-            if (core.isStructureLocked()) {
-                message(player, "structure_locked");
-                return;
+    public static List<Station> nearby(ServerLevel level, BlockEntity terminal) {
+        BlockPos origin = terminal.getBlockPos();
+        var data = TradePointEconomySavedData.get(level);
+        List<Station> stations = new ArrayList<>();
+        for (int x = (origin.getX() - RANGE) >> 4; x <= ((origin.getX() + RANGE) >> 4); x++) {
+            for (int z = (origin.getZ() - RANGE) >> 4; z <= ((origin.getZ() + RANGE) >> 4); z++) {
+                var chunk = level.getChunkSource().getChunkNow(x, z);
+                if (chunk == null) continue;
+                for (BlockEntity entity : chunk.getBlockEntities().values()) {
+                    if (!(entity instanceof TradePointInformationCabinetBlockEntity core)
+                        || !canBindTo(level, terminal, core, data.registrationFor(core.tradePointId()))) continue;
+                    var definition = TradePointDefinitionReloadListener.INSTANCE.get(core.tradePointDefinitionId());
+                    stations.add(new Station(core.tradePointId(), definition.displayName(),
+                        (int) origin.distSqr(core.getBlockPos())));
+                }
             }
-            core.unbindAllManualTerminals();
-            message(player, "all_unbound");
-            return;
         }
-        TerminalConnectionSessionService.selectRegular(player, core);
-        message(player, "core_selected", core.tradePointDisplayName().isBlank()
-            ? core.tradePointId() : core.tradePointDisplayName());
+        return stations.stream().sorted(Comparator.comparingInt(Station::distanceSquared)
+            .thenComparing(Station::id)).limit(MAX_STATIONS).toList();
     }
 
-    private static void bind(ServerPlayer player, BlockEntity blockEntity,
-                             TradePointInstanceBindingTarget target) {
-        TradePointInformationCabinetBlockEntity core =
-            TerminalConnectionSessionService.selectedRegularCore(player);
-        if (core == null) {
-            message(player, "no_core_selected");
-            return;
+    public static boolean setBinding(ServerPlayer player, BlockEntity terminal, String id) {
+        if (!canEdit(player, terminal)) return false;
+        var level = player.serverLevel();
+        if (!id.isBlank()) {
+            var newCore = loadedCore(level, id);
+            var registration = TradePointEconomySavedData.get(level).registrationFor(id);
+            if (newCore == null || !canBindTo(level, terminal, newCore, registration)) return false;
         }
-        boolean supply = blockEntity instanceof CargoUnloaderBlockEntity unloader && unloader.isSupply();
-        String current = target.boundTradePointInstanceId();
-        if ((core.isStructureLocked() && !supply) || isStructureLocked(player.serverLevel(), current)) {
-            message(player, "structure_locked");
-            return;
-        }
-        if (!current.isBlank()) {
-            if (current.equals(core.tradePointId())) {
-                core.addManuallyBoundTerminal(blockEntity.getBlockPos());
-                message(player, "already_bound_current");
-            } else {
-                message(player, "already_bound_other");
+        return writeBinding(terminal, id);
+    }
+
+    public static boolean needsInitialization(BlockEntity terminal) {
+        return terminal instanceof TradePointInstanceBindingTarget target
+            && !terminal.getPersistentData().getBoolean(INITIALIZED)
+            && target.boundTradePointInstanceId().isBlank();
+    }
+
+    /** Fills a freshly placed structure part. World generation only edits its own block entity. */
+    public static boolean initializeGenerated(BlockEntity terminal, String id) {
+        return !id.isBlank() && needsInitialization(terminal) && writeBinding(terminal, id);
+    }
+
+    private static boolean writeBinding(BlockEntity terminal, String id) {
+        var target = (TradePointInstanceBindingTarget) terminal;
+        String previous = target.boundTradePointInstanceId();
+        var data = terminal.getLevel() instanceof ServerLevel level ? TradePointEconomySavedData.get(level) : null;
+        var pos = terminal.getBlockPos();
+        if (data != null && !id.isBlank() && !data.addTerminal(id, pos)) return false;
+        if (!previous.equals(id)) {
+            target.bindTradePointInstance(id);
+            if (!id.equals(target.boundTradePointInstanceId())) {
+                if (data != null) data.removeTerminal(id, pos);
+                return false;
             }
-            return;
+            if (data != null) data.removeTerminal(previous, pos);
         }
-        if (blockEntity.getBlockPos().distSqr(core.getBlockPos())
-            > TerminalConnectionSessionService
-                .REGULAR_BINDING_RANGE_SQUARED) {
-            message(player, "too_far");
-            return;
-        }
-        target.bindTradePointInstance(core.tradePointId());
-        if (!core.tradePointId().equals(target.boundTradePointInstanceId())) {
-            message(player, "bind_failed");
-            return;
-        }
-        if (!core.addManuallyBoundTerminal(blockEntity.getBlockPos())) {
-            target.unbindTradePointInstance();
-            message(player, "bind_failed");
-            return;
-        }
-        message(player, "bound");
+        terminal.getPersistentData().putBoolean(INITIALIZED, true);
+        terminal.setChanged();
+        return true;
     }
 
-    private static void unbind(ServerPlayer player, BlockEntity blockEntity,
-                               TradePointInstanceBindingTarget target) {
-        String current = target.boundTradePointInstanceId();
-        if (current.isBlank()) {
-            message(player, "not_bound");
-            return;
-        }
-        if (isStructureLocked(player.serverLevel(), current)) {
-            message(player, "structure_locked");
-            return;
-        }
-        TradePointInformationCabinetBlockEntity core = resolveCore(
-            player.serverLevel(), current);
-        target.unbindTradePointInstance();
-        if (core != null) {
-            core.removeManuallyBoundTerminal(blockEntity.getBlockPos());
-        }
-        message(player, "unbound");
+    public static void trackLoaded(BlockEntity terminal) {
+        if (!(terminal.getLevel() instanceof ServerLevel level)
+            || !(terminal instanceof TradePointInstanceBindingTarget target)) return;
+        String id = target.boundTradePointInstanceId();
+        if (id.isBlank()) return;
+        var data = TradePointEconomySavedData.get(level);
+        var registration = data.registrationFor(id);
+        if (registration != null && registration.dimensionId().equals(level.dimension().location().toString()))
+            data.addTerminal(id, terminal.getBlockPos());
     }
 
-    private static boolean isStructureLocked(ServerLevel level, String id) {
-        return !id.isBlank() && TradePointStructureInstanceSavedData.get(level)
-            .isGeneratedStructureInstance(id);
+    public static void removeLoadedTerminal(BlockEntity terminal) {
+        if (terminal.getLevel() instanceof ServerLevel level
+            && terminal instanceof TradePointInstanceBindingTarget target) {
+            TradePointEconomySavedData.get(level).removeTerminal(target.boundTradePointInstanceId(), terminal.getBlockPos());
+        }
     }
 
-    private static TradePointInformationCabinetBlockEntity resolveCore(
-        ServerLevel level, String tradePointId) {
-        TradePointRegistration registration = TradePointEconomySavedData.get(level)
-            .registrationFor(TradePointIds.effective(tradePointId));
-        if (registration == null
-            || !level.dimension().location().toString().equals(
-                registration.dimensionId())) return null;
-        return level.getBlockEntity(registration.pos())
-            instanceof TradePointInformationCabinetBlockEntity core ? core : null;
+    public static void unbindLoadedTerminals(ServerLevel level, String id) {
+        for (BlockPos pos : TradePointEconomySavedData.get(level).boundTerminals(id)) {
+            if (!level.hasChunk(pos.getX() >> 4, pos.getZ() >> 4)) continue;
+            BlockEntity terminal = level.getBlockEntity(pos);
+            if (terminal instanceof TradePointInstanceBindingTarget target && id.equals(target.boundTradePointInstanceId()))
+                writeBinding(terminal, "");
+        }
     }
+
+    private static boolean canBindTo(ServerLevel level, BlockEntity terminal,
+                                     TradePointInformationCabinetBlockEntity core,
+                                     TradePointRegistration registration) {
+        ResourceLocation definition = ResourceLocation.tryParse(core.tradePointDefinitionId());
+        return !core.isRemoved() && core.isWorldUiStructureValid()
+            && terminal.getBlockPos().distSqr(core.getBlockPos()) <= RANGE_SQUARED
+            && registration != null && core.getBlockPos().equals(registration.pos())
+            && core.tradePointDefinitionId().equals(registration.definitionId())
+            && level.dimension().location().toString().equals(registration.dimensionId())
+            && definition != null && TradePointDefinitionReloadListener.INSTANCE.contains(definition)
+            && PlayerTradeFacilityAccess.isStatic(level, core.getBlockPos());
+    }
+
+
+    private static TradePointInformationCabinetBlockEntity loadedCore(ServerLevel level, String id) {
+        if (id.isBlank()) return null;
+        var registration = TradePointEconomySavedData.get(level).registrationFor(id);
+        if (registration == null || !level.dimension().location().toString().equals(registration.dimensionId())
+            || !level.hasChunk(registration.pos().getX() >> 4, registration.pos().getZ() >> 4)) return null;
+        return level.getBlockEntity(registration.pos()) instanceof TradePointInformationCabinetBlockEntity core
+            && id.equals(core.tradePointId()) ? core : null;
+    }
+
+    public record Station(String id, String name, int distanceSquared) {}
 
     private static BlockEntity resolve(ServerLevel level, BlockPos pos,
                                        BlockState state) {
         BlockPos controller = switch (state.getBlock()) {
-            case TradePointInformationCabinetBlock ignored ->
-                TradePointInformationCabinetBlock.controllerPosition(pos, state);
             case TradePointDisplayPanelBlock ignored ->
                 TradePointDisplayPanelBlock.findController(level, pos, state);
             case ContainerLoaderBlock ignored ->
@@ -173,13 +196,8 @@ public final class TradePointTerminalBindingService {
             case CargoLocatorBlock ignored -> pos;
             default -> null;
         };
-        return controller == null ? null : level.getBlockEntity(controller);
-    }
-
-    private static void message(ServerPlayer player, String suffix,
-                                Object... arguments) {
-        player.displayClientMessage(Component.translatable(
-            "message.cargoverse.terminal_connector." + suffix, arguments), true);
+        return controller == null || !level.hasChunk(controller.getX() >> 4, controller.getZ() >> 4)
+            ? null : level.getBlockEntity(controller);
     }
 
     private TradePointTerminalBindingService() {}

@@ -14,7 +14,7 @@ public final class TradePointSnapshotFactory {
     public static TradePointSnapshot create(ServerLevel level, String tradePointId) {
         TradePointDefinition definition = TradePointDefinitionResolver
             .resolveBound(level, tradePointId).orElse(null);
-        if (definition == null) return TradePointSnapshot.empty("", 0, 0.0D);
+        if (definition == null) return TradePointSnapshot.empty("", 0);
         TradePointState state = TradePointDayProcessor.recoveredState(level, tradePointId);
         return create(definition, state, level.getGameTime());
     }
@@ -30,7 +30,7 @@ public final class TradePointSnapshotFactory {
             .forEach(e -> outputs.add(new TradePointSupplyEntry(e.cargoGood().toString(),
                 state.outputCargoUnits().getOrDefault(e.cargoGood().toString(), 0D), e.capacityPerGood(), !e.createInventory())));
         return new TradePointSnapshot(definition.displayName(), state.prosperityLevel(),
-            state.prosperityExperience(), nextRequirement, state.activity(), state.currentDayTradeValue(),
+            state.prosperityExperience(), nextRequirement, state.currentDayTradeValue(),
             ticksToNextDay, ticksPerDay, outputs,
             List.copyOf(state.saleGoods()), List.copyOf(state.acquisitionGoods()));
     }

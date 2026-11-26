@@ -62,11 +62,6 @@ public final class CargoDataReloadListener extends SimplePreparableReloadListene
             Map<ResourceLocation, RegistrationPointDefinition> registrations = new LinkedHashMap<>();
             loadDirectory(resourceManager, RegistrationPointDefinition.DIRECTORY).forEach((id, value) -> {
                 var definition = RegistrationPointDefinition.fromJson(id, value.getAsJsonObject());
-                for (var item : definition.items()) {
-                    if (!BuiltInRegistries.ITEM.containsKey(item.item())
-                        || item.item().equals(ResourceLocation.parse("minecraft:air")))
-                        throw new IllegalArgumentException("Invalid registration reward item " + item.item());
-                }
                 registrations.put(id, definition);
             });
             // Validate dependants during preparation, before publishing a replacement goods registry.

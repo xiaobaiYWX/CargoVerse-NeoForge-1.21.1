@@ -74,8 +74,6 @@ public final class PlayerShippingProfileSavedData extends SavedData {
             Math.max(0L, now), 0L);
         entries.put(playerId, created);
         discoverManufacturerInternal(playerId, manufacturer);
-        addManufacturerReputation(playerId, manufacturer,
-            definition.reputationReward());
         setDirty();
         return new Registration(created.licenseId(), true);
     }

@@ -216,7 +216,8 @@ public final class TradePointProsperityScreenGameTests {
         helper.runAfterDelay(27, () -> {
             var panel = (TradePointProsperityPanelBlockEntity) assertScreen(helper, anchor, Direction.SOUTH, size);
             var display = panel.display();
-            helper.assertTrue(display.prosperity() == 0 && Math.abs(display.progress() - 0.25F) < 1E-6
+            float expectedProgress = 0.5F / definition.supplyTable().stages().getFirst().size();
+            helper.assertTrue(display.prosperity() == 0 && Math.abs(display.progress() - expectedProgress) < 1E-6
                 && display.hasSupply() && !display.maxLevel(),
                 "Screen did not reflect the station's updated progression");
             helper.succeed();

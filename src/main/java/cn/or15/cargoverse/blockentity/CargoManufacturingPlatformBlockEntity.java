@@ -6,6 +6,7 @@ import cn.or15.cargoverse.manufacturing.CargoManufacturingOfferService;
 import cn.or15.cargoverse.registry.ModBlockEntities;
 import cn.or15.cargoverse.trade.TradePointIds;
 import cn.or15.cargoverse.trade.TradePointInstanceBindingTarget;
+import cn.or15.cargoverse.trade.TradePointTerminalBindingService;
 import cn.or15.cargoverse.worldui.WorldUiController;
 import cn.or15.cargoverse.worldui.WorldUiTargetSnapshot;
 import cn.or15.cargoverse.worldui.WorldUiTargetCache;
@@ -175,6 +176,7 @@ public final class CargoManufacturingPlatformBlockEntity extends BlockEntity
     @Override
     public void onLoad() {
         super.onLoad();
+        TradePointTerminalBindingService.trackLoaded(this);
         if (level instanceof ServerLevel) refreshDisplay();
     }
 

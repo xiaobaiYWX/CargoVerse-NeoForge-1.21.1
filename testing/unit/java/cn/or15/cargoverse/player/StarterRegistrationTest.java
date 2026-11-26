@@ -14,22 +14,21 @@ class StarterRegistrationTest {
     private static RegistrationPointDefinition definition(String name) {
         return RegistrationPointDefinition.fromJson(ResourceLocation.parse("test:" + name),
             JsonParser.parseString("""
-                {"schema_version":1,"display_name":"Contract","license_type":"Contract Agent","initial_license_level":"S",
-                 "registration_rewards":{"items":[{"item":"minecraft:wheat_seeds","count":32}]},
-                 "reputation_rewards":{"reputation_rewards":50}}
+                {"schema_version":1,"display_name":"Contract","license_type":"Contract Agent","initial_license_level":"S"}
                 """).getAsJsonObject());
     }
 
-    @Test void registrationDefinitionUsesOneSigningManufacturerReward() {
-        assertEquals(50, definition("reward").reputationReward());
-        var legacy = JsonParser.parseString("""
-            {"schema_version":1,"display_name":"Contract","license_type":"Agent",
-             "initial_license_level":"S","registration_rewards":{"items":[]},
-             "reputation_rewards":{"test:oasis":50}}
-            """).getAsJsonObject();
-        assertThrows(IllegalArgumentException.class, () ->
-            RegistrationPointDefinition.fromJson(
-                ResourceLocation.parse("test:legacy"), legacy));
+    @Test void registrationDefinitionHasNoOptionalRewardSource() {
+        assertEquals("S", definition("clean").initialLicenseLevel());
+        for (String key : java.util.List.of("registration_rewards", "reputation_rewards")) {
+            var json = JsonParser.parseString("""
+                {"schema_version":1,"display_name":"Contract","license_type":"Agent",
+                 "initial_license_level":"S"}
+                """).getAsJsonObject();
+            json.add(key, new com.google.gson.JsonObject());
+            assertThrows(IllegalArgumentException.class, () -> RegistrationPointDefinition.fromJson(
+                ResourceLocation.parse("test:removed_reward"), json));
+        }
     }
 
     @Test void registrationDefinitionRequiresASeparateLicenseType() {
@@ -45,11 +44,11 @@ class StarterRegistrationTest {
         UUID player = UUID.randomUUID();
         var data = new PlayerShippingProfileSavedData();
         assertTrue(data.register(player, "Driver", 100L, "Port", MANUFACTURER, definition("first")).newlyRegistered());
-        assertEquals(50.0D,
+        assertEquals(0.0D,
             data.manufacturerReputation(player, MANUFACTURER));
         var restored = PlayerShippingProfileSavedData.load(data.save(new CompoundTag(), null), null);
         assertFalse(restored.register(player, "Driver", 200L, "Other", MANUFACTURER, definition("second")).newlyRegistered());
-        assertEquals(50.0D,
+        assertEquals(0.0D,
             restored.manufacturerReputation(player, MANUFACTURER));
         assertEquals("Contract Agent", restored.view(player, "Driver", "S", 0.0D,
             0, PlayerShippingProfileRadarData.EMPTY).licenseType());
@@ -63,13 +62,13 @@ class StarterRegistrationTest {
         assertEquals(java.util.List.of(MANUFACTURER, secondManufacturer),
             restored.discoveredManufacturers(player));
         restored.addManufacturerReputation(player, MANUFACTURER, 12.5D);
-        assertEquals(62.5D, restored.manufacturerReputation(player,
+        assertEquals(12.5D, restored.manufacturerReputation(player,
             MANUFACTURER));
         assertEquals(java.util.List.of(MANUFACTURER, secondManufacturer),
             restored.discoveredManufacturers(player));
         restored = PlayerShippingProfileSavedData.load(
             restored.save(new CompoundTag(), null), null);
-        assertEquals(62.5D, restored.manufacturerReputation(player,
+        assertEquals(12.5D, restored.manufacturerReputation(player,
             MANUFACTURER));
         assertTrue(restored.isRegistered(player));
         assertEquals(MANUFACTURER, restored.licenseManufacturer(player));

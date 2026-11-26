@@ -8,23 +8,17 @@
       "ingredient": {
         "item": "minecraft:iron_ingot"
       },
-      "count": 16
+      "count": 64
     },
     {
       "ingredient": {
-        "item": "minecraft:oak_planks"
+        "item": "cargoverse:standard_fasteners"
       },
       "count": 16
     },
     {
       "ingredient": {
-        "item": "minecraft:white_wool"
-      },
-      "count": 8
-    },
-    {
-      "ingredient": {
-        "item": "minecraft:redstone"
+        "item": "cargoverse:industrial_components"
       },
       "count": 4
     }

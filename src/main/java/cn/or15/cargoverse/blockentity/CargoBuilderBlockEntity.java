@@ -579,7 +579,7 @@ public final class CargoBuilderBlockEntity extends BlockEntity
     /** Preview and reservation share the same output volume behind the operating face. */
     private BlockPos outputCenter(Direction facing, Vec3i size) {
         int depth = facing.getAxis() == Direction.Axis.X ? size.getX() : size.getZ();
-        return worldPosition.relative(facing.getOpposite(), depth / 2 + 2);
+        return worldPosition.relative(facing.getOpposite(), depth / 2 + 2).above();
     }
 
     private static CargoStructurePreviewSnapshot makePreview(ServerLevel server, CompoundTag j) {
@@ -679,7 +679,9 @@ public final class CargoBuilderBlockEntity extends BlockEntity
         }
         if (tag.contains("Preview")) {
             missingMaterials = tag.getBoolean("MissingMaterials");
-            preview = CargoStructurePreviewSnapshot.readFromTag(tag.getCompound("Preview"));
+            var receivedPreview = CargoStructurePreviewSnapshot.readFromTag(tag.getCompound("Preview"));
+            // Progress updates resend the same geometry. Retain its identity for the render cache.
+            if (!preview.equals(receivedPreview)) preview = receivedPreview;
             progress = tag.getInt("Progress");
             duration = tag.getInt("Duration");
             status = tag.getString("State");

@@ -19,7 +19,9 @@ import cn.or15.cargoverse.trade.TradePointIds;
 import cn.or15.cargoverse.trade.TradePointPricingService;
 import cn.or15.cargoverse.trade.TradePointRegistrationService;
 import cn.or15.cargoverse.trade.TradePointInstanceBindingTarget;
+import cn.or15.cargoverse.trade.TradePointTerminalBindingService;
 import cn.or15.cargoverse.trade.visual.CargoDroneFlight;
+import cn.or15.cargoverse.trade.visual.CargoDroneVisuals;
 import cn.or15.cargoverse.worldui.WorldUiController;
 import cn.or15.cargoverse.worldui.WorldUiTargetSnapshot;
 import cn.or15.cargoverse.worldui.WorldUiTargetCache;
@@ -165,6 +167,12 @@ public final class CargoUnloaderBlockEntity extends BlockEntity
                 : CargoUnloaderSurfaces.create(this.worldPosition, facing, this.requestedUnits));
     }
 
+    @Override public void onLoad() {
+        super.onLoad();
+        TradePointTerminalBindingService.trackLoaded(this);
+        CargoDroneVisuals.syncClientFlight(this);
+    }
+
     @Override protected void saveAdditional(CompoundTag tag,
                                              HolderLookup.Provider registries) {
         super.saveAdditional(tag, registries);
@@ -183,6 +191,7 @@ public final class CargoUnloaderBlockEntity extends BlockEntity
         double mass = tag.getDouble("RequestedMass");
         this.requestedMass = Double.isFinite(mass) ? Math.max(0, mass) : 0;
         this.transferFlight = CargoDroneFlight.read(tag.getCompound("TransferFlight"));
+        CargoDroneVisuals.syncClientFlight(this);
         this.tradePointId = TradePointIds.normalize(tag.getString("TradePointId"));
         this.boxManufacturer = tag.getString("BoxManufacturer");
         this.unloadingPointIds = CargoLocatorService.parseBindings(

@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "template": "cargoverse:start_cargo/vbs/seedbox_s",
+  "manufacturer": "cargoverse:vbs",
+  "display_name": "VBS Seedbox 田园货柜 S型",
+  "description": "专用初始固体货柜，无任何保护能力；每名玩家同时只能持有一个初始货柜，不占调度点。",
+  "size_class": "S",
+  "trade_currency": "cargoverse:void_byte",
+  "dispatch_points": 0,
+  "capacity": 2048,
+  "empty_mass": 12,
+  "allowed_cargo_classes": [
+    "solid"
+  ],
+  "tags": [
+    "series.vbs.seedbox",
+    "starter"
+  ],
+  "cargo_class_capacity_modifiers": {},
+  "abilities": {}
+}

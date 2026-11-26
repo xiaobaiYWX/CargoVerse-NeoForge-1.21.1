@@ -1795,5 +1795,183 @@
       "sha256": "bab1df4672d6d052cee336886a449129f960d67440df7cea1f41cdabbca907f9",
       "has_mass_marker": true
     }
+  ],
+  "starter_templates": [
+    {
+      "id": "cargoverse:aui/origin_s",
+      "old_id": "cargoverse:aui/starter_atlas_sd_s",
+      "template": "cargoverse:start_cargo/aui/origin_s",
+      "manufacturer": "aui",
+      "series": "origin",
+      "name": "AUI Origin 启航货柜 S型",
+      "empty_mass": 12,
+      "dimensions": [
+        4,
+        5,
+        5
+      ],
+      "decal_slots": [
+        "0",
+        "1",
+        "2",
+        "3",
+        "4"
+      ],
+      "sha256": "d41c63288f2de4574b3eeb081d81c9ea5646380f35618d2e75b7a4457e6cd372"
+    },
+    {
+      "id": "cargoverse:spl/parcel_s",
+      "old_id": "cargoverse:spl/starter_courier_mc_s",
+      "template": "cargoverse:start_cargo/spl/parcel_s",
+      "manufacturer": "spl",
+      "series": "parcel",
+      "name": "SPL Parcel 轻邮货柜 S型",
+      "empty_mass": 12,
+      "dimensions": [
+        4,
+        5,
+        5
+      ],
+      "decal_slots": [
+        "0",
+        "1",
+        "2",
+        "3",
+        "4"
+      ],
+      "sha256": "d778dfbfe5403511306d0d52b97010ef948864d37de931d8d50635565c5c1c7a"
+    },
+    {
+      "id": "cargoverse:dmc/pitbox_s",
+      "old_id": "cargoverse:dmc/starter_boreal_sd_m",
+      "template": "cargoverse:start_cargo/dmc/pitbox_s",
+      "manufacturer": "dmc",
+      "series": "pitbox",
+      "name": "DMC Pitbox 矿勤货柜 S型",
+      "empty_mass": 16,
+      "dimensions": [
+        4,
+        5,
+        5
+      ],
+      "decal_slots": [
+        "0",
+        "1",
+        "2",
+        "3",
+        "4"
+      ],
+      "sha256": "91096f6696ce9f8841e0a67086d846184e0078b7a4cf9bd8495ccbc86e40ced7"
+    },
+    {
+      "id": "cargoverse:vbs/seedbox_s",
+      "old_id": "cargoverse:vbs/starter_harvest_lm_s",
+      "template": "cargoverse:start_cargo/vbs/seedbox_s",
+      "manufacturer": "vbs",
+      "series": "seedbox",
+      "name": "VBS Seedbox 田园货柜 S型",
+      "empty_mass": 12,
+      "dimensions": [
+        4,
+        5,
+        5
+      ],
+      "decal_slots": [
+        "0",
+        "1",
+        "2",
+        "3",
+        "4"
+      ],
+      "sha256": "d6cc735223d1d39d2a4d9d26b0b1c7ebcc74adb5278d4e1b128b182322772e4a"
+    },
+    {
+      "id": "cargoverse:hec/ember_s",
+      "old_id": "cargoverse:hec/starter_apollo_sd_s",
+      "template": "cargoverse:start_cargo/hec/ember_s",
+      "manufacturer": "hec",
+      "series": "ember",
+      "name": "HEC Ember 工勤货柜 S型",
+      "empty_mass": 14,
+      "dimensions": [
+        4,
+        5,
+        5
+      ],
+      "decal_slots": [
+        "0",
+        "1",
+        "2",
+        "3",
+        "4"
+      ],
+      "sha256": "2e0023f5280b8d8cdfd4aff0145e4620c197480b4fa7fd820a6c165ec0a74833"
+    },
+    {
+      "id": "cargoverse:hri/scout_s",
+      "old_id": "cargoverse:hri/starter_explorer_si_s",
+      "template": "cargoverse:start_cargo/hri/scout_s",
+      "manufacturer": "hri",
+      "series": "scout",
+      "name": "HRI Scout 勘察货柜 S型",
+      "empty_mass": 12,
+      "dimensions": [
+        4,
+        5,
+        5
+      ],
+      "decal_slots": [
+        "0",
+        "1",
+        "2",
+        "3",
+        "4"
+      ],
+      "sha256": "a3c4d7bb0799c04349e5ed12563b8aeda62ae0034f96b99f5196f7e335ca5e35"
+    },
+    {
+      "id": "cargoverse:bds/rampart_s",
+      "old_id": "cargoverse:bds/starter_sentinel_mc_s",
+      "template": "cargoverse:start_cargo/bds/rampart_s",
+      "manufacturer": "bds",
+      "series": "rampart",
+      "name": "BDS Rampart 哨勤货柜 S型",
+      "empty_mass": 16,
+      "dimensions": [
+        4,
+        5,
+        5
+      ],
+      "decal_slots": [
+        "0",
+        "1",
+        "2",
+        "3",
+        "4"
+      ],
+      "sha256": "94ab2def8ad8d0cecea3ca726b101d7bbac52a67c86f018c5df36ccac1b3f067"
+    },
+    {
+      "id": "cargoverse:rex/patchwork_s",
+      "old_id": "cargoverse:rex/starter_salvage_lm_s",
+      "template": "cargoverse:start_cargo/rex/patchwork_s",
+      "manufacturer": "rex",
+      "series": "patchwork",
+      "name": "REX Patchwork 拾荒货柜 S型",
+      "empty_mass": 14,
+      "dimensions": [
+        4,
+        5,
+        5
+      ],
+      "decal_slots": [
+        "0",
+        "1",
+        "2",
+        "3",
+        "4"
+      ],
+      "sha256": "952bee5c89edc1eaafb38656d7e29145b292511868d1a2af9c6259782f6db294"
+    }
   ]
 }

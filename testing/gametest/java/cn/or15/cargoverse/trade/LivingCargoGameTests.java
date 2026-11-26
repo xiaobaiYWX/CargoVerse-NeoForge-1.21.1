@@ -200,7 +200,7 @@ public final class LivingCargoGameTests {
         cn.or15.cargoverse.item.VoidSettlementUnitItem.setBalance(wallet,1000);player.getInventory().setItem(0,wallet);
         var bank=wallet.copy();core.installSettlementUnit(bank);
         cn.or15.cargoverse.player.PlayerShippingProfileSavedData.get(level).register(player.getUUID(),name,0,"test",ResourceLocation.parse("cargoverse:skyport"),
-            new cn.or15.cargoverse.registration.RegistrationPointDefinition(ResourceLocation.parse("test:living_registration"),"Test","cargo","S",List.of(),0));
+            new cn.or15.cargoverse.registration.RegistrationPointDefinition(ResourceLocation.parse("test:living_registration"),"Test","cargo","S"));
         return player;
     }
     private static CargoContainerInstance asset(GameTestHelper helper,UUID owner) {

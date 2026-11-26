@@ -1,0 +1,149 @@
+{
+  "schema_version": 1,
+  "stages": [
+    [
+      {
+        "id": "industrial_components",
+        "item": "cargoverse:industrial_components",
+        "quantity": 8,
+        "reputation": 4
+      },
+      {
+        "id": "standard_fasteners",
+        "item": "cargoverse:standard_fasteners",
+        "quantity": 8,
+        "reputation": 4
+      },
+      {
+        "id": "cushioning_module",
+        "item": "cargoverse:cushioning_module",
+        "quantity": 8,
+        "reputation": 3
+      },
+      {
+        "id": "textile_bundle",
+        "item": "cargoverse:textile_bundle",
+        "quantity": 8,
+        "reputation": 3
+      }
+    ],
+    [
+      {
+        "id": "industrial_components",
+        "item": "cargoverse:industrial_components",
+        "quantity": 16,
+        "reputation": 7
+      },
+      {
+        "id": "standard_fasteners",
+        "item": "cargoverse:standard_fasteners",
+        "quantity": 16,
+        "reputation": 7
+      },
+      {
+        "id": "refined_desiccant",
+        "item": "cargoverse:refined_desiccant",
+        "quantity": 16,
+        "reputation": 6
+      },
+      {
+        "id": "optical_lenses",
+        "item": "cargoverse:optical_lenses",
+        "quantity": 16,
+        "reputation": 6
+      }
+    ],
+    [
+      {
+        "id": "industrial_components",
+        "item": "cargoverse:industrial_components",
+        "quantity": 32,
+        "reputation": 9
+      },
+      {
+        "id": "standard_fasteners",
+        "item": "cargoverse:standard_fasteners",
+        "quantity": 32,
+        "reputation": 9
+      },
+      {
+        "id": "thermal_control_unit",
+        "item": "cargoverse:thermal_control_unit",
+        "quantity": 32,
+        "reputation": 8
+      },
+      {
+        "id": "survey_film",
+        "item": "cargoverse:survey_film",
+        "quantity": 32,
+        "reputation": 8
+      }
+    ],
+    [
+      {
+        "id": "industrial_components",
+        "item": "cargoverse:industrial_components",
+        "quantity": 64,
+        "reputation": 11
+      },
+      {
+        "id": "standard_fasteners",
+        "item": "cargoverse:standard_fasteners",
+        "quantity": 64,
+        "reputation": 11
+      },
+      {
+        "id": "precision_imaging_module",
+        "item": "cargoverse:precision_imaging_module",
+        "quantity": 64,
+        "reputation": 10
+      },
+      {
+        "id": "pressure_regulator",
+        "item": "cargoverse:pressure_regulator",
+        "quantity": 64,
+        "reputation": 10
+      }
+    ],
+    [
+      {
+        "id": "industrial_components",
+        "item": "cargoverse:industrial_components",
+        "quantity": 128,
+        "reputation": 14
+      },
+      {
+        "id": "standard_fasteners",
+        "item": "cargoverse:standard_fasteners",
+        "quantity": 128,
+        "reputation": 14
+      },
+      {
+        "id": "thermal_control_unit",
+        "item": "cargoverse:thermal_control_unit",
+        "quantity": 128,
+        "reputation": 14
+      },
+      {
+        "id": "precision_imaging_module",
+        "item": "cargoverse:precision_imaging_module",
+        "quantity": 128,
+        "reputation": 14
+      }
+    ]
+  ],
+  "repeatable": [
+    {
+      "id": "paper",
+      "item": "minecraft:paper",
+      "quantity": 2,
+      "reputation": 8
+    },
+    {
+      "id": "glass",
+      "item": "minecraft:glass",
+      "quantity": 2,
+      "reputation": 8
+    }
+  ]
+}

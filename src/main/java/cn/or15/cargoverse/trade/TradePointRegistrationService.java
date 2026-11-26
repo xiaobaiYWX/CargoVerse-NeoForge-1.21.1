@@ -28,6 +28,25 @@ public final class TradePointRegistrationService {
         return true;
     }
 
+    public static boolean applyDefinition(ServerLevel level, String tradePointId,
+                                          ResourceLocation definitionId, BlockPos pos) {
+        var definitions = TradePointDefinitionReloadListener.INSTANCE;
+        if (!definitions.contains(definitionId)) return false;
+        var definition = definitions.get(definitionId.toString());
+        TradePointState initial;
+        try {
+            initial = TradePointState.initial(tradePointId, level.getGameTime(), definition);
+        } catch (IllegalArgumentException | IllegalStateException invalidCatalogue) {
+            return false;
+        }
+        var data = TradePointEconomySavedData.get(level);
+        var old = data.currentState(tradePointId);
+        if (old != null) initial = initial.withLifetimeTotals(old);
+        return data.replaceDefinition(tradePointId, new TradePointRegistration(
+            definition.id().toString(), level.dimension().location().toString(), pos,
+            TradePointModuleSelector.select(tradePointId, definition)), initial);
+    }
+
     public static void unregister(ServerLevel level, String tradePointId, BlockPos pos) {
         TradePointEconomySavedData data = TradePointEconomySavedData.get(level);
         String effectiveId = TradePointIds.effective(tradePointId);

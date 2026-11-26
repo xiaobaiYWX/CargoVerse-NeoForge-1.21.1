@@ -7,7 +7,7 @@
   "description": {
     "translate": "manufacturer.cargoverse.hec.description"
   },
-  "starter_container": "cargoverse:hec/starter_apollo_sd_s",
+  "starter_container": "cargoverse:hec/ember_s",
   "reputation": {
     "levels": [
       {

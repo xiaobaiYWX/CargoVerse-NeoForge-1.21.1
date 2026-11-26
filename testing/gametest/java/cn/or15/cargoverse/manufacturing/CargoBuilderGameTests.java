@@ -15,6 +15,7 @@ import net.minecraft.gametest.framework.*;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.*;
 import net.minecraft.world.level.GameType;
@@ -180,7 +181,8 @@ public final class CargoBuilderGameTests {
                 "Ordinary paper accepted as blank");
         h.assertTrue(!menu.getSlot(0).mayPlace(CargoBlueprints.blank()),"Test tool accepted an input carrier");
         var available = CargoManufacturingRecipes.INSTANCE.ids().stream()
-            .filter(id -> cn.or15.cargoverse.trade.CargoContainerOfferService.resolve(CargoManufacturingRecipes.INSTANCE.get(id).container().toString()).isPresent())
+            .filter(id -> cn.or15.cargoverse.trade.CargoContainerOfferService.resolve(CargoManufacturingRecipes.INSTANCE.get(id).container().toString())
+                .filter(offer -> !offer.container().isStarter()).isPresent())
             .map(Object::toString).collect(java.util.stream.Collectors.toSet());
         h.assertTrue(entries.stream().map(cn.or15.cargoverse.menu.CargoBlueprintPrinterMenu.Entry::id)
             .collect(java.util.stream.Collectors.toSet()).equals(available) && entries.size()==available.size(),
@@ -373,7 +375,7 @@ public final class CargoBuilderGameTests {
         var id=ResourceLocation.parse("cargoverse:builder_test");
         cn.or15.cargoverse.player.PlayerShippingProfileSavedData.get(h.getLevel()).register(
             player.getUUID(),player.getGameProfile().getName(),0,"test",ResourceLocation.parse("cargoverse:spl"),
-            new cn.or15.cargoverse.registration.RegistrationPointDefinition(id,"test","shipping","S",List.of(),0));
+            new cn.or15.cargoverse.registration.RegistrationPointDefinition(id,"test","shipping","S"));
     }
 
     static Setup setup(GameTestHelper h, Direction facing) {
@@ -435,7 +437,9 @@ public final class CargoBuilderGameTests {
         var s = setup(h, Direction.NORTH);
         var be = s.builder();
         var level = h.getLevel();
-        var blocked = be.getBlockPos().south(4);
+        var belowOutput = be.getBlockPos().south(4);
+        var blocked = belowOutput.above();
+        level.setBlock(belowOutput, Blocks.STONE.defaultBlockState(), Block.UPDATE_ALL);
         level.setBlock(blocked, Blocks.STONE.defaultBlockState(), Block.UPDATE_ALL);
         h.assertTrue(
                 !be.start(s.owner()) && !be.busy() && materialCount(be) == s.materials(),
@@ -494,6 +498,8 @@ public final class CargoBuilderGameTests {
                                 h.assertTrue(
                                         data.builderJob(id) == null && materialCount(resumed) == 0,
                                         "Successful job retained/refunded materials");
+                                h.assertTrue(level.getBlockState(belowOutput).is(Blocks.STONE),
+                                        "Construction replaced a block underneath the elevated output");
                                 resumed.dismantle();
                                 h.assertTrue(
                                         CargoInstanceRepository.get(level).peekById(id) != null,
@@ -544,11 +550,18 @@ public final class CargoBuilderGameTests {
         for (var direction : Direction.Plane.HORIZONTAL) {
             var s = setup(h, direction);
             var be = s.builder();
+            int expectedHeight = be.getBlockPos().getY() + 1;
+            s.owner().setItemInHand(InteractionHand.MAIN_HAND, be.inputs.removeItemNoUpdate(0));
+            h.assertTrue(be.transferBlueprint(s.owner(), InteractionHand.MAIN_HAND)
+                            && !be.preview.isEmpty() && be.outputOrigin.getY() == expectedHeight,
+                    "Idle preview was not raised");
             h.assertTrue(
                     be.start(s.owner()),
                     "Directional start failed: " + direction + " " + be.status);
             var job = be.job();
             var offset = BlockPos.of(job.getLong("Center")).subtract(be.getBlockPos());
+            h.assertTrue(offset.getY() == 1 && be.outputOrigin.getY() == expectedHeight,
+                    "Construction volume must start one block above the builder base: " + direction);
             h.assertTrue(
                     offset.getX() * direction.getStepX() + offset.getZ() * direction.getStepZ() < 0,
                     "Output must be behind the operating face: " + direction);

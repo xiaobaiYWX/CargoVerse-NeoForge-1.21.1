@@ -223,38 +223,6 @@
       "cargo_container_definition": "cargoverse:vbs/harvest_lm_s"
     },
     {
-      "id": "starter_aui_atlas_sd_s",
-      "cargo_container_definition": "cargoverse:aui/starter_atlas_sd_s"
-    },
-    {
-      "id": "starter_bds_sentinel_mc_s",
-      "cargo_container_definition": "cargoverse:bds/starter_sentinel_mc_s"
-    },
-    {
-      "id": "starter_dmc_boreal_sd_m",
-      "cargo_container_definition": "cargoverse:dmc/starter_boreal_sd_m"
-    },
-    {
-      "id": "starter_hec_apollo_sd_s",
-      "cargo_container_definition": "cargoverse:hec/starter_apollo_sd_s"
-    },
-    {
-      "id": "starter_hri_explorer_si_s",
-      "cargo_container_definition": "cargoverse:hri/starter_explorer_si_s"
-    },
-    {
-      "id": "starter_rex_salvage_lm_s",
-      "cargo_container_definition": "cargoverse:rex/starter_salvage_lm_s"
-    },
-    {
-      "id": "starter_spl_courier_mc_s",
-      "cargo_container_definition": "cargoverse:spl/starter_courier_mc_s"
-    },
-    {
-      "id": "starter_vbs_harvest_lm_s",
-      "cargo_container_definition": "cargoverse:vbs/starter_harvest_lm_s"
-    },
-    {
       "id": "test_hec_boreas_hd_x",
       "cargo_container_definition": "cargoverse:hec/boreas_hd_x"
     },

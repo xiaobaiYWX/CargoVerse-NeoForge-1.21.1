@@ -1,0 +1,34 @@
+{
+  "schema_version": 3,
+  "container": "cargoverse:aui/origin_s",
+  "duration_ticks": 400,
+  "required_license": "S",
+  "item_costs": [
+    {
+      "ingredient": {
+        "item": "minecraft:iron_ingot"
+      },
+      "count": 16
+    },
+    {
+      "ingredient": {
+        "item": "cargoverse:standard_fasteners"
+      },
+      "count": 4
+    },
+    {
+      "ingredient": {
+        "item": "cargoverse:industrial_components"
+      },
+      "count": 2
+    }
+  ],
+  "blueprint_cost": {
+    "currency": "cargoverse:void_byte",
+    "amount": 0
+  },
+  "required_reputation": {
+    "manufacturer": "cargoverse:aui",
+    "level": 0
+  }
+}

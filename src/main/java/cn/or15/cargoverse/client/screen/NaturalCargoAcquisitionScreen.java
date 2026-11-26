@@ -94,24 +94,29 @@ public final class NaturalCargoAcquisitionScreen extends CargoMenuScreen<Natural
         return (value.signum()>0?"+":"")+value.toPlainString()+"%";
     }
     static String quantity(NaturalCargoAcquisitionRow row) {
-        return catalogueStock(row.key(), row.remaining(), row.operationStep(), row.unlimited());
+        return catalogueCount(row.key(), row.remaining(), row.operationStep(), row.unlimited());
     }
-    private static Component text(String key) {return Component.translatable("screen.cargoverse.cargo_acquisition."+key);}
+    private static Component text(String key, Object... args) {
+        return Component.translatable("screen.cargoverse.cargo_acquisition." + key, args);
+    }
     @Override public void render(GuiGraphics g,int mx,int my,float partial) {
         super.render(g,mx,my,partial);
         for(int cell=0;cell<15;cell++) {
             int index=scrollRow*5+cell;if(index>=menu.rows().size())break;
             if(GuiButtonFeedback.contains(leftPos+4+(cell%5)*44,topPos+68+(cell/5)*36,40,33,mx,my)) {
                 var row=menu.rows().get(index);
+                String unit=CargoSelectors.kind(row.key()).unit();
+                Component tradeUnit = text("unit", row.operationStep() + " " + unit);
                 if(row.locked()) {
-                    g.renderComponentTooltip(font,NaturalCargoCatalogueCard.lockTooltip(row.key(),row.unlockProsperityLevel()),mx,my);
+                    g.renderComponentTooltip(font,NaturalCargoCatalogueCard.lockTooltip(row.key(),row.unlockProsperityLevel(),tradeUnit),mx,my);
                     break;
                 }
-                String unit=CargoSelectors.kind(row.key()).unit();
+                String available = row.unlimited() ? text("unlimited").getString()
+                    : catalogueStock(row.key(), row.remaining(), row.operationStep(), false);
                 g.renderComponentTooltip(font,List.of(ItemCargoNames.name(row.key()),
                     Component.literal(row.key()).withStyle(ChatFormatting.DARK_GRAY),
-                    Component.translatable("screen.cargoverse.cargo_acquisition.unit",row.operationStep()+" "+unit),
-                    Component.translatable("screen.cargoverse.cargo_acquisition.available",row.unlimited()?text("unlimited").getString():quantity(row))),mx,my);
+                    tradeUnit,
+                    text("available", available)),mx,my);
                 break;
             }
         }

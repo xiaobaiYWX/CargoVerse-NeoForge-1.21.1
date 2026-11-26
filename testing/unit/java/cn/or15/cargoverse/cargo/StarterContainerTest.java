@@ -6,11 +6,40 @@ import org.junit.jupiter.api.Test;
 
 class StarterContainerTest {
     @Test
+    void eightStarterSeriesUseIndependentTemplatesAndHaveNoProtectionCosts() throws Exception {
+        var definitions = cn.or15.cargoverse.trade.TradePointTestData.bundled("cargo_containers");
+        var manufacturers = cn.or15.cargoverse.trade.TradePointTestData.bundled("manufacturers");
+        var recipes = cn.or15.cargoverse.trade.TradePointTestData.bundled("cargo_manufacturing_recipes");
+        var templates = new java.util.HashSet<String>();
+        for (var manufacturer : manufacturers.values()) {
+            var id = net.minecraft.resources.ResourceLocation.parse(
+                    manufacturer.getAsJsonObject().get("starter_container").getAsString());
+            var definition = definitions.get(id).getAsJsonObject();
+            assertTrue(definition.getAsJsonObject("abilities").isEmpty(), id.toString());
+            assertEquals("S", definition.get("size_class").getAsString());
+            assertEquals(2048, definition.get("capacity").getAsInt());
+            String template = definition.get("template").getAsString();
+            assertTrue(template.startsWith("cargoverse:start_cargo/"));
+            assertTrue(templates.add(template));
+            assertTrue(java.nio.file.Files.exists(cn.or15.cargoverse.test.CargoVerseTestKit.projectRoot()
+                    .resolve("src/main/resources/data/cargoverse/structure/" + template.substring(11) + ".nbt")));
+            var costs = new java.util.HashMap<String, Integer>();
+            for (var entry : recipes.get(id).getAsJsonObject().getAsJsonArray("item_costs")) {
+                var row = entry.getAsJsonObject();
+                assertNull(costs.put(row.getAsJsonObject("ingredient").get("item").getAsString(), row.get("count").getAsInt()));
+            }
+            assertEquals(java.util.Map.of("minecraft:iron_ingot", 16,
+                    "cargoverse:standard_fasteners", 4, "cargoverse:industrial_components", 2), costs);
+        }
+        assertEquals(8, templates.size());
+    }
+
+    @Test
     void onlyDedicatedStarterDefinitionsMayHaveZeroPointsAndTheirBlueprintsMustBeFree()
             throws Exception {
         var definitions = cn.or15.cargoverse.trade.TradePointTestData.bundled("cargo_containers");
         var id =
-                net.minecraft.resources.ResourceLocation.parse("cargoverse:aui/starter_atlas_sd_s");
+                net.minecraft.resources.ResourceLocation.parse("cargoverse:aui/origin_s");
         var json = definitions.get(id).getAsJsonObject().deepCopy();
         var definition = cn.or15.cargoverse.cargo.data.CargoContainerDefinition.fromJson(id, json);
         assertTrue(definition.isStarter());

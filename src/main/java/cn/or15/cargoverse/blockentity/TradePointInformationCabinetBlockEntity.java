@@ -7,6 +7,7 @@ import cn.or15.cargoverse.trade.TradePointRegistrationAnchor;
 import cn.or15.cargoverse.trade.TradePointRegistrationService;
 import cn.or15.cargoverse.trade.TradePointSnapshotFactory;
 import cn.or15.cargoverse.trade.TradePointInstanceBindingTarget;
+import cn.or15.cargoverse.trade.TradePointEconomySavedData;
 import cn.or15.cargoverse.trade.TradePointStructureInstanceSavedData;
 import cn.or15.cargoverse.worldui.WorldUiController;
 import cn.or15.cargoverse.worldui.WorldUiTargetSnapshot;
@@ -35,18 +36,16 @@ public final class TradePointInformationCabinetBlockEntity extends BlockEntity
     implements TradePointRegistrationAnchor, WorldUiController {
     private static final String CARRY_ON_LOCK = "cargoverse:trade_point_information_cabinet";
     private static final int REFRESH_INTERVAL = 20;
-    private static final int MAX_MANUALLY_BOUND_TERMINALS = 512;
+    private static final int MAX_LEGACY_TERMINALS = 512;
     private String instanceId = "";
     private String tradePointId = "";
     private String tradePointDefinitionId = "";
     private String tradePointDisplayName = "";
     private long uiRevision;
     private int prosperityLevel;
-    private double activity;
-    private double activityDelta;
-    private double currentDayTradeValue;
+    private long currentDayTradeValue;
     private long ticksPerDay = 24_000L;
-    private final Set<BlockPos> manuallyBoundTerminals = new LinkedHashSet<>();
+    private final Set<BlockPos> legacyTerminalPositions = new LinkedHashSet<>();
 
     public TradePointInformationCabinetBlockEntity(BlockPos pos, BlockState state) {
         super(ModBlockEntities.TRADE_POINT_INFORMATION_CABINET.get(), pos, state);
@@ -56,7 +55,7 @@ public final class TradePointInformationCabinetBlockEntity extends BlockEntity
                                   TradePointInformationCabinetBlockEntity cabinet) {
         if (!(level instanceof ServerLevel serverLevel)
             || (serverLevel.getGameTime() + pos.asLong()) % REFRESH_INTERVAL != 0L) return;
-        cabinet.pruneManualBindings(serverLevel);
+        cabinet.pruneBindings(serverLevel);
         cabinet.refreshDisplay();
     }
 
@@ -70,63 +69,14 @@ public final class TradePointInformationCabinetBlockEntity extends BlockEntity
         return effectiveTradePointId();
     }
 
-    public boolean isStructureLocked() {
-        return this.level instanceof ServerLevel serverLevel
-            && TradePointStructureInstanceSavedData.get(serverLevel)
-                .isGeneratedStructureInstance(effectiveTradePointId());
-    }
-
-    public Set<BlockPos> manuallyBoundTerminalPositions() {
-        return Set.copyOf(this.manuallyBoundTerminals);
-    }
-
-    public boolean addManuallyBoundTerminal(BlockPos pos) {
-        if (pos == null || this.manuallyBoundTerminals.size()
-            >= MAX_MANUALLY_BOUND_TERMINALS
-            || !this.manuallyBoundTerminals.add(pos.immutable())) {
-            return false;
+    private void pruneBindings(ServerLevel level) {
+        String id = effectiveTradePointId();
+        var data = TradePointEconomySavedData.get(level);
+        for (BlockPos pos : data.boundTerminals(id)) {
+            if (!level.hasChunk(pos.getX() >> 4, pos.getZ() >> 4)) continue;
+            if (!(level.getBlockEntity(pos) instanceof TradePointInstanceBindingTarget target)
+                || !id.equals(target.boundTradePointInstanceId())) data.removeTerminal(id, pos);
         }
-        markUpdated();
-        return true;
-    }
-
-    public void removeManuallyBoundTerminal(BlockPos pos) {
-        if (pos != null && this.manuallyBoundTerminals.remove(pos)) markUpdated();
-    }
-
-    public int unbindAllManualTerminals() {
-        if (!(this.level instanceof ServerLevel serverLevel)) return 0;
-        int count = 0;
-        for (BlockPos pos : Set.copyOf(this.manuallyBoundTerminals)) {
-            // Explicit bulk unbinding and cabinet removal are rare operations.
-            // Load the recorded chunks so an unloaded terminal cannot retain a
-            // binding after the cabinet has discarded its reverse reference.
-            serverLevel.getChunk(pos.getX() >> 4, pos.getZ() >> 4);
-            if (serverLevel.getBlockEntity(pos)
-                instanceof TradePointInstanceBindingTarget target
-                && effectiveTradePointId().equals(
-                    target.boundTradePointInstanceId())) {
-                target.unbindTradePointInstance();
-                count++;
-            }
-        }
-        if (!this.manuallyBoundTerminals.isEmpty()) {
-            this.manuallyBoundTerminals.clear();
-            markUpdated();
-        }
-        return count;
-    }
-
-    private void pruneManualBindings(ServerLevel serverLevel) {
-        boolean changed = this.manuallyBoundTerminals.removeIf(pos -> {
-            if (!serverLevel.getChunkSource().hasChunk(pos.getX() >> 4,
-                pos.getZ() >> 4)) return false;
-            return !(serverLevel.getBlockEntity(pos)
-                instanceof TradePointInstanceBindingTarget target)
-                || !effectiveTradePointId().equals(
-                    target.boundTradePointInstanceId());
-        });
-        if (changed) markUpdated();
     }
 
     public String tradePointDefinitionId() {
@@ -145,22 +95,17 @@ public final class TradePointInformationCabinetBlockEntity extends BlockEntity
      * registration service.</p>
      */
     public boolean setTradePointDefinitionId(String definitionId) {
-        if (isStructureLocked()) return false;
+        if (!(this.level instanceof ServerLevel serverLevel)) return false;
         ResourceLocation parsed = ResourceLocation.tryParse(
             normalizeDefinition(definitionId));
         if (parsed == null
             || !TradePointDefinitionReloadListener.INSTANCE.contains(parsed)) return false;
         String normalized = parsed.toString();
-        if (normalized.equals(this.tradePointDefinitionId)) {
-            registerDefinition();
-            return true;
-        }
+        if (!TradePointRegistrationService.applyDefinition(serverLevel,
+            effectiveTradePointId(), parsed, this.worldPosition)) return false;
         this.tradePointDefinitionId = normalized;
-        if (this.level instanceof ServerLevel serverLevel) {
-            TradePointStructureInstanceSavedData.get(serverLevel)
-                .updateDefinition(effectiveTradePointId(), normalized);
-        }
-        registerDefinition();
+        TradePointStructureInstanceSavedData.get(serverLevel)
+            .updateDefinition(effectiveTradePointId(), normalized);
         refreshDisplay();
         markUpdated();
         return true;
@@ -170,7 +115,7 @@ public final class TradePointInformationCabinetBlockEntity extends BlockEntity
     public void bindTradePointRegistration(String instanceId,
                                            String tradePointDefinitionId) {
         String normalizedInstanceId = TradePointIds.normalize(instanceId);
-        if (normalizedInstanceId.isBlank()) return;
+        if (normalizedInstanceId.isBlank() || hasTradePointDefinition()) return;
         String previousTradePointId = effectiveTradePointId();
         this.instanceId = normalizedInstanceId;
         this.tradePointId = normalizedInstanceId;
@@ -194,6 +139,12 @@ public final class TradePointInformationCabinetBlockEntity extends BlockEntity
         super.onLoad();
         ensureIds();
         registerDefinition();
+        if (this.level instanceof ServerLevel serverLevel && !legacyTerminalPositions.isEmpty()) {
+            var data = TradePointEconomySavedData.get(serverLevel);
+            legacyTerminalPositions.forEach(pos -> data.addTerminal(effectiveTradePointId(), pos));
+            legacyTerminalPositions.clear();
+            setChanged();
+        }
         refreshDisplay();
     }
 
@@ -209,15 +160,7 @@ public final class TradePointInformationCabinetBlockEntity extends BlockEntity
         return this.prosperityLevel;
     }
 
-    public double activity() {
-        return this.activity;
-    }
-
-    public double activityDelta() {
-        return this.activityDelta;
-    }
-
-    public double currentDayTradeValue() {
+    public long currentDayTradeValue() {
         return this.currentDayTradeValue;
     }
 
@@ -265,12 +208,8 @@ public final class TradePointInformationCabinetBlockEntity extends BlockEntity
         tag.putString("UiTradePointDisplayName", this.tradePointDisplayName);
         tag.putLong("UiRevision", this.uiRevision);
         tag.putInt("UiProsperityLevel", this.prosperityLevel);
-        tag.putDouble("UiActivity", this.activity);
-        tag.putDouble("UiActivityDelta", this.activityDelta);
-        tag.putDouble("UiCurrentDayTradeValue", this.currentDayTradeValue);
+        tag.putLong("UiDailyTradeValue", this.currentDayTradeValue);
         tag.putLong("UiTicksPerDay", this.ticksPerDay);
-        tag.putLongArray("ManuallyBoundTerminals", this.manuallyBoundTerminals
-            .stream().mapToLong(BlockPos::asLong).toArray());
     }
 
     @Override
@@ -286,17 +225,14 @@ public final class TradePointInformationCabinetBlockEntity extends BlockEntity
         this.uiRevision = Math.max(0L, tag.getLong("UiRevision"));
         this.prosperityLevel = Math.max(0, Math.min(5,
             tag.getInt("UiProsperityLevel")));
-        this.activity = finiteNonNegative(tag.getDouble("UiActivity"));
-        this.activityDelta = finiteSignedUnit(tag.getDouble("UiActivityDelta"));
-        this.currentDayTradeValue = finiteNonNegative(
-            tag.getDouble("UiCurrentDayTradeValue"));
+        this.currentDayTradeValue = Math.max(0L, tag.getLong("UiDailyTradeValue"));
         this.ticksPerDay = tag.contains("UiTicksPerDay")
             ? Math.max(1L, tag.getLong("UiTicksPerDay")) : 24_000L;
-        this.manuallyBoundTerminals.clear();
+        this.legacyTerminalPositions.clear();
         long[] positions = tag.getLongArray("ManuallyBoundTerminals");
         for (int index = 0; index < positions.length
-            && index < MAX_MANUALLY_BOUND_TERMINALS; index++) {
-            this.manuallyBoundTerminals.add(BlockPos.of(positions[index]));
+            && index < MAX_LEGACY_TERMINALS; index++) {
+            this.legacyTerminalPositions.add(BlockPos.of(positions[index]));
         }
         ensureIds();
     }
@@ -344,20 +280,14 @@ public final class TradePointInformationCabinetBlockEntity extends BlockEntity
         String nextDisplayName = normalizeDisplayName(snapshot.displayName());
         int nextProsperity = Math.max(0, Math.min(5,
             snapshot.prosperityLevel()));
-        double nextActivity = finiteNonNegative(snapshot.activity());
-        double nextTradeValue = finiteNonNegative(snapshot.currentDayTradeValue());
+        long nextTradeValue = snapshot.currentDayTradeValue();
         long nextTicksPerDay = Math.max(1L, snapshot.ticksPerDay());
         if (nextDisplayName.equals(this.tradePointDisplayName)
             && nextProsperity == this.prosperityLevel
-            && Double.compare(nextActivity, this.activity) == 0
-            && Double.compare(nextTradeValue, this.currentDayTradeValue) == 0
+            && nextTradeValue == this.currentDayTradeValue
             && nextTicksPerDay == this.ticksPerDay) return;
-        if (Double.compare(nextActivity, this.activity) != 0) {
-            this.activityDelta = finiteSignedUnit(nextActivity - this.activity);
-        }
         this.tradePointDisplayName = nextDisplayName;
         this.prosperityLevel = nextProsperity;
-        this.activity = nextActivity;
         this.currentDayTradeValue = nextTradeValue;
         this.ticksPerDay = nextTicksPerDay;
         this.uiRevision++;
@@ -366,14 +296,11 @@ public final class TradePointInformationCabinetBlockEntity extends BlockEntity
 
     private void clearDisplay() {
         if (this.tradePointDisplayName.isBlank() && this.prosperityLevel == 0
-            && this.activity == 0.0D && this.activityDelta == 0.0D
-            && this.currentDayTradeValue == 0.0D
+            && this.currentDayTradeValue == 0L
             && this.ticksPerDay == 24_000L) return;
         this.tradePointDisplayName = "";
         this.prosperityLevel = 0;
-        this.activity = 0.0D;
-        this.activityDelta = 0.0D;
-        this.currentDayTradeValue = 0.0D;
+        this.currentDayTradeValue = 0L;
         this.ticksPerDay = 24_000L;
         this.uiRevision++;
         markUpdated();
@@ -401,11 +328,4 @@ public final class TradePointInformationCabinetBlockEntity extends BlockEntity
             ? normalized : normalized.substring(0, 128);
     }
 
-    private static double finiteNonNegative(double value) {
-        return Double.isFinite(value) ? Math.max(0.0D, value) : 0.0D;
-    }
-
-    private static double finiteSignedUnit(double value) {
-        return Double.isFinite(value) ? Math.max(-1.0D, Math.min(1.0D, value)) : 0.0D;
-    }
 }

@@ -1,0 +1,89 @@
+{
+  "schema_version": 1,
+  "stages": [
+    [
+      {
+        "id": "copper_ingot",
+        "item": "minecraft:copper_ingot",
+        "quantity": 2,
+        "reputation": 8
+      },
+      {
+        "id": "glass",
+        "item": "minecraft:glass",
+        "quantity": 1,
+        "reputation": 6
+      }
+    ],
+    [
+      {
+        "id": "redstone",
+        "item": "minecraft:redstone",
+        "quantity": 3,
+        "reputation": 16
+      },
+      {
+        "id": "quartz",
+        "item": "minecraft:quartz",
+        "quantity": 2,
+        "reputation": 12
+      }
+    ],
+    [
+      {
+        "id": "iron_sheet",
+        "item": "create:iron_sheet",
+        "quantity": 3,
+        "reputation": 18
+      },
+      {
+        "id": "amethyst_shard",
+        "item": "minecraft:amethyst_shard",
+        "quantity": 2,
+        "reputation": 14
+      }
+    ],
+    [
+      {
+        "id": "electron_tube",
+        "item": "create:electron_tube",
+        "quantity": 2,
+        "reputation": 24
+      },
+      {
+        "id": "polished_rose_quartz",
+        "item": "create:polished_rose_quartz",
+        "quantity": 3,
+        "reputation": 18
+      }
+    ],
+    [
+      {
+        "id": "precision_mechanism",
+        "item": "create:precision_mechanism",
+        "quantity": 2,
+        "reputation": 36
+      },
+      {
+        "id": "redstone",
+        "item": "minecraft:redstone",
+        "quantity": 5,
+        "reputation": 20
+      }
+    ]
+  ],
+  "repeatable": [
+    {
+      "id": "copper_ingot",
+      "item": "minecraft:copper_ingot",
+      "quantity": 2,
+      "reputation": 8
+    },
+    {
+      "id": "redstone",
+      "item": "minecraft:redstone",
+      "quantity": 2,
+      "reputation": 8
+    }
+  ]
+}

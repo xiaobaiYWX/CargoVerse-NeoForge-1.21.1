@@ -7,8 +7,9 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Vector3d;
 
+import static cn.or15.cargoverse.blockentity.CargoDockingPairingService.MAGNET_PAIR_DISTANCE;
+
 final class CargoDockingPortPair {
-    private static final double GUIDE_RANGE = 5.0D;
     private static final double MIN_GUIDE_VELOCITY = 0.06D;
     private static final double MAX_GUIDE_VELOCITY = 0.28D;
 
@@ -25,7 +26,7 @@ final class CargoDockingPortPair {
         Vec3 secondTip = Sable.HELPER.projectOutOfSubLevel(level, second.getDockingSurfacePosition());
         Vec3 deltaTip = secondTip.subtract(firstTip);
         double distance = deltaTip.length();
-        if (distance > GUIDE_RANGE) {
+        if (distance > MAGNET_PAIR_DISTANCE) {
             return false;
         }
         if (distance < 1.0E-4D) {
@@ -33,7 +34,7 @@ final class CargoDockingPortPair {
         }
 
         Vec3 direction = deltaTip.scale(1.0D / distance);
-        double proximity = 1.0D - Math.min(1.0D, distance / GUIDE_RANGE);
+        double proximity = 1.0D - distance / MAGNET_PAIR_DISTANCE;
         double strength = MIN_GUIDE_VELOCITY + (MAX_GUIDE_VELOCITY - MIN_GUIDE_VELOCITY) * proximity;
         Vector3d firstVelocity = new Vector3d(direction.x, direction.y, direction.z).mul(strength);
         Vector3d secondVelocity = new Vector3d(firstVelocity).negate();

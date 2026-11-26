@@ -7,7 +7,7 @@
   "description": {
     "translate": "manufacturer.cargoverse.aui.description"
   },
-  "starter_container": "cargoverse:aui/starter_atlas_sd_s",
+  "starter_container": "cargoverse:aui/origin_s",
   "reputation": {
     "levels": [
       {

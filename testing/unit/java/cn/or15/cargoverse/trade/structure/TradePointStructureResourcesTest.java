@@ -65,7 +65,7 @@ class TradePointStructureResourcesTest {
             directory(CargoManufacturingPlatformDefinition.DIRECTORY), cargo);
         var bindings = TradePointStructureBindingReloadListener.parseDefinitions(
             directory(TradePointStructureBindingReloadListener.DIRECTORY), points);
-        assertEquals(42, bindings.size());
+        assertEquals(26, bindings.size());
         Set<ResourceLocation> stations = new HashSet<>(), models = new HashSet<>();
         Map<ResourceLocation, ResourceLocation> registrationByManufacturer = Map.of(
             ResourceLocation.parse("cargoverse:aui"), ResourceLocation.parse("cargoverse:aui_industry"),
@@ -141,9 +141,9 @@ class TradePointStructureResourcesTest {
             registrationStations++;
             assertFalse(point.modules().containsKey("shop"), "Do not invent item-shop catalogues");
         }
-        assertEquals(96, recipes);
-        assertEquals(58, models.size());
-        assertEquals(24, registrationStations);
+        assertEquals(54, recipes);
+        assertEquals(50, models.size());
+        assertEquals(8, registrationStations);
         assertEquals(16, groundStations);
         var formal = new HashSet<>(points.keySet());
         formal.removeIf(id -> id.getPath().contains("/test_station/"));
@@ -183,8 +183,10 @@ class TradePointStructureResourcesTest {
             assertFalse(structure.has("start_jigsaw_name"), "Whole templates have no named connector");
             JsonObject pool = json(resource("worldgen/template_pool", structure.get("start_pool").getAsString(), ".json"));
             assertEquals("minecraft:empty", pool.get("fallback").getAsString());
-            assertEquals(1, pool.getAsJsonArray("elements").size());
-            var element = pool.getAsJsonArray("elements").get(0).getAsJsonObject().getAsJsonObject("element");
+            assertEquals(ground ? 1 : 3, pool.getAsJsonArray("elements").size());
+            for (var variant : pool.getAsJsonArray("elements")) {
+            assertEquals(1, variant.getAsJsonObject().get("weight").getAsInt());
+            var element = variant.getAsJsonObject().getAsJsonObject("element");
             assertEquals("rigid", element.get("projection").getAsString());
             assertEquals("minecraft:empty", element.get("processors").getAsString());
             String templateId = element.get("location").getAsString();
@@ -200,10 +202,11 @@ class TradePointStructureResourcesTest {
                 int highestBlock = height.getAsJsonObject("max_inclusive").get("absolute").getAsInt() - 1 + size.getInt(1) - 1;
                 assertTrue(highestBlock < 320);
             }
+            }
         }
         assertEquals(40, templates.size());
         Set<String> placed = new HashSet<>();
-        var expected = Map.of("sky_platforms", new int[]{24, 312, 32, 24, 15487102},
+        var expected = Map.of("sky_platforms", new int[]{8, 312, 32, 24, 15487102},
             "ground_stations", new int[]{16, 54, 32, 16, 15487105});
         var frequencies = Map.of("sky_platforms", 1.0, "ground_stations", 1.0);
         var sets = directory("worldgen/structure_set/trade_points");
@@ -279,11 +282,15 @@ class TradePointStructureResourcesTest {
             directory(CargoManufacturingPlatformDefinition.DIRECTORY), cargo);
         var recipes = manufacturing.get(catalogId).recipes();
         assertEquals(cargo.containers().stream().filter(cn.or15.cargoverse.cargo.data.CargoContainerDefinition::manufacturable)
+            .filter(container -> !container.isStarter())
             .map(cn.or15.cargoverse.cargo.data.CargoContainerDefinition::id).collect(java.util.stream.Collectors.toSet()), recipes.stream()
             .map(CargoManufacturingPlatformDefinition.Recipe::cargoContainerDefinition)
             .collect(java.util.stream.Collectors.toSet()));
         var formalRecipes = new HashMap<ResourceLocation, CargoManufacturingPlatformDefinition.Recipe>();
         manufacturing.forEach((id, definition) -> {
+            definition.recipes().forEach(recipe -> assertFalse(
+                cargo.container(recipe.cargoContainerDefinition()).orElseThrow().isStarter(),
+                "Starter blueprints are registration gifts, not printer offers: " + id));
             if (id.getPath().contains("/sky_station/")) definition.recipes().forEach(recipe -> {
                 var previous = formalRecipes.putIfAbsent(recipe.cargoContainerDefinition(), recipe);
                 if (previous != null) assertEquals(previous, recipe);
@@ -370,8 +377,8 @@ class TradePointStructureResourcesTest {
             var structure = json(resource("worldgen/structure", id, ".json"));
             String biomeTag = structure.get("biomes").getAsString().substring(1);
             var values = json(resource("tags/worldgen/biome", biomeTag, ".json")).getAsJsonArray("values");
-            assertTrue(values.size() >= 4 && values.size() <= 10, "Station-specific regional coverage: " + id);
-            boolean rare = member.get("weight").getAsInt() == 1;
+            assertTrue(values.size() >= 4 && values.size() <= 20, "Station-specific regional coverage: " + id);
+            boolean rare = member.get("weight").getAsInt() <= 3;
             if (rare) rareStations.add(id.substring(id.lastIndexOf('/') + 1));
             Set<String> unique = new HashSet<>();
             for (var value : values) {
@@ -382,7 +389,7 @@ class TradePointStructureResourcesTest {
                 else commonByBiome.merge(biome, 1, Integer::sum);
             }
         }
-        assertEquals(Set.of("phase_station", "remnant_exchange", "heritage_gallery", "far_reach_exchange"), rareStations);
+        assertEquals(Set.of("remnant_exchange"), rareStations);
         assertEquals(46, allBiomes.size());
         assertEquals(allBiomes, commonByBiome.keySet(), "Every allowed biome has a common station");
         for (String biome : rareBiomes) assertTrue(commonByBiome.getOrDefault(biome, 0) >= 2,
