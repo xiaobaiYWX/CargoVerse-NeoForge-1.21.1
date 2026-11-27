@@ -1,7 +1,11 @@
 package cn.or15.cargoverse.player;
 
+import cn.or15.cargoverse.player.PlayerCareerStatisticsSavedData.TradeKind;
 import cn.or15.cargoverse.registration.RegistrationPointDefinition;
+import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.StringTag;
 import net.minecraft.resources.ResourceLocation;
 import org.junit.jupiter.api.Test;
 
@@ -9,114 +13,121 @@ import java.util.List;
 import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 
 final class PlayerCareerStatisticsSavedDataTest {
     @Test
-    void accumulatesLifetimeShippingStatisticsAndPersistsThem() {
-        UUID playerId = UUID.randomUUID();
-        PlayerCareerStatisticsSavedData data =
-            new PlayerCareerStatisticsSavedData();
+    void recordsAllLegMassButOnlyItemCountsAndRanksByCombinedTurnover() {
+        UUID player = UUID.randomUUID();
+        var data = new PlayerCareerStatisticsSavedData();
+        var first = trade("a", 10L);
+        var second = trade("b", 30L);
+        var refreshedFirst = new RecentNaturalTrade(first.tradePointId(), "Updated station",
+            first.dimension(), first.position(), 40L);
+        data.recordCompletedLeg(player, 64, 6.4);
+        data.recordCompletedLeg(player, 0, 15.0);
+        assertEquals(0, data.statistics(player).visitedTradePointCount());
 
-        data.recordCargoPurchase(playerId, "cargoverse:origin", 120L);
-        data.recordCompletedLeg(playerId, "cargoverse:origin",
-            "cargoverse:destination", "raw_resource", 10L, 2.5D, 1.5D);
-        data.recordCargoDelivery(playerId, "cargoverse:destination",
-            "cargoverse:raw_resource/iron", 9L, 2.5D, 200L, 90L,
-            1_700_000_000_000L);
-        data.recordCargoDelivery(playerId, "cargoverse:destination",
-            "cargoverse:raw_resource/iron", 2L, 2.5D, 30L, 20L,
-            1_700_000_001_000L);
+        data.recordTrade(player, first, 1, 60, TradeKind.CARGO_PURCHASE);
+        data.recordTrade(player, second, 2, 90, TradeKind.CARGO_SALE);
+        data.recordTrade(player, refreshedFirst, 3, 50, TradeKind.CARGO_SALE);
+        data.recordTrade(player, trade("c", 50L), 0, 20, TradeKind.VENDING_PURCHASE);
 
-        var restored = PlayerCareerStatisticsSavedData.load(
-            data.save(new CompoundTag(), null), null).statistics(playerId);
-        assertEquals(10L, restored.totalCarriedUnits());
-        assertEquals(25.0D, restored.totalTransportMass());
-        assertEquals(11L, restored.totalDeliveredUnits());
-        assertEquals(27.5D, restored.totalDeliveredMass());
-        assertEquals(1L, restored.completedLegs());
-        assertEquals(230L, restored.totalRevenue());
-        assertEquals(120L, restored.totalCargoPurchaseSpend());
-        assertEquals(110L, restored.netTransportRevenue());
-        assertEquals(1.5D, restored.totalLostUnits());
-        assertEquals(0.15D, restored.averageCargoLossRatio());
-        assertEquals(200L, restored.highestSingleRevenue());
+        var restored = PlayerCareerStatisticsSavedData.load(data.save(new CompoundTag(), null), null)
+            .statistics(player);
+        assertEquals(21.4, restored.totalTransportMass(), 0.001);
+        assertEquals(64L, restored.totalCarriedItems());
+        assertEquals(2L, restored.completedLegs());
+        assertEquals(60L, restored.totalCargoPurchaseSpend());
+        assertEquals(140L, restored.totalRevenue());
+        assertEquals(3, restored.visitedTradePointCount());
+        assertEquals(List.of(trade("c", 50L), refreshedFirst, second), restored.recentVisits());
+        assertEquals(new PlayerCareerStatisticsSavedData.StationTotal(
+            first.tradePointId(), "Updated station", 3, 110), restored.preferredTradePoint());
+    }
+
+    @Test
+    void evictsOnlyTheRecentListAndRollsBackTheWholeEntry() {
+        UUID player = UUID.randomUUID();
+        var data = new PlayerCareerStatisticsSavedData();
+        for (int index = 0; index < 10; index++) {
+            data.recordTrade(player, trade("station" + index, index), 0, index + 1, TradeKind.CARGO_PURCHASE);
+        }
+        var before = data.statistics(player);
+        assertEquals(10, before.visitedTradePointCount());
+        assertEquals(9, before.recentVisits().size());
+        assertEquals(trade("station9", 9), before.recentVisits().getFirst());
+        assertEquals(trade("station1", 1), before.recentVisits().getLast());
+        Runnable rollback = data.compensationFor(player);
+
+        data.recordTrade(player, trade("station0", 11), 0, 100, TradeKind.CARGO_SALE);
+        var after = data.statistics(player);
+        assertEquals(10, after.visitedTradePointCount());
+        assertEquals(101, after.preferredTradePoint().amount());
+        assertEquals(trade("station0", 11), after.recentVisits().getFirst());
+        rollback.run();
+
+        assertEquals(before, data.statistics(player));
+    }
+
+    @Test
+    void restoresOnlyKnownSolidQuantityFromTheOldMixedTotal() {
+        UUID player = UUID.randomUUID();
+        var tag = new CompoundTag();
+        var row = new CompoundTag();
+        row.putUUID("PlayerId", player);
+        row.putDouble("TotalTransportMass", 25.0);
+        row.putLong("TotalCarriedUnits", 1_003);
+        var classes = new ListTag();
+        for (String cargoClass : List.of("solid", "liquid")) {
+            var entry = new CompoundTag();
+            entry.putString("CargoClass", cargoClass);
+            entry.putLong("CarriedUnits", cargoClass.equals("solid") ? 3 : 1_000);
+            classes.add(entry);
+        }
+        row.put("CargoClassTotals", classes);
+        var oldVisits = new ListTag();
+        oldVisits.add(StringTag.valueOf("test:old"));
+        row.put("VisitedTradePoints", oldVisits);
+        var recent = new ListTag();
+        recent.add(trade("recent", 20).toTag());
+        row.put("RecentNaturalTrades", recent);
+        var players = new ListTag();
+        players.add(row);
+        tag.put("Players", players);
+
+        var restored = PlayerCareerStatisticsSavedData.load(tag, null).statistics(player);
+        assertEquals(25.0, restored.totalTransportMass());
+        assertEquals(3L, restored.totalCarriedItems());
         assertEquals(2, restored.visitedTradePointCount());
-        assertEquals("raw_resource", restored.favoriteCargoClassId());
-        assertEquals(10L,
-            restored.favoriteCargoClassTotal().carriedUnits());
-        assertEquals(25.0D,
-            restored.favoriteCargoClassTotal().transportMass());
-        assertEquals(2, restored.recentDeliveries().size());
-        assertEquals(1_700_000_001_000L,
-            restored.recentDeliveries().getFirst().completedAtEpochMillis());
-        assertEquals("cargoverse:raw_resource/iron",
-            restored.recentDeliveries().getFirst().cargoGoodId());
-        assertEquals(10L,
-            restored.recentDeliveries().getFirst().netProfit());
-        assertEquals(110L,
-            restored.recentDeliveries().get(1).netProfit());
-    }
+        assertEquals(List.of(trade("recent", 20)), restored.recentVisits());
+        assertNull(restored.preferredTradePoint());
 
-    @Test
-    void favoriteCargoClassUsesUnitsThenMassAndFixedClassOrder() {
-        UUID playerId = UUID.randomUUID();
-        PlayerCareerStatisticsSavedData data =
-            new PlayerCareerStatisticsSavedData();
-
-        data.recordCompletedLeg(playerId, "test:a", "test:b",
-            "agriculture", 5L, 1.0D, 0.0D);
-        data.recordCompletedLeg(playerId, "test:b", "test:c",
-            "raw_resource", 5L, 2.0D, 0.0D);
-        assertEquals("raw_resource",
-            data.statistics(playerId).favoriteCargoClassId());
-
-        data.recordCompletedLeg(playerId, "test:c", "test:d",
-            "agriculture", 1L, 1.0D, 0.0D);
-        assertEquals("agriculture",
-            data.statistics(playerId).favoriteCargoClassId());
-    }
-
-    @Test
-    void compensationRestoresThePreviousPlayerRow() {
-        UUID playerId = UUID.randomUUID();
-        PlayerCareerStatisticsSavedData data =
-            new PlayerCareerStatisticsSavedData();
-        data.recordCargoPurchase(playerId, "cargoverse:origin", 20L);
-        Runnable compensation = data.compensationFor(playerId);
-
-        data.recordCargoDelivery(playerId, "cargoverse:destination",
-            "cargoverse:general_supplies/test", 4L, 3.0D, 50L, 30L,
-            1_700_000_000_000L);
-        compensation.run();
-
-        var statistics = data.statistics(playerId);
-        assertEquals(20L, statistics.totalCargoPurchaseSpend());
-        assertEquals(0L, statistics.totalRevenue());
-        assertEquals(1, statistics.visitedTradePointCount());
-        assertEquals(0, statistics.recentDeliveries().size());
+        var data = PlayerCareerStatisticsSavedData.load(tag, null);
+        data.recordTrade(player, trade("old", 30), 2, 0, TradeKind.CARGO_PURCHASE);
+        assertEquals("test:old", data.statistics(player).preferredTradePoint().tradePointId());
+        assertEquals(0L, data.statistics(player).preferredTradePoint().amount());
     }
 
     @Test
     void licenseCancellationDoesNotClearLifetimeStatistics() {
-        UUID playerId = UUID.randomUUID();
-        PlayerCareerStatisticsSavedData career =
-            new PlayerCareerStatisticsSavedData();
-        PlayerShippingProfileSavedData profile =
-            new PlayerShippingProfileSavedData();
-        RegistrationPointDefinition definition =
-            new RegistrationPointDefinition(
-                ResourceLocation.parse("test:registration"), "Terminal",
-                "Contract Agent", "S");
+        UUID player = UUID.randomUUID();
+        var career = new PlayerCareerStatisticsSavedData();
+        var profile = new PlayerShippingProfileSavedData();
+        var definition = new RegistrationPointDefinition(
+            ResourceLocation.parse("test:registration"), "Terminal", "Contract Agent", "S");
 
-        profile.register(playerId, "Driver", 100L, "Issuer",
+        profile.register(player, "Driver", 100L, "Issuer",
             ResourceLocation.parse("test:manufacturer"), definition);
-        career.recordCargoPurchase(playerId, "test:trade_point", 75L);
+        career.recordTrade(player, trade("station", 10), 0, 75, TradeKind.CARGO_PURCHASE);
+        profile.unregister(player);
 
-        profile.unregister(playerId);
+        assertEquals(75L, career.statistics(player).totalCargoPurchaseSpend());
+        assertEquals(1, career.statistics(player).visitedTradePointCount());
+    }
 
-        assertEquals(75L,
-            career.statistics(playerId).totalCargoPurchaseSpend());
-        assertEquals(1,
-            career.statistics(playerId).visitedTradePointCount());
+    private static RecentNaturalTrade trade(String id, long time) {
+        return new RecentNaturalTrade("test:" + id, id,
+            ResourceLocation.withDefaultNamespace("overworld"), BlockPos.ZERO, time);
     }
 }

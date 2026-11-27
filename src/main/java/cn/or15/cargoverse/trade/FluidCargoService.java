@@ -1,5 +1,7 @@
 package cn.or15.cargoverse.trade;
 
+import cn.or15.cargoverse.player.PlayerCareerStatisticsSavedData.TradeKind;
+
 import cn.or15.cargoverse.blockentity.*;
 import cn.or15.cargoverse.cargo.*;
 import cn.or15.cargoverse.cargo.content.*;
@@ -165,10 +167,10 @@ public final class FluidCargoService {
                 } else TradePointTransactionService.recordPurchase(level,point,preview.key(),preview.price(),units);
                 tx.apply("fluid.style",()->style.recordPortMutation(level,player.getUUID(),point,asset,updated),style.compensationFor(player.getUUID(),asset.containerId()));
                 var career=cn.or15.cargoverse.player.PlayerCareerStatisticsSavedData.get(level);
-                tx.apply("fluid.career",()-> {
-                    if(unloading) CargoTradeCareerStatistics.recordDelivery(career,player.getUUID(),completedLeg,point,asset.load(),updated.load(),preview.amount(),preview.price(),System.currentTimeMillis());
-                    else CargoTradeCareerStatistics.recordPurchase(career,player.getUUID(),completedLeg,point,preview.price());
-                },career.compensationFor(player.getUUID()));
+                tx.apply("fluid.career", () -> CargoTradeCareerStatistics.record(level, career,
+                    player.getUUID(), completedLeg, point, preview.price(),
+                    unloading ? TradeKind.CARGO_SALE : TradeKind.CARGO_PURCHASE, System.currentTimeMillis()),
+                    career.compensationFor(player.getUUID()));
                 ManufacturerTradeService.recordDiscovery(tx,level,point,player.getUUID(),"fluid.manufacturer");
             }
             if(core!=null) {

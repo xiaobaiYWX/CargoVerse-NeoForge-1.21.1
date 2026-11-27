@@ -64,7 +64,6 @@ public final class CargoInspectionService {
     private static CargoContainerInstance clearCargo(ServerPlayer player,CargoContainerInstance asset) {
         // Delete only the load. No payment, delivery reward or container dismantling.
         var level=player.serverLevel();
-        cn.or15.cargoverse.player.PlayerCareerStatisticsSavedData.get(level).recordCargoLoss(asset.ownerId(),asset.load().units());
         cn.or15.cargoverse.trade.PlayerShippingStyleSavedData.get(level).discardPendingLeg(asset.ownerId(),asset.containerId());
         var empty=asset.withLoad(CargoLoad.EMPTY);
         CargoInstanceRepository.get(level).save(empty);

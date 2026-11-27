@@ -108,7 +108,7 @@ Sable 原生 `physics_block_properties/mass_trim_block.json` 通过 `overrides` 
 
 实现分层：`CargoInspectionService` 只负责访问、会话和操作，`CargoInspectionProjection` 统一生成简短 HUD 与详情 DTO，`CargoInspectionGauges` 生成数值投影；授权由 `CargoInfoAccess` 共用于服务端及展示，避免无效货柜的按钮显示为可操作。客户端 `CargoInspectionScreen` 管理交互生命周期，`client.gui.cargo.CargoInspectionAtlas` 集中管理所有裁剪矩形；`CargoInspectionLayout` 使用固定底图坐标计算滚动和按钮命中范围，`CargoInspectionRenderer` 管理仪表及能力绘制。能力图案和说明在 DTO 能力条目变化时准备，不逐帧查找类型；详细数值提示只在悬停时生成，使用单个提示对象而非回调队列。调整图集裁剪和按钮源矩形后，绘制、布局、命中与资源测试沿同一元数据更新。
 
-`CargoInspectionService` 以玩家私有会话绑定维度、目标位置和资产 ID。清空仅所有者可用，使用 `CargoInspectionHold` 的随机一次性令牌和服务端单调时钟复核 3～15 秒；客户端松手、移出、失焦、关闭或窗口重排取消。最终重验持 PDA、非旁观、已加载、8 格投影物理距离、资产/货物身份及数量/成本；货物变化或迟到令牌不执行删除。仅删除载荷，不退款、不拆柜、不产生交付奖励，主动丢弃记录生涯损耗并进入既有物理刷新队列。只读客户端与网络公共包通过 dispatcher 隔离，协议版本以 `CargoVerseNetwork` 为唯一来源。旧文字 HUD 回包、空处理桥接、仅供旧回包使用的展示服务及过渡 LINEAR 类型已移除；能力说明直接同步翻译键和有界字符串参数，不再经 Base64 文本编码。`CargoInspectionView` 在构造及解码时约束条目与参数数量，能力条目与数值读数具有各自的明确合同。
+`CargoInspectionService` 以玩家私有会话绑定维度、目标位置和资产 ID。清空仅所有者可用，使用 `CargoInspectionHold` 的随机一次性令牌和服务端单调时钟复核 3～15 秒；客户端松手、移出、失焦、关闭或窗口重排取消。最终重验持 PDA、非旁观、已加载、8 格投影物理距离、资产/货物身份及数量/成本；货物变化或迟到令牌不执行删除。仅删除载荷，不退款、不拆柜、不产生交付奖励，清空后进入既有物理刷新队列。只读客户端与网络公共包通过 dispatcher 隔离，协议版本以 `CargoVerseNetwork` 为唯一来源。旧文字 HUD 回包、空处理桥接、仅供旧回包使用的展示服务及过渡 LINEAR 类型已移除；能力说明直接同步翻译键和有界字符串参数，不再经 Base64 文本编码。`CargoInspectionView` 在构造及解码时约束条目与参数数量，能力条目与数值读数具有各自的明确合同。
 
 资产的 `TransportLoss` 和 `LastDamagingImpactSpeed` 分别记录本次装载以来的原生损耗和最近一次致损撞击速度。致损速度与实际扣货一起提交，卸空后随资产保留，装载或追加后重置。旧存档缺少这一记录时显示「无记录」。速度采样沿用既有十 tick 节奏，显示历史与撞击事件去重分开。PDA 使用独立三维物品模型，手持渲染器在模型屏幕上绘制简略信息。手册仍是资产管理/导航/百科入口；护目镜仍仅提示物品运输条件。操作文档见[货箱信息 PDA](<../CargoVerse-Docs/docs/03组件手册/手册与导航/04_货箱信息PDA.md>)。
 
@@ -358,12 +358,13 @@ CPU 压测通过显式任务 `gradlew.bat -PwithTests benchmarkWorldUi` 运行�
 | 层 | 职责 | 主要入口 |
 | --- | --- | --- |
 | 手册生命周期 | 阅读位置、翻页、先收图再离开章节、快捷显示航线 | `PlayerShippingProfileScreen`、`PlayerShippingProfileMapFoldAnimation` |
-| 页面展示 | 左页潜在航线、右页当前目的地；不持有目标状态 | `PlayerShippingProfileRoutesPage`、`PlayerShippingProfileDestinationPage` |
+| 页面展示 | 左页最近成交站点、右页当前目的地。页面从手册快照读取成交记录 | `PlayerShippingProfileRecentTradesPage`、`PlayerShippingProfileDestinationPage` |
 | 地图画布 | 视口、平移、缩放、聚焦标记和打开信息卡 | `TradeMapView`、`TradeMapMarkerLayer` |
 | 标记与缓存 | 世界/维度会话、地形与标记存储、网络更新转交 | `TradeMapClientController` |
+| 护目镜导航 | 使用相机朝向与基础投影定位个人目标，HUD 复用地图图标和距离显示 | `TradeMapNavigationProjectionMixin`、`TradeMapNavigationHud` |
 | 个人导航选择 | 按玩家 UUID 保持目标引用，重新解析最新标记，目标消失或会话结束时清除 | `TradeMapNavigationSession` |
 | 仪表地图宿主 | 本台目的地编辑，注入独立写入回调与高亮查询；不修改手册选择 | `NavigationGuideMapScreen`、`TradeMapInstrumentSelection`、`TradeMapViewHost` |
-| 航线推荐 | 货量排序及最近收购点计算；一秒缓存，货量或贸易标记变化立即失效 | `TradeMapPotentialRoutes`、`TradeMapPotentialRouteCache` |
+| 最近成交 | 成功结算后按自然贸易点实例 ID 更新到访记录与成交总额，生涯统计显示最近九站，地图显示最近三站 | `CargoTradeCareerStatistics`、`PlayerCareerStatisticsSavedData` |
 
 普通结构、贸易点与未绑定航标通过 `TradeMapSelectableMarker` 共用交互接口；引用由标记类型和实例 ID 组成，不用名称或坐标作为唯一键。信息卡选中状态、地图中心和导航目的地分别管理，关闭卡片或快捷聚焦不会改变导航目的地。
 
@@ -377,7 +378,7 @@ CPU 压测通过显式任务 `gradlew.bat -PwithTests benchmarkWorldUi` 运行�
 
 原版指南针可由任意玩家手持右键校准。服务端写入 `DataComponents.LODESTONE_TRACKER`，目标是航标控制器的固定 `GlobalPos`，并使用 `tracked=false` 支持非磁石 POI。单枚直接校准，堆叠按原版交互拆出一枚。指南针名称、光效、指向及跨维度行为沿用原版。
 
-地图可见性与已知资料分离：解绑、破坏航标或收到撤下标记的消息，只移出可见空间索引，不删除客户端已学习的坐标和商品目录。个人导航和推荐读取完整已知库，不读取可见标记列表。隐藏状态保存在兼容旧缓存的可选尾部，登录/切换维度的广播快照只协调当前可见性；恢复广播重新显示同一 ID。缺少已知资料才是目标失效，撤下标记不会取消目标或推荐。
+地图可见性与已知资料分离：解绑、破坏航标或收到撤下标记的消息，只移出可见空间索引，不删除客户端已学习的坐标和商品目录。个人导航从完整已知库解析目标。最近成交记录可用保存下来的坐标定位。隐藏状态保存在兼容旧缓存的可选尾部，登录/切换维度的广播快照只协调当前可见性；恢复广播重新显示同一 ID。缺少已知资料才是目标失效，撤下标记不会取消目标。
 
 ## 航行引导台与导航硬件
 

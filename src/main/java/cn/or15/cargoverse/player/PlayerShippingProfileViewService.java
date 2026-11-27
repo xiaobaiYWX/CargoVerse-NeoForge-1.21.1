@@ -8,6 +8,8 @@ import cn.or15.cargoverse.menu.CargoStructurePreviewSnapshot;
 import cn.or15.cargoverse.trade.CargoShippingLicense;
 import cn.or15.cargoverse.trade.CargoShippingLicenseSavedData;
 import cn.or15.cargoverse.trade.PlayerShippingStyleSavedData;
+import cn.or15.cargoverse.trade.TradePointDefinitionReloadListener;
+import cn.or15.cargoverse.trade.TradePointEconomySavedData;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.resources.ResourceLocation;
@@ -28,18 +30,15 @@ public final class PlayerShippingProfileViewService {
                                                        ServerPlayer player) {
         PlayerShippingProfileSavedData profiles =
             PlayerShippingProfileSavedData.get(level);
-        PlayerCareerStatisticsViewData careerStatistics =
-            PlayerCareerStatisticsViewData.from(
-                PlayerCareerStatisticsSavedData.get(level).statistics(
-                    player.getUUID()));
+        var statistics = PlayerCareerStatisticsSavedData.get(level).statistics(player.getUUID());
+        var careerStatistics = PlayerCareerStatisticsViewData.from(statistics, preferredTradePoint(level, statistics));
         if (!profiles.isRegistered(player.getUUID())) {
             return PlayerShippingProfileViewData.unregistered(
                 player.getUUID(), player.getGameProfile().getName())
                 .withCargoContainers(cargoContainers(level, player))
                 .withStarterContainer(starterContainer(level, player))
                 .withManufacturers(manufacturers(profiles, player))
-                .withCareerStatistics(careerStatistics)
-                .withCargoUnits(ownedCargoUnits(level, player));
+                .withCareerStatistics(careerStatistics);
         }
 
         int experience = CargoShippingLicenseSavedData.get(level)
@@ -62,8 +61,23 @@ public final class PlayerShippingProfileViewService {
             .withCargoContainers(cargoContainers(level, player))
             .withStarterContainer(starterContainer(level, player))
             .withManufacturers(manufacturers(profiles, player))
-            .withCareerStatistics(careerStatistics)
-            .withCargoUnits(ownedCargoUnits(level, player));
+            .withCareerStatistics(careerStatistics);
+    }
+
+    private static PlayerCareerStatisticsSavedData.StationTotal preferredTradePoint(
+        ServerLevel level, PlayerCareerStatisticsSavedData.Statistics statistics) {
+        var preferred = statistics.preferredTradePoint();
+        if (preferred == null) return null;
+        var economy = TradePointEconomySavedData.get(level);
+        if (economy == null) return preferred;
+        var station = economy.registrationFor(preferred.tradePointId());
+        if (station == null) return preferred;
+
+        var definition = TradePointDefinitionReloadListener.INSTANCE.get(station.definitionId());
+        var state = economy.currentState(preferred.tradePointId());
+        int prosperity = state == null ? preferred.prosperityLevel() : state.prosperityLevel();
+        return new PlayerCareerStatisticsSavedData.StationTotal(
+            preferred.tradePointId(), definition.displayName(), prosperity, preferred.amount());
     }
 
     private static String issuingAuthority(
@@ -110,21 +124,6 @@ public final class PlayerShippingProfileViewService {
                 instance -> instance.containerId()))
             .limit(PlayerShippingProfileCargoContainerData.MAX_CONTAINERS)
             .map(instance -> containerData(level, instance, definitions)).toList();
-    }
-
-    private static java.util.Map<String, Long> ownedCargoUnits(
-        ServerLevel level, ServerPlayer player) {
-        var repository = CargoInstanceRepository.get(level);
-        java.util.Map<String, Long> units = new java.util.TreeMap<>();
-        for (var instance : repository.ownedBy(player.getUUID())) {
-            if (!instance.isActive() || !instance.hasCargo()
-                || repository.isRemovalPending(instance.containerId())) continue;
-            if (instance.load().units() > 0) {
-                units.merge(instance.load().goodId(),
-                    (long) instance.load().units(), Long::sum);
-            }
-        }
-        return java.util.Map.copyOf(units);
     }
 
     private static PlayerShippingProfileCargoContainerData starterContainer(

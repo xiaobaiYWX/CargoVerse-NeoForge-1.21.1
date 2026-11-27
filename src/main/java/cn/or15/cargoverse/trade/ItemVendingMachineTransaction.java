@@ -4,6 +4,8 @@ import cn.or15.cargoverse.CargoVerseMod;
 import cn.or15.cargoverse.blockentity.ItemVendingMachineBlockEntity;
 import cn.or15.cargoverse.currency.CurrencyService;
 import cn.or15.cargoverse.currency.CurrencyIds;
+import cn.or15.cargoverse.player.PlayerCareerStatisticsSavedData;
+import cn.or15.cargoverse.player.PlayerCareerStatisticsSavedData.TradeKind;
 import cn.or15.cargoverse.player.PlayerShippingProfileSavedData;
 import cn.or15.cargoverse.shop.ItemShopDefinition;
 import cn.or15.cargoverse.shop.ItemShopRuntimeCatalog;
@@ -116,6 +118,12 @@ public final class ItemVendingMachineTransaction {
                 () -> TradePointTransactionService.recordShopSale(level,
                     tradePointId, totalPrice),
                 () -> pointData.put(beforeAccounting));
+
+            var career = PlayerCareerStatisticsSavedData.get(level);
+            transaction.apply("vending.recent_trade",
+                () -> CargoTradeCareerStatistics.record(level, career, player.getUUID(),
+                    null, tradePointId, totalPrice, TradeKind.VENDING_PURCHASE, System.currentTimeMillis()),
+                career.compensationFor(player.getUUID()));
 
             payment.receipt().complete();
             stock.receipt().complete();

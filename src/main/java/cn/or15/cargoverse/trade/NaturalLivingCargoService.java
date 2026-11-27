@@ -1,5 +1,7 @@
 package cn.or15.cargoverse.trade;
 
+import cn.or15.cargoverse.player.PlayerCareerStatisticsSavedData.TradeKind;
+
 import cn.or15.cargoverse.blockentity.*;
 import cn.or15.cargoverse.cargo.*;
 import cn.or15.cargoverse.cargo.content.*;
@@ -358,26 +360,10 @@ public final class NaturalLivingCargoService {
                 var career = cn.or15.cargoverse.player.PlayerCareerStatisticsSavedData.get(level);
                 tx.apply(
                         "natural_living.career",
-                        () -> {
-                            if (unloading)
-                                CargoTradeCareerStatistics.recordDelivery(
-                                        career,
-                                        player.getUUID(),
-                                        completedLeg,
-                                        point,
-                                        asset.load(),
-                                        updated.load(),
-                                        preview.amount(),
-                                        preview.price(),
-                                        System.currentTimeMillis());
-                            else
-                                CargoTradeCareerStatistics.recordPurchase(
-                                        career,
-                                        player.getUUID(),
-                                        completedLeg,
-                                        point,
-                                        preview.price());
-                        },
+                        () -> CargoTradeCareerStatistics.record(level, career, player.getUUID(),
+                                completedLeg, point, preview.price(),
+                                unloading ? TradeKind.CARGO_SALE : TradeKind.CARGO_PURCHASE,
+                                System.currentTimeMillis()),
                         career.compensationFor(player.getUUID()));
                 ManufacturerTradeService.recordDiscovery(
                         tx, level, point, player.getUUID(), "natural_living.manufacturer");

@@ -19,8 +19,8 @@ import java.util.Map;
 import java.util.UUID;
 
 /**
- * Persists per-container candidate legs and a cargo-unit-weighted rolling
- * history used exclusively by the player shipping-style radar chart.
+ * Shares per-container departure snapshots with career statistics and keeps a
+ * rolling history for the shipping-style radar chart.
  */
 public final class PlayerShippingStyleSavedData extends SavedData {
     private static final String DATA_NAME = "cargoverse_player_shipping_style";
@@ -181,10 +181,8 @@ public final class PlayerShippingStyleSavedData extends SavedData {
         long arrivedUnits = Math.min(departedUnits,
             Math.max(0L, arrived.load().units()));
         if (departedUnits <= 0L || arrivedUnits <= 0L) return null;
-        double lostUnits = Math.max(0.0D, departedUnits-arrivedUnits);
-        return new CompletedLeg(pending.originTradePointId(), destination,
-            pending.cargoClassId(), departedUnits, pending.unitMass(),
-            lostUnits);
+        long carriedItems = CargoClass.SOLID.id().equals(pending.cargoClassId()) ? departedUnits : 0L;
+        return new CompletedLeg(carriedItems, departedUnits * pending.unitMass());
     }
 
     public void reset(UUID playerId) {
@@ -411,11 +409,7 @@ public final class PlayerShippingStyleSavedData extends SavedData {
         }
     }
 
-    public record CompletedLeg(String originTradePointId,
-                               String destinationTradePointId,
-                               String cargoClassId, long carriedUnits,
-                               double unitMass,
-                               double lostUnits) {
+    public record CompletedLeg(long carriedItems, double transportMass) {
     }
     private static double finiteValue(double value) {
         return Double.isFinite(value) && value >= 0 ? value : 0.0D;

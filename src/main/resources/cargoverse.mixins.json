@@ -22,7 +22,8 @@
     "create.NavigationKineticRendererMixin",
     "create.NavigationRotatingInstanceMixin",
     "minecraft.ClientLevelMixin",
-    "minecraft.CargoPdaItemRendererMixin"
+    "minecraft.CargoPdaItemRendererMixin",
+    "minecraft.TradeMapNavigationProjectionMixin"
   ],
   "injectors": {
     "defaultRequire": 1

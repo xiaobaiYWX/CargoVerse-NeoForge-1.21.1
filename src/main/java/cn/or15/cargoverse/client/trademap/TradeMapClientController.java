@@ -8,11 +8,12 @@ import cn.or15.cargoverse.trademap.TradeMapWorldIdentity;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.core.BlockPos;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.ChunkPos;
 
 import java.nio.file.Path;
 import java.util.List;
-import java.util.Map;
 
 /** Coordinates one client map session, marker stores and its sampling scheduler. */
 final class TradeMapClientController {
@@ -29,11 +30,10 @@ final class TradeMapClientController {
     private TradeMapStructureMarkerStore structureMarkers;
     private TradeMapTradePointMarkerStore tradePointMarkers;
     private TradeMapNavigationMarkerStore navigationMarkers;
-    private String sessionKey = "";
+    private ResourceKey<Level> sessionDimension;
     private String worldIdentity = "";
     private int saveTicker;
     private final TradeMapNavigationSession navigation = new TradeMapNavigationSession();
-    private final TradeMapPotentialRouteCache routeCache = new TradeMapPotentialRouteCache();
     private cn.or15.cargoverse.navigation.NavigationTarget sentNavigationTarget;
 
     TradeMapClientController(Minecraft minecraft) {
@@ -134,13 +134,6 @@ final class TradeMapClientController {
         return null;
     }
 
-    List<TradeMapPotentialRoutes.Route> potentialRoutes(
-        Map<String, Long> cargoUnits, net.minecraft.world.phys.Vec3 origin) {
-        if (store() == null || this.tradePointMarkers == null) return List.of();
-        return this.routeCache.get(cargoUnits, this.minecraft.level.getGameTime(),
-            origin, this.tradePointMarkers.markers());
-    }
-
     TradeMapVisibleMarkers markersInside(double minX, double minZ,
                                          double maxX, double maxZ) {
         if (this.structureMarkers == null || this.tradePointMarkers == null
@@ -171,7 +164,6 @@ final class TradeMapClientController {
             entries == null ? List.of() : entries.stream()
                 .filter(entry -> dimension.equals(entry.dimension())).toList();
         this.tradePointMarkers.apply(localEntries, removedMarkerIds, fullPlayerSnapshot);
-        this.routeCache.invalidate();
     }
 
     void receiveNavigationMarkers(List<TradeMapNavigationMarkersPacket.Entry> entries,
@@ -226,10 +218,10 @@ final class TradeMapClientController {
 
     private boolean ensureSession(ClientLevel level) {
         if (this.worldIdentity.isBlank()) return false;
+        if (level.dimension().equals(this.sessionDimension) && this.store != null) return true;
+        closeSession();
         String nextKey = TradeMapWorldKey.world(this.worldIdentity) + "/"
             + TradeMapWorldKey.dimension(level);
-        if (nextKey.equals(this.sessionKey) && this.store != null) return true;
-        closeSession();
         Path directory = this.minecraft.gameDirectory.toPath()
             .resolve("cargoverse").resolve("trade_map").resolve(nextKey);
         this.store = new TradeMapStore(directory,
@@ -237,7 +229,7 @@ final class TradeMapClientController {
         this.structureMarkers = new TradeMapStructureMarkerStore(directory);
         this.tradePointMarkers = new TradeMapTradePointMarkerStore(directory);
         this.navigationMarkers = new TradeMapNavigationMarkerStore(directory);
-        this.sessionKey = nextKey;
+        this.sessionDimension = level.dimension();
         return true;
     }
 
@@ -249,7 +241,6 @@ final class TradeMapClientController {
         }
         this.navigation.clear();
         this.sentNavigationTarget = null;
-        this.routeCache.invalidate();
         if (this.store != null) this.store.flushAll();
         if (this.structureMarkers != null) this.structureMarkers.flush();
         if (this.tradePointMarkers != null) this.tradePointMarkers.flush();
@@ -259,7 +250,7 @@ final class TradeMapClientController {
         this.structureMarkers = null;
         this.tradePointMarkers = null;
         this.navigationMarkers = null;
-        this.sessionKey = "";
+        this.sessionDimension = null;
         this.samplingScheduler.reset();
         this.saveTicker = 0;
     }

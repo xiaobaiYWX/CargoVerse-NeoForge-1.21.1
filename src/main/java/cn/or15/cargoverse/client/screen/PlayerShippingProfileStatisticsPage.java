@@ -1,182 +1,118 @@
 package cn.or15.cargoverse.client.screen;
 
-import cn.or15.cargoverse.client.gui.CargoClassIcon;
-import cn.or15.cargoverse.client.gui.ItemCargoIcon;
+import cn.or15.cargoverse.client.gui.ProsperityArtwork;
 import cn.or15.cargoverse.client.gui.TradePointDisplayValues;
-import cn.or15.cargoverse.player.PlayerCareerStatisticsViewData;
 import cn.or15.cargoverse.player.PlayerShippingProfileViewData;
+import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
 
 import java.time.Instant;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
+import java.util.Locale;
 
-/** Career-statistics labels and server-authored values. */
+/** Career totals and successful natural-station transactions in the handbook. */
 final class PlayerShippingProfileStatisticsPage {
-    private static final String LANG =
-        "screen.cargoverse.player_shipping_profile.statistics.";
-    private static final int COLOR = 0xFF70451F;
-    private static final float LABEL_SCALE = 0.45F;
-    private static final int RECENT_DELIVERY_FIRST_ROW_Y = 91;
-    private static final int RECENT_DELIVERY_ROW_HEIGHT = 12;
-    private static final DateTimeFormatter DATE_FORMAT =
-        DateTimeFormatter.ofPattern("yyyy/MM/dd")
-            .withZone(ZoneId.systemDefault());
+    private static final String LANG = "screen.cargoverse.player_shipping_profile.statistics.";
+    private static final int INK = 0xFF70451F;
+    private static final DateTimeFormatter DATE = DateTimeFormatter.ofPattern("yyyy/MM/dd")
+        .withZone(ZoneId.systemDefault());
+    private static final DateTimeFormatter TIME = DateTimeFormatter.ofPattern("HH:mm")
+        .withZone(ZoneId.systemDefault());
+    private static final int TOTAL_TEXT_CENTER_X = 84;
+    private static final int[] TOTAL_ROW_TOPS = {21, 52, 82, 113, 143, 173};
+    private static final int FIRST_VISIT_ROW = 88;
+    private static final int VISIT_ROW_HEIGHT = 12;
 
     private PlayerShippingProfileStatisticsPage() {
     }
 
     static void renderLeft(PlayerShippingProfileContent.PageCanvas canvas,
                            PlayerShippingProfileViewData profile) {
-        canvas.drawCentered(text("title"), 5, COLOR);
-
-        centeredLabel(canvas, "total_transport_mass", 44, 23, 39);
-        centeredLabel(canvas, "successful_delivery_mass", 108, 23, 31);
-        centeredLabel(canvas, "total_carried_units", 44, 54, 36);
-        centeredLabel(canvas, "successful_delivery_units", 108, 54, 31);
-        centeredLabel(canvas, "average_cargo_loss_rate", 44, 85, 35);
-        centeredLabel(canvas, "completed_legs", 108, 85, 29);
-        centeredLabel(canvas, "cargo_sale_revenue", 44, 116, 33);
-        centeredLabel(canvas, "cargo_purchase_spend", 108, 116, 30);
-        centeredLabel(canvas, "net_transport_revenue", 44, 147, 33);
-        centeredLabel(canvas, "highest_single_revenue", 108, 147, 30);
-        centeredLabel(canvas, "visited_trade_points", 62, 177, 76);
-
-        PlayerCareerStatisticsViewData statistics = profile.careerStatistics();
-        PlayerCareerStatisticsViewData.Totals totals = statistics.totals();
-        centeredValue(canvas, mass(totals.totalTransportMass()),
-            44, 34, 39);
-        centeredValue(canvas, mass(totals.totalDeliveredMass()),
-            108, 34, 31);
-        centeredValue(canvas, units(totals.totalCarriedUnits()),
-            44, 65, 36);
-        centeredValue(canvas, units(totals.totalDeliveredUnits()),
-            108, 65, 31);
-        centeredValue(canvas, percent(totals.averageCargoLossRatio()),
-            44, 96, 35);
-        centeredValue(canvas, number(totals.completedLegs()),
-            108, 96, 29);
-        centeredValue(canvas, number(totals.totalRevenue()),
-            44, 127, 36);
-        centeredValue(canvas, number(totals.totalCargoPurchaseSpend()),
-            108, 127, 31);
-        centeredValue(canvas, signedNumber(totals.netTransportRevenue()),
-            44, 158, 36);
-        centeredValue(canvas, number(totals.highestSingleRevenue()),
-            108, 158, 31);
-        centeredValue(canvas, number(totals.visitedTradePointCount()),
-            108, 189, 31);
+        drawText(canvas, text("title"), 64, 6, 43, 0.85F);
+        var totals = profile.careerStatistics().totals();
+        drawTotal(canvas, 0, "total_transport_mass", Component.literal(
+            TradePointDisplayValues.tradeValue(totals.totalTransportMass()) + " Kpg"));
+        drawTotal(canvas, 1, "total_carried_units",
+            Component.translatable(LANG + "item_count", number(totals.totalCarriedItems())));
+        drawTotal(canvas, 2, "completed_legs", Component.literal(number(totals.completedLegs())));
+        drawTotal(canvas, 3, "cargo_purchase_spend", money(totals.totalCargoPurchaseSpend()));
+        drawTotal(canvas, 4, "cargo_sale_revenue", money(totals.totalRevenue()));
+        drawTotal(canvas, 5, "visited_trade_points", Component.literal(number(totals.visitedTradePointCount())));
     }
 
     static void renderRight(PlayerShippingProfileContent.PageCanvas canvas,
                             PlayerShippingProfileViewData profile) {
-        PlayerCareerStatisticsViewData statistics = profile.careerStatistics();
-        PlayerCareerStatisticsViewData.FavoriteCargoClass favorite =
-            statistics.favoriteCargoClass();
-        CargoClassIcon.render(canvas.graphics(),
-            favorite.cargoClassId(), canvas.screenX(7),
-            canvas.screenY(3), 55);
-        label(canvas, "favorite_cargo_class", 70, 7, 58, 0.72F);
-        label(canvas, "transport_total", 68, 21, 56);
-        label(canvas, "total_carried", 68, 39, 56);
-        centeredValue(canvas,
-            mass(favorite.transportMass()),
-            96, 30, 45);
-        centeredValue(canvas,
-            units(favorite.carriedUnits()),
-            96, 48, 45);
+        var statistics = profile.careerStatistics();
+        var preferred = statistics.preferredTradePoint();
+        drawText(canvas, text("preferred_trade_point"), 92, 15, 67, 0.68F);
+        if (preferred == null) {
+            drawText(canvas, text("no_trades"), 92, 34, 65, 0.72F);
+        } else {
+            var icon = ProsperityArtwork.level(preferred.prosperityLevel());
+            double scale = 46.0 / Math.max(icon.width(), icon.height());
+            int width = (int) Math.round(icon.width() * scale);
+            int height = (int) Math.round(icon.height() * scale);
+            canvas.graphics().blit(ProsperityArtwork.ATLAS, canvas.screenX(32 - width / 2),
+                canvas.screenY(34 - height / 2), width, height, icon.u(), icon.v(),
+                icon.width(), icon.height(), ProsperityArtwork.ATLAS_SIZE, ProsperityArtwork.ATLAS_SIZE);
+            drawStationName(canvas, preferred.name(), 92, 31, 67, 0.82F);
+            drawText(canvas, money(preferred.amount()), 92, 45, 67, 0.85F);
+        }
 
-        canvas.drawCentered(text("recent_legs"), 60, COLOR);
-        centeredLabel(canvas, "completion_date", 22, 80, 34);
-        centeredLabel(canvas, "transported_cargo", 65, 80, 48);
-        centeredLabel(canvas, "net_profit", 111, 80, 34);
-        for (int index = 0;
-             index < statistics.recentDeliveries().size(); index++) {
-            var delivery = statistics.recentDeliveries().get(index);
-            int y = RECENT_DELIVERY_FIRST_ROW_Y
-                + index * RECENT_DELIVERY_ROW_HEIGHT;
-            centeredSmallValue(canvas,
-                formatDate(delivery.completedAtEpochMillis()), 22, y, 34);
-            ItemCargoIcon.render(canvas.graphics(), delivery.cargoGoodId(),
-                canvas.screenX(60), canvas.screenY(y - 2), 10);
-            centeredSmallValue(canvas, signedNumber(delivery.netProfit()),
-                111, y, 34);
+        drawText(canvas, text("recent_visits"), 63, 63, 41, 0.73F);
+        drawText(canvas, text("visit_date"), 22, 79, 30, 0.58F);
+        drawText(canvas, text("visit_station"), 66, 79, 53, 0.58F);
+        drawText(canvas, text("visit_time"), 110, 79, 31, 0.58F);
+        for (int index = 0; index < statistics.recentVisits().size(); index++) {
+            var visit = statistics.recentVisits().get(index);
+            int y = FIRST_VISIT_ROW + index * VISIT_ROW_HEIGHT + 3;
+            Instant completed = Instant.ofEpochMilli(visit.completedAtEpochMillis());
+            String date = visit.completedAtEpochMillis() > 0 ? DATE.format(completed) : "-";
+            String time = visit.completedAtEpochMillis() > 0 ? TIME.format(completed) : "-";
+            drawText(canvas, Component.literal(date), 22, y, 30, 0.55F);
+            drawStationName(canvas, visit.stationName(), 66, y, 52, 0.68F);
+            drawText(canvas, Component.literal(time), 110, y, 31, 0.59F);
         }
     }
 
-    private static void centeredLabel(
-        PlayerShippingProfileContent.PageCanvas canvas, String key,
-        int centerX, int y, int maximumWidth) {
-        Component value = text(key);
-        float scale = fittedScale(canvas, value, LABEL_SCALE, maximumWidth);
-        canvas.drawScaledCenteredAt(value, centerX, y, scale, COLOR);
+    private static void drawTotal(PlayerShippingProfileContent.PageCanvas canvas, int row,
+                                  String label, Component value) {
+        int top = TOTAL_ROW_TOPS[row];
+        drawText(canvas, text(label), TOTAL_TEXT_CENTER_X, top + 5, 78, 0.68F);
+        drawText(canvas, value, TOTAL_TEXT_CENTER_X, top + 14, 78, 0.92F);
     }
 
-    private static void centeredValue(
-        PlayerShippingProfileContent.PageCanvas canvas, String value,
-        int centerX, int y, int maximumWidth) {
-        Component text = Component.literal(value);
-        canvas.drawScaledCenteredAt(text, centerX, y,
-            fittedScale(canvas, text, 0.72F, maximumWidth), COLOR);
+    private static void drawStationName(PlayerShippingProfileContent.PageCanvas canvas,
+                                        String name, int centerX, int y, int width, float scale) {
+        int sourceWidth = (int) (width / scale);
+        String visible = name;
+        if (canvas.font().width(name) > sourceWidth) {
+            String suffix = "...";
+            visible = canvas.font().plainSubstrByWidth(name, sourceWidth - canvas.font().width(suffix)) + suffix;
+            if (canvas.isMouseOver(centerX - width / 2, y - 1, width, 10)) {
+                var screen = Minecraft.getInstance().screen;
+                if (screen != null) screen.setTooltipForNextRenderPass(Component.literal(name));
+            }
+        }
+        canvas.drawScaledCenteredAt(Component.literal(visible), centerX, y, scale, INK);
     }
 
-    private static void centeredSmallValue(
-        PlayerShippingProfileContent.PageCanvas canvas, String value,
-        int centerX, int y, int maximumWidth) {
-        Component text = Component.literal(value);
-        canvas.drawScaledCenteredAt(text, centerX, y,
-            fittedScale(canvas, text, 0.45F, maximumWidth), COLOR);
-    }
-
-    private static String mass(double value) {
-        return TradePointDisplayValues.tradeValue(value) + "Kpg";
-    }
-
-    private static String units(long value) {
-        return number(value) + " 个";
-    }
-
-    private static String number(long value) {
-        return String.format(java.util.Locale.ROOT, "%,d", Math.max(0L,
-            value));
-    }
-
-    private static String signedNumber(long value) {
-        return String.format(java.util.Locale.ROOT, "%,d", value);
-    }
-
-    private static String percent(double ratio) {
-        double safe = Double.isFinite(ratio)
-            ? Math.max(0.0D, Math.min(1.0D, ratio)) : 0.0D;
-        return Math.round(safe * 100.0D) + "%";
-    }
-
-    private static String formatDate(long epochMillis) {
-        if (epochMillis <= 0L) return "-";
-        return DATE_FORMAT.format(Instant.ofEpochMilli(epochMillis));
-    }
-
-    private static void label(PlayerShippingProfileContent.PageCanvas canvas,
-                              String key, int x, int y, int maximumWidth) {
-        label(canvas, key, x, y, maximumWidth, LABEL_SCALE);
-    }
-
-    private static void label(PlayerShippingProfileContent.PageCanvas canvas,
-                              String key, int x, int y, int maximumWidth,
-                              float maximumScale) {
-        Component value = text(key);
-        canvas.drawScaled(value, x, y,
-            fittedScale(canvas, value, maximumScale, maximumWidth), COLOR);
-    }
-
-    private static float fittedScale(
-        PlayerShippingProfileContent.PageCanvas canvas, Component value,
-        float maximumScale, int maximumWidth) {
-        return Math.min(maximumScale,
-            maximumWidth / (float) Math.max(1, canvas.font().width(value)));
+    private static void drawText(PlayerShippingProfileContent.PageCanvas canvas, Component text,
+                                 int centerX, int y, int width, float scale) {
+        float fitted = Math.min(scale, width / (float) Math.max(1, canvas.font().width(text)));
+        canvas.drawScaledCenteredAt(text, centerX, y, fitted, INK);
     }
 
     private static Component text(String key) {
         return Component.translatable(LANG + key);
+    }
+
+    private static String number(long value) {
+        return String.format(Locale.ROOT, "%,d", value);
+    }
+
+    private static Component money(long amount) {
+        return Component.literal(number(amount) + " VB");
     }
 }

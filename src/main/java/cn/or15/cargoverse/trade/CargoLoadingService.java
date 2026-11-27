@@ -12,6 +12,7 @@ import cn.or15.cargoverse.cargo.data.CargoDataSet;
 import cn.or15.cargoverse.cargo.data.ItemCargoOption;
 import cn.or15.cargoverse.currency.CurrencyService;
 import cn.or15.cargoverse.player.PlayerCareerStatisticsSavedData;
+import cn.or15.cargoverse.player.PlayerCareerStatisticsSavedData.TradeKind;
 import cn.or15.cargoverse.player.PlayerShippingProfileSavedData;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
@@ -266,9 +267,9 @@ public final class CargoLoadingService {
                     player.getUUID(), tradePointId, asset, updated),
                 shippingStyleRollback);
             transaction.apply("load.career_statistics_recorded", () -> {
-                CargoTradeCareerStatistics.recordPurchase(careerStatistics,
-                    player.getUUID(), completedLeg, tradePointId,
-                    transactionPrice);
+                CargoTradeCareerStatistics.record(level, careerStatistics, player.getUUID(),
+                    completedLeg, tradePointId, transactionPrice, TradeKind.CARGO_PURCHASE,
+                    System.currentTimeMillis());
             }, careerStatisticsRollback);
             ManufacturerTradeService.recordDiscovery(transaction, level,
                 tradePointId, player.getUUID(),

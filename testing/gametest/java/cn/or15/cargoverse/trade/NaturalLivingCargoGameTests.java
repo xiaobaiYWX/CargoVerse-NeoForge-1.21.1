@@ -7,6 +7,7 @@ import cn.or15.cargoverse.cargo.data.CargoDataReloadListener;
 import cn.or15.cargoverse.cargo.fluid.*;
 import cn.or15.cargoverse.currency.CurrencyService;
 import cn.or15.cargoverse.item.VoidSettlementUnitItem;
+import cn.or15.cargoverse.player.PlayerCareerStatisticsSavedData;
 import cn.or15.cargoverse.player.PlayerShippingProfileSavedData;
 import cn.or15.cargoverse.playertrade.*;
 import cn.or15.cargoverse.registration.RegistrationPointDefinition;
@@ -143,11 +144,30 @@ public final class NaturalLivingCargoGameTests {
                 NaturalLivingCargoService.preview(
                         level, owner, null, point, asset, id, false, 2, false);
         helper.assertTrue(diagnostic.allowed(), "Natural living preview: " + diagnostic.reason());
+        var career = PlayerCareerStatisticsSavedData.get(level);
+        try (var fail = CargoTradeFaults.failAt("natural_living.career")) {
+            helper.assertTrue(!CargoLoadingService.tryLoadAtTradePoint(
+                    owner, point, asset.containerId(), id.key().toString(), 2).success(),
+                "Injected failure committed the purchase");
+        } catch (Exception e) {
+            throw new RuntimeException(e);
+        }
+        helper.assertTrue(career.statistics(owner.getUUID()).recentVisits().isEmpty(),
+            "Failed purchase left a recent station record");
         helper.assertTrue(
                 CargoLoadingService.tryLoadAtTradePoint(
                                 owner, point, asset.containerId(), id.key().toString(), 2)
                         .success(),
                 "Natural living loading failed");
+        var arrived = CargoInstanceRepository.get(level).findById(asset.containerId());
+        var nextLeg = PlayerShippingStyleSavedData.get(level)
+            .completedLeg(owner.getUUID(), "test:other_point", arrived);
+        helper.assertTrue(nextLeg != null && nextLeg.carriedItems() == 0
+                && Math.abs(nextLeg.transportMass() - arrived.load().cargoMass()) < 1.0E-9,
+            "The completed living-cargo leg should use mass without adding to the item count");
+        var recent = career.statistics(owner.getUUID()).recentVisits();
+        helper.assertTrue(recent.size() == 1 && recent.getFirst().tradePointId().equals(point)
+            && recent.getFirst().position().equals(pos), "Purchase did not record the station");
         helper.assertTrue(
                 TradePointInventoryService.outputUnits(level, point, id.key().toString()) == 1
                         && CurrencyService.availableValue(
@@ -167,6 +187,14 @@ public final class NaturalLivingCargoGameTests {
                 CargoUnloaderTransactionService.tryUnload(owner, point, asset.containerId(), 1)
                         .success(),
                 "Natural living unloading failed");
+        recent = career.statistics(owner.getUUID()).recentVisits();
+        helper.assertTrue(recent.size() == 1 && recent.getFirst().tradePointId().equals(point),
+            "Repeated transactions added another entry for the same station");
+        var statistics = career.statistics(owner.getUUID());
+        helper.assertTrue(statistics.visitedTradePointCount() == 1
+                && statistics.totalCargoPurchaseSpend() == 10 && statistics.totalRevenue() == 3
+                && statistics.preferredTradePoint().amount() == 13,
+            "The first purchase and sale did not contribute the correct station turnover");
         helper.assertTrue(
                 CargoShippingLicenseSavedData.get(level).getExperience(owner.getUUID()) == 2
                         && CurrencyService.availableValue(

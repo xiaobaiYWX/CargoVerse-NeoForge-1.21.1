@@ -59,7 +59,7 @@ final class PlayerShippingProfileContentCatalog {
             chapter("trade_map", List.of(
                 new PlayerShippingProfileContent.SubPage(
                     TRADE_MAP_BACKGROUND,
-                    PlayerShippingProfileRoutesPage::render,
+                    PlayerShippingProfileRecentTradesPage::render,
                     PlayerShippingProfileDestinationPage::render)))
         ));
     }

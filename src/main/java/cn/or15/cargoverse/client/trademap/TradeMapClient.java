@@ -20,7 +20,7 @@ import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
 import net.neoforged.neoforge.event.level.ChunkEvent;
 
 import java.util.List;
-import java.util.Map;
+import java.util.Locale;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
 
@@ -81,24 +81,13 @@ public final class TradeMapClient {
         CONTROLLER.clearNavigation();
     }
 
-    public static double navigationDistance(TradeMapNavigationDestination destination) {
-        Minecraft client = Minecraft.getInstance();
-        if (client.level == null || client.player == null) return 0.0D;
-        return destination.distanceFrom(TradeMapWorldPosition.project(
-            client.level, client.player.position()));
+    public static String navigationDistanceText(TradeMapNavigationDestination destination) {
+        return String.format(Locale.ROOT, "%,d m", Math.round(destination.distanceFrom(playerPosition())));
     }
 
     public static void renderNavigationDestinationIcon(GuiGraphics graphics,
         TradeMapNavigationDestination destination, int x, int y, int size) {
         TradeMapMarkerIconRenderer.drawDestinationIcon(graphics, destination, x, y, size);
-    }
-
-    public static List<TradeMapPotentialRoutes.Route> potentialRoutes(
-        Map<String, Long> cargoUnits) {
-        Minecraft client = Minecraft.getInstance();
-        if (client.level == null || client.player == null) return List.of();
-        return CONTROLLER.potentialRoutes(cargoUnits,
-            TradeMapWorldPosition.project(client.level, client.player.position()));
     }
 
     public static void receiveStructureMarkers(

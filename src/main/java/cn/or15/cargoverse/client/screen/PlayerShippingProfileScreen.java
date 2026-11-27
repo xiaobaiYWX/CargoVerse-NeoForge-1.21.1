@@ -147,7 +147,7 @@ public final class PlayerShippingProfileScreen extends CargoScreen
                 mapFold.renderBorder(graphics, bookLeft, bookTop);
             }
             if (mapFold.isFolded()) {
-                PlayerShippingProfileRoutesPage.renderTooltip(graphics, font,
+                PlayerShippingProfileRecentTradesPage.renderTooltip(graphics, font,
                     bookLeft, bookTop, mouseX, mouseY, profile);
                 PlayerShippingProfileDestinationPage.renderTooltip(graphics, font,
                     bookLeft, bookTop, mouseX, mouseY);
@@ -251,7 +251,7 @@ public final class PlayerShippingProfileScreen extends CargoScreen
         }
         if (isMapChapter() && mapFold.isFolded()
             && (destinationAction(mouseX, mouseY, bookLeft, bookTop)
-                || showRouteOnMap(mouseX, mouseY, bookLeft, bookTop))) return true;
+                || showRecentTradeOnMap(mouseX, mouseY, bookLeft, bookTop))) return true;
         if (isTradeMapExpanded()) {
             prepareTradeMap(bookLeft, bookTop);
             if (tradeMap.mouseClicked(mouseX, mouseY, button)) return true;
@@ -319,21 +319,22 @@ public final class PlayerShippingProfileScreen extends CargoScreen
         pendingDelete = container;
     }
 
-    private boolean showRouteOnMap(double mouseX, double mouseY,
-                                    int bookLeft, int bookTop) {
-        var routes = TradeMapClient.potentialRoutes(profile.cargoUnits());
-        int index = PlayerShippingProfileRoutesPage.showOnMapIndexAt(
-            mouseX, mouseY, bookLeft, bookTop, routes.size());
+    private boolean showRecentTradeOnMap(double mouseX, double mouseY,
+                                         int bookLeft, int bookTop) {
+        var trades = profile.careerStatistics().recentNaturalTrades();
+        int index = PlayerShippingProfileRecentTradesPage.showOnMapIndexAt(
+            mouseX, mouseY, bookLeft, bookTop, trades.size());
         if (index < 0) return false;
-        var route = routes.get(index);
-        if (route.demandKnown()) {
-            prepareTradeMap(bookLeft, bookTop);
-            if (tradeMap.focusTradePoint(route.destinationId())) {
-                mapFold.unfold(Util.getMillis());
-                minecraft.getSoundManager().play(
-                    SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0F));
-            }
+        var trade = trades.get(index);
+        if (!PlayerShippingProfileRecentTradesPage.isCurrentDimension(trade)) return true;
+
+        prepareTradeMap(bookLeft, bookTop);
+        if (!tradeMap.focusTradePoint(trade.tradePointId())) {
+            tradeMap.centerOnPosition(trade.position());
         }
+        mapFold.unfold(Util.getMillis());
+        minecraft.getSoundManager().play(
+            SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0F));
         return true;
     }
 

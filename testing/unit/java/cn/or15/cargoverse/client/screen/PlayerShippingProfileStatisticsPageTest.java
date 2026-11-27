@@ -31,9 +31,9 @@ class PlayerShippingProfileStatisticsPageTest {
             assertTrue(json.contains(
                 "screen.cargoverse.player_shipping_profile.statistics.title"));
             assertTrue(json.contains(
-                "screen.cargoverse.player_shipping_profile.statistics.favorite_cargo_class"));
+                "screen.cargoverse.player_shipping_profile.statistics.preferred_trade_point"));
             assertTrue(json.contains(
-                "screen.cargoverse.player_shipping_profile.statistics.recent_legs"));
+                "screen.cargoverse.player_shipping_profile.statistics.recent_visits"));
         }
     }
 }

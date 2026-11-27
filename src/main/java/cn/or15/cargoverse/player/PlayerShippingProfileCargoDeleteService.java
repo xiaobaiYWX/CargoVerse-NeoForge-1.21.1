@@ -26,10 +26,6 @@ public final class PlayerShippingProfileCargoDeleteService {
             return Result.failure(message("not_found"));
         }
 
-        if (!repository.isRemovalPending(containerId) && instance.hasCargo()) {
-            PlayerCareerStatisticsSavedData.get(level).recordCargoLoss(
-                player.getUUID(), instance.load().units());
-        }
         CargoRemovalHelper.request(level, containerId);
         // Revocation is immediate; pending physical cleanup cannot operate as owned equipment.
         PlayerShippingStyleSavedData.get(level).discardPendingLeg(

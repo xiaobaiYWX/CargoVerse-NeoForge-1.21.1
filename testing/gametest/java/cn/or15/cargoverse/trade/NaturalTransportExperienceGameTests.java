@@ -256,6 +256,10 @@ public final class NaturalTransportExperienceGameTests {
         helper.assertTrue(Math.abs(pending.getList("PendingLegs", net.minecraft.nbt.Tag.TAG_COMPOUND)
             .getCompound(0).getDouble("UnitValue") - 9.75) < 1E-9, "Departure unit cost was rounded or zeroed");
         var resumed = PlayerShippingStyleSavedData.load(pending, level.registryAccess());
+        var leg = resumed.completedLeg(playerId, "cost-destination", loaded);
+        helper.assertTrue(leg != null && leg.carriedItems() == 4
+                && Math.abs(leg.transportMass() - loaded.load().cargoMass()) < 1.0E-9,
+            "The completed item leg did not use native item count and departure mass");
         resumed.recordPortMutation(level, playerId, "cost-destination", loaded, empty);
         var radarConfig = new cn.or15.cargoverse.player.PlayerProfileDefinition.RadarChart(
             100, 1, Map.of("S", 1.0), 20, 8, 6);

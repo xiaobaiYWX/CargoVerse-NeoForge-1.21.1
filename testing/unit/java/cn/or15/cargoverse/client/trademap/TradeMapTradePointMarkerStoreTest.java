@@ -9,9 +9,7 @@ import org.junit.jupiter.api.io.TempDir;
 
 import java.nio.file.Path;
 import java.util.List;
-import java.util.Map;
 import java.util.UUID;
-import net.minecraft.world.phys.Vec3;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
@@ -101,8 +99,6 @@ class TradeMapTradePointMarkerStoreTest {
         assertEquals(0, store.markersInside(0, 0, 100, 100).size());
         assertEquals("Trade Beacon", navigation.resolve(player,
             ref -> store.find(ref.instanceId())).name().getString());
-        assertEquals("player-beacon", TradeMapPotentialRoutes.select(Map.of("cargoverse:ore", 50L),
-            store.markers(), Vec3.ZERO).getFirst().destinationId());
         store.flush();
         var reloaded = new TradeMapTradePointMarkerStore(directory);
         assertEquals(0, reloaded.markersInside(0, 0, 100, 100).size());

@@ -54,8 +54,7 @@ final class PlayerShippingProfileDestinationPage {
         canvas.drawScaledWrapped(coordinates, DETAILS_X, coordinatesValueY, DETAILS_WIDTH, 10, 0.5F, INK);
         int distanceY = coordinatesValueY + textHeight(canvas, coordinates, DETAILS_WIDTH, 10, 0.5F) + 3;
         canvas.drawScaled(Component.translatable(LANG + "distance"), DETAILS_X, distanceY, 0.55F, INK);
-        Component distance = Component.literal(String.format(Locale.ROOT, "%,d m",
-            Math.round(TradeMapClient.navigationDistance(destination))));
+        Component distance = Component.literal(TradeMapClient.navigationDistanceText(destination));
         // Long names/coordinates can push this row into the footer: reserve the action buttons.
         int distanceWidth = distanceY + 14 > BUTTON_Y ? CLEAR_X - DETAILS_X - 4 : DETAILS_WIDTH;
         canvas.drawScaled(distance, DETAILS_X, distanceY + 7,

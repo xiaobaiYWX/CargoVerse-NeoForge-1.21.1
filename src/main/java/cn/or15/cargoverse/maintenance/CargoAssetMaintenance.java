@@ -5,7 +5,6 @@ import cn.or15.cargoverse.cargo.CargoInstanceRepository;
 import cn.or15.cargoverse.cargo.CargoRemovalHelper;
 import cn.or15.cargoverse.config.CargoVerseConfig;
 import cn.or15.cargoverse.physics.CargoPhysicsAdapters;
-import cn.or15.cargoverse.player.PlayerCareerStatisticsSavedData;
 import cn.or15.cargoverse.trade.PlayerShippingStyleSavedData;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
@@ -38,10 +37,6 @@ public final class CargoAssetMaintenance {
             boolean online = server.getPlayerList().getPlayer(asset.ownerId()) != null;
             var activity = data.observeActivity(asset.containerId(), now, unloaded, online);
             if (!activity.expired(now, unloadedRetention, offlineRetention)) continue;
-            if (asset.hasCargo()) {
-                PlayerCareerStatisticsSavedData.get(level).recordCargoLoss(
-                    asset.ownerId(), asset.load().units());
-            }
             CargoRemovalHelper.enqueue(level, asset.containerId());
             PlayerShippingStyleSavedData.get(level).discardPendingLeg(asset.ownerId(), asset.containerId());
             CargoVerseMod.LOGGER.info("Queued frozen container asset {} for removal (unloadedSince={}, ownerLastOnline={})",

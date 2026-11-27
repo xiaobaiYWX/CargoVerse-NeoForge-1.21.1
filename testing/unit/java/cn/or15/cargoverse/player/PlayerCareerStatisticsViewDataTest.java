@@ -1,46 +1,31 @@
 package cn.or15.cargoverse.player;
 
+import cn.or15.cargoverse.player.PlayerCareerStatisticsSavedData.TradeKind;
+import net.minecraft.core.BlockPos;
+import net.minecraft.resources.ResourceLocation;
 import org.junit.jupiter.api.Test;
 
-import java.util.Map;
-import java.util.Set;
+import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 final class PlayerCareerStatisticsViewDataTest {
     @Test
-    void exposesTheFirstStatisticsBatchForTheHandbook() {
-        var statistics = new PlayerCareerStatisticsSavedData.Statistics(
-            100L, 250.0D, 75L, 180.0D, 2L, 721_238L, 400_000L,
-            20.0D, 500_000L, Set.of("test:a", "test:b"),
-            Map.of("agriculture",
-                new PlayerCareerStatisticsSavedData.CargoClassTotal(
-                    80L, 200.0D)), java.util.List.of(
-                        new PlayerCareerStatisticsSavedData.RecentDelivery(
-                            1_700_000_000_000L,
-                            "cargoverse:agriculture/wheat", 120L)));
+    void mapAndStatisticsReadDifferentLengthsOfTheSameVisitHistory() {
+        UUID player = UUID.randomUUID();
+        var career = new PlayerCareerStatisticsSavedData();
+        for (int index = 0; index < 5; index++) {
+            var station = new RecentNaturalTrade("test:" + index, "Station " + index,
+                ResourceLocation.withDefaultNamespace("overworld"), BlockPos.ZERO, index);
+            career.recordTrade(player, station, index, 100 + index, TradeKind.CARGO_PURCHASE);
+        }
+        var statistics = career.statistics(player);
+        var view = PlayerCareerStatisticsViewData.from(statistics, statistics.preferredTradePoint());
 
-        var view = PlayerCareerStatisticsViewData.from(statistics);
-
-        var totals = view.totals();
-        assertEquals(100L, totals.totalCarriedUnits());
-        assertEquals(250.0D, totals.totalTransportMass());
-        assertEquals(75L, totals.totalDeliveredUnits());
-        assertEquals(180.0D, totals.totalDeliveredMass());
-        assertEquals(2L, totals.completedLegs());
-        assertEquals(0.2D, totals.averageCargoLossRatio());
-        assertEquals(721_238L, totals.totalRevenue());
-        assertEquals(400_000L, totals.totalCargoPurchaseSpend());
-        assertEquals(321_238L, totals.netTransportRevenue());
-        assertEquals(500_000L, totals.highestSingleRevenue());
-        assertEquals(2, totals.visitedTradePointCount());
-        var favorite = view.favoriteCargoClass();
-        assertEquals("agriculture", favorite.cargoClassId());
-        assertEquals(80L, favorite.carriedUnits());
-        assertEquals(200.0D, favorite.transportMass());
-        assertEquals(1, view.recentDeliveries().size());
-        assertEquals("cargoverse:agriculture/wheat",
-            view.recentDeliveries().getFirst().cargoGoodId());
-        assertEquals(120L, view.recentDeliveries().getFirst().netProfit());
+        assertEquals(5, view.totals().visitedTradePointCount());
+        assertEquals(5, view.recentVisits().size());
+        assertEquals(view.recentVisits().subList(0, 3), view.recentNaturalTrades());
+        assertEquals("Station 4", view.preferredTradePoint().name());
+        assertEquals(104, view.preferredTradePoint().amount());
     }
 }
