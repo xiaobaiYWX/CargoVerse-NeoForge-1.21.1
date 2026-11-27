@@ -225,7 +225,6 @@ public final class CargoDockingGameTests {
             if (pose != null) eye = pose.transformPosition(eye);
             player.setPos(eye.x, eye.y - player.getEyeHeight(), eye.z);
             for (Block block : java.util.List.of(ModBlocks.CARGO_DOCKING_PORT.get(), ModBlocks.CARGO_DOCKING_CONNECTOR.get(),
-                    ModBlocks.FREIGHT_ELECTROMAGNET.get(), ModBlocks.MAGNETIC_BOARD.get(),
                     ModBlocks.CARGO_RAIL_INTERFACE.get())) {
                 var context = new net.minecraft.world.item.context.BlockPlaceContext(helper.getLevel(), player,
                     net.minecraft.world.InteractionHand.MAIN_HAND, new net.minecraft.world.item.ItemStack(block),

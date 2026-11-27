@@ -12,7 +12,6 @@ import cn.or15.cargoverse.worldui.WorldUiController;
 import cn.or15.cargoverse.worldui.WorldUiTargetSnapshot;
 import cn.or15.cargoverse.worldui.WorldUiTargetCache;
 import cn.or15.cargoverse.worldui.vehicle.VehicleInstrumentWorldUi;
-import cn.or15.cargoverse.worldui.vehicle.VehicleLoadMeterWorldUi;
 import dev.ryanhcode.sable.Sable;
 import dev.ryanhcode.sable.physics.config.dimension_physics.DimensionPhysicsData;
 import dev.ryanhcode.sable.sublevel.ServerSubLevel;
@@ -37,12 +36,11 @@ import org.joml.Vector3d;
 
 /** Production housing host: samples only its containing body, never nearby vehicles or saved readings. */
 public final class VehicleInstrumentBlockEntity extends BlockEntity implements WorldUiController {
+    private static final int IDLE_CHECK_INTERVAL = 20;
     private static final Vec3 NO_VELOCITY = VehicleInstrumentMotion.UNAVAILABLE;
     private final VehicleInstrumentModules modules;
     private Vec3 linearVelocity = NO_VELOCITY;
     private long nextSampleTick = Long.MIN_VALUE;
-    private double totalMass = Double.NaN;
-    private double maximumLift = Double.NaN;
     private double airPressurePercent = Double.NaN;
     private double altitudeMeters = Double.NaN;
 
@@ -51,10 +49,6 @@ public final class VehicleInstrumentBlockEntity extends BlockEntity implements W
         // Keep existing single-dial placements until they migrate to the modular base on load.
         var legacyType = ((VehicleInstrumentBlock) state.getBlock()).instrumentType();
         this.modules = new VehicleInstrumentModules(legacyType);
-    }
-
-    public boolean isLoadMeter() {
-        return ((VehicleInstrumentBlock) getBlockState().getBlock()).instrumentType() == VehicleInstrumentType.LOAD;
     }
 
     public List<VehicleInstrumentType> modules() { return this.modules.entries(); }
@@ -108,7 +102,7 @@ public final class VehicleInstrumentBlockEntity extends BlockEntity implements W
     @Override
     public void onLoad() {
         super.onLoad();
-        if (this.level == null || this.level.isClientSide || isLoadMeter()) return;
+        if (this.level == null || this.level.isClientSide) return;
         if (getBlockState().is(ModBlocks.VEHICLE_INSTRUMENT_BASE.get())) {
             updateModuleCount();
             return;
@@ -135,38 +129,30 @@ public final class VehicleInstrumentBlockEntity extends BlockEntity implements W
         return this.linearVelocity;
     }
 
-    public double totalMass() { return this.totalMass; }
-    public double maximumLift() { return this.maximumLift; }
     public double airPressurePercent() { return this.airPressurePercent; }
     public double altitudeMeters() { return this.altitudeMeters; }
 
     public static void serverTick(Level level, BlockPos pos, BlockState state, VehicleInstrumentBlockEntity instrument) {
         long now = level.getGameTime();
         if (now < instrument.nextSampleTick || !(level instanceof ServerLevel server)) return;
-        boolean load = instrument.isLoadMeter();
         boolean velocity = instrument.modules.needsVelocity();
         boolean pressure = instrument.modules.contains(VehicleInstrumentType.AIR_PRESSURE);
         boolean altitude = instrument.modules.contains(VehicleInstrumentType.ALTITUDE);
-        if (!load && !velocity && !pressure && !altitude) {
-            instrument.nextSampleTick = now + VehicleInstrumentSampling.INFORMATION_INTERVAL;
+        if (!velocity && !pressure && !altitude) {
+            instrument.nextSampleTick = now + IDLE_CHECK_INTERVAL;
             return;
         }
         var containing = Sable.HELPER.getContaining(level, pos);
         ServerSubLevel vehicle = containing instanceof ServerSubLevel body && !body.isRemoved() ? body : null;
-        int interval = load ? VehicleInstrumentSampling.INFORMATION_INTERVAL : VehicleInstrumentSampling.MOTION_INTERVAL;
+        int interval = VehicleInstrumentSampling.MOTION_INTERVAL;
         instrument.nextSampleTick = VehicleInstrumentSampling.nextTick(now,
             VehicleInstrumentSampling.phase(vehicle, pos, interval), interval);
-        boolean changed;
-        if (load) {
-            changed = instrument.sampleLoadMeter(vehicle, now);
-        } else {
-            changed = velocity && instrument.sampleVelocity(vehicle, now);
-            if (pressure || altitude) {
-                var point = containing instanceof ServerSubLevel body && body.isRemoved()
-                    ? null : worldPosition(pos, vehicle);
-                if (pressure) changed |= instrument.sampleAirPressure(level, point);
-                if (altitude) changed |= instrument.sampleAltitude(point);
-            }
+        boolean changed = velocity && instrument.sampleVelocity(vehicle, now);
+        if (pressure || altitude) {
+            var point = containing instanceof ServerSubLevel body && body.isRemoved()
+                ? null : worldPosition(pos, vehicle);
+            if (pressure) changed |= instrument.sampleAirPressure(level, point);
+            if (altitude) changed |= instrument.sampleAltitude(point);
         }
         if (changed) instrument.syncReadings(server);
     }
@@ -175,14 +161,6 @@ public final class VehicleInstrumentBlockEntity extends BlockEntity implements W
         Vec3 next = VehicleInstrumentSampling.velocity(vehicle, now);
         if (!VehicleInstrumentMotion.shouldSync(this.linearVelocity, next, this.modules.entries())) return false;
         this.linearVelocity = next;
-        return true;
-    }
-
-    private boolean sampleLoadMeter(ServerSubLevel vehicle, long now) {
-        var next = VehicleInstrumentSampling.load(vehicle, now);
-        if (Double.compare(this.totalMass, next.mass()) == 0 && Double.compare(this.maximumLift, next.lift()) == 0) return false;
-        this.totalMass = next.mass();
-        this.maximumLift = next.lift();
         return true;
     }
 
@@ -226,31 +204,21 @@ public final class VehicleInstrumentBlockEntity extends BlockEntity implements W
 
     @Override
     public WorldUiTargetSnapshot worldUiTargetSnapshot() {
-        if (isLoadMeter()) {
-            return WorldUiTargetCache.snapshot(this,
-                VehicleLoadMeterWorldUi.DEFINITION_ID, 0L, 0,
-                () -> VehicleLoadMeterWorldUi.anchors(this.worldPosition, getBlockState().getValue(VehicleInstrumentBlock.FACING)));
-        }
         return WorldUiTargetCache.snapshot(this,
             VehicleInstrumentWorldUi.DEFINITION_ID, this.modules.size(), this.modules.size(),
             () -> VehicleInstrumentWorldUi.anchors(this.worldPosition, getBlockState().getValue(VehicleInstrumentBlock.FACING), this.modules.size()));
     }
 
-    private void writeModules(CompoundTag tag) {
-        if (isLoadMeter()) return;
-        this.modules.write(tag);
-    }
-
     @Override
     protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.saveAdditional(tag, registries);
-        writeModules(tag);
+        this.modules.write(tag);
     }
 
     @Override
     public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
         CompoundTag tag = readingsTag();
-        writeModules(tag);
+        this.modules.write(tag);
         return tag;
     }
 
@@ -260,10 +228,6 @@ public final class VehicleInstrumentBlockEntity extends BlockEntity implements W
             tag.putDouble("VelocityX", this.linearVelocity.x);
             tag.putDouble("VelocityY", this.linearVelocity.y);
             tag.putDouble("VelocityZ", this.linearVelocity.z);
-        }
-        if (isLoadMeter()) {
-            if (Double.isFinite(this.totalMass)) tag.putDouble("TotalMass", this.totalMass);
-            if (Double.isFinite(this.maximumLift)) tag.putDouble("MaximumLift", this.maximumLift);
         }
         if (this.modules.contains(VehicleInstrumentType.AIR_PRESSURE) && Double.isFinite(this.airPressurePercent)) {
             tag.putDouble("AirPressurePercent", this.airPressurePercent);
@@ -277,9 +241,7 @@ public final class VehicleInstrumentBlockEntity extends BlockEntity implements W
     @Override
     protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.loadAdditional(tag, registries);
-        if (!isLoadMeter()) this.modules.read(tag);
-        this.totalMass = isLoadMeter() ? syncedNumber(tag, "TotalMass") : Double.NaN;
-        this.maximumLift = isLoadMeter() ? syncedNumber(tag, "MaximumLift") : Double.NaN;
+        this.modules.read(tag);
         this.airPressurePercent = this.modules.contains(VehicleInstrumentType.AIR_PRESSURE)
             ? syncedNumber(tag, "AirPressurePercent") : Double.NaN;
         this.altitudeMeters = this.modules.contains(VehicleInstrumentType.ALTITUDE)

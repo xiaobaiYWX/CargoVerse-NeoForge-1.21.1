@@ -23,6 +23,4 @@ public sealed interface VehicleInstrumentViewState extends WorldUiViewState {
     record SpeedReading(Speedometer.Unit unit, double value, long animationKey) implements VehicleInstrumentViewState {}
     record AltitudeReading(double meters, long animationKey) implements VehicleInstrumentViewState {}
     record PressureReading(double relativePressurePercent, long animationKey) implements VehicleInstrumentViewState {}
-    record LoadReading(String vehicleName, double totalMass, double maximumLift, long animationKey)
-        implements VehicleInstrumentViewState {}
 }

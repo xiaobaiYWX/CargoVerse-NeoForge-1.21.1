@@ -8,7 +8,6 @@ import cn.or15.cargoverse.client.gui.instrument.Compass;
 import cn.or15.cargoverse.client.gui.instrument.DialMeter;
 import cn.or15.cargoverse.client.gui.instrument.InstrumentInfo;
 import cn.or15.cargoverse.client.gui.instrument.InstrumentStateCache;
-import cn.or15.cargoverse.client.gui.instrument.SplitFlapDisplay;
 import cn.or15.cargoverse.client.gui.instrument.Speedometer;
 import cn.or15.cargoverse.client.gui.instrument.TrackDeviationIndicator;
 import cn.or15.cargoverse.client.gui.instrument.VerticalSpeedIndicator;
@@ -22,7 +21,6 @@ import cn.or15.cargoverse.vehicleinstrument.VehicleInstrumentType;
 import cn.or15.cargoverse.vehicleinstrument.VehicleInstrumentModules;
 import cn.or15.cargoverse.worldui.WorldUiSurfaceTransforms;
 import cn.or15.cargoverse.worldui.vehicle.VehicleInstrumentWorldUi;
-import cn.or15.cargoverse.worldui.vehicle.VehicleLoadMeterWorldUi;
 import com.mojang.blaze3d.vertex.PoseStack;
 import dev.ryanhcode.sable.Sable;
 import dev.ryanhcode.sable.sublevel.ClientSubLevel;
@@ -54,17 +52,10 @@ public final class VehicleInstrumentRenderer implements BlockEntityRenderer<Vehi
         Speedometer.Unit.METERS_PER_SECOND, new Speedometer(Speedometer.Unit.METERS_PER_SECOND),
         Speedometer.Unit.KILOMETERS_PER_HOUR, new Speedometer(Speedometer.Unit.KILOMETERS_PER_HOUR),
         Speedometer.Unit.KNOTS, new Speedometer(Speedometer.Unit.KNOTS));
-    private static final SplitFlapDisplay MASS = loadDisplay("vehicle_total_mass");
-    private static final SplitFlapDisplay VEHICLE_NAME = new SplitFlapDisplay(20,
-        SplitFlapDisplay.Alignment.LEFT, InstrumentInfo.localized("vehicle_name"));
-    private static final SplitFlapDisplay MAXIMUM_LIFT = loadDisplay("vehicle_maximum_lift");
     private static final ClampedDialMeter AIR_PRESSURE = new ClampedDialMeter(InstrumentInfo.localized("vehicle_air_pressure"));
     private static final InstrumentStateCache<List<DialAnimations>> DIAL_ANIMATIONS =
         new InstrumentStateCache<>(ignored -> IntStream.range(0, VehicleInstrumentModules.MAX_SIZE)
             .mapToObj(slot -> new DialAnimations()).toList());
-    private static final InstrumentStateCache<LoadAnimations> LOAD_ANIMATIONS =
-        new InstrumentStateCache<>(ignored -> new LoadAnimations(VEHICLE_NAME.createAnimationState(),
-            MASS.createAnimationState(), MAXIMUM_LIFT.createAnimationState()));
     private final Font font;
 
     public VehicleInstrumentRenderer(BlockEntityRendererProvider.Context context) {
@@ -80,9 +71,6 @@ public final class VehicleInstrumentRenderer implements BlockEntityRenderer<Vehi
         }
     }
 
-    private record LoadAnimations(SplitFlapDisplay.AnimationState name, SplitFlapDisplay.AnimationState mass,
-                                   SplitFlapDisplay.AnimationState lift) {}
-
     @Override
     public void render(VehicleInstrumentBlockEntity instrument, float partialTick, PoseStack poses,
                        MultiBufferSource buffers, int packedLight, int overlay) {
@@ -95,10 +83,9 @@ public final class VehicleInstrumentRenderer implements BlockEntityRenderer<Vehi
 
     private static WorldUiViewState sample(VehicleInstrumentBlockEntity instrument, float partialTick) {
         var modules = instrument.modules();
-        if (!instrument.isLoadMeter() && modules.isEmpty()) return new VehicleInstrumentViewState.PanelReading(List.of());
+        if (modules.isEmpty()) return new VehicleInstrumentViewState.PanelReading(List.of());
         var containing = instrument.getLevel() == null ? null : Sable.HELPER.getContaining(instrument);
         ClientSubLevel vehicle = containing instanceof ClientSubLevel candidate && !candidate.isRemoved() ? candidate : null;
-        if (instrument.isLoadMeter()) return sample(instrument, VehicleInstrumentType.LOAD, vehicle, partialTick);
         return new VehicleInstrumentViewState.PanelReading(modules.stream()
             .map(type -> sample(instrument, type, vehicle, partialTick)).toList());
     }
@@ -106,12 +93,6 @@ public final class VehicleInstrumentRenderer implements BlockEntityRenderer<Vehi
     private static VehicleInstrumentViewState sample(VehicleInstrumentBlockEntity instrument, VehicleInstrumentType type,
                                                       ClientSubLevel vehicle, float partialTick) {
         long key = instrument.getBlockPos().asLong();
-        if (type == VehicleInstrumentType.LOAD) {
-            String name = vehicle == null ? null : vehicle.getName();
-            return new VehicleInstrumentViewState.LoadReading(name == null || name.isBlank() ? "--" : name,
-                vehicle == null ? Double.NaN : instrument.totalMass(),
-                vehicle == null ? Double.NaN : instrument.maximumLift(), key);
-        }
         if (type == VehicleInstrumentType.AIR_PRESSURE) {
             return new VehicleInstrumentViewState.PressureReading(instrument.airPressurePercent(), key);
         }
@@ -174,32 +155,6 @@ public final class VehicleInstrumentRenderer implements BlockEntityRenderer<Vehi
                 int slot = VehicleInstrumentWorldUi.slotIndex(context.surfaceId());
                 if (slot >= 0 && slot < panel.slots().size()) renderDial(context, panel.slots().get(slot), slot);
             });
-        WorldUiRendererRegistry.GLOBAL.register(VehicleLoadMeterWorldUi.DEFINITION_ID,
-            VehicleInstrumentViewState.LoadReading.class, VehicleInstrumentRenderer::renderLoadMeter);
-    }
-
-    private static SplitFlapDisplay loadDisplay(String purpose) {
-        return new SplitFlapDisplay(16, SplitFlapDisplay.Alignment.RIGHT, InstrumentInfo.localized(purpose));
-    }
-
-    private static void renderLoadMeter(WorldUiRenderContext context, VehicleInstrumentViewState.LoadReading reading) {
-        var animations = LOAD_ANIMATIONS.stateFor(reading.animationKey());
-        switch (context.surfaceId()) {
-            case VehicleLoadMeterWorldUi.NAME -> VEHICLE_NAME.renderAnimated(context, reading.vehicleName(),
-                VehicleLoadMeterWorldUi.NAME_BOUNDS, WorldUiRenderLayers.CONTENT, animations.name());
-            case VehicleLoadMeterWorldUi.MASS -> MASS.renderAnimated(context, loadText(reading.totalMass(), " Kpg"),
-                VehicleLoadMeterWorldUi.BOUNDS, WorldUiRenderLayers.CONTENT, animations.mass());
-            case VehicleLoadMeterWorldUi.MAXIMUM_LIFT -> MAXIMUM_LIFT.renderAnimated(context, loadText(reading.maximumLift(), " N"),
-                VehicleLoadMeterWorldUi.BOUNDS, WorldUiRenderLayers.CONTENT, animations.lift());
-        }
-    }
-
-    private static String loadText(double value, String suffix) {
-        if (!Double.isFinite(value)) return "--" + suffix;
-        // Never truncate the sign or high digits when the physical value exceeds the slot count.
-        if (Math.abs(value) >= 1_000_000_000_000.0D) return "OVR" + suffix;
-        long integer = Math.round(value);
-        return integer + suffix;
     }
 
     private static void renderDial(WorldUiRenderContext context, VehicleInstrumentViewState state, int slot) {
@@ -219,7 +174,6 @@ public final class VehicleInstrumentRenderer implements BlockEntityRenderer<Vehi
                 reading.meters(), bounds, layer, DIAL_ANIMATIONS.stateFor(reading.animationKey()).get(slot).altitude());
             case VehicleInstrumentViewState.PressureReading reading -> AIR_PRESSURE.renderAnimated(context,
                 reading.relativePressurePercent(), bounds, layer, DIAL_ANIMATIONS.stateFor(reading.animationKey()).get(slot).pressure());
-            case VehicleInstrumentViewState.LoadReading ignored -> { /* Separate three-row housing. */ }
         }
     }
 }

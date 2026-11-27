@@ -105,8 +105,6 @@ public final class ModItems {
         registerInstrumentModule(VehicleInstrumentType.SPEED_KPH);
     public static final DeferredHolder<Item, Item> VEHICLE_SPEEDOMETER_KNOTS =
         registerInstrumentModule(VehicleInstrumentType.SPEED_KNOTS);
-    public static final DeferredHolder<Item, Item> VEHICLE_LOAD_METER =
-        registerBlockItem("vehicle_load_meter", ModBlocks.VEHICLE_LOAD_METER);
     public static final DeferredHolder<Item, Item> VEHICLE_BAROMETER =
         registerInstrumentModule(VehicleInstrumentType.AIR_PRESSURE);
 
@@ -196,12 +194,6 @@ public final class ModItems {
 
     public static final DeferredHolder<Item, Item> CARGO_DOCKING_CONNECTOR =
         registerBlockItem("cargo_docking_connector", ModBlocks.CARGO_DOCKING_CONNECTOR);
-
-    public static final DeferredHolder<Item, Item> FREIGHT_ELECTROMAGNET =
-        registerBlockItem("freight_electromagnet", ModBlocks.FREIGHT_ELECTROMAGNET);
-
-    public static final DeferredHolder<Item, Item> MAGNETIC_BOARD =
-        registerBlockItem("magnetic_board", ModBlocks.MAGNETIC_BOARD);
 
     public static final DeferredHolder<Item, Item> CARGO_RAIL =
         registerBlockItem("cargo_rail", ModBlocks.CARGO_RAIL);

@@ -3,6 +3,7 @@ package cn.or15.cargoverse.item;
 import cn.or15.cargoverse.blockentity.VehicleInstrumentBlockEntity;
 import cn.or15.cargoverse.vehicleinstrument.VehicleInstrumentType;
 import java.util.List;
+import java.util.Objects;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.InteractionResult;
@@ -17,8 +18,7 @@ public final class VehicleInstrumentModuleItem extends Item {
 
     public VehicleInstrumentModuleItem(VehicleInstrumentType type) {
         super(new Properties());
-        if (type == null || !type.isModule()) throw new IllegalArgumentException("Not a dial module");
-        this.type = type;
+        this.type = Objects.requireNonNull(type, "type");
     }
 
     @Override
@@ -30,8 +30,7 @@ public final class VehicleInstrumentModuleItem extends Item {
     public InteractionResult useOn(UseOnContext context) {
         var level = context.getLevel();
         var pos = context.getClickedPos();
-        if (!(level.getBlockEntity(pos) instanceof VehicleInstrumentBlockEntity instrument)
-                || instrument.isLoadMeter()) return InteractionResult.PASS;
+        if (!(level.getBlockEntity(pos) instanceof VehicleInstrumentBlockEntity instrument)) return InteractionResult.PASS;
         var player = context.getPlayer();
         if (player == null || player.isSpectator() || !player.getAbilities().mayBuild
                 || !level.mayInteract(player, pos)) return InteractionResult.FAIL;

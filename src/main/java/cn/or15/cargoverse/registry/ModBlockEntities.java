@@ -4,7 +4,6 @@ import cn.or15.cargoverse.CargoVerseMod;
 import cn.or15.cargoverse.blockentity.CargoRailTrolleyBlockEntity;
 import cn.or15.cargoverse.blockentity.CargoDockingPortBlockEntity;
 import cn.or15.cargoverse.blockentity.CargoMassPlaceholderBlockEntity;
-import cn.or15.cargoverse.blockentity.FreightMagnetBlockEntity;
 import cn.or15.cargoverse.blockentity.TradePointCommodityPanelBlockEntity;
 import cn.or15.cargoverse.blockentity.TradePointProsperityPanelBlockEntity;
 import cn.or15.cargoverse.blockentity.InstrumentTestBlockEntity;
@@ -85,7 +84,7 @@ public final class ModBlockEntities {
         BLOCK_ENTITY_TYPES.register("vehicle_instrument", () -> BlockEntityType.Builder.of(VehicleInstrumentBlockEntity::new,
             ModBlocks.VEHICLE_COMPASS.get(), ModBlocks.VEHICLE_ATTITUDE_INDICATOR.get(),
             ModBlocks.VEHICLE_VERTICAL_SPEED_INDICATOR.get(), ModBlocks.VEHICLE_TRACK_DEVIATION_INDICATOR.get(),
-            ModBlocks.VEHICLE_SPEEDOMETER.get(), ModBlocks.VEHICLE_LOAD_METER.get(),
+            ModBlocks.VEHICLE_SPEEDOMETER.get(),
             ModBlocks.VEHICLE_BAROMETER.get(), ModBlocks.VEHICLE_INSTRUMENT_BASE.get()).build(null));
 
     public static final DeferredHolder<BlockEntityType<?>,
@@ -212,16 +211,6 @@ public final class ModBlockEntities {
             () -> BlockEntityType.Builder.of(
                 CargoMassPlaceholderBlockEntity::new,
                 ModBlocks.CARGO_MASS_PLACEHOLDER.get()
-            ).build(null)
-        );
-
-    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<FreightMagnetBlockEntity>> FREIGHT_MAGNET =
-        BLOCK_ENTITY_TYPES.register(
-            "freight_magnet",
-            () -> BlockEntityType.Builder.of(
-                FreightMagnetBlockEntity::new,
-                ModBlocks.FREIGHT_ELECTROMAGNET.get(),
-                ModBlocks.MAGNETIC_BOARD.get()
             ).build(null)
         );
 

@@ -20,7 +20,6 @@ public final class VehicleInstrumentSystem {
         output.accept(ModItems.VEHICLE_SPEEDOMETER_MPS.get());
         output.accept(ModItems.VEHICLE_SPEEDOMETER_KPH.get());
         output.accept(ModItems.VEHICLE_SPEEDOMETER_KNOTS.get());
-        output.accept(ModItems.VEHICLE_LOAD_METER.get());
         output.accept(ModItems.VEHICLE_BAROMETER.get());
         output.accept(ModItems.NAVIGATION_GUIDE.get());
     }

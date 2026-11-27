@@ -9,7 +9,6 @@
     "cargoverse:vehicle_vertical_speed_indicator",
     "cargoverse:vehicle_track_deviation_indicator",
     "cargoverse:vehicle_speedometer",
-    "cargoverse:vehicle_load_meter",
     "cargoverse:vehicle_barometer",
     "cargoverse:vehicle_instrument_base",
     "cargoverse:enclosure_core",

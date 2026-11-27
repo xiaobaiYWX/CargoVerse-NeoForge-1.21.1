@@ -11,8 +11,6 @@ import cn.or15.cargoverse.block.StaticDecalBlock;
 import cn.or15.cargoverse.block.WideStaticDecalBlock;
 import cn.or15.cargoverse.block.CargoClassDecalMarkerBlock;
 import cn.or15.cargoverse.block.AffixDecalMarkerBlock;
-import cn.or15.cargoverse.block.FreightElectromagnetBlock;
-import cn.or15.cargoverse.block.MagneticBoardBlock;
 import cn.or15.cargoverse.block.CargoRailBlock;
 import cn.or15.cargoverse.block.CargoRailStopBlock;
 import cn.or15.cargoverse.block.CargoRailInterfaceBlock;
@@ -76,12 +74,6 @@ public final class ModBlocks {
     public static final DeferredHolder<Block, Block> CARGO_DOCKING_CONNECTOR =
         BLOCKS.register("cargo_docking_connector", CargoDockingConnectorBlock::new);
 
-    public static final DeferredHolder<Block, Block> FREIGHT_ELECTROMAGNET =
-        BLOCKS.register("freight_electromagnet", FreightElectromagnetBlock::new);
-
-    public static final DeferredHolder<Block, Block> MAGNETIC_BOARD =
-        BLOCKS.register("magnetic_board", MagneticBoardBlock::new);
-
     public static final DeferredHolder<Block, Block> CARGO_RAIL =
         BLOCKS.register("cargo_rail", CargoRailBlock::new);
 
@@ -120,8 +112,6 @@ public final class ModBlocks {
         BLOCKS.register(VehicleInstrumentType.TRACK_DEVIATION.id(), () -> new VehicleInstrumentBlock(VehicleInstrumentType.TRACK_DEVIATION));
     public static final DeferredHolder<Block, Block> VEHICLE_SPEEDOMETER =
         BLOCKS.register(VehicleInstrumentType.ALTITUDE.id(), () -> new VehicleInstrumentBlock(VehicleInstrumentType.ALTITUDE));
-    public static final DeferredHolder<Block, Block> VEHICLE_LOAD_METER =
-        BLOCKS.register(VehicleInstrumentType.LOAD.id(), () -> new VehicleInstrumentBlock(VehicleInstrumentType.LOAD));
     public static final DeferredHolder<Block, Block> VEHICLE_BAROMETER =
         BLOCKS.register(VehicleInstrumentType.AIR_PRESSURE.id(), () -> new VehicleInstrumentBlock(VehicleInstrumentType.AIR_PRESSURE));
 

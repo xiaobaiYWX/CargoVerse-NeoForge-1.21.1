@@ -14,7 +14,7 @@ public final class VehicleInstrumentModules {
     private List<VehicleInstrumentType> entries = List.of();
 
     public VehicleInstrumentModules(VehicleInstrumentType initialType) {
-        if (initialType != null && initialType.isModule()) this.entries = List.of(initialType);
+        if (initialType != null) this.entries = List.of(initialType);
     }
 
     public List<VehicleInstrumentType> entries() { return this.entries; }
@@ -27,7 +27,7 @@ public final class VehicleInstrumentModules {
     }
 
     public boolean add(VehicleInstrumentType type) {
-        if (type == null || !type.isModule() || isFull()) return false;
+        if (type == null || isFull()) return false;
         var next = new ArrayList<>(this.entries);
         next.add(type);
         this.entries = List.copyOf(next);

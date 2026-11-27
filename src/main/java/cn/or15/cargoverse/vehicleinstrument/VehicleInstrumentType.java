@@ -1,6 +1,5 @@
 package cn.or15.cargoverse.vehicleinstrument;
 
-/** Dial module kinds plus the separate mass/lift housing, not a common vehicle-data adapter. */
 public enum VehicleInstrumentType {
     COMPASS("vehicle_compass"),
     ATTITUDE("vehicle_attitude_indicator"),
@@ -10,8 +9,7 @@ public enum VehicleInstrumentType {
     SPEED_MPS("vehicle_speedometer_mps"),
     SPEED_KPH("vehicle_speedometer_kph"),
     SPEED_KNOTS("vehicle_speedometer_knots"),
-    AIR_PRESSURE("vehicle_barometer"),
-    LOAD("vehicle_load_meter");
+    AIR_PRESSURE("vehicle_barometer");
 
     private final String id;
 
@@ -28,8 +26,6 @@ public enum VehicleInstrumentType {
     }
 
     public boolean isSpeedometer() { return this == SPEED_MPS || this == SPEED_KPH || this == SPEED_KNOTS; }
-
-    public boolean isModule() { return this != LOAD; }
 
     public static VehicleInstrumentType byId(String id) {
         for (var type : values()) if (type.id.equals(id)) return type;

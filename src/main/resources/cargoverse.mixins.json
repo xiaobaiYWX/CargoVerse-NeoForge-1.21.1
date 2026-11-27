@@ -13,8 +13,6 @@
     "simulated.PlaceMergingGluePacketMixin",
     "sable.PhysicsBlockPropertyHelperMixin",
     "sable.StraightRailBodyRemovalMixin",
-    "sable.FloatingBlockControllerAccessor",
-    "sable.FloatingBlockDataAccessor",
     "minecraft.ServerLevelEntityStorageAccessor",
     "minecraft.PersistentEntityStorageAccessor"
   ],
