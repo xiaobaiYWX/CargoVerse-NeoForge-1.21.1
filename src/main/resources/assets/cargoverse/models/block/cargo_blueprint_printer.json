@@ -1,0 +1,12 @@
+{
+  "parent": "minecraft:block/cube",
+  "textures": {
+    "down": "cargoverse:block/cargo_blueprint_printer_side3",
+    "east": "cargoverse:block/cargo_blueprint_printer_side3",
+    "north": "cargoverse:block/cargo_blueprint_printer_side3",
+    "particle": "cargoverse:block/cargo_blueprint_printer_side3",
+    "south": "cargoverse:block/cargo_blueprint_printer_side1",
+    "up": "cargoverse:block/cargo_blueprint_printer_top",
+    "west": "cargoverse:block/cargo_blueprint_printer_side2"
+  }
+}

@@ -176,10 +176,9 @@ public final class CargoBuilderGameTests {
         var menu =
                 new cn.or15.cargoverse.menu.CargoBlueprintPrinterMenu(
                         70, player.getInventory(), pos, entries);
-        h.assertTrue(
-                !menu.getSlot(0).mayPlace(new ItemStack(Items.PAPER)),
-                "Ordinary paper accepted as blank");
-        h.assertTrue(!menu.getSlot(0).mayPlace(CargoBlueprints.blank()),"Test tool accepted an input carrier");
+        var inventory = player.getInventory();
+        h.assertTrue(menu.slots.size() == 36 && menu.slots.stream().allMatch(slot -> slot.container == inventory),
+                "Printer menu added storage outside the player's inventory");
         var available = CargoManufacturingRecipes.INSTANCE.ids().stream()
             .filter(id -> cn.or15.cargoverse.trade.CargoContainerOfferService.resolve(CargoManufacturingRecipes.INSTANCE.get(id).container().toString())
                 .filter(offer -> !offer.container().isStarter()).isPresent())
@@ -191,27 +190,33 @@ public final class CargoBuilderGameTests {
         h.assertTrue(!menu.stillValid(player)&&!menu.clickMenuButton(player,1),"Survival player bypassed tool permission");
         player.setGameMode(GameType.CREATIVE);
         h.assertTrue(!menu.clickMenuButton(player,entries.size()+1),"Invalid selection accepted");
+        int firstSlot = inventory.getFreeSlot();
         h.assertTrue(menu.clickMenuButton(player, 1), "Valid printing failed");
-        var printed = menu.getSlot(0).getItem().copy();
+        var printed = inventory.getItem(firstSlot).copy();
         h.assertTrue(
                 printed.is(ModItems.CARGO_BLUEPRINT.get())
                         && entries.getFirst()
                                 .id()
                                 .equals(CargoBlueprints.recipe(printed).toString()),
-                "Printer made wrong item or recipe");
-        h.assertTrue(
-                !menu.clickMenuButton(player, 1) && !menu.getSlot(0).mayPlace(printed),
-                "Printed carrier overwritten");
+                "Printer did not place the requested blueprint in the inventory");
+        int secondSlot = inventory.getFreeSlot();
+        h.assertTrue(menu.clickMenuButton(player, 1)
+                && ItemStack.matches(printed, inventory.getItem(secondSlot)),
+                "A second catalog click failed to give another blueprint");
+        for (int slot = inventory.getFreeSlot(); slot >= 0; slot = inventory.getFreeSlot()) {
+            inventory.setItem(slot, new ItemStack(Items.COBBLESTONE, 64));
+        }
+        h.assertTrue(!menu.clickMenuButton(player, 1), "Printer accepted a click with no room");
         menu.removed(player);
         menu.removed(player);
         int count = 0;
-        for (int i = 0; i < player.getInventory().getContainerSize(); i++)
-            if (ItemStack.isSameItemSameComponents(printed, player.getInventory().getItem(i)))
-                count += player.getInventory().getItem(i).getCount();
+        for (int i = 0; i < inventory.getContainerSize(); i++)
+            if (ItemStack.isSameItemSameComponents(printed, inventory.getItem(i)))
+                count += inventory.getItem(i).getCount();
+        h.assertTrue(count == 2, "Closing the printer changed the number of blueprints received");
         for (var item : h.getLevel().getEntitiesOfClass(ItemEntity.class, new AABB(pos).inflate(4)))
-            if (ItemStack.isSameItemSameComponents(printed, item.getItem()))
-                count += item.getItem().getCount();
-        h.assertTrue(count == 1, "Printer close lost or duplicated its blueprint");
+            h.assertTrue(!ItemStack.isSameItemSameComponents(printed, item.getItem()),
+                    "A full inventory or closing the printer dropped a blueprint");
         var blankMenu =
                 new cn.or15.cargoverse.menu.CargoBlueprintPrinterMenu(
                         71, player.getInventory(), pos, entries);

@@ -1,26 +1,30 @@
 package cn.or15.cargoverse.menu;
 
 import cn.or15.cargoverse.manufacturing.CargoManufacturingRecipes;
-import cn.or15.cargoverse.manufacturing.builder.*;
-import cn.or15.cargoverse.registry.*;
+import cn.or15.cargoverse.manufacturing.builder.CargoBlueprints;
+import cn.or15.cargoverse.registry.ModBlocks;
+import cn.or15.cargoverse.registry.ModMenus;
 import cn.or15.cargoverse.trade.CargoContainerOfferService;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.FriendlyByteBuf;
-import net.minecraft.world.SimpleContainer;
-import net.minecraft.world.entity.player.*;
-import net.minecraft.world.inventory.*;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 
-import java.util.*;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Objects;
 
-/** Creative/operator test tool: full live blueprint catalog and a temporary output slot. */
+/** Supplies blueprints from the catalog directly to a creative player or operator. */
 public final class CargoBlueprintPrinterMenu extends AbstractContainerMenu {
     public record Entry(String id, String name) {}
 
     public final List<Entry> entries;
     private final BlockPos pos;
-    private final SimpleContainer paper = new SimpleContainer(1);
 
     public static boolean allowed(Player player) {
         return !player.isSpectator() && (player.isCreative() || player.hasPermissions(2));
@@ -62,22 +66,10 @@ public final class CargoBlueprintPrinterMenu extends AbstractContainerMenu {
         super(ModMenus.CARGO_BLUEPRINT_PRINTER.get(), id);
         this.pos = pos.immutable();
         this.entries = List.copyOf(entries);
-        addSlot(
-                new Slot(paper, 0, 26, 33) {
-                    @Override
-                    public boolean mayPlace(ItemStack item) {
-                        return false;
-                    }
-
-                    @Override
-                    public int getMaxStackSize() {
-                        return 1;
-                    }
-                });
         for (int y = 0; y < 3; y++)
             for (int x = 0; x < 9; x++)
-                addSlot(new Slot(inv, 9 + y * 9 + x, 8 + x * 18, 138 + y * 18));
-        for (int x = 0; x < 9; x++) addSlot(new Slot(inv, x, 8 + x * 18, 196));
+                addSlot(new Slot(inv, 9 + y * 9 + x, 8 + x * 18, 170 + y * 18));
+        for (int x = 0; x < 9; x++) addSlot(new Slot(inv, x, 8 + x * 18, 228));
     }
 
     @Override
@@ -93,39 +85,27 @@ public final class CargoBlueprintPrinterMenu extends AbstractContainerMenu {
         if (player.level().isClientSide
                 || !stillValid(player)
                 || button < 1
-                || button > entries.size()
-                || !paper.getItem(0).isEmpty()) return false;
+                || button > entries.size()) return false;
         var entry = entries.get(button - 1);
         var recipe =
                 CargoManufacturingRecipes.INSTANCE.get(
-                        net.minecraft.resources.ResourceLocation.parse(entry.id()));
+                        ResourceLocation.parse(entry.id()));
         if (recipe == null
                 || CargoContainerOfferService.resolve(recipe.container().toString())
                         .filter(offer -> !offer.container().isStarter()).isEmpty())
             return false;
-        paper.setItem(0, CargoBlueprints.create(entry.id()));
+        var inventory = player.getInventory();
+        var blueprint = CargoBlueprints.create(entry.id());
+        // Inventory.add may silently discard items when a creative inventory is full.
+        if (inventory.getFreeSlot() < 0 && inventory.getSlotWithRemainingSpace(blueprint) < 0)
+            return false;
+        if (!inventory.add(blueprint)) return false;
         broadcastChanges();
         return true;
     }
 
     @Override
-    public void removed(Player player) {
-        super.removed(player);
-        if (!player.level().isClientSide) clearContainer(player, paper);
-    }
-
-    @Override
     public ItemStack quickMoveStack(Player player, int index) {
-        if (!stillValid(player) || index < 0 || index >= slots.size()) return ItemStack.EMPTY;
-        var slot = slots.get(index);
-        if (!slot.hasItem()) return ItemStack.EMPTY;
-        var item = slot.getItem();
-        var previous = item.copy();
-        if (index == 0) {
-            if (!moveItemStackTo(item, 1, 37, true)) return ItemStack.EMPTY;
-        } else return ItemStack.EMPTY;
-        if (item.isEmpty()) slot.setByPlayer(ItemStack.EMPTY);
-        else slot.setChanged();
-        return previous;
+        return ItemStack.EMPTY;
     }
 }

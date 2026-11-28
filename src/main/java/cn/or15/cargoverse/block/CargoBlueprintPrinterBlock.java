@@ -23,7 +23,8 @@ public final class CargoBlueprintPrinterBlock extends Block {
             BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
         if (player instanceof ServerPlayer server) {
             if (!CargoBlueprintPrinterMenu.allowed(server)) {
-                server.displayClientMessage(Component.translatable("message.cargoverse.blueprint_test.denied"),true);
+                server.displayClientMessage(
+                        Component.translatable("message.cargoverse.creative_blueprint_printer.denied"), true);
                 return InteractionResult.SUCCESS;
             }
             var catalog = CargoBlueprintPrinterMenu.catalog();

@@ -1,136 +1,107 @@
 package cn.or15.cargoverse.client.screen;
 
 import cn.or15.cargoverse.client.gui.CargoGuiButton;
+import cn.or15.cargoverse.manufacturing.builder.CargoBlueprints;
 import cn.or15.cargoverse.menu.CargoBlueprintPrinterMenu;
 
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Inventory;
 
-/** Prototype selector: catalogue comes from the server, six entries per page. */
-public final class CargoBlueprintPrinterScreen
-        extends CargoMenuScreen<CargoBlueprintPrinterMenu> {
-    private int page, selected;
-    private Button printButton;
+public final class CargoBlueprintPrinterScreen extends CargoMenuScreen<CargoBlueprintPrinterMenu> {
+    private static final ResourceLocation ATLAS =
+            ResourceLocation.parse("cargoverse:textures/gui/cargo_blueprint_printer.png");
+    private static final int VISIBLE_ROWS = 5;
+    private static final int ROW_Y = 21;
+    private static final int ROW_STEP = 22;
+    private static final int INVENTORY_Y = 161;
+    private int firstRow;
+    private int catalogTop;
 
     public CargoBlueprintPrinterScreen(
-            CargoBlueprintPrinterMenu menu, Inventory inv, Component title) {
-        super(menu, inv, title);
-        imageWidth = 350;
-        imageHeight = 220;
-        inventoryLabelY = 126;
+            CargoBlueprintPrinterMenu menu, Inventory inventory, Component title) {
+        super(menu, inventory, title);
+        imageWidth = 218;
+        imageHeight = 252;
     }
 
     @Override
     protected void init() {
         super.init();
-        rebuild();
+        catalogTop = Math.max(0, topPos);
+        // On short windows, tuck the inventory over the blank left portion of the footer.
+        if (height < imageHeight) topPos = height - imageHeight;
+        rebuildButtons();
     }
 
-    private void rebuild() {
+    private void rebuildButtons() {
         clearWidgets();
-        for (int row = 0; row < 6; row++) {
-            int index = page * 6 + row;
-            if (index >= menu.entries.size()) break;
+        for (int row = 0; row < VISIBLE_ROWS && firstRow + row < menu.entries.size(); row++) {
+            int index = firstRow + row;
             var entry = menu.entries.get(index);
-            addRenderableWidget(
-                    new CargoGuiButton(leftPos + 180, topPos + 23 + row * 18, 162, 18,
-                                    Component.literal(font.plainSubstrByWidth(entry.name(), 145)),
-                                    b -> {
-                                        selected = index;
-                                        rebuild();
-                                    }) {
-                        @Override protected void renderFace(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
-                            super.renderFace(graphics, mouseX, mouseY, partialTick);
-                            if (selected == index)
-                                graphics.renderOutline(getX(), getY(), getWidth(), getHeight(), 0xFFFFD36A);
-                        }
-                    });
+            var blueprint = CargoBlueprints.create(entry.id());
+            var name = Component.literal(entry.name());
+            var button = new CargoGuiButton(leftPos + 27, catalogTop + ROW_Y + row * ROW_STEP,
+                    18, 18, name,
+                    b -> minecraft.gameMode.handleInventoryButtonClick(menu.containerId, index + 1)) {
+                @Override
+                protected void renderFace(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
+                    g.renderItem(blueprint, getX() + 1, getY() + 1);
+                }
+            };
+            button.setTooltip(Tooltip.create(name));
+            addRenderableWidget(button);
         }
-        addRenderableWidget(
-                new CargoGuiButton(leftPos + 180, topPos + 137, 30, 20,
-                                Component.literal("<"),
-                                b -> {
-                                    page = Math.max(0, page - 1);
-                                    rebuild();
-                                }));
-        addRenderableWidget(
-                new CargoGuiButton(leftPos + 312, topPos + 137, 30, 20,
-                                Component.literal(">"),
-                                b -> {
-                                    page =
-                                            Math.min(
-                                                    Math.max(0, (menu.entries.size() - 1) / 6),
-                                                    page + 1);
-                                    rebuild();
-                                }));
-        printButton =
-                addRenderableWidget(
-                        new CargoGuiButton(leftPos + 8, topPos + 67, 154, 20,
-                                        Component.translatable(
-                                                "screen.cargoverse.blueprint_printer.print"),
-                                        b ->
-                                                minecraft.gameMode.handleInventoryButtonClick(
-                                                        menu.containerId, selected + 1)));
-        updatePrintButton();
-    }
-
-    private void updatePrintButton() {
-        printButton.active =
-                selected < menu.entries.size()
-                        && menu.getSlot(0).getItem().isEmpty();
+        addRenderableWidget(CargoGuiButton.atlas(leftPos + 193, catalogTop + 138, 18, 18,
+                Component.translatable("gui.done"), this::saveAndExit));
     }
 
     @Override
-    protected void containerTick() {
-        super.containerTick();
-        updatePrintButton();
-    }
-
-    @Override
-    protected void renderBg(GuiGraphics g, float partial, int mx, int my) {
-        int x = leftPos, y = topPos;
-        g.fill(x, y, x + 350, y + 220, 0xffc6c6c6);
-        g.renderOutline(x, y, 350, 220, 0xff373737);
-        for (var slot : menu.slots) {
-            g.fill(x + slot.x - 1, y + slot.y - 1, x + slot.x + 17, y + slot.y + 17, 0xff555555);
-            g.fill(x + slot.x, y + slot.y, x + slot.x + 16, y + slot.y + 16, 0xff8b8b8b);
+    public boolean mouseScrolled(double x, double y, double horizontal, double vertical) {
+        if (vertical != 0 && x >= leftPos && x < leftPos + imageWidth
+                && y >= catalogTop + 15 && y < catalogTop + 132) {
+            int next = Math.clamp(firstRow + (vertical > 0 ? -1 : 1),
+                    0, Math.max(0, menu.entries.size() - VISIBLE_ROWS));
+            if (next != firstRow) {
+                firstRow = next;
+                rebuildButtons();
+            }
+            return true;
         }
-        g.drawString(
-                font,
-                Component.translatable("screen.cargoverse.blueprint_printer.blank"),
-                x + 50,
-                y + 37,
-                0xff303030,
-                false);
-        g.drawString(
-                font,
-                Component.translatable("screen.cargoverse.blueprint_printer.prototype"),
-                x + 8,
-                y + 99,
-                0xff555555,
-                false);
-        if (selected < menu.entries.size())
-            g.drawString(
-                    font,
-                    font.plainSubstrByWidth(menu.entries.get(selected).name(), 154),
-                    x + 8,
-                    y + 88,
-                    0xff303030,
-                    false);
-        g.drawString(
-                font,
-                (page + 1) + "/" + Math.max(1, (menu.entries.size() + 5) / 6),
-                x + 241,
-                y + 143,
-                0xff303030,
-                false);
+        return super.mouseScrolled(x, y, horizontal, vertical);
     }
 
     @Override
-    public void render(GuiGraphics g, int x, int y, float partial) {
-        super.render(g, x, y, partial);
-        renderTooltip(g, x, y);
+    protected void renderBg(GuiGraphics g, float partialTick, int mouseX, int mouseY) {
+        g.blit(ATLAS, leftPos, catalogTop, 0, 0, imageWidth, INVENTORY_Y + 1, 256, 256);
+        g.blit(ATLAS, leftPos, topPos + INVENTORY_Y, 0, INVENTORY_Y,
+                176, imageHeight - INVENTORY_Y, 256, 256);
+
+        g.drawString(font, title, leftPos + 6, catalogTop + 4, 0xff392717, false);
+        for (int row = 0; row < VISIBLE_ROWS && firstRow + row < menu.entries.size(); row++) {
+            String name = menu.entries.get(firstRow + row).name();
+            int width = 126;
+            if (font.width(name) > width)
+                name = font.plainSubstrByWidth(name, width - font.width("...")) + "...";
+            g.drawString(font, name, leftPos + 56, catalogTop + ROW_Y + 5 + row * ROW_STEP, 0xffffffff);
+        }
+        int count = menu.entries.size();
+        if (count > VISIBLE_ROWS) {
+            int trackHeight = 106;
+            int thumbHeight = Math.max(8, trackHeight * VISIBLE_ROWS / count);
+            int y = catalogTop + ROW_Y + (trackHeight - thumbHeight) * firstRow / (count - VISIBLE_ROWS);
+            g.fill(leftPos + 207, y, leftPos + 210, y + thumbHeight, 0xffb79565);
+        }
+    }
+
+    @Override
+    protected void renderLabels(GuiGraphics g, int mouseX, int mouseY) {}
+
+    @Override
+    public void render(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
+        super.render(g, mouseX, mouseY, partialTick);
+        renderTooltip(g, mouseX, mouseY);
     }
 }
