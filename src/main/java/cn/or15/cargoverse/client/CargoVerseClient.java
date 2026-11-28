@@ -137,6 +137,7 @@ public final class CargoVerseClient {
         event.register(TRADE_POINT_INFORMATION_CABINET);
         event.register(WAREHOUSE_INFORMATION_CABINET);
         cn.or15.cargoverse.client.renderer.TradeCargoDroneRenderer.registerModels(event);
+        cn.or15.cargoverse.client.renderer.TunnelDeliveryRenderer.registerModel(event);
         event.register(CONTAINER_LOADER);
         event.register(CARGO_UNLOADER);
         event.register(MATERIAL_SUPPLY_TERMINAL);

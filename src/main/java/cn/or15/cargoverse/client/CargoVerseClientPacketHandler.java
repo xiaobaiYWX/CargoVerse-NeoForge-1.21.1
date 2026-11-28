@@ -1,6 +1,8 @@
 package cn.or15.cargoverse.client;
 
 import cn.or15.cargoverse.network.CargoDamageFlashPacket;
+import cn.or15.cargoverse.network.TunnelDeliveryPacket;
+import cn.or15.cargoverse.client.renderer.TunnelDeliveryRenderer;
 import cn.or15.cargoverse.network.ClientPacketDispatcher;
 import cn.or15.cargoverse.network.TradeMapStructureMarkersPacket;
 import cn.or15.cargoverse.network.TradeMapTradePointMarkersPacket;
@@ -64,6 +66,11 @@ final class CargoVerseClientPacketHandler implements ClientPacketDispatcher.Hand
     @Override
     public void flashCargoDamage(CargoDamageFlashPacket packet) {
         CargoDamageFlashRenderer.receive(packet);
+    }
+
+    @Override
+    public void animateTunnelDelivery(TunnelDeliveryPacket packet) {
+        TunnelDeliveryRenderer.receive(packet);
     }
 
     @Override

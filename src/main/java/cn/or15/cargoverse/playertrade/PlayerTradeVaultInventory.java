@@ -59,9 +59,8 @@ public final class PlayerTradeVaultInventory {
         return VaultItemTransfer.insertable(handler, identity.restore(level.registryAccess()), requested);
     }
     public VaultItemTransfer.Receipt transfer(ServerLevel level, net.minecraft.core.BlockPos core, ItemCargoIdentity identity, int count, boolean insert) {
-        var handlers = PlayerTradeStorageAccess.items(level,core,true);
-        var handler = handlers.isEmpty()?null:new TunnelItemStorage(handlers);
-        if(handler==null)throw new TunnelPathUnavailableException();
+        var handler = PlayerTradeStorageAccess.itemStorageForTransfer(level, core);
+        if (handler.getSlots() == 0) throw new TunnelPathUnavailableException();
         if(!error.isEmpty())throw new IllegalStateException("Invalid storage offers");
         var receipt = VaultItemTransfer.execute(handler, identity.restore(level.registryAccess()), count, insert);
         invalidate();

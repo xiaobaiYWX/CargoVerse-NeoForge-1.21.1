@@ -37,18 +37,30 @@ public final class VaultItemTransfer {
                 if(!ItemStack.matches(inventory.getStackInSlot(slot),after))throw new IllegalStateException("Storage capability transfer mismatch");remaining-=moved;
             }
             if(remaining!=0)throw new IllegalStateException(insert?"Storage full for this item":"Insufficient exact stock");
-            return new Receipt(inventory,List.copyOf(applied));
-        }catch(RuntimeException failure){try{new Receipt(inventory,List.copyOf(applied)).rollback();}catch(RuntimeException compensation){failure.addSuppressed(compensation);}throw failure;}
+            return new Receipt(inventory, List.copyOf(applied), insert);
+        }catch(RuntimeException failure){try{new Receipt(inventory,List.copyOf(applied),insert).rollback();}catch(RuntimeException compensation){failure.addSuppressed(compensation);}throw failure;}
     }
     private record Change(int slot, ItemStack before, ItemStack after) {}
     public static final class Receipt {
         private final IItemHandler inventory;
         private final List<Change> changes;
+        private final boolean insert;
         private boolean active = true;
-        private Receipt(IItemHandler inventory, List<Change> changes) {
+        private Receipt(IItemHandler inventory, List<Change> changes, boolean insert) {
             this.inventory = inventory; this.changes = changes;
+            this.insert = insert;
         }
-        public void complete() { active = false; }
+        public void complete() {
+            if (!active) return;
+            active = false;
+            if (inventory instanceof TunnelItemStorage tunnel) {
+                try {
+                    tunnel.animate(changes.stream().mapToInt(Change::slot), insert);
+                } catch (RuntimeException failure) {
+                    cn.or15.cargoverse.CargoVerseMod.LOGGER.debug("Could not play tunnel delivery animation", failure);
+                }
+            }
+        }
         public void rollback() {
             if (!active) return;
             for (var change : changes)

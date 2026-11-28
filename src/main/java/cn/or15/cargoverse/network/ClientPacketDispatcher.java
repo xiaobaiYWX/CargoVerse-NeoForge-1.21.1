@@ -36,6 +36,9 @@ public final class ClientPacketDispatcher {
     public static void flashCargoDamage(CargoDamageFlashPacket packet) {
         handler.flashCargoDamage(packet);
     }
+    public static void animateTunnelDelivery(TunnelDeliveryPacket packet) {
+        handler.animateTunnelDelivery(packet);
+    }
 
     public static void syncTradeMapStructureMarkers(
         List<TradeMapStructureMarkersPacket.Entry> entries) {
@@ -102,6 +105,8 @@ public final class ClientPacketDispatcher {
         default void syncItemCargoClassifications(ItemCargoClassificationsPacket packet) {
         }
         default void flashCargoDamage(CargoDamageFlashPacket packet) {
+        }
+        default void animateTunnelDelivery(TunnelDeliveryPacket packet) {
         }
 
         default void syncTradeMapStructureMarkers(

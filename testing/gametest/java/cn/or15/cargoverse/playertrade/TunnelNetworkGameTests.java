@@ -50,8 +50,22 @@ public final class TunnelNetworkGameTests {
         h.runAfterDelay(5,()->{
             var receipt=s.terminal.inventory().transferVaultItems(identity,7,false);h.assertTrue(barrel.getItem(0).getCount()==57,"Capability extraction failed");receipt.rollback();
             h.assertTrue(barrel.getItem(0).getCount()==64,"Item compensation failed");
+            var network = PlayerTradeLogisticsNetwork.get(level);
+            var origin = s.terminal.getBlockPos();
+            var supplier = s.entrance.getBlockPos();
+            var route = network.transferPath(origin, supplier);
+            var terminalEntrance = TunnelNetworks.terminalEntrances(level, origin).getFirst().getBlockPos();
+            h.assertTrue(route.size() >= 3 && route.getFirst().equals(terminalEntrance) && route.getLast().equals(supplier),
+                "Delivery animation did not use the verified entrance-to-entrance route");
+            for (int i = 2; i < route.size() - 1; i++) {
+                var a = route.get(i - 1);
+                var b = route.get(i);
+                h.assertTrue(PlayerTradeTunnelConnections.linked(a, PlayerTradeTunnelConnections.effective(level, a),
+                    b, PlayerTradeTunnelConnections.effective(level, b)), "Delivery path skipped a physical connection");
+            }
             var frequency=s.entrance.networkId();s.entrance.configure(UUID.randomUUID());s.terminal.inventory().refreshVaultStock();
             h.assertTrue(!s.terminal.inventory().vaultAvailable(),"A physical pipe bypassed frequency isolation");
+            h.assertTrue(network.transferPath(origin, supplier).isEmpty(), "An invalidated route could still be animated");
             s.entrance.configure(frequency);s.terminal.inventory().refreshVaultStock();
             h.assertTrue(s.terminal.inventory().listing("minecraft:bread").units()==64,"Restoring frequency lost stock");
             level.destroyBlock(s.entrance.getBlockPos(),false);

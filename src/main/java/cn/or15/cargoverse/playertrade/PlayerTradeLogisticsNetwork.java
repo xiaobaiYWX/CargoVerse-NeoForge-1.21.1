@@ -3,24 +3,30 @@ package cn.or15.cargoverse.playertrade;
 import cn.or15.cargoverse.block.PlayerTradeLogisticsTunnelBlock;
 import cn.or15.cargoverse.blockentity.LogisticsTunnelEntranceBlockEntity;
 import cn.or15.cargoverse.config.CargoVerseConfig;
+import cn.or15.cargoverse.network.TunnelDeliveryPacket;
 import java.util.*;
 import net.minecraft.core.*;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.saveddata.SavedData;
+import net.neoforged.neoforge.network.PacketDistributor;
 
 /** Bounded device-rooted physical reachability. Contains no station IDs, claims or binding authority. */
 public final class PlayerTradeLogisticsNetwork extends SavedData {
     public static final int MAX_NODES=4096, MAX_ENDPOINTS=128;
+    private static final int MAX_DELIVERIES_PER_TICK = 32;
     private final Map<BlockPos,Route> routes=new LinkedHashMap<>();
     private final Map<BlockPos,Set<BlockPos>> interests=new HashMap<>();
     private final Map<BlockPos,Integer> lights=new HashMap<>();
     private final Set<BlockPos> visual=new LinkedHashSet<>();
     private final ArrayDeque<BlockPos> queue=new ArrayDeque<>();
     private final Set<ChunkPos> loadedChunks=new LinkedHashSet<>();
+    private final Set<Delivery> sentDeliveries = new HashSet<>();
+    private long deliveryTick = Long.MIN_VALUE;
     private long changes,merged,started,completed,visited,discarded,failed,nanos;
     public static PlayerTradeLogisticsNetwork get(ServerLevel level) {
         return level.getDataStorage().computeIfAbsent(new Factory<>(PlayerTradeLogisticsNetwork::new,(tag,registries)->new PlayerTradeLogisticsNetwork()),"cargoverse_device_logistics");
@@ -45,7 +51,8 @@ public final class PlayerTradeLogisticsNetwork extends SavedData {
                 var direction=entrance.getBlockState().getValue(cn.or15.cargoverse.block.LogisticsTunnelEntranceBlock.FACING);
                 var pos=entrance.getBlockPos().relative(direction);watch(route,pos);
                 var shape=PlayerTradeTunnelConnections.effective(level,pos);
-                if(shape!=null&&shape.planarPort(direction.getOpposite()))route.frontier.add(new Node(pos,1));
+                if(shape!=null&&shape.planarPort(direction.getOpposite()))
+                    route.frontier.add(new Node(pos,1,new Node(entrance.getBlockPos(),0,null)));
             }
             queue.add(route.origin);started++;
         }
@@ -59,6 +66,44 @@ public final class PlayerTradeLogisticsNetwork extends SavedData {
         if (route == null || route.done) return endpoints;
         tick(level);
         return reachable(level, origin);
+    }
+
+    /** Reconstruct only the endpoint used by a committed transfer, from the same search. */
+    List<BlockPos> transferPath(BlockPos origin, BlockPos storageEntrance) {
+        var route = routes.get(origin);
+        if (route == null || !route.done || route.invalid) return List.of();
+        var node = route.found.get(storageEntrance);
+        if (node == null) return List.of();
+        var path = new ArrayList<BlockPos>(node.distance + 2);
+        path.add(storageEntrance);
+        for (; node != null; node = node.parent) path.add(node.pos);
+        return List.copyOf(path.reversed());
+    }
+
+    void animateDelivery(ServerLevel level, BlockPos origin, BlockPos storageEntrance, boolean insert) {
+        if (level.players().isEmpty()) return;
+        long now = level.getGameTime();
+        if (now != deliveryTick) {
+            deliveryTick = now;
+            sentDeliveries.clear();
+        }
+        if (sentDeliveries.size() >= MAX_DELIVERIES_PER_TICK) return;
+        var path = transferPath(origin, storageEntrance);
+        if (path.isEmpty()) return;
+        if (!insert) path = path.reversed();
+        var delivery = new Delivery(path.getFirst(), path.getLast());
+        if (sentDeliveries.contains(delivery)) return;
+
+        var viewers = new HashSet<ServerPlayer>();
+        var chunks = new HashSet<ChunkPos>();
+        for (var pos : path) {
+            var chunk = new ChunkPos(pos);
+            if (chunks.add(chunk)) viewers.addAll(level.getChunkSource().chunkMap.getPlayers(chunk, false));
+        }
+        if (viewers.isEmpty()) return;
+        var packet = new TunnelDeliveryPacket(level.dimension().location(), now, path);
+        sentDeliveries.add(delivery);
+        for (var viewer : viewers) PacketDistributor.sendToPlayer(viewer, packet);
     }
 
     private void watch(Route r,BlockPos pos) {
@@ -120,21 +165,22 @@ public final class PlayerTradeLogisticsNetwork extends SavedData {
                     watch(r,next);if(!PlayerTradeLogisticsEndpoints.loaded(level,next))continue;
                     var other=PlayerTradeTunnelConnections.effective(level,next);
                     if(other!=null) {
-                        if(node.distance<r.range && PlayerTradeTunnelConnections.linked(node.pos,shape,next,other))r.frontier.add(new Node(next,node.distance+1));
+                        if(node.distance<r.range && PlayerTradeTunnelConnections.linked(node.pos,shape,next,other))r.frontier.add(new Node(next,node.distance+1,node));
                     } else {
                         var delta=next.subtract(node.pos);
                         if(delta.getY()!=0||Math.abs(delta.getX())+Math.abs(delta.getZ())!=1)continue;
                         var outward=Direction.getNearest(-delta.getX(),0,-delta.getZ());
                         if(!shape.planarPort(outward.getOpposite())||!PlayerTradeLogisticsEndpoints.connects(level.getBlockState(next),outward))continue;
                         var target=PlayerTradeLogisticsEndpoints.resolve(level,next);
-                        if(target instanceof LogisticsTunnelEntranceBlockEntity entrance&&r.frequencies.contains(entrance.networkId()))r.found.add(target.getBlockPos());
+                        if(target instanceof LogisticsTunnelEntranceBlockEntity entrance&&r.frequencies.contains(entrance.networkId()))
+                            r.found.putIfAbsent(target.getBlockPos(),node);
                         if(r.found.size()>MAX_ENDPOINTS){r.invalid=true;r.frontier.clear();break;}
                     }
                 }
             }
             if(r.frontier.isEmpty()) {
                 r.done=true;completed++;if(r.invalid)failed++;
-                else {r.endpoints=List.copyOf(r.found);r.nodes=Set.copyOf(r.pendingNodes);for(var p:r.nodes){lights.merge(p,1,Integer::sum);visual.add(p);}}
+                else {r.endpoints=List.copyOf(r.found.keySet());r.nodes=Set.copyOf(r.pendingNodes);for(var p:r.nodes){lights.merge(p,1,Integer::sum);visual.add(p);}}
             } else queue.addLast(root);
         }
         while(!visual.isEmpty()&&budget.take()) {
@@ -149,12 +195,14 @@ public final class PlayerTradeLogisticsNetwork extends SavedData {
         var budget=PlayerTradeLogisticsBudget.get(level.getServer());
         return "routes="+routes.size()+" loading="+loadedChunks.size()+" checking="+queue.size()+" events="+changes+" merged="+merged+" rebuilds="+completed+"/"+started+" stale="+discarded+" failed="+failed+" visited="+visited+" workMs="+String.format(Locale.ROOT,"%.3f",nanos/1_000_000d)+" tickWork="+budget.used()+"/"+budget.limit();
     }
-    private record Node(BlockPos pos,int distance) {}
+    private record Node(BlockPos pos,int distance,Node parent) {}
+    private record Delivery(BlockPos from, BlockPos to) {}
     private static final class Route {
         final BlockPos origin;final int range;long used;boolean done,invalid;
         final Set<UUID> frequencies=new HashSet<>();
         final ArrayDeque<Node> frontier=new ArrayDeque<>();
-        final Set<BlockPos> seen=new HashSet<>(),observed=new HashSet<>(),pendingNodes=new HashSet<>(),found=new LinkedHashSet<>();
+        final Set<BlockPos> seen=new HashSet<>(),observed=new HashSet<>(),pendingNodes=new HashSet<>();
+        final Map<BlockPos,Node> found=new LinkedHashMap<>();
         List<BlockPos> endpoints=List.of();Set<BlockPos> nodes=Set.of();
         Route(BlockPos origin,int range,long used){this.origin=origin;this.range=range;this.used=used;}
     }

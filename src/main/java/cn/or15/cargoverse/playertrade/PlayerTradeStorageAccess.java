@@ -16,7 +16,7 @@ import java.util.*;
 import java.util.function.Function;
 /** Explicit inventory projections; only mutations request physical route verification. */
 public final class PlayerTradeStorageAccess {
-    private record Storage<T>(BlockPos key, T endpoint) {}
+    private record Storage<T>(BlockPos key, BlockPos entrance, T endpoint) {}
     private static <T> List<Storage<T>> storages(ServerLevel level, BlockPos origin, PlayerWarehouseType type, boolean transfer,
                                                 Function<LogisticsTunnelEntranceBlockEntity, T> lookup) {
         if(!loaded(level,origin))return List.of();
@@ -40,21 +40,30 @@ public final class PlayerTradeStorageAccess {
                 var other=at.relative(net.minecraft.world.level.block.ChestBlock.getConnectedDirection(state));
                 if(!loaded(level,other))continue;if(other.asLong()<key.asLong())key=other;
             }
-            if(seen.add(key.immutable()))result.add(new Storage<>(key.immutable(), endpoint));
+            if(seen.add(key.immutable()))result.add(new Storage<>(key.immutable(), entry.getBlockPos(), endpoint));
         }
         return result;
     }
     public static List<IItemHandler> items(ServerLevel level,BlockPos origin,boolean transfer) {
-        var result=new ArrayList<IItemHandler>();var seen=Collections.newSetFromMap(new IdentityHashMap<IItemHandler,Boolean>());long slots=0;
+        return itemProviders(level, origin, transfer).stream().map(TunnelItemStorage.Provider::handler).toList();
+    }
+
+    private static List<TunnelItemStorage.Provider> itemProviders(ServerLevel level, BlockPos origin, boolean transfer) {
+        var result = new ArrayList<TunnelItemStorage.Provider>();
+        var seen = Collections.newSetFromMap(new IdentityHashMap<IItemHandler, Boolean>());
+        long slots = 0;
         for (var storage : storages(level, origin, PlayerWarehouseType.SOLID, transfer, LogisticsTunnelEntranceBlockEntity::itemStorage)) {
             var handler = storage.endpoint();
-            if (handler.getSlots() < 0 || !seen.add(handler)) continue;
-            slots+=handler.getSlots();if(slots>16384)return List.of();result.add(handler);
+            int slotCount = handler.getSlots();
+            if (slotCount < 0 || !seen.add(handler)) continue;
+            slots += slotCount;
+            if (slots > 16384) return List.of();
+            result.add(new TunnelItemStorage.Provider(handler, storage.entrance()));
         }
         return List.copyOf(result);
     }
     public static IItemHandler itemStorageForTransfer(ServerLevel level, BlockPos origin) {
-        return new TunnelItemStorage(items(level, origin, true));
+        return new TunnelItemStorage(itemProviders(level, origin, true), level, origin);
     }
     public static List<IFluidHandler> fluids(ServerLevel level,BlockPos origin,boolean transfer) {
         var result=new ArrayList<IFluidHandler>();var seen=Collections.newSetFromMap(new IdentityHashMap<IFluidHandler,Boolean>());long tanks=0;
