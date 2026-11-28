@@ -4,6 +4,8 @@ order: 100
 
 # Cargo and Containers
 
+<!-- Translation status: outdated; awaiting sync with the Chinese first-round draft. Not accepted for release. -->
+
 **Cargo is not an inventory item.** It is abstract trade data carried by physical containers and storage facilities.
 
 ![Containers and transport](cargoverse:textures/gui/player_shipping_profile/encyclopedia/containers.png){width=48 max_height=48}
