@@ -3,7 +3,6 @@ package cn.or15.cargoverse.trade;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.saveddata.SavedData;
@@ -14,11 +13,14 @@ import java.util.LinkedHashSet;
 import java.util.Set;
 import net.minecraft.nbt.Tag;
 import net.minecraft.nbt.ListTag;
+import cn.or15.cargoverse.maintenance.AuthoritativeSavedData;
 import cn.or15.cargoverse.maintenance.SavedDataLimits;
 
 /** SavedData lifecycle adapter over dedicated trade-point persistence stores. */
 public final class TradePointEconomySavedData extends SavedData {
     private static final String DATA_NAME = "cargoverse_trade_point_economy";
+    private static final SavedData.Factory<TradePointEconomySavedData> FACTORY =
+        new SavedData.Factory<>(TradePointEconomySavedData::new, TradePointEconomySavedData::load);
 
     private final TradePointStateStore states = new TradePointStateStore();
     private final TradePointRegistrationStore registrations = new TradePointRegistrationStore();
@@ -27,9 +29,7 @@ public final class TradePointEconomySavedData extends SavedData {
 
     public static TradePointEconomySavedData get(Level level) {
         if (!(level instanceof ServerLevel serverLevel)) return null;
-        MinecraftServer server = serverLevel.getServer();
-        return server.overworld().getDataStorage().computeIfAbsent(
-            new SavedData.Factory<>(TradePointEconomySavedData::new, TradePointEconomySavedData::load), DATA_NAME);
+        return AuthoritativeSavedData.get(serverLevel, FACTORY, DATA_NAME);
     }
 
     public static TradePointEconomySavedData load(CompoundTag tag, HolderLookup.Provider registries) {
@@ -37,20 +37,17 @@ public final class TradePointEconomySavedData extends SavedData {
         TradePointStateCodec.Snapshot snapshot = TradePointStateCodec.decode(tag);
         data.states.load(snapshot.states());
         data.registrations.load(snapshot.registrations());
-        if (TradePointStateCodec.accepts(tag)) {
-            ListTag rows = tag.getList("TerminalBindings", Tag.TAG_COMPOUND);
-            for (int i = 0; i < Math.min(rows.size(), SavedDataLimits.MAX_ENTRIES); i++) {
-                CompoundTag row = rows.getCompound(i);
-                String id = TradePointIds.normalize(row.getString("TradePointId"));
-                if (id.isBlank()) continue;
-                long[] positions = row.getLongArray("Positions");
-                Set<BlockPos> members = new LinkedHashSet<>();
-                for (int k = 0; k < Math.min(positions.length, MAX_TERMINALS); k++)
-                    members.add(BlockPos.of(positions[k]));
-                if (!members.isEmpty()) data.terminalPositions.put(id, members);
-            }
+        ListTag rows = tag.getList("TerminalBindings", Tag.TAG_COMPOUND);
+        for (int i = 0; i < Math.min(rows.size(), SavedDataLimits.MAX_ENTRIES); i++) {
+            CompoundTag row = rows.getCompound(i);
+            String id = TradePointIds.normalize(row.getString("TradePointId"));
+            if (id.isBlank()) continue;
+            long[] positions = row.getLongArray("Positions");
+            Set<BlockPos> members = new LinkedHashSet<>();
+            for (int k = 0; k < Math.min(positions.length, MAX_TERMINALS); k++)
+                members.add(BlockPos.of(positions[k]));
+            if (!members.isEmpty()) data.terminalPositions.put(id, members);
         }
-        if (TradePointStateCodec.needsRewrite(tag)) data.setDirty();
         return data;
     }
 

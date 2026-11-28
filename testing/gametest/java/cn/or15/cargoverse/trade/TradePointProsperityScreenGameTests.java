@@ -45,7 +45,6 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 @GameTestHolder("cargoverse_station")
 @PrefixGameTestTemplate(false)
 public final class TradePointProsperityScreenGameTests {
-    private static final String LEGACY_ID = "cargoverse:trade_map_table";
     private static final String PANEL_ID = "cargoverse:trade_point_prosperity_panel";
 
     @GameTest(template = "rail_empty", timeoutTicks = 60, batch = "prosperity_screen")
@@ -225,40 +224,40 @@ public final class TradePointProsperityScreenGameTests {
     }
 
     @GameTest(template = "rail_empty", timeoutTicks = 40, batch = "prosperity_screen")
-    public static void loadsTheOldChartTableAndWritesTheNewId(GameTestHelper helper) {
+    public static void roundTripsTheRegisteredPanelAndReturnsItsMap(GameTestHelper helper) {
         var level = helper.getLevel();
         BlockPos relative = new BlockPos(5, 1, 5);
         BlockPos pos = helper.absolutePos(relative);
-        var oldBlockTag = new CompoundTag();
-        oldBlockTag.putString("Name", LEGACY_ID);
-        var oldBlockState = NbtUtils.readBlockState(level.holderLookup(Registries.BLOCK), oldBlockTag);
-        helper.assertTrue(oldBlockState.is(ModBlocks.TRADE_POINT_PROSPERITY_PANEL.get()), "Old block ID did not resolve");
-        helper.assertTrue(NbtUtils.writeBlockState(oldBlockState).getString("Name").equals(PANEL_ID),
-            "Block state did not save the new ID");
-        helper.setBlock(relative, oldBlockState);
+        var blockTag = new CompoundTag();
+        blockTag.putString("Name", PANEL_ID);
+        var blockState = NbtUtils.readBlockState(level.holderLookup(Registries.BLOCK), blockTag);
+        helper.assertTrue(blockState.is(ModBlocks.TRADE_POINT_PROSPERITY_PANEL.get()), "Panel block ID did not resolve");
+        helper.assertTrue(NbtUtils.writeBlockState(blockState).getString("Name").equals(PANEL_ID),
+            "Block state did not save its registered ID");
+        helper.setBlock(relative, blockState);
 
-        var oldItemTag = new CompoundTag();
-        oldItemTag.putString("id", LEGACY_ID);
-        oldItemTag.putInt("count", 1);
-        var oldItem = ItemStack.parseOptional(level.registryAccess(), oldItemTag);
-        helper.assertTrue(oldItem.is(ModItems.TRADE_POINT_PROSPERITY_PANEL.get()), "Old item ID did not resolve");
-        helper.assertTrue(((CompoundTag) oldItem.save(level.registryAccess())).getString("id").equals(PANEL_ID),
-            "Item stack did not save the new ID");
+        var itemTag = new CompoundTag();
+        itemTag.putString("id", PANEL_ID);
+        itemTag.putInt("count", 1);
+        var item = ItemStack.parseOptional(level.registryAccess(), itemTag);
+        helper.assertTrue(item.is(ModItems.TRADE_POINT_PROSPERITY_PANEL.get()), "Panel item ID did not resolve");
+        helper.assertTrue(((CompoundTag) item.save(level.registryAccess())).getString("id").equals(PANEL_ID),
+            "Item stack did not save its registered ID");
 
         var tag = new CompoundTag();
-        tag.putString("id", LEGACY_ID);
+        tag.putString("id", PANEL_ID);
         tag.putInt("x", pos.getX());
         tag.putInt("y", pos.getY());
         tag.putInt("z", pos.getZ());
         ItemStack map = MapItem.create(level, 0, 0, (byte) 0, true, false);
         tag.put("Map", map.save(level.registryAccess()));
         var loaded = BlockEntity.loadStatic(pos, helper.getBlockState(relative), tag, level.registryAccess());
-        helper.assertTrue(loaded instanceof TradePointProsperityPanelBlockEntity, "Could not read the old chart table");
+        helper.assertTrue(loaded instanceof TradePointProsperityPanelBlockEntity, "Could not read the prosperity panel");
         helper.assertTrue(loaded.saveWithFullMetadata(level.registryAccess()).getString("id").equals(PANEL_ID),
-            "Block entity did not save the new ID");
+            "Block entity did not save its registered ID");
         level.setBlockEntity(loaded);
         helper.runAfterDelay(3, () -> {
-            helper.assertTrue(entityAt(helper, relative) == null, "Loose panel kept the legacy block entity");
+            helper.assertTrue(entityAt(helper, relative) == null, "Loose panel kept its block entity");
             var drops = level.getEntitiesOfClass(ItemEntity.class, new AABB(pos).inflate(2),
                 drop -> ItemStack.isSameItemSameComponents(drop.getItem(), map));
             helper.assertTrue(drops.size() == 1 && drops.getFirst().getItem().getCount() == 1,

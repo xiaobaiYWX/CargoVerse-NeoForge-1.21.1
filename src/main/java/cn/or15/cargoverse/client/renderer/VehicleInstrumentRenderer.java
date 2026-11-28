@@ -1,6 +1,6 @@
 package cn.or15.cargoverse.client.renderer;
 
-import cn.or15.cargoverse.block.VehicleInstrumentBlock;
+import cn.or15.cargoverse.block.VehicleInstrumentBaseBlock;
 import cn.or15.cargoverse.blockentity.VehicleInstrumentBlockEntity;
 import cn.or15.cargoverse.client.gui.instrument.AttitudeIndicator;
 import cn.or15.cargoverse.client.gui.instrument.ClampedDialMeter;
@@ -114,7 +114,7 @@ public final class VehicleInstrumentRenderer implements BlockEntityRenderer<Vehi
             return new VehicleInstrumentViewState.SpeedReading(unit, Double.isFinite(value) ? Math.round(value) : Double.NaN, key);
         }
 
-        var facing = instrument.getBlockState().getValue(VehicleInstrumentBlock.FACING);
+        var facing = instrument.getBlockState().getValue(VehicleInstrumentBaseBlock.FACING);
         Vec3 localRight = WorldUiSurfaceTransforms.rotateVectorForFacing(LOCAL_VEHICLE_RIGHT, facing);
         Vector3d right = new Vector3d(localRight.x, 0, localRight.z);
         Vector3d forward = new Vector3d(right.z, 0, -right.x);

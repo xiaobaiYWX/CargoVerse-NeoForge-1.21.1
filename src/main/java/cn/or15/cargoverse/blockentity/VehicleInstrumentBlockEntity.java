@@ -1,10 +1,8 @@
 package cn.or15.cargoverse.blockentity;
 
 import cn.or15.cargoverse.CargoVerseMod;
-import cn.or15.cargoverse.block.VehicleInstrumentBlock;
 import cn.or15.cargoverse.block.VehicleInstrumentBaseBlock;
 import cn.or15.cargoverse.registry.ModBlockEntities;
-import cn.or15.cargoverse.registry.ModBlocks;
 import cn.or15.cargoverse.vehicleinstrument.VehicleInstrumentModules;
 import cn.or15.cargoverse.vehicleinstrument.VehicleInstrumentMotion;
 import cn.or15.cargoverse.vehicleinstrument.VehicleInstrumentType;
@@ -38,7 +36,7 @@ import org.joml.Vector3d;
 public final class VehicleInstrumentBlockEntity extends BlockEntity implements WorldUiController {
     private static final int IDLE_CHECK_INTERVAL = 20;
     private static final Vec3 NO_VELOCITY = VehicleInstrumentMotion.UNAVAILABLE;
-    private final VehicleInstrumentModules modules;
+    private final VehicleInstrumentModules modules = new VehicleInstrumentModules();
     private Vec3 linearVelocity = NO_VELOCITY;
     private long nextSampleTick = Long.MIN_VALUE;
     private double airPressurePercent = Double.NaN;
@@ -46,9 +44,6 @@ public final class VehicleInstrumentBlockEntity extends BlockEntity implements W
 
     public VehicleInstrumentBlockEntity(BlockPos pos, BlockState state) {
         super(ModBlockEntities.VEHICLE_INSTRUMENT.get(), pos, state);
-        // Keep existing single-dial placements until they migrate to the modular base on load.
-        var legacyType = ((VehicleInstrumentBlock) state.getBlock()).instrumentType();
-        this.modules = new VehicleInstrumentModules(legacyType);
     }
 
     public List<VehicleInstrumentType> modules() { return this.modules.entries(); }
@@ -102,27 +97,7 @@ public final class VehicleInstrumentBlockEntity extends BlockEntity implements W
     @Override
     public void onLoad() {
         super.onLoad();
-        if (this.level == null || this.level.isClientSide) return;
-        if (getBlockState().is(ModBlocks.VEHICLE_INSTRUMENT_BASE.get())) {
-            updateModuleCount();
-            return;
-        }
-        migrateLegacyHousing();
-    }
-
-    private void migrateLegacyHousing() {
-        var installed = this.modules.drain();
-        var facing = getBlockState().getValue(VehicleInstrumentBlock.FACING);
-        if (this.level.setBlock(this.worldPosition, ModBlocks.VEHICLE_INSTRUMENT_BASE.get().defaultBlockState()
-                .setValue(VehicleInstrumentBlock.FACING, facing)
-                .setValue(VehicleInstrumentBaseBlock.INSTRUMENTS, installed.size()), Block.UPDATE_ALL)
-                && this.level.getBlockEntity(this.worldPosition) instanceof VehicleInstrumentBlockEntity replacement) {
-            replacement.modules.restore(installed);
-            replacement.setChanged();
-            this.level.sendBlockUpdated(this.worldPosition, replacement.getBlockState(), replacement.getBlockState(), Block.UPDATE_CLIENTS);
-        } else {
-            this.modules.restore(installed);
-        }
+        if (this.level != null && !this.level.isClientSide) updateModuleCount();
     }
 
     public Vec3 linearVelocity() {
@@ -199,14 +174,14 @@ public final class VehicleInstrumentBlockEntity extends BlockEntity implements W
     @Override
     public boolean isWorldUiStructureValid() {
         return !isRemoved() && this.level != null && this.level.getBlockEntity(this.worldPosition) == this
-            && getBlockState().getBlock() instanceof VehicleInstrumentBlock;
+            && getBlockState().getBlock() instanceof VehicleInstrumentBaseBlock;
     }
 
     @Override
     public WorldUiTargetSnapshot worldUiTargetSnapshot() {
         return WorldUiTargetCache.snapshot(this,
             VehicleInstrumentWorldUi.DEFINITION_ID, this.modules.size(), this.modules.size(),
-            () -> VehicleInstrumentWorldUi.anchors(this.worldPosition, getBlockState().getValue(VehicleInstrumentBlock.FACING), this.modules.size()));
+            () -> VehicleInstrumentWorldUi.anchors(this.worldPosition, getBlockState().getValue(VehicleInstrumentBaseBlock.FACING), this.modules.size()));
     }
 
     @Override

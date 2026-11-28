@@ -17,8 +17,30 @@ class CargoContainerSavedDataTest {
             assertNull(CargoContainerInstanceCodec.decode(tag,null));
         }
         var old=new CompoundTag(); old.putInt("DataVersion",4);
-        assertTrue(CargoContainerSavedData.load(old,null).all().isEmpty());
+        assertThrows(IllegalArgumentException.class, () -> CargoContainerSavedData.load(old, null));
     }
+    @Test void unreadableAssetCannotDisappearFromAnOtherwiseCurrentLedger() {
+        var data = new CargoContainerSavedData();
+        data.put(loaded(41));
+        var saved = data.save(new CompoundTag(), null);
+        saved.getList("Containers", Tag.TAG_COMPOUND).getCompound(0).putInt("FormatVersion", 13);
+        assertThrows(IllegalArgumentException.class, () -> CargoContainerSavedData.load(saved, null));
+    }
+    @Test void recoveringOneLivingIntentRotatesPastBlockedEntries() {
+        var data = new CargoContainerSavedData();
+        var first = UUID.randomUUID();
+        var second = UUID.randomUUID();
+        for (var token : List.of(first, second)) {
+            var intent = new CompoundTag();
+            intent.putUUID("Token", token);
+            data.beginLivingRelease(token, intent);
+        }
+        assertEquals(Set.of(first), data.livingReleases(1).keySet());
+        assertEquals(Set.of(second), data.livingReleases(1).keySet());
+        data.completeLivingRelease(second);
+        assertEquals(Set.of(first), data.livingReleases(1).keySet());
+    }
+
     @Test void physicalRefreshQueueRemainsFairAfterRestart() {
         var data=new CargoContainerSavedData();
         for(long id:new long[]{41,42,43}) { data.put(loaded(id)); data.queuePhysicalRefresh(id); }

@@ -1,6 +1,7 @@
 package cn.or15.cargoverse.playertrade;
 
 import cn.or15.cargoverse.blockentity.PlayerTradePointBlockEntity;
+import cn.or15.cargoverse.maintenance.AuthoritativeSavedData;
 import cn.or15.cargoverse.maintenance.SavedDataLimits;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -11,6 +12,7 @@ import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.saveddata.SavedData;
 
@@ -18,27 +20,34 @@ import net.minecraft.world.level.saveddata.SavedData;
 public final class PlayerTradePointSavedData extends SavedData {
     private static final String DATA_NAME = "cargoverse_player_trade_points";
     private static final int DATA_VERSION = 1;
+    private static final SavedData.Factory<PlayerTradePointSavedData> FACTORY =
+        new SavedData.Factory<>(PlayerTradePointSavedData::new, PlayerTradePointSavedData::load);
     private final Map<UUID, Entry> entries = new LinkedHashMap<>();
     private final Map<Cell,java.util.Set<UUID>> cells=new java.util.HashMap<>();
     private record Cell(String dimension,int x,int y,int z) {}
 
     public static PlayerTradePointSavedData get(ServerLevel level) {
-        return level.getServer().overworld().getDataStorage().computeIfAbsent(
-            new SavedData.Factory<>(PlayerTradePointSavedData::new,
-                PlayerTradePointSavedData::load), DATA_NAME);
+        return AuthoritativeSavedData.get(level, FACTORY, DATA_NAME);
     }
 
     static PlayerTradePointSavedData load(CompoundTag tag,
                                           HolderLookup.Provider registries) {
+        int version = tag.getInt("DataVersion");
+        if (version != DATA_VERSION) {
+            throw new IllegalArgumentException("Unsupported player trade point version: " + version);
+        }
+        if (!(tag.get("Entries") instanceof ListTag rows)
+            || (!rows.isEmpty() && rows.getElementType() != Tag.TAG_COMPOUND)
+            || rows.size() > SavedDataLimits.MAX_ENTRIES) {
+            throw new IllegalArgumentException("Invalid player trade point entries");
+        }
         PlayerTradePointSavedData data = new PlayerTradePointSavedData();
-        if (tag.getInt("DataVersion") != DATA_VERSION) return data;
-        ListTag rows = tag.getList("Entries", Tag.TAG_COMPOUND);
-        for (int i = 0; i < Math.min(rows.size(), SavedDataLimits.MAX_ENTRIES); i++) {
+        for (int i = 0; i < rows.size(); i++) {
             Entry entry = Entry.read(rows.getCompound(i));
-            if (entry != null && !data.entries.containsKey(entry.id())) {
-                data.entries.put(entry.id(), entry);
-                data.index(entry);
+            if (entry == null || data.entries.putIfAbsent(entry.id(), entry) != null) {
+                throw new IllegalArgumentException("Invalid or duplicate player trade point at row " + i);
             }
+            data.index(entry);
         }
         return data;
     }
@@ -52,6 +61,7 @@ public final class PlayerTradePointSavedData extends SavedData {
     synchronized boolean register(UUID id, UUID owner, String dimension,
                                    BlockPos pos) {
         if (id == null || owner == null || dimension == null || pos == null) return false;
+        if (entries.size() >= SavedDataLimits.MAX_ENTRIES && !entries.containsKey(id)) return false;
         Entry next = new Entry(id, owner, dimension, pos.immutable());
         Entry previous = entries.put(id, next);
         if (next.equals(previous)) return true;
@@ -136,8 +146,7 @@ public final class PlayerTradePointSavedData extends SavedData {
                                          HolderLookup.Provider registries) {
         tag.putInt("DataVersion", DATA_VERSION);
         ListTag rows = new ListTag();
-        entries.values().stream().limit(SavedDataLimits.MAX_ENTRIES)
-            .map(Entry::write).forEach(rows::add);
+        entries.values().stream().map(Entry::write).forEach(rows::add);
         tag.put("Entries", rows);
         return tag;
     }
@@ -154,9 +163,10 @@ public final class PlayerTradePointSavedData extends SavedData {
         }
 
         private static Entry read(CompoundTag tag) {
-            if (!tag.hasUUID("Id") || !tag.hasUUID("Owner")) return null;
-            return new Entry(tag.getUUID("Id"), tag.getUUID("Owner"),
-                tag.getString("Dimension"), BlockPos.of(tag.getLong("Pos")));
+            String dimension = tag.getString("Dimension");
+            if (!tag.hasUUID("Id") || !tag.hasUUID("Owner") || !tag.contains("Pos", Tag.TAG_LONG)
+                || !dimension.contains(":") || ResourceLocation.tryParse(dimension) == null) return null;
+            return new Entry(tag.getUUID("Id"), tag.getUUID("Owner"), dimension, BlockPos.of(tag.getLong("Pos")));
         }
     }
 }

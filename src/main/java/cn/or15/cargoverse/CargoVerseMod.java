@@ -33,11 +33,6 @@ public class CargoVerseMod {
 
     public CargoVerseMod(IEventBus modBus, ModContainer modContainer) {
         modContainer.registerConfig(ModConfig.Type.SERVER, CargoVerseConfig.SPEC);
-        var legacyChartTable = ResourceLocation.fromNamespaceAndPath(MOD_ID, "trade_map_table");
-        ModBlocks.BLOCKS.addAlias(legacyChartTable, ModBlocks.TRADE_POINT_PROSPERITY_PANEL.getId());
-        ModItems.ITEMS.addAlias(legacyChartTable, ModItems.TRADE_POINT_PROSPERITY_PANEL.getId());
-        ModBlockEntities.BLOCK_ENTITY_TYPES.addAlias(
-            legacyChartTable, ModBlockEntities.TRADE_POINT_PROSPERITY_PANEL.getId());
         ModDataComponents.DATA_COMPONENT_TYPES.register(modBus);
         ModFluids.FLUID_TYPES.register(modBus);
         ModFluids.FLUIDS.register(modBus);

@@ -137,15 +137,11 @@ class ItemCargoLoadTest {
         assertThrows(IllegalArgumentException.class,()->ItemCargoLoadCodec.decodeEnvelope(legacy));
     }
 
-    @Test void previousStackMassSnapshotsCanStillUnloadWithoutReweighingStoredItems() {
+    @Test void rejectsRetiredStackMassVersionWithoutReweighingItems() {
         var load = ItemCargoLoad.load(new ItemCargoPayload(IRON, 64), profile(2, false).withStackSize(64), CONTAINER, 0);
         var previousSave = ItemCargoLoadCodec.encode(load);
         previousSave.putInt("Version", 4);
-        var restored = ItemCargoLoadCodec.decodeEnvelope(previousSave);
+        assertThrows(IllegalArgumentException.class, () -> ItemCargoLoadCodec.decodeEnvelope(previousSave));
         assertEquals(128, load.cargoMass());
-        assertEquals(2, restored.cargoMass());
-        assertEquals(64, restored.measure().transferStep());
-        assertEquals(1, restored.removeAmount(32).cargoMass());
-        assertEquals(4, ItemCargoLoadCodec.encode(restored).getInt("Version"));
     }
 }

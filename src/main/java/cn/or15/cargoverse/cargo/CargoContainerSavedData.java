@@ -1,12 +1,12 @@
 package cn.or15.cargoverse.cargo;
 
+import cn.or15.cargoverse.maintenance.AuthoritativeSavedData;
 import cn.or15.cargoverse.maintenance.SavedDataLimits;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
-import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.saveddata.SavedData;
 
@@ -23,6 +23,8 @@ import java.util.UUID;
 /** The only persisted authority for container assets, cargo loads, and physical assemblies. */
 public final class CargoContainerSavedData extends SavedData {
     static final String DATA_NAME = "cargoverse_container_runtime_v2";
+    private static final SavedData.Factory<CargoContainerSavedData> FACTORY =
+        new SavedData.Factory<>(CargoContainerSavedData::new, CargoContainerSavedData::load);
     static final int DATA_VERSION = 5;
 
     private final TreeMap<Long, CargoContainerInstance> entries = new TreeMap<>();
@@ -31,16 +33,21 @@ public final class CargoContainerSavedData extends SavedData {
     private final LinkedHashSet<Long> pendingPhysicalRefreshes = new LinkedHashSet<>();
     private final Map<Long, CargoAssetActivity> activity = new LinkedHashMap<>();
     private final Map<UUID,Long> livingOwners=new LinkedHashMap<>();
-    private final Map<UUID,CompoundTag> livingReleases=new LinkedHashMap<>();
+    private final LinkedHashMap<UUID,CompoundTag> livingReleases=new LinkedHashMap<>();
     public Long livingOwner(UUID uuid) { return livingOwners.get(uuid); }
-    private int livingReleaseCursor;
-    public Map<UUID,CompoundTag> livingReleases(int budget) {
-        var copy=new LinkedHashMap<UUID,CompoundTag>();if(livingReleases.isEmpty()) return copy;
-        var ids=List.copyOf(livingReleases.keySet());int start=Math.floorMod(livingReleaseCursor,ids.size());
-        int count=Math.min(budget,ids.size());
-        for(int i=0;i<count;i++) {var id=ids.get((start+i)%ids.size());copy.put(id,livingReleases.get(id).copy());}
-        livingReleaseCursor=(start+count)%ids.size();return copy;
+
+    public Map<UUID, CompoundTag> livingReleases(int budget) {
+        if (budget <= 0 || livingReleases.isEmpty()) return Map.of();
+        var batch = new LinkedHashMap<UUID, CompoundTag>();
+        int count = Math.min(budget, livingReleases.size());
+        for (int i = 0; i < count; i++) {
+            var next = livingReleases.pollFirstEntry();
+            livingReleases.putLast(next.getKey(), next.getValue());
+            batch.put(next.getKey(), next.getValue().copy());
+        }
+        return batch;
     }
+
     public void beginLivingRelease(UUID token,CompoundTag intent) {
         if(livingReleases.size()>=4096) throw new IllegalStateException("Too many pending living releases");
         livingReleases.put(token,intent.copy());setDirty();
@@ -95,14 +102,14 @@ public final class CargoContainerSavedData extends SavedData {
     public CargoContainerSavedData() {}
 
     public static CargoContainerSavedData get(ServerLevel level) {
-        MinecraftServer server = level.getServer();
-        return server.overworld().getDataStorage().computeIfAbsent(
-            new SavedData.Factory<>(CargoContainerSavedData::new, CargoContainerSavedData::load), DATA_NAME);
+        return AuthoritativeSavedData.get(level, FACTORY, DATA_NAME);
     }
 
     public static CargoContainerSavedData load(CompoundTag tag, HolderLookup.Provider registries) {
+        if (tag.getInt("DataVersion") != DATA_VERSION) {
+            throw new IllegalArgumentException("Unsupported container ledger version: " + tag.getInt("DataVersion"));
+        }
         CargoContainerSavedData data = new CargoContainerSavedData();
-        if (tag == null || tag.getInt("DataVersion") != DATA_VERSION) return data;
         data.nextContainerId = Math.max(1L, tag.getLong("NextContainerId"));
         var jobs = tag.getList("BuilderJobs", Tag.TAG_COMPOUND);
         if (jobs.size() > MAX_BUILDER_JOBS) throw new IllegalArgumentException("Too many builder jobs");
@@ -117,14 +124,22 @@ public final class CargoContainerSavedData extends SavedData {
             if(!row.hasUUID("Token")) throw new IllegalArgumentException("Living release token missing");
             data.livingReleases.put(row.getUUID("Token"),row.copy());
         }
+        if (!tag.contains("Containers", Tag.TAG_LIST)
+            || tag.get("Containers") instanceof ListTag rows && !rows.isEmpty() && rows.getElementType() != Tag.TAG_COMPOUND) {
+            throw new IllegalArgumentException("Invalid container ledger asset list");
+        }
         ListTag containers = tag.getList("Containers", Tag.TAG_COMPOUND);
-        for (int i = 0; i < Math.min(containers.size(), SavedDataLimits.MAX_ENTRIES); i++) {
+        if (containers.size() > SavedDataLimits.MAX_ENTRIES) {
+            throw new IllegalArgumentException("Too many entries in container ledger");
+        }
+        for (int i = 0; i < containers.size(); i++) {
             CargoContainerInstance value = CargoContainerInstanceCodec.decode(containers.getCompound(i), registries);
-            if (value != null && value.containerId() > 0L) data.putInternal(value);
-            if (value != null && data.entries.containsKey(value.containerId())) {
-                data.activity.put(value.containerId(), CargoAssetActivity.decode(
-                    containers.getCompound(i).getCompound("AssetActivity")));
+            if (value == null || value.containerId() <= 0L || data.entries.containsKey(value.containerId())) {
+                throw new IllegalArgumentException("Invalid or duplicate asset at container ledger row " + i);
             }
+            data.putInternal(value);
+            data.activity.put(value.containerId(), CargoAssetActivity.decode(
+                containers.getCompound(i).getCompound("AssetActivity")));
         }
         ListTag pending = tag.getList("PendingPhysicalRemovals", Tag.TAG_COMPOUND);
         for (int i = 0; i < Math.min(pending.size(), SavedDataLimits.MAX_ENTRIES); i++) {
@@ -194,10 +209,13 @@ public final class CargoContainerSavedData extends SavedData {
         return List.copyOf(values);
     }
 
-    public void put(CargoContainerInstance value) {
-        if (value == null || value.containerId() <= 0L) return;
+    boolean canStore(long id) {
+        return entries.size() < SavedDataLimits.MAX_ENTRIES || entries.containsKey(id);
+    }
+
+    public boolean put(CargoContainerInstance value) {
+        if (value == null || value.containerId() <= 0L || !canStore(value.containerId())) return false;
         CargoContainerInstance previous = entries.get(value.containerId());
-        if (previous == null && entries.size() >= SavedDataLimits.MAX_ENTRIES) return;
         boolean scheduleChanged = scheduled(previous) != scheduled(value)
             || previous != null && scheduled(value)
             && (!previous.load().goodId().equals(value.load().goodId())
@@ -205,6 +223,7 @@ public final class CargoContainerSavedData extends SavedData {
         putInternal(value);
         if (scheduleChanged) transportScheduleVersion++;
         setDirty();
+        return true;
     }
 
     public void remove(long id) {

@@ -44,11 +44,12 @@ public final class LivingTransferDurability {
         mob.getPersistentData().putUUID(RELEASE_TAG,token);return mob;
     }
     @SubscribeEvent public static void preventDuplicateWorldEntity(EntityJoinLevelEvent event) {
-        if(event.getLevel() instanceof ServerLevel level && CargoInstanceRepository.get(level).livingOwner(event.getEntity().getUUID())!=null) event.setCanceled(true);
+        if (event.getLevel() instanceof ServerLevel level
+            && CargoInstanceRepository.livingOwner(level, event.getEntity().getUUID()) != null) event.setCanceled(true);
     }
     @SubscribeEvent public static void removeStaleCapturedEntity(net.neoforged.neoforge.event.tick.EntityTickEvent.Pre event) {
         if (!(event.getEntity() instanceof Mob mob) || !(mob.level() instanceof ServerLevel level)) return;
-        if (CargoInstanceRepository.get(level).livingOwner(mob.getUUID()) != null) {
+        if (CargoInstanceRepository.livingOwner(level, mob.getUUID()) != null) {
             event.setCanceled(true);
             mob.discard();
         } else if (EnclosureEjection.waiting(mob)) {
@@ -60,16 +61,14 @@ public final class LivingTransferDurability {
         var server=event.getServer();
         EnclosureEjection.tick(server);
         var data=CargoInstanceRepository.get(server.overworld());
-        int budget=4;
         for(var entry:data.livingReleases(4).entrySet()) {
-            if(budget--<=0) break;
             try {
             var row=entry.getValue();var level=server.getLevel(net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.DIMENSION,
                 net.minecraft.resources.ResourceLocation.parse(row.getString("Dimension"))));
             if(level==null) continue;var position=new Vec3(row.getDouble("X"),row.getDouble("Y"),row.getDouble("Z"));
             if(!level.areEntitiesLoaded(ChunkPos.asLong(BlockPos.containing(position)))) continue;
                 var individual=LivingCargoEntity.read(row.getCompound("Individual"));
-                if(data.livingOwner(individual.uuid())!=null) continue;
+                if(CargoInstanceRepository.livingOwner(level, individual.uuid())!=null) continue;
                 Entity existing=null;for(var world:server.getAllLevels()) {var candidate=world.getEntity(individual.uuid());if(candidate!=null) {existing=candidate;break;}}
                 if(existing!=null && (!existing.getPersistentData().hasUUID(RELEASE_TAG)
                     || !entry.getKey().equals(existing.getPersistentData().getUUID(RELEASE_TAG)))) continue;

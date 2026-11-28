@@ -12,12 +12,11 @@ import net.minecraft.resources.ResourceLocation;
 /** Persists exact items, frozen transport rules and settled time in one new-format envelope. */
 public final class ItemCargoLoadCodec {
     public static final int FORMAT_VERSION = 5;
-    private static final int STACK_MASS_VERSION = 4;
     private ItemCargoLoadCodec() {}
 
     public static CompoundTag encode(ItemCargoLoad load) {
         CompoundTag tag = new CompoundTag();
-        tag.putInt("Version", load.transport().legacyStackMass() ? STACK_MASS_VERSION : FORMAT_VERSION);
+        tag.putInt("Version", FORMAT_VERSION);
         tag.putInt("StackSize", load.measure().transferStep());
         tag.put("Payload", ItemCargoPayloadCodec.encode(load.payload()));
         JsonObject rules = new JsonObject();
@@ -51,7 +50,7 @@ public final class ItemCargoLoadCodec {
         if(!java.util.Set.of("Version","StackSize","Payload","Profile","Transport","TransportSession").equals(tag.getAllKeys()))
             throw new IllegalArgumentException("Unknown item cargo load fields");
         int version = tag.getInt("Version");
-        if (!tag.contains("Version", Tag.TAG_INT) || (version != FORMAT_VERSION && version != STACK_MASS_VERSION)
+        if (!tag.contains("Version", Tag.TAG_INT) || version != FORMAT_VERSION
             || !tag.contains("Payload", Tag.TAG_COMPOUND) || !tag.contains("Profile", Tag.TAG_STRING)
             || !tag.getString("Profile").contains(":") || !tag.contains("Transport", Tag.TAG_STRING)) {
             throw new IllegalArgumentException("Unsupported or incomplete item cargo load");
@@ -60,7 +59,6 @@ public final class ItemCargoLoadCodec {
         if (rules.length() > 65_536) throw new IllegalArgumentException("Oversized transport snapshot");
         var transport = ItemTransportProfile.fromSnapshot(ResourceLocation.parse(tag.getString("Profile")),
             JsonParser.parseString(rules).getAsJsonObject()).snapshot().withStackSize(tag.getInt("StackSize"));
-        if (version == STACK_MASS_VERSION) transport = transport.withLegacyStackMass();
         return new ItemCargoLoad(ItemCargoPayloadCodec.decodeEnvelope(tag.getCompound("Payload")), transport,
             cn.or15.cargoverse.cargo.transport.TransportSessionCodec.read(tag));
     }

@@ -17,9 +17,7 @@ import cn.or15.cargoverse.block.CargoRailInterfaceBlock;
 import cn.or15.cargoverse.block.TradePointDisplayPanelBlock;
 import cn.or15.cargoverse.block.InstrumentTestBlock;
 import cn.or15.cargoverse.block.VehicleInstrumentTestBlock;
-import cn.or15.cargoverse.block.VehicleInstrumentBlock;
 import cn.or15.cargoverse.block.VehicleInstrumentBaseBlock;
-import cn.or15.cargoverse.vehicleinstrument.VehicleInstrumentType;
 import cn.or15.cargoverse.block.TradePointInformationCabinetBlock;
 import cn.or15.cargoverse.block.WarehouseInformationCabinetBlock;
 import cn.or15.cargoverse.block.ContainerLoaderBlock;
@@ -100,20 +98,8 @@ public final class ModBlocks {
         BLOCKS.register("vehicle_instrument_test_block", VehicleInstrumentTestBlock::new);
 
     // Old single-dial IDs remain loadable solely for conversion into the modular base.
-    public static final DeferredHolder<Block, Block> VEHICLE_COMPASS =
-        BLOCKS.register(VehicleInstrumentType.COMPASS.id(), () -> new VehicleInstrumentBlock(VehicleInstrumentType.COMPASS));
     public static final DeferredHolder<Block, Block> VEHICLE_INSTRUMENT_BASE =
         BLOCKS.register("vehicle_instrument_base", VehicleInstrumentBaseBlock::new);
-    public static final DeferredHolder<Block, Block> VEHICLE_ATTITUDE_INDICATOR =
-        BLOCKS.register(VehicleInstrumentType.ATTITUDE.id(), () -> new VehicleInstrumentBlock(VehicleInstrumentType.ATTITUDE));
-    public static final DeferredHolder<Block, Block> VEHICLE_VERTICAL_SPEED_INDICATOR =
-        BLOCKS.register(VehicleInstrumentType.VERTICAL_SPEED.id(), () -> new VehicleInstrumentBlock(VehicleInstrumentType.VERTICAL_SPEED));
-    public static final DeferredHolder<Block, Block> VEHICLE_TRACK_DEVIATION_INDICATOR =
-        BLOCKS.register(VehicleInstrumentType.TRACK_DEVIATION.id(), () -> new VehicleInstrumentBlock(VehicleInstrumentType.TRACK_DEVIATION));
-    public static final DeferredHolder<Block, Block> VEHICLE_SPEEDOMETER =
-        BLOCKS.register(VehicleInstrumentType.ALTITUDE.id(), () -> new VehicleInstrumentBlock(VehicleInstrumentType.ALTITUDE));
-    public static final DeferredHolder<Block, Block> VEHICLE_BAROMETER =
-        BLOCKS.register(VehicleInstrumentType.AIR_PRESSURE.id(), () -> new VehicleInstrumentBlock(VehicleInstrumentType.AIR_PRESSURE));
 
     public static final DeferredHolder<Block, Block> TRADE_POINT_INFORMATION_CABINET =
         BLOCKS.register("trade_point_information_cabinet",

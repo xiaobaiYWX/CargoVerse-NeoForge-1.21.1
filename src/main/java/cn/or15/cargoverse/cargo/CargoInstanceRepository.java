@@ -39,12 +39,14 @@ public final class CargoInstanceRepository {
 
     /** Identity ownership and durable release intents share the asset ledger. */
     public Long livingOwner(UUID id) { return data.livingOwner(id); }
+    public static Long livingOwner(ServerLevel level, UUID id) { return CargoContainerSavedData.get(level).livingOwner(id); }
     public Map<UUID, CompoundTag> livingReleases(int budget) { return data.livingReleases(budget); }
     public void beginLivingRelease(UUID token, CompoundTag row) { data.beginLivingRelease(token, row); }
     public void completeLivingRelease(UUID token) { data.completeLivingRelease(token); }
     public void persistLivingTransfer() { data.persistLivingTransfer(level); }
 
     public long allocateId() { return data.allocateId(); }
+    public boolean canStore(long id) { return data.canStore(id); }
 
     /** Last committed state only; derived-state maintenance must not advance transport simulation. */
     public CargoContainerInstance peekById(long containerId) {
@@ -115,8 +117,7 @@ public final class CargoInstanceRepository {
         if(previous!=null && asset.load().content()!=null && (!java.util.Objects.equals(previous.physical(),asset.physical())
             || previous.isActive()!=asset.isActive() || previous.load().isActive()!=asset.load().isActive()))
             asset=asset.withLoad(asset.load().withContent(asset.load().content().withSession(asset.load().content().session().paused())));
-        data.put(asset);
-        if (asset == null || asset.containerId() <= 0L) return;
+        if (!data.put(asset)) return;
         cn.or15.cargoverse.cargo.transport.CargoTransportService.onSaved(level,asset);
         if (asset.physical() == null) CargoSpatialIndex.remove(level, asset.containerId());
         else if(previous==null || !java.util.Objects.equals(previous.physical(),asset.physical()))

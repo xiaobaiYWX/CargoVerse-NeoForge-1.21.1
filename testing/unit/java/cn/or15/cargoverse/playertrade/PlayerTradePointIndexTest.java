@@ -3,8 +3,20 @@ import static org.junit.jupiter.api.Assertions.*;
 import java.util.UUID;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.Tag;
 import org.junit.jupiter.api.Test;
 class PlayerTradePointIndexTest {
+    @Test void refusesToLoadMalformedOwnershipRowsOrUnknownVersions() {
+        var data = new PlayerTradePointSavedData();
+        assertTrue(data.register(UUID.randomUUID(), UUID.randomUUID(), "minecraft:overworld", BlockPos.ZERO));
+        var saved = data.save(new CompoundTag(), null);
+        saved.getList("Entries", Tag.TAG_COMPOUND).getCompound(0).remove("Owner");
+        assertThrows(IllegalArgumentException.class, () -> PlayerTradePointSavedData.load(saved, null));
+        var unsupported = data.save(new CompoundTag(), null);
+        unsupported.putInt("DataVersion", 2);
+        assertThrows(IllegalArgumentException.class, () -> PlayerTradePointSavedData.load(unsupported, null));
+    }
+
     @Test void registrationHasNoPerOwnerQuotaAcrossDimensionsAndReloads() {
         var data = new PlayerTradePointSavedData(); var owner = UUID.randomUUID();
         for (int i=0;i<20;i++) assertTrue(data.register(UUID.randomUUID(), owner,

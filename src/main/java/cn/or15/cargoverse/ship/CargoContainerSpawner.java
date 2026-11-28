@@ -44,6 +44,8 @@ public final class CargoContainerSpawner {
     /** A builder supplies its frozen template; later resource reloads cannot change the workpiece. */
     public static CargoContainerSpawnResult spawnPrepared(ServerLevel level,CargoContainerInstance asset,
             BlockPos bottomCenter,StructureTemplate template,net.minecraft.world.level.block.Rotation rotation) {
+        CargoInstanceRepository repository = CargoInstanceRepository.get(level);
+        if (!repository.canStore(asset.containerId())) return CargoContainerSpawnResult.failure("Container ledger is full");
         ResourceLocation templateId=ResourceLocation.parse(asset.container().templateId());
         Vec3i size = template.getSize(rotation);
         if(template.filterBlocks(BlockPos.ZERO,new StructurePlaceSettings(),cn.or15.cargoverse.registry.ModBlocks.CARGO_MASS_PLACEHOLDER.get()).isEmpty())
@@ -68,7 +70,6 @@ public final class CargoContainerSpawner {
         List<BlockPos> placedBlocks = collectPlacedBlocks(level, origin, size);
         if (placedBlocks.isEmpty())
             return CargoContainerSpawnResult.failure("No cargo blocks found after placement: " + templateId);
-        CargoInstanceRepository repository = CargoInstanceRepository.get(level);
         cn.or15.cargoverse.cargo.CargoPhysicalComponents.createRuntimeDisplays(level,origin,placedBlocks);
         var layout=cn.or15.cargoverse.cargo.CargoPhysicalLayout.capture(level,origin,placedBlocks);
         var picture=cn.or15.cargoverse.cargo.CargoDecalPresentation.of(asset);

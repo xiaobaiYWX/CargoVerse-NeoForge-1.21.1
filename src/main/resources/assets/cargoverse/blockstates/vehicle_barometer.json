@@ -1,8 +1,0 @@
-{
-  "variants": {
-    "facing=north": { "model": "cargoverse:block/vehicle_instrument/base", "y": 0 },
-    "facing=east": { "model": "cargoverse:block/vehicle_instrument/base", "y": 90 },
-    "facing=south": { "model": "cargoverse:block/vehicle_instrument/base", "y": 180 },
-    "facing=west": { "model": "cargoverse:block/vehicle_instrument/base", "y": 270 }
-  }
-}

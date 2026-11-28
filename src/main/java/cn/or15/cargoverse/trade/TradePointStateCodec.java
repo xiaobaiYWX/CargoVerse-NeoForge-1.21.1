@@ -16,26 +16,16 @@ import java.util.Map;
 /** Owns the current NBT representation of all trade-point persistence stores. */
 final class TradePointStateCodec {
     private static final int DATA_VERSION = 17;
-    private static final int LEGACY_DATA_VERSION = 16;
 
     private TradePointStateCodec() {
     }
 
-    static boolean accepts(CompoundTag tag) {
-        int version = tag.getInt("DataVersion");
-        return version == DATA_VERSION || version == LEGACY_DATA_VERSION;
-    }
-
     static Snapshot decode(CompoundTag tag) {
         int version = tag.getInt("DataVersion");
-        if (!accepts(tag)) {
-            return new Snapshot(Map.of(), Map.of());
+        if (version != DATA_VERSION) {
+            throw new IllegalArgumentException("Unsupported trade point economy version: " + version);
         }
-        return new Snapshot(decodeStates(tag, version == LEGACY_DATA_VERSION), decodeRegistrations(tag));
-    }
-
-    static boolean needsRewrite(CompoundTag tag) {
-        return tag.getInt("DataVersion") == LEGACY_DATA_VERSION;
+        return new Snapshot(decodeStates(tag), decodeRegistrations(tag));
     }
 
     static CompoundTag encode(CompoundTag tag, Map<String, TradePointState> states,
@@ -84,20 +74,23 @@ final class TradePointStateCodec {
             tag.getLong("TradeValue"), tag.getLong("LastTradeGameTime"));
     }
 
-    private static Map<String, TradePointState> decodeStates(CompoundTag root, boolean legacy) {
+    private static Map<String, TradePointState> decodeStates(CompoundTag root) {
         Map<String, TradePointState> result = new LinkedHashMap<>();
+        requireList(root, "TradePoints");
         ListTag rows = root.getList("TradePoints", Tag.TAG_COMPOUND);
-        for (int index = 0; index < Math.min(rows.size(), SavedDataLimits.MAX_ENTRIES); index++) {
-            if (!(rows.get(index) instanceof CompoundTag row)) continue;
-            try {
-                TradePointState state = decodeState(row, legacy);
-                if (!state.tradePointId().isBlank()) result.put(state.tradePointId(), state);
-            } catch (RuntimeException invalidState) { /* Reject malformed runtime entries as a unit. */ }
+        if (rows.size() > SavedDataLimits.MAX_ENTRIES) {
+            throw new IllegalArgumentException("Too many saved trade points");
+        }
+        for (int index = 0; index < rows.size(); index++) {
+            TradePointState state = decodeState(rows.getCompound(index));
+            if (state.tradePointId().isBlank() || result.putIfAbsent(state.tradePointId(), state) != null) {
+                throw new IllegalArgumentException("Invalid or duplicate trade point at economy row " + index);
+            }
         }
         return Collections.unmodifiableMap(result);
     }
 
-    private static TradePointState decodeState(CompoundTag tag, boolean legacy) {
+    private static TradePointState decodeState(CompoundTag tag) {
         if (!tag.contains("ResourceCatalog", Tag.TAG_COMPOUND)) throw new IllegalArgumentException("Missing resource catalog");
         requireList(tag, "OutputCargoUnits");
         requireList(tag, "CargoGoodEconomy");
@@ -107,8 +100,7 @@ final class TradePointStateCodec {
         if (tag.contains("CurrentDayShopSales")) {
             requireList(tag, "CurrentDayShopSales");
         }
-        String dayKey = legacy ? "LastActivityDay" : "LastSettledDay";
-        if (!tag.contains(dayKey, Tag.TAG_LONG)) throw new IllegalArgumentException("Missing trade day state");
+        if (!tag.contains("LastSettledDay", Tag.TAG_LONG)) throw new IllegalArgumentException("Missing trade day state");
         Map<String, ItemMarketEconomyState> economy = new LinkedHashMap<>();
         if (tag.getList("CargoGoodEconomy",Tag.TAG_COMPOUND).size() > 512)
             throw new IllegalArgumentException("Too many saved cargo economies");
@@ -121,8 +113,8 @@ final class TradePointStateCodec {
         return new TradePointState(tag.getString("TradePointId"), tag.getInt("ProsperityLevel"),
             tag.getDouble("ProsperityExperience"),
             tag.getLong("TotalTradeValue"), tag.getInt("TotalCargoBought"), tag.getInt("TotalCargoSold"),
-            tag.getLong("LastTradeGameTime"), legacy ? 0L : tag.getLong("DailyTradeValue"),
-            tag.getLong(dayKey), TradePointResourceCatalogCodec.decode(tag.getCompound("ResourceCatalog")),
+            tag.getLong("LastTradeGameTime"), tag.getLong("DailyTradeValue"),
+            tag.getLong("LastSettledDay"), TradePointResourceCatalogCodec.decode(tag.getCompound("ResourceCatalog")),
             decodeCargoUnits(tag.getList("OutputCargoUnits", Tag.TAG_COMPOUND)),
             tag.contains("CurrentDayAcquisitionUnits", Tag.TAG_LIST)
                 ? decodeDailyAcquisitionUnits(tag.getList(
@@ -176,38 +168,49 @@ final class TradePointStateCodec {
 
     private static Map<String, TradePointRegistration> decodeRegistrations(CompoundTag tag) {
         Map<String, TradePointRegistration> result = new LinkedHashMap<>();
+        requireList(tag, "TradePointDefinitions");
         ListTag rows = tag.getList("TradePointDefinitions", Tag.TAG_COMPOUND);
-        for (int index = 0; index < Math.min(rows.size(), SavedDataLimits.MAX_ENTRIES); index++) {
-            if (!(rows.get(index) instanceof CompoundTag row)) continue;
+        if (rows.size() > SavedDataLimits.MAX_ENTRIES) {
+            throw new IllegalArgumentException("Too many saved trade point registrations");
+        }
+        for (int index = 0; index < rows.size(); index++) {
+            CompoundTag row = rows.getCompound(index);
             String id = TradePointStateSupport.safe(row.getString("TradePointId"));
             String definition = TradePointStateSupport.safe(row.getString("DefinitionId"));
             String dimension = TradePointStateSupport.safe(row.getString("DimensionId"));
             BlockPos pos = row.contains("Pos", Tag.TAG_LONG) ? BlockPos.of(row.getLong("Pos")) : null;
-            if (!id.isBlank() && !definition.isBlank() && !dimension.isBlank() && pos != null) {
-                result.put(id, new TradePointRegistration(definition, dimension, pos, decodeModules(row)));
+            if (id.isBlank() || definition.isBlank() || dimension.isBlank() || pos == null || result.containsKey(id)) {
+                throw new IllegalArgumentException("Invalid or duplicate saved trade point registration at row " + index);
             }
+            result.put(id, new TradePointRegistration(definition, dimension, pos, decodeModules(row)));
         }
         return Collections.unmodifiableMap(result);
     }
 
     private static Map<String, TradePointModuleBinding> decodeModules(CompoundTag registration) {
-        if (!registration.contains("Modules", Tag.TAG_LIST)) return Map.of();
+        requireList(registration, "Modules");
         ListTag rows = registration.getList("Modules", Tag.TAG_COMPOUND);
         Map<String, TradePointModuleBinding> result = new LinkedHashMap<>();
-        for (int index = 0; index < Math.min(rows.size(), 64); index++) {
+        for (int index = 0; index < rows.size(); index++) {
             CompoundTag row = rows.getCompound(index);
             String moduleId = TradePointStateSupport.safe(row.getString("ModuleId"));
             ResourceLocation definition = ResourceLocation.tryParse(row.getString("Definition"));
             int minLevel = row.getInt("MinProsperityLevel");
             if (!moduleId.matches("[a-z0-9_.-]+") || definition == null || minLevel < 0
-                || result.containsKey(moduleId)) continue;
+                || !row.contains("MinProsperityLevel", Tag.TAG_INT) || result.containsKey(moduleId)) {
+                throw new IllegalArgumentException("Invalid or duplicate saved trade point module at row " + index);
+            }
+            if (!(row.get("SelectedOffers") instanceof ListTag offers)
+                || (!offers.isEmpty() && offers.getElementType() != Tag.TAG_STRING) || offers.size() > 256) {
+                throw new IllegalArgumentException("Invalid saved offer list for trade point module " + moduleId);
+            }
             List<String> selectedOffers = new java.util.ArrayList<>();
-            if (row.contains("SelectedOffers", Tag.TAG_LIST)) {
-                ListTag offers = row.getList("SelectedOffers", Tag.TAG_STRING);
-                for (int offerIndex = 0;
-                     offerIndex < Math.min(offers.size(), 256); offerIndex++) {
-                    selectedOffers.add(offers.getString(offerIndex));
+            for (int offerIndex = 0; offerIndex < offers.size(); offerIndex++) {
+                String offer = offers.getString(offerIndex);
+                if (!offer.matches("[a-z0-9_.-]+")) {
+                    throw new IllegalArgumentException("Invalid saved offer key for trade point module " + moduleId);
                 }
+                selectedOffers.add(offer);
             }
             result.put(moduleId, new TradePointModuleBinding(minLevel,
                 definition, selectedOffers));

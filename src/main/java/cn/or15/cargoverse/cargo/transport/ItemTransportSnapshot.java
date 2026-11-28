@@ -15,7 +15,6 @@ public final class ItemTransportSnapshot implements cn.or15.cargoverse.cargo.con
     private final CargoClass cargoClass;
     private final double unitMass;
     private final int stackSize;
-    private final boolean legacyStackMass;
     private final JsonArray requirements;
     private final String affixIds;
     private final int schemaVersion;
@@ -34,7 +33,6 @@ public final class ItemTransportSnapshot implements cn.or15.cargoverse.cargo.con
         this.cargoClass = cargoClass;
         this.unitMass = unitMass;
         this.stackSize = 0; // An authored rule is bound to the exact ItemStack before use.
-        this.legacyStackMass = false;
         requirements = new JsonArray();
         for (CargoAffixSpec spec : specs) {
             JsonObject json = spec.parameters();
@@ -45,19 +43,15 @@ public final class ItemTransportSnapshot implements cn.or15.cargoverse.cargo.con
         affixIds=String.join(",",cn.or15.cargoverse.cargo.transport.model.TransportLabels.properties(properties));
     }
 
-    private ItemTransportSnapshot(ItemTransportSnapshot source, int stackSize, boolean legacyStackMass) {
+    private ItemTransportSnapshot(ItemTransportSnapshot source, int stackSize) {
         if (stackSize <= 0) throw new IllegalArgumentException("Invalid cargo stack size");
         this.profileId=source.profileId; this.cargoClass=source.cargoClass; this.unitMass=source.unitMass;
         this.requirements=source.requirements; this.affixIds=source.affixIds; this.schemaVersion=source.schemaVersion;
         this.admissionPolicy=source.admissionPolicy; this.defaultSource=source.defaultSource; this.decal=source.decal;
-        this.properties=source.properties; this.stackSize=stackSize; this.legacyStackMass=legacyStackMass;
+        this.properties=source.properties; this.stackSize=stackSize;
     }
     public int stackSize() { return stackSize; }
-    public ItemTransportSnapshot withStackSize(int size) { return stackSize==size?this:new ItemTransportSnapshot(this,size,legacyStackMass); }
-    public boolean legacyStackMass() { return legacyStackMass; }
-    public ItemTransportSnapshot withLegacyStackMass() {
-        return legacyStackMass ? this : new ItemTransportSnapshot(this, stackSize, true);
-    }
+    public ItemTransportSnapshot withStackSize(int size) { return stackSize==size?this:new ItemTransportSnapshot(this,size); }
     public CargoMeasure measure() {
         return CargoMeasure.items(stackSize > 0 ? stackSize : 1);
     }
@@ -76,18 +70,18 @@ public final class ItemTransportSnapshot implements cn.or15.cargoverse.cargo.con
 
     public double massFor(int count) {
         if (count < 0) throw new IllegalArgumentException("Negative item count");
-        return (legacyStackMass ? measure() : CargoMeasure.ITEMS).massFor(count, unitMass);
+        return CargoMeasure.ITEMS.massFor(count, unitMass);
     }
 
     @Override
     public boolean equals(Object other) {
         return this == other || other instanceof ItemTransportSnapshot snapshot
-            && stackSize == snapshot.stackSize && legacyStackMass == snapshot.legacyStackMass
+            && stackSize == snapshot.stackSize
             && schemaVersion == snapshot.schemaVersion && admissionPolicy == snapshot.admissionPolicy
             && profileId.equals(snapshot.profileId) && cargoClass == snapshot.cargoClass && decal.equals(snapshot.decal)
             && Double.compare(unitMass, snapshot.unitMass) == 0 && properties.equals(snapshot.properties);
     }
 
     @Override
-    public int hashCode() { return Objects.hash(profileId, cargoClass, unitMass, properties, schemaVersion, admissionPolicy, decal, stackSize, legacyStackMass); }
+    public int hashCode() { return Objects.hash(profileId, cargoClass, unitMass, properties, schemaVersion, admissionPolicy, decal, stackSize); }
 }

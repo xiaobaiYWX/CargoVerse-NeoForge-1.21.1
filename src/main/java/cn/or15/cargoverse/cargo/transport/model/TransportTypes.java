@@ -38,7 +38,7 @@ public final class TransportTypes {
         return new Type(name,Side.ABILITY,process,Set.of(slots),atlas(u,v,width,height),null);
     }
     private static Artwork atlas(int u,int v,int width,int height) {
-        return new Artwork(ResourceLocation.parse("cargoverse:textures/gui/transport/icons.png"),width,height,u,v,252,254);
+        return new Artwork(ResourceLocation.parse("cargoverse:textures/gui/transport/icons.png"),width,height,u,v,256,256);
     }
     public static final List<Type> CONDITIONS = List.of(
         condition("fragile", Process.MECHANICAL_EVENT, 0,67,28,27, "structure.velocity_change.max"),

@@ -13,10 +13,6 @@ public final class VehicleInstrumentModules {
     private static final String SAVE_KEY = "Modules";
     private List<VehicleInstrumentType> entries = List.of();
 
-    public VehicleInstrumentModules(VehicleInstrumentType initialType) {
-        if (initialType != null) this.entries = List.of(initialType);
-    }
-
     public List<VehicleInstrumentType> entries() { return this.entries; }
     public int size() { return this.entries.size(); }
     public boolean isFull() { return size() == MAX_SIZE; }
@@ -42,19 +38,11 @@ public final class VehicleInstrumentModules {
         return last;
     }
 
-    /** Removal and old-housing migration both transfer contents exactly once. */
+    /** Transfer the remaining modules exactly once when the base is removed. */
     public List<VehicleInstrumentType> drain() {
         var previous = this.entries;
         this.entries = List.of();
         return previous;
-    }
-
-    public void restore(List<VehicleInstrumentType> entries) {
-        this.entries = List.of();
-        for (var type : entries) {
-            if (isFull()) break;
-            add(type);
-        }
     }
 
     public void write(CompoundTag tag) {
@@ -64,7 +52,7 @@ public final class VehicleInstrumentModules {
     }
 
     public void read(CompoundTag tag) {
-        // Missing metadata is only expected on an old single-dial placement: keep its seed.
+        // Telemetry-only updates omit the installed module list.
         if (!tag.contains(SAVE_KEY)) return;
         this.entries = List.of();
         var list = tag.getList(SAVE_KEY, Tag.TAG_STRING);
