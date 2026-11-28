@@ -71,6 +71,7 @@ public final class CargoVerseClient {
     @SubscribeEvent
     public static void onClientSetup(FMLClientSetupEvent event) {
         CargoDroneVisuals.bindClientFlightListener(TradeCargoDroneRenderer::trackFlight);
+        event.enqueueWork(cn.or15.cargoverse.client.ponder.CargoVersePonderPlugin::register);
         event.enqueueWork(() -> ItemProperties.register(ModItems.CARGO_BLUEPRINT.get(),
             CargoBlueprintItem.WRITTEN_PROPERTY,
             (stack, level, entity, seed) -> CargoBlueprints.isBlank(stack) ? 0.0F : 1.0F));

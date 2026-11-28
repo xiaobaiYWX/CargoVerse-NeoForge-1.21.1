@@ -1,6 +1,7 @@
 package cn.or15.cargoverse.client.renderer;
 
 import cn.or15.cargoverse.blockentity.AutomaticCargoMachineBlockEntity;
+import cn.or15.cargoverse.client.ponder.AutomaticCargoPonderPlayback;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
@@ -15,16 +16,18 @@ public final class AutomaticCargoMachineRenderer implements BlockEntityRenderer<
 
     @Override public void render(AutomaticCargoMachineBlockEntity machine, float partial, PoseStack pose,
                                  MultiBufferSource buffers, int light, int overlay) {
-        var origin = Vec3.atLowerCornerOf(machine.getBlockPos());
-        if (machine.getLevel() != null) {
-            TradeCargoDroneRenderer.renderAutomatic(machine.getBlockPos(), machine.facing(), machine.isLoading(), machine.flight(),
-                machine.getLevel().getGameTime() + partial, machine.getBlockState(), pose, buffers, light);
-        }
+        var level = machine.getLevel();
+        if (level == null) return;
+        var playback = AutomaticCargoPonderPlayback.get(level);
+        var flight = playback == null ? machine.flight() : playback.flight();
+        double time = playback == null ? level.getGameTime() + partial : playback.time(partial);
+        TradeCargoDroneRenderer.renderAutomatic(machine.getBlockPos(), machine.facing(), machine.isLoading(), flight,
+            time, machine.getBlockState(), pose, buffers, light);
 
-        float length = machine.beamLength();
+        float length = playback == null ? machine.beamLength() : playback.beamLength();
         if (length <= 0) return;
         var forward = Vec3.atLowerCornerOf(machine.facing().getOpposite().getNormal());
-        var start = machine.beamStart().subtract(origin);
+        var start = machine.beamStart().subtract(Vec3.atLowerCornerOf(machine.getBlockPos()));
         var end = start.add(forward.scale(length));
         var width = Vec3.atLowerCornerOf(machine.facing().getClockWise().getNormal()).scale(RADIUS);
         var height = new Vec3(0, RADIUS, 0);
@@ -41,10 +44,14 @@ public final class AutomaticCargoMachineRenderer implements BlockEntityRenderer<
     }
 
     @Override public AABB getRenderBoundingBox(AutomaticCargoMachineBlockEntity machine) {
+        var level = machine.getLevel();
+        var playback = AutomaticCargoPonderPlayback.get(level);
+        var flight = playback == null ? machine.flight() : playback.flight();
+        double time = playback == null ? (level == null ? 0 : level.getGameTime()) : playback.time(0);
+        float beamLength = playback == null ? machine.beamLength() : playback.beamLength();
         var start = machine.beamStart();
-        var end = start.add(Vec3.atLowerCornerOf(machine.facing().getOpposite().getNormal()).scale(machine.beamLength()));
-        long tick = machine.getLevel() == null ? 0 : machine.getLevel().getGameTime();
-        return TradeCargoDroneRenderer.bounds(machine.getBlockPos(), machine.flight(), tick, 1)
+        var end = start.add(Vec3.atLowerCornerOf(machine.facing().getOpposite().getNormal()).scale(beamLength));
+        return TradeCargoDroneRenderer.bounds(machine.getBlockPos(), flight, time, 1)
             .minmax(new AABB(start, end).inflate(RADIUS));
     }
 }
