@@ -1,6 +1,7 @@
 package cn.or15.cargoverse.blockentity;
 
 import cn.or15.cargoverse.registry.ModParticles;
+import net.createmod.ponder.api.level.PonderLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import org.joml.Vector3d;
@@ -19,6 +20,7 @@ final class CargoDockingEffects {
 
     private static void emit(CargoDockingPortBlockEntity port, boolean lockStarting) {
         var level = port.getLevel();
+        if (level instanceof PonderLevel) return; // The scene emits particles at its animated joint positions.
         var contact = port.getDockingSurfacePosition();
         var facing = port.getFacing();
         var structure = port.getLatestSubLevel();

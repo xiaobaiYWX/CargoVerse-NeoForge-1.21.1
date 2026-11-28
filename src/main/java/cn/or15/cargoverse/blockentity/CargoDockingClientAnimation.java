@@ -3,10 +3,12 @@ package cn.or15.cargoverse.blockentity;
 import cn.or15.cargoverse.block.CargoDockingConnectorBlock.ConnectorState;
 import cn.or15.cargoverse.effect.animation.SimpleLerpedAnimation;
 
+import static cn.or15.cargoverse.block.CargoDockingConnectorTransform.LOCK_ANGLE;
+import static cn.or15.cargoverse.block.CargoDockingConnectorTransform.LOCK_TURN_TICKS;
+
 /** A quarter-turn twistlock: searching and idle stay open, connected turns ninety degrees. */
 final class CargoDockingClientAnimation {
-    private static final double LOCK_ANGLE = 90.0D;
-    private final SimpleLerpedAnimation angle = SimpleLerpedAnimation.linear(0.0D, LOCK_ANGLE / 12.0D);
+    private final SimpleLerpedAnimation angle = SimpleLerpedAnimation.linear(0.0D, LOCK_ANGLE / LOCK_TURN_TICKS);
     private ConnectorState previousState;
 
     /** Signals the start of alignment, one tick before the visible twist begins. */

@@ -10,6 +10,7 @@ import net.minecraft.client.particle.TextureSheetParticle;
 import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.core.particles.SimpleParticleType;
 import net.minecraft.util.Mth;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 
 /** Four-frame downwash exported from the particle editor, with a flight-controlled duration. */
@@ -34,7 +35,7 @@ public final class DirectionalAirflowParticle extends TextureSheetParticle {
     }
 
     /** Emits from a disk perpendicular to the drone's local down axis. */
-    public static void emit(ClientLevel level, Vec3 center, Vec3 down) {
+    public static void emit(Level level, Vec3 center, Vec3 down) {
         var random = level.getRandom();
         var reference = Math.abs(down.y) > 0.9 ? new Vec3(1, 0, 0) : new Vec3(0, 1, 0);
         var across = down.cross(reference).normalize();

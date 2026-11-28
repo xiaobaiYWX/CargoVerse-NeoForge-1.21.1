@@ -10,6 +10,12 @@ import net.minecraft.resources.ResourceLocation;
 public final class CargoVersePonderPlugin implements PonderPlugin {
     static final String AUTOMATIC_CARGO_SCENE = "automatic_loading_and_unloading";
     static final String TUNNEL_ENTRANCE_SCENE = "tunnel_entrance";
+    static final String PLAYER_TRADING_POST_SCENE = "player_trading_post";
+    static final String PADDOCK_SCENE = "paddock_system";
+    static final String CONTAINER_CONNECTION_SCENE = "container_connection";
+    static final String CONTAINER_BUILDER_SCENE = "container_builder";
+    static final String NAVIGATION_TOWER_SCENE = "navigation_tower";
+    static final String VEHICLE_INSTRUMENTS_SCENE = "vehicle_instruments";
 
     public static void register() {
         PonderIndex.addPlugin(new CargoVersePonderPlugin());
@@ -26,5 +32,22 @@ public final class CargoVersePonderPlugin implements PonderPlugin {
             .addStoryBoard(AUTOMATIC_CARGO_SCENE, AutomaticCargoScenes::loadingAndUnloading);
         helper.forComponents(ModItems.LOGISTICS_TUNNEL_ENTRANCE.getId())
             .addStoryBoard(TUNNEL_ENTRANCE_SCENE, TunnelEntranceScene::build);
+        helper.forComponents(ModItems.PLAYER_TRADE_POINT.getId(), ModItems.PLAYER_CONTAINER_LOADER.getId(),
+                ModItems.PLAYER_CARGO_UNLOADER.getId())
+            .addStoryBoard(PLAYER_TRADING_POST_SCENE, PlayerTradingPostScene::build);
+        helper.forComponents(ModItems.ENCLOSURE_CORE.getId(), ModItems.ENCLOSURE_FENCE.getId())
+            .addStoryBoard(PADDOCK_SCENE, PaddockScene::build);
+        helper.forComponents(ModItems.CARGO_DOCKING_CONNECTOR.getId(), ModItems.CARGO_DOCKING_PORT.getId())
+            .addStoryBoard(CONTAINER_CONNECTION_SCENE, ContainerConnectionScene::build);
+        helper.forComponents(ModItems.CARGO_BUILDER.getId())
+            .addStoryBoard(CONTAINER_BUILDER_SCENE, ContainerBuilderScene::build);
+        helper.forComponents(ModItems.PLAYER_TRADE_BEACON.getId())
+            .addStoryBoard(NAVIGATION_TOWER_SCENE, NavigationTowerScene::build);
+        helper.forComponents(ModItems.VEHICLE_INSTRUMENT_BASE.getId(), ModItems.VEHICLE_COMPASS.getId(),
+                ModItems.VEHICLE_ATTITUDE_INDICATOR.getId(), ModItems.VEHICLE_VERTICAL_SPEED_INDICATOR.getId(),
+                ModItems.VEHICLE_TRACK_DEVIATION_INDICATOR.getId(), ModItems.VEHICLE_ALTIMETER.getId(),
+                ModItems.VEHICLE_SPEEDOMETER_MPS.getId(), ModItems.VEHICLE_SPEEDOMETER_KPH.getId(),
+                ModItems.VEHICLE_SPEEDOMETER_KNOTS.getId(), ModItems.VEHICLE_BAROMETER.getId())
+            .addStoryBoard(VEHICLE_INSTRUMENTS_SCENE, VehicleInstrumentsScene::build);
     }
 }

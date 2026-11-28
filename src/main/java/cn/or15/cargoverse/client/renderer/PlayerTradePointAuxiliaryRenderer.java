@@ -6,6 +6,7 @@ import cn.or15.cargoverse.blockentity.PlayerTradePointAuxiliaryBlockEntity;
 import cn.or15.cargoverse.client.effect.animation.ModPartialModels;
 import cn.or15.cargoverse.client.gui.terminal.PlayerTradeBeaconDisplay;
 import cn.or15.cargoverse.client.gui.terminal.PlayerWarehouseInformationCabinetDisplay;
+import cn.or15.cargoverse.client.ponder.PlayerTradePonderPlayback;
 import cn.or15.cargoverse.client.worldui.WorldUiRenderContext;
 import cn.or15.cargoverse.client.worldui.WorldUiRendererRegistry;
 import cn.or15.cargoverse.client.worldui.WorldUiWorldRenderer;
@@ -19,6 +20,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import dev.engine_room.flywheel.lib.model.baked.PartialModel;
 import net.createmod.catnip.render.CachedBuffers;
+import net.createmod.ponder.api.level.PonderLevel;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.MultiBufferSource;
@@ -132,6 +134,17 @@ public final class PlayerTradePointAuxiliaryRenderer
         PlayerTradePointAuxiliaryBlockEntity beacon, float partialTick,
         BlockState state, PoseStack poseStack, MultiBufferSource buffers,
         int packedLight, int packedOverlay) {
+        boolean broadcasting;
+        float rotorAngle;
+        if (beacon.getLevel() instanceof PonderLevel level) {
+            var playback = PlayerTradePonderPlayback.get(level);
+            broadcasting = playback != null && beacon.tradePointId() != null;
+            rotorAngle = broadcasting ? PlayerTradePointAuxiliaryBlockEntity.beaconRotorAngleAt(
+                playback.beaconBroadcastTicks(), partialTick) : 0;
+        } else {
+            broadcasting = beacon.beaconBroadcasting();
+            rotorAngle = beacon.beaconRotorAngle(partialTick);
+        }
         var consumer = buffers.getBuffer(RenderType.cutout());
         poseStack.pushPose();
         poseStack.translate(0.5D, 0.0D, 0.5D);
@@ -144,8 +157,7 @@ public final class PlayerTradePointAuxiliaryRenderer
         poseStack.pushPose();
         poseStack.translate(BEACON_ROTOR_PIVOT_X,
             BEACON_ROTOR_PIVOT_Y, BEACON_ROTOR_PIVOT_Z);
-        poseStack.mulPose(Axis.YN.rotationDegrees(
-            beacon.beaconRotorAngle(partialTick)));
+        poseStack.mulPose(Axis.YN.rotationDegrees(rotorAngle));
         poseStack.translate(-BEACON_ROTOR_PIVOT_X,
             -BEACON_ROTOR_PIVOT_Y, -BEACON_ROTOR_PIVOT_Z);
         CachedBuffers.partial(BEACON_ROTOR, state).light(packedLight)
@@ -157,7 +169,7 @@ public final class PlayerTradePointAuxiliaryRenderer
         var target = beacon.worldUiTargetSnapshot();
         WorldUiWorldRenderer.render(target, new PlayerTradeBeaconViewState(
                 beacon.uiRevision(), beacon.markerName(),
-                beacon.beaconBroadcasting(), beacon.getBlockPos().asLong()),
+                broadcasting, beacon.getBlockPos().asLong()),
             partialTick, poseStack, buffers, font, origin, packedLight,
             packedOverlay);
     }

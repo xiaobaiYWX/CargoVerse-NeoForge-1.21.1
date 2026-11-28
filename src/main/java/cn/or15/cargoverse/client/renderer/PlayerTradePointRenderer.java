@@ -2,6 +2,7 @@ package cn.or15.cargoverse.client.renderer;
 
 import cn.or15.cargoverse.block.PlayerTradePointBlock;
 import cn.or15.cargoverse.blockentity.PlayerTradePointBlockEntity;
+import cn.or15.cargoverse.client.ponder.PlayerTradePonderPlayback;
 import cn.or15.cargoverse.client.gui.terminal.PlayerTradePointDisplay;
 import cn.or15.cargoverse.client.worldui.WorldUiRenderContext;
 import cn.or15.cargoverse.client.worldui.WorldUiRendererRegistry;
@@ -49,11 +50,17 @@ public final class PlayerTradePointRenderer
         if (core.hasSettlementUnit()) {
             renderSettlementUnit(core, state, poseStack, buffers, packedLight, packedOverlay);
         }
+        var playback = PlayerTradePonderPlayback.get(core.getLevel());
         if (core.getLevel() instanceof ClientLevel level) {
             WorldUiButtonComponentRenderer.renderPlaced(
                 PlayerTradePointWorldUi.EJECT, target.requireSurface(PlayerTradePointWorldUi.EJECT.buttonId()),
                 origin, level, PlayerTradePointWorldUi.DEFINITION_ID, core.getBlockPos(), state,
                 poseStack, buffers, packedLight);
+        } else if (playback != null) {
+            var eject = PlayerTradePointWorldUi.EJECT;
+            WorldUiButtonComponentRenderer.renderPlaced(eject, target.requireSurface(eject.buttonId()), origin,
+                playback.progress(core.getBlockPos(), eject.buttonId(), eject.component().animation(), partialTick),
+                state, poseStack, buffers, packedLight);
         }
         WorldUiWorldRenderer.render(target, new PlayerTradePointViewState(
             core.uiRevision(), core.ownerDisplayName(), core.walletBalance(),

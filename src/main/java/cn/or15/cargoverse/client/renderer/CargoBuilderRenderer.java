@@ -4,6 +4,7 @@ import cn.or15.cargoverse.block.CargoBuilderBlock;
 import cn.or15.cargoverse.blockentity.CargoBuilderBlockEntity;
 import cn.or15.cargoverse.client.effect.animation.ModPartialModels;
 import cn.or15.cargoverse.client.gui.instrument.*;
+import cn.or15.cargoverse.client.ponder.CargoBuilderPonderPlayback;
 import cn.or15.cargoverse.client.preview.CargoPreviewMeshes;
 import cn.or15.cargoverse.client.worldui.*;
 import cn.or15.cargoverse.client.worldui.button.WorldUiLargeButtonComponentRenderer;
@@ -26,6 +27,7 @@ import net.minecraft.client.renderer.blockentity.*;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.phys.*;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.*;
 
@@ -69,12 +71,13 @@ public final class CargoBuilderRenderer implements BlockEntityRenderer<CargoBuil
             MultiBufferSource buffers,
             int light,
             int overlay) {
-        renderTerminal(be, partial, poses, buffers, light, overlay);
-        DRONES.render(be, partial, poses, buffers);
+        var ponder = CargoBuilderPonderPlayback.get(be.getLevel());
+        renderTerminal(be, partial, poses, buffers, light, overlay, ponder);
+        DRONES.render(be, partial, poses, buffers, ponder);
         var source = be.preview;
         if (source.isEmpty()) return;
-        int layer =
-                be.duration <= 0 ? 0 : (int) ((long) source.sizeY() * be.progress / be.duration);
+        int layer = ponder != null ? ponder.builtLayers(source.sizeY(), partial)
+                : be.duration <= 0 ? 0 : (int) ((long) source.sizeY() * be.progress / be.duration);
         var parts = cached.get(be);
         if (parts == null || parts.source() != source || parts.layer() != layer) {
             var done = source.blocks().stream().filter(b -> b.y() < layer).toList();
@@ -139,7 +142,8 @@ public final class CargoBuilderRenderer implements BlockEntityRenderer<CargoBuil
             PoseStack poses,
             MultiBufferSource buffers,
             int light,
-            int overlay) {
+            int overlay,
+            @Nullable CargoBuilderPonderPlayback ponder) {
         var state = be.getBlockState();
         Direction facing = state.getValue(CargoBuilderBlock.FACING);
         if (be.getLevel() != null)
@@ -179,6 +183,11 @@ public final class CargoBuilderRenderer implements BlockEntityRenderer<CargoBuil
                         buffers,
                         font,
                         light);
+        } else if (ponder != null) {
+            for (var button : List.of(CargoBuilderWorldUi.START, CargoBuilderWorldUi.OPEN))
+                WorldUiLargeButtonComponentRenderer.renderPlaced(
+                        button, target.requireSurface(button.buttonId()), origin,
+                        ponder.buttonProgress(button, partial), state, poses, buffers, font, light);
         }
         WorldUiWorldRenderer.render(
                 target,

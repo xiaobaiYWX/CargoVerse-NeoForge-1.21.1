@@ -79,10 +79,9 @@ public final class PlayerTradePointAuxiliaryBlockEntity
     @Override public UUID ownerId() { return ownerId; }
 
     public PlayerTradePointBlockEntity core() {
-        if (!PlayerTradeFacilityAccess.isStatic(level, worldPosition)) return null;
-        PlayerTradePointBlockEntity core = level instanceof ServerLevel serverLevel
-            ? PlayerTradePointSavedData.get(serverLevel).resolve(serverLevel,
-                tradePointId) : null;
+        if (!(level instanceof ServerLevel serverLevel)
+            || !PlayerTradeFacilityAccess.isStatic(serverLevel, worldPosition)) return null;
+        PlayerTradePointBlockEntity core = PlayerTradePointSavedData.get(serverLevel).resolve(serverLevel, tradePointId);
         return core != null && core.isBoundComponent(componentType(),
             worldPosition) ? core : null;
     }
@@ -166,9 +165,12 @@ public final class PlayerTradePointAuxiliaryBlockEntity
     }
 
     public float beaconRotorAngle(float partialTick) {
-        if (!beaconBroadcasting()) return 0.0F;
+        return beaconBroadcasting() ? beaconRotorAngleAt(level.getGameTime(), partialTick) : 0.0F;
+    }
+
+    public static float beaconRotorAngleAt(long ticks, float partialTick) {
         long rotationTicks = (long) (360 / BEACON_ROTATION_DEGREES_PER_TICK);
-        return (Math.floorMod(level.getGameTime(), rotationTicks) + partialTick)
+        return (Math.floorMod(ticks, rotationTicks) + partialTick)
             * BEACON_ROTATION_DEGREES_PER_TICK;
     }
 

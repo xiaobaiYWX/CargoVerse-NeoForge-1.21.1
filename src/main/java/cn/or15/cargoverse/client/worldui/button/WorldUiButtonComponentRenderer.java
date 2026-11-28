@@ -24,10 +24,8 @@ import java.util.Objects;
 public final class WorldUiButtonComponentRenderer {
     private static final Map<ResourceLocation, PartialModel> MODELS = new HashMap<>();
 
-    private static float render(WorldUiButtonInstance instance,
-                               ClientLevel level,
-                               ResourceLocation definitionId,
-                               BlockPos controllerPos,
+    private static void render(WorldUiButtonInstance instance,
+                               float progress,
                                BlockState referenceState,
                                PoseStack poseStack,
                                MultiBufferSource buffers,
@@ -35,8 +33,6 @@ public final class WorldUiButtonComponentRenderer {
         Objects.requireNonNull(instance, "instance");
         WorldUiButtonComponent component = instance.component();
         Objects.requireNonNull(component, "component");
-        Objects.requireNonNull(definitionId, "definitionId");
-        Objects.requireNonNull(controllerPos, "controllerPos");
         Objects.requireNonNull(instance.buttonId(), "buttonId");
         Objects.requireNonNull(instance.direction(), "direction");
         Objects.requireNonNull(referenceState, "referenceState");
@@ -48,15 +44,12 @@ public final class WorldUiButtonComponentRenderer {
             CachedBuffers.partial(model(component.baseModel()), referenceState)
                 .light(packedLight).renderInto(poseStack, buffers.getBuffer(RenderType.cutout()));
         }
-        float progress = WorldUiButtonModelAnimation.translate(poseStack, level,
-            definitionId, controllerPos, instance.buttonId(),
-            instance.buttonId(),
-            component.localPressDirection());
+        WorldUiButtonModelAnimation.translate(poseStack, component.localPressDirection(), progress,
+            component.animation().modelTravelMcpx());
         CachedBuffers.partial(model(component.model()), referenceState)
             .light(packedLight)
             .renderInto(poseStack, buffers.getBuffer(RenderType.cutout()));
         poseStack.popPose();
-        return progress;
     }
 
     /** Renders from the same anchor used for hit testing and hover feedback. */
@@ -69,13 +62,19 @@ public final class WorldUiButtonComponentRenderer {
                                      PoseStack poseStack,
                                      MultiBufferSource buffers,
                                      int packedLight) {
-        poseStack.pushPose();
-        WorldUiButtonPlacementTransform.apply(poseStack, anchor, renderOrigin,
-            instance.component().modelFrame());
-        float progress = render(instance, level, definitionId, controllerPos,
-            referenceState, poseStack, buffers, packedLight);
-        poseStack.popPose();
+        float progress = WorldUiButtonModelAnimation.progress(level, definitionId, controllerPos,
+            instance.buttonId(), instance.buttonId());
+        renderPlaced(instance, anchor, renderOrigin, progress, referenceState, poseStack, buffers, packedLight);
         return progress;
+    }
+
+    public static void renderPlaced(WorldUiButtonInstance instance, SurfaceAnchor anchor, Vec3 renderOrigin,
+                                    float progress, BlockState referenceState, PoseStack poseStack,
+                                    MultiBufferSource buffers, int packedLight) {
+        poseStack.pushPose();
+        WorldUiButtonPlacementTransform.apply(poseStack, anchor, renderOrigin, instance.component().modelFrame());
+        render(instance, progress, referenceState, poseStack, buffers, packedLight);
+        poseStack.popPose();
     }
 
     private static void rotate(PoseStack poseStack,

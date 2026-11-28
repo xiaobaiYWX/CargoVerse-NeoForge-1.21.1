@@ -4,6 +4,7 @@ import cn.or15.cargoverse.block.CargoDockingConnectorBlock;
 import cn.or15.cargoverse.block.CargoDockingConnectorTransform;
 import cn.or15.cargoverse.blockentity.CargoDockingPortBlockEntity;
 import cn.or15.cargoverse.client.effect.animation.ModPartialModels;
+import cn.or15.cargoverse.client.ponder.CargoConnectionPonderPlayback;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import dev.engine_room.flywheel.lib.model.baked.PartialModel;
@@ -33,7 +34,9 @@ public final class CargoDockingConnectorRenderer implements BlockEntityRenderer<
         poseStack.pushPose();
         poseStack.translate(0.5D, 0.5D, 0.5D);
         poseStack.mulPose(CargoDockingConnectorTransform.rotation(connector.getFacing()));
-        poseStack.mulPose(Axis.YP.rotationDegrees(connector.renderedLockAngle(partialTick)));
+        var ponder = CargoConnectionPonderPlayback.get(connector.getLevel());
+        float angle = ponder == null ? connector.renderedLockAngle(partialTick) : ponder.angle(partialTick);
+        poseStack.mulPose(Axis.YP.rotationDegrees(angle));
         poseStack.translate(-0.5D, -0.5D, -0.5D);
         CachedBuffers.partial(model, connector.getBlockState())
             .light(packedLight).renderInto(poseStack, buffers.getBuffer(RenderType.solid()));

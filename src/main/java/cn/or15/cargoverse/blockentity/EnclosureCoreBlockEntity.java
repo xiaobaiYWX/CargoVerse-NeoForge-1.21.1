@@ -36,7 +36,11 @@ public final class EnclosureCoreBlockEntity extends BlockEntity implements Playe
     private final IntArrayList stagedEntityIds = new IntArrayList();
 
     public float doorOpening(float partialTick) {
-        return doorMotion == null || level == null ? 0 : doorMotion.opening(level.getGameTime(), partialTick);
+        return level == null ? 0 : doorOpening(level.getGameTime(), partialTick);
+    }
+
+    public float doorOpening(long tick, float partialTick) {
+        return doorMotion == null ? 0 : doorMotion.opening(tick, partialTick);
     }
 
     public long startReleaseAnimation(List<Mob> mobs) {

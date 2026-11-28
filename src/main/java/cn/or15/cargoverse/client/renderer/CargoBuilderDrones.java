@@ -3,6 +3,7 @@ package cn.or15.cargoverse.client.renderer;
 import cn.or15.cargoverse.block.CargoBuilderBlock;
 import cn.or15.cargoverse.blockentity.CargoBuilderBlockEntity;
 import cn.or15.cargoverse.client.effect.animation.ModPartialModels;
+import cn.or15.cargoverse.client.ponder.CargoBuilderPonderPlayback;
 import cn.or15.cargoverse.registry.ModParticles;
 
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -39,7 +40,7 @@ final class CargoBuilderDrones {
             LEFT_ROTOR = part("left_rotor");
     private final Map<CargoBuilderBlockEntity, Flight> flights = new WeakHashMap<>();
     private static final int MAX_SPARKS_PER_TICK = 24;
-    private static final double TAKEOFF_END = 40;
+    static final double TAKEOFF_END = 40;
 
     private static final class Flight {
         long job;
@@ -74,7 +75,19 @@ final class CargoBuilderDrones {
     }
 
     void render(
-            CargoBuilderBlockEntity be, float partial, PoseStack poses, MultiBufferSource buffers) {
+            CargoBuilderBlockEntity be, float partial, PoseStack poses, MultiBufferSource buffers,
+            CargoBuilderPonderPlayback ponder) {
+        if (ponder != null) {
+            var flight = ponder.flight();
+            double elapsed = ponder.buildElapsed(partial);
+            int light = LevelRenderer.getLightColor(be.getLevel(), be.getBlockPos().above(2));
+            for (int i = 0; i < 2; i++) {
+                var drone = flight.sample(elapsed, i);
+                drawDrone(be.getBlockState(), poses, buffers, light, drone.position(), drone.yaw(), drone.unfold(),
+                    Math.max(elapsed, 0) * 48 * drone.unfold(), drone.toolPitch());
+            }
+            return;
+        }
         if (!(be.getLevel() instanceof ClientLevel level)) return;
         var camera = Minecraft.getInstance().gameRenderer.getMainCamera().getPosition();
         if (camera.distanceToSqr(be.getBlockPos().getCenter()) > 64 * 64) return;
@@ -151,44 +164,30 @@ final class CargoBuilderDrones {
             float toolPitch = (float) (135 * toolDeploy);
             drone.weldNozzle = welding
                 ? CargoBuilderDroneMotion.weldingNozzle(at.add(base), drone.yaw, toolPitch) : null;
-            poses.pushPose();
-            poses.translate(at.x, at.y, at.z);
-            poses.mulPose(Axis.YP.rotationDegrees(drone.yaw));
-            poses.translate(-MODEL_CENTER / 16, 0, -MODEL_CENTER / 16);
-            draw(BODY, be.getBlockState(), poses, buffers, light);
-            hinge(
-                    RIGHT,
-                    RIGHT_ROTOR,
-                    11,
-                    13,
-                    90 * unfold,
-                    drone.spin,
-                    be.getBlockState(),
-                    poses,
-                    buffers,
-                    light);
-            hinge(
-                    LEFT,
-                    LEFT_ROTOR,
-                    6,
-                    4,
-                    -90 * unfold,
-                    -drone.spin,
-                    be.getBlockState(),
-                    poses,
-                    buffers,
-                    light);
-            poses.pushPose();
-            pivot(poses, WELDER_PIVOT.x, WELDER_PIVOT.y, WELDER_PIVOT.z);
-            poses.mulPose(Axis.XP.rotationDegrees(toolPitch));
-            pivot(poses, -WELDER_PIVOT.x, -WELDER_PIVOT.y, -WELDER_PIVOT.z);
-            draw(TOOL, be.getBlockState(), poses, buffers, light);
-            poses.popPose();
-            poses.popPose();
+            drawDrone(be.getBlockState(), poses, buffers, light, at, drone.yaw, unfold, drone.spin, toolPitch);
         }
     }
 
-    private static float lookAt(Vec3 from, Vec3 target) {
+    private static void drawDrone(
+            BlockState state, PoseStack poses, MultiBufferSource buffers, int light,
+            Vec3 at, float yaw, double unfold, double spin, float toolPitch) {
+        poses.pushPose();
+        poses.translate(at.x, at.y, at.z);
+        poses.mulPose(Axis.YP.rotationDegrees(yaw));
+        poses.translate(-MODEL_CENTER / 16, 0, -MODEL_CENTER / 16);
+        draw(BODY, state, poses, buffers, light);
+        hinge(RIGHT, RIGHT_ROTOR, 11, 13, 90 * unfold, spin, state, poses, buffers, light);
+        hinge(LEFT, LEFT_ROTOR, 6, 4, -90 * unfold, -spin, state, poses, buffers, light);
+        poses.pushPose();
+        pivot(poses, WELDER_PIVOT.x, WELDER_PIVOT.y, WELDER_PIVOT.z);
+        poses.mulPose(Axis.XP.rotationDegrees(toolPitch));
+        pivot(poses, -WELDER_PIVOT.x, -WELDER_PIVOT.y, -WELDER_PIVOT.z);
+        draw(TOOL, state, poses, buffers, light);
+        poses.popPose();
+        poses.popPose();
+    }
+
+    static float lookAt(Vec3 from, Vec3 target) {
         return (float) Math.toDegrees(Math.atan2(target.x - from.x, target.z - from.z));
     }
 

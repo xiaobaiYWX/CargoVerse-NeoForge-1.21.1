@@ -2,6 +2,7 @@ package cn.or15.cargoverse.client.renderer;
 
 import cn.or15.cargoverse.block.PlayerCargoTerminalBlock;
 import cn.or15.cargoverse.blockentity.PlayerCargoTerminalBlockEntity;
+import cn.or15.cargoverse.client.ponder.PlayerTradePonderPlayback;
 import cn.or15.cargoverse.client.gui.terminal.CargoAcquisitionDisplay;
 import cn.or15.cargoverse.client.gui.terminal.CargoSalesDisplay;
 import cn.or15.cargoverse.client.effect.animation.ModPartialModels;
@@ -21,6 +22,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import dev.engine_room.flywheel.lib.model.baked.PartialModel;
 import net.createmod.catnip.render.CachedBuffers;
+import net.createmod.ponder.api.level.PonderLevel;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.MultiBufferSource;
@@ -62,29 +64,49 @@ public final class PlayerCargoTerminalRenderer
                 != PlayerCargoTerminalBlock.Part.CONTROLLER) return;
         renderTerminalBody(terminal.terminalType(), state, poseStack, buffers,
             packedLight);
-        if (terminal.getLevel()!=null) TradeCargoDroneRenderer.render(terminal.getBlockPos(),state.getValue(PlayerCargoTerminalBlock.FACING),
-            terminal.terminalType()==PlayerCargoTerminalType.UNLOADER,true,"",terminal.transferFlight(),terminal.getLevel().getGameTime()+partialTick,
-            state,poseStack,buffers,packedLight);
+        var level = terminal.getLevel();
+        var playback = PlayerTradePonderPlayback.get(level);
+        boolean loading = terminal.terminalType() == PlayerCargoTerminalType.LOADER;
+        if (level != null) {
+            var flight = playback == null ? terminal.transferFlight() : playback.flight(terminal.getBlockPos());
+            double time = playback == null ? level.getGameTime() + partialTick : playback.time(partialTick);
+            TradeCargoDroneRenderer.render(terminal.getBlockPos(), state.getValue(PlayerCargoTerminalBlock.FACING),
+                !loading, true, "", flight, time, state, poseStack, buffers, packedLight);
+        }
         WorldUiTargetSnapshot target = terminal.worldUiTargetSnapshot();
-        if (terminal.getLevel() instanceof ClientLevel clientLevel) {
+        Vec3 origin = Vec3.atLowerCornerOf(terminal.getBlockPos());
+        if (level instanceof ClientLevel clientLevel) {
             var toggle = PlayerCargoTerminalWorldUi.AREA_VISIBILITY_TOGGLE;
             WorldUiToggleComponentRenderer.renderPlaced(toggle, terminal.areaVisible(),
                 target.requireSurface(toggle.buttonId()), Vec3.atLowerCornerOf(terminal.getBlockPos()),
                 clientLevel, target.definitionId(), terminal.getBlockPos(), state, poseStack, buffers, packedLight);
-            if (terminal.terminalType() == PlayerCargoTerminalType.LOADER) {
+            if (loading) {
                 renderLoaderControls(terminal, clientLevel, state, target,
                     poseStack, buffers, packedLight);
             } else {
                 renderUnloaderControls(terminal, clientLevel, state, target,
                     poseStack, buffers, packedLight);
             }
+        } else if (playback != null) {
+            var physical = loading ? PlayerCargoTerminalWorldUi.LOADER_PHYSICAL_BUTTONS : PlayerCargoTerminalWorldUi.UNLOADER_PHYSICAL_BUTTONS;
+            var large = loading ? PlayerCargoTerminalWorldUi.LOADER_LARGE_BUTTONS : PlayerCargoTerminalWorldUi.UNLOADER_LARGE_BUTTONS;
+            for (var button : physical) {
+                float progress = playback.progress(terminal.getBlockPos(), button.buttonId(), button.component().animation(), partialTick);
+                WorldUiButtonComponentRenderer.renderPlaced(button, target.requireSurface(button.buttonId()), origin,
+                    progress, state, poseStack, buffers, packedLight);
+            }
+            for (var button : large) {
+                float progress = playback.progress(terminal.getBlockPos(), button.buttonId(), button.component().animation(), partialTick);
+                WorldUiLargeButtonComponentRenderer.renderPlaced(button, target.requireSurface(button.buttonId()), origin,
+                    progress, state, poseStack, buffers, font, packedLight);
+            }
         }
         renderPreview(terminal,state,poseStack,buffers,packedLight);
-        Vec3 origin = Vec3.atLowerCornerOf(terminal.getBlockPos());
-        if (terminal.terminalType() == PlayerCargoTerminalType.LOADER) {
+        if (loading) {
+            boolean areaUsable = level instanceof PonderLevel || terminal.isAreaUsable();
             WorldUiWorldRenderer.render(target, new ContainerLoaderViewState(
                 terminal.uiRevision(), terminal.hasTradePointBinding(),
-                terminal.loaderDisplay(), terminal.getBlockPos().asLong(), terminal.isAreaUsable()),
+                terminal.loaderDisplay(), terminal.getBlockPos().asLong(), areaUsable),
                 partialTick, poseStack, buffers, font, origin, packedLight,
                 packedOverlay);
         } else {

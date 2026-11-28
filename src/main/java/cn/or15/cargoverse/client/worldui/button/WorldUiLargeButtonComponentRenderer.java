@@ -26,34 +26,27 @@ public final class WorldUiLargeButtonComponentRenderer {
     private static final int LABEL_COLOR = 0xFFF2E4C5;
     private static final Map<ResourceLocation, PartialModel> MODELS = new HashMap<>();
 
-    private static float render(WorldUiLargeButtonInstance instance,
-                               ClientLevel level,
-                               ResourceLocation definitionId,
-                               BlockPos controllerPos,
+    private static void render(WorldUiLargeButtonInstance instance,
+                               float progress,
                                BlockState referenceState,
                                PoseStack poseStack,
                                MultiBufferSource buffers,
                                Font font,
                                int packedLight, boolean labelVisible) {
         Objects.requireNonNull(instance, "instance");
-        Objects.requireNonNull(level, "level");
-        Objects.requireNonNull(definitionId, "definitionId");
-        Objects.requireNonNull(controllerPos, "controllerPos");
         Objects.requireNonNull(referenceState, "referenceState");
         Objects.requireNonNull(poseStack, "poseStack");
         Objects.requireNonNull(buffers, "buffers");
         Objects.requireNonNull(font, "font");
         var component = instance.component();
         poseStack.pushPose();
-        float progress = WorldUiButtonModelAnimation.translate(poseStack, level,
-            definitionId, controllerPos, instance.buttonId(), instance.buttonId(),
-            component.localPressDirection());
+        WorldUiButtonModelAnimation.translate(poseStack, component.localPressDirection(), progress,
+            component.animation().modelTravelMcpx());
         CachedBuffers.partial(model(component.model(instance.color())), referenceState)
             .light(packedLight)
             .renderInto(poseStack, buffers.getBuffer(RenderType.cutout()));
         if (labelVisible) renderLabel(instance, poseStack, buffers, font, packedLight);
         poseStack.popPose();
-        return progress;
     }
 
     /** Renders model and label from the interaction anchor's placement. */
@@ -66,6 +59,15 @@ public final class WorldUiLargeButtonComponentRenderer {
                                      PoseStack poseStack,
                                      MultiBufferSource buffers, Font font,
                                      int packedLight) {
+        float progress = WorldUiButtonModelAnimation.progress(level, definitionId, controllerPos,
+            instance.buttonId(), instance.buttonId());
+        renderPlaced(instance, anchor, renderOrigin, progress, referenceState, poseStack, buffers, font, packedLight);
+        return progress;
+    }
+
+    public static void renderPlaced(WorldUiLargeButtonInstance instance, SurfaceAnchor anchor, Vec3 renderOrigin,
+                                    float progress, BlockState referenceState, PoseStack poseStack,
+                                    MultiBufferSource buffers, Font font, int packedLight) {
         var visibility = WorldUiVisibility.capture(anchor, renderOrigin, poseStack);
         double labelCanvasHeight = instance.component().labelHeightMcpx() / 16.0
             / anchor.worldHeight() * anchor.canvasHeight();
@@ -73,10 +75,8 @@ public final class WorldUiLargeButtonComponentRenderer {
         poseStack.pushPose();
         WorldUiButtonPlacementTransform.apply(poseStack, anchor, renderOrigin,
             instance.component().modelFrame());
-        float progress = render(instance, level, definitionId, controllerPos,
-            referenceState, poseStack, buffers, font, packedLight, labelVisible);
+        render(instance, progress, referenceState, poseStack, buffers, font, packedLight, labelVisible);
         poseStack.popPose();
-        return progress;
     }
 
     private static void renderLabel(WorldUiLargeButtonInstance instance,

@@ -11,6 +11,9 @@ import org.joml.Vector3f;
  * which backs the rotations declared in cargo_docking_connector.json.
  */
 public final class CargoDockingConnectorTransform {
+    public static final float LOCK_ANGLE = 90.0F;
+    public static final int LOCK_TURN_TICKS = 12;
+
     private static final float DEG_TO_RAD = (float) (Math.PI / 180.0D);
 
     private CargoDockingConnectorTransform() {

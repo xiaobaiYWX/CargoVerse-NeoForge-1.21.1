@@ -10,6 +10,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import dev.engine_room.flywheel.lib.model.baked.PartialModel;
 import net.createmod.catnip.render.CachedBuffers;
+import net.createmod.ponder.api.level.PonderLevel;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.renderer.*;
 import net.minecraft.client.renderer.blockentity.*;
@@ -49,7 +50,9 @@ public final class EnclosureCoreRenderer implements BlockEntityRenderer<Enclosur
         pose.translate(-.5,0,-.5);
         var cutout = buffers.getBuffer(RenderType.cutout());
         CachedBuffers.partial(BODY,state).light(light).renderInto(pose,cutout);
-        float swing = core.doorOpening(partial) * MAX_DOOR_ANGLE;
+        float opening = core.getLevel() instanceof PonderLevel ponder && ponder.scene != null
+            ? core.doorOpening(ponder.scene.getCurrentTime(), partial) : core.doorOpening(partial);
+        float swing = opening * MAX_DOOR_ANGLE;
         renderDoor(LEFT_DOOR, -9.5 / 16, -swing, state, pose, cutout, light);
         renderDoor(RIGHT_DOOR, 25.5 / 16, swing, state, pose, cutout, light);
         pose.popPose();
