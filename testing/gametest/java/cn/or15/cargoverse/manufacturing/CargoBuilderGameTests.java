@@ -253,9 +253,13 @@ public final class CargoBuilderGameTests {
     }
 
     @GameTest(template = "rail_empty", timeoutTicks = 60, batch = "builder_surface")
-    public static void surfaceControlsUseOwnerChecksAndLiveMaterialState(GameTestHelper h) {
+    public static void publicSurfaceControlsUseLiveMaterialState(GameTestHelper h) {
         var s = setup(h, Direction.NORTH);
         var be = s.builder();
+        var visitor = FakePlayerFactory.get(
+                h.getLevel(), new GameProfile(UUID.randomUUID(), "BuilderOutsider"));
+        visitor.setGameMode(GameType.SURVIVAL);
+        registerBuilder(h, visitor);
         // No blueprint item is consumed by either opening the menu or a failed start.
         CargoBuilderMaterials.source(be).extractItem(0, 64, false);
         h.runAfterDelay(
@@ -269,7 +273,7 @@ public final class CargoBuilderGameTests {
                             tag.getBoolean("MissingMaterials"), "Material light not synchronized");
                     var ui = be.worldUiTargetSnapshot();
                     var open = ui.requireSurface("open");
-                    aimAt(s.owner(), open);
+                    aimAt(visitor, open);
                     var hit =
                             new net.minecraft.world.phys.BlockHitResult(
                                     open.point(2, 1.5, 0),
@@ -278,23 +282,17 @@ public final class CargoBuilderGameTests {
                                     false);
                     var result =
                             cn.or15.cargoverse.worldui.action.WorldUiInteractionService.GLOBAL
-                                    .dispatch(s.owner(), be.getBlockPos().above(), hit);
+                                    .dispatch(visitor, be.getBlockPos().above(), hit);
                     h.assertTrue(
                             result.kind()
                                     == cn.or15.cargoverse.worldui.action.WorldUiDispatchResult.Kind
                                             .HANDLED,
-                            "Yellow button did not open owner menu");
-                    var outsider =
-                            FakePlayerFactory.get(
-                                    h.getLevel(),
-                                    new GameProfile(UUID.randomUUID(), "BuilderOutsider"));
-                    aimAt(outsider, open);
-                    h.assertTrue(!be.openMenu(outsider), "Outsider opened builder inventory");
+                            "Yellow button did not open the public menu");
                     h.runAfterDelay(2, () -> {
                         // FakePlayer does not open client menus; allow the open press to complete first.
-                        s.owner().closeContainer();
+                        visitor.closeContainer();
                         var start = ui.requireSurface("start");
-                        aimAt(s.owner(), start);
+                        aimAt(visitor, start);
                         var startHit =
                                 new net.minecraft.world.phys.BlockHitResult(
                                         start.point(2, 1.5, 0),
@@ -302,7 +300,7 @@ public final class CargoBuilderGameTests {
                                         be.getBlockPos().above(),
                                         false);
                         cn.or15.cargoverse.worldui.action.WorldUiInteractionService.GLOBAL.dispatch(
-                                s.owner(), be.getBlockPos().above(), startHit);
+                                visitor, be.getBlockPos().above(), startHit);
                         h.runAfterDelay(2, () -> {
                             h.assertTrue(
                                     !be.busy() && "materials".equals(be.status),
@@ -399,7 +397,6 @@ public final class CargoBuilderGameTests {
                 CargoBuilderBlock.placeMissingParts(level, pos, facing),
                 "Builder parts obstructed");
         var be = (CargoBuilderBlockEntity) level.getBlockEntity(pos);
-        be.setOwner(player.getUUID());
         be.inputs.setItem(0, CargoBlueprints.create("cargoverse:aui/atlas_sd_s"));
         var recipe =
                 CargoManufacturingRecipes.INSTANCE.get(

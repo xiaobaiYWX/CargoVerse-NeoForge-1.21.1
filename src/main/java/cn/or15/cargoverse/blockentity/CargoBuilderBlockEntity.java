@@ -40,7 +40,6 @@ public final class CargoBuilderBlockEntity extends BlockEntity
                     CargoBuilderBlockEntity.this.setChanged();
                 }
             };
-    private UUID owner = new UUID(0, 0);
     private long jobId;
     private ItemStack syncedBlueprint = ItemStack.EMPTY;
     public int progress, duration;
@@ -58,17 +57,8 @@ public final class CargoBuilderBlockEntity extends BlockEntity
         super(ModBlockEntities.CARGO_BUILDER.get(), p, s);
     }
 
-    public void setOwner(UUID id) {
-        owner = id;
-        setChanged();
-    }
-
     public boolean access(Player p) {
-        return p.mayBuild()
-                && !p.isSpectator()
-                && (owner.equals(new UUID(0, 0))
-                        || owner.equals(p.getUUID())
-                        || p.hasPermissions(2));
+        return p.mayBuild() && !p.isSpectator();
     }
 
     /** Only world interaction may transfer the physical blueprint. */
@@ -274,7 +264,6 @@ public final class CargoBuilderBlockEntity extends BlockEntity
                         def.isStarter());
         var j = new CompoundTag();
         j.putLong("Id", id);
-        j.putUUID("Owner", player.getUUID());
         j.putString("Dimension", level.dimension().location().toString());
         j.putLong("Machine", worldPosition.asLong());
         j.putLong("Center", center.asLong());
@@ -300,8 +289,7 @@ public final class CargoBuilderBlockEntity extends BlockEntity
             guiMaterials.add(row);
         }
         j.put("GuiMaterials", guiMaterials);
-        // All candidate validation precedes ownership/mutation. The server thread serializes
-        // parallel machines.
+        // Reserve the job and cargo asset only after validating construction.
         try {
             repository().putBuilderJob(id, j);
             repo.save(asset);
@@ -325,7 +313,6 @@ public final class CargoBuilderBlockEntity extends BlockEntity
         jobId = id;
         cachedRecipe = recipe;
         missingMaterials = false;
-        owner = player.getUUID();
         frozen = template;
         progress = 0;
         duration = recipe.duration();
@@ -448,7 +435,7 @@ public final class CargoBuilderBlockEntity extends BlockEntity
 
     private void cancelTimedOut(CompoundTag j) {
         long cancelled = jobId;
-        // Release ownership before touching external inventory, so retries cannot refund twice.
+        // Remove the job before refunding materials so retries cannot refund twice.
         if (repository().removeBuilderJob(cancelled) == null) return;
         jobId = 0;
         CargoInstanceRepository.get((ServerLevel) level).discardConstruction(cancelled);
@@ -639,7 +626,6 @@ public final class CargoBuilderBlockEntity extends BlockEntity
     @Override
     protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.saveAdditional(tag, registries);
-        tag.putUUID("Owner", owner);
         tag.putLong("Job", jobId);
         var rows = new ListTag();
         for (int i = 0; i < inputs.getContainerSize(); i++) {
@@ -655,7 +641,6 @@ public final class CargoBuilderBlockEntity extends BlockEntity
     protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.loadAdditional(tag, registries);
         reconciled = false;
-        if (tag.hasUUID("Owner")) owner = tag.getUUID("Owner");
         jobId = tag.getLong("Job");
         if (tag.contains("Inputs")) {
             inputs.clearContent();

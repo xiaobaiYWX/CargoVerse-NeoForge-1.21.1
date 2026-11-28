@@ -1,16 +1,23 @@
 package cn.or15.cargoverse.manufacturing;
 
 import cn.or15.cargoverse.block.CargoBuilderBlock;
+import cn.or15.cargoverse.cargo.CargoInstanceRepository;
 import cn.or15.cargoverse.manufacturing.builder.CargoBlueprints;
 import cn.or15.cargoverse.menu.CargoBuilderMenu;
+
+import com.mojang.authlib.GameProfile;
 
 import net.minecraft.core.*;
 import net.minecraft.gametest.framework.*;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.inventory.ClickType;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.GameType;
 import net.minecraft.world.phys.*;
+import net.neoforged.neoforge.common.util.FakePlayerFactory;
 import net.neoforged.neoforge.gametest.*;
+
+import java.util.UUID;
 
 @GameTestHolder("cargoverse_builder")
 @PrefixGameTestTemplate(false)
@@ -77,6 +84,17 @@ public final class CargoBuilderBlueprintGameTests {
         var be = s.builder();
         var player = s.owner();
         var level = h.getLevel();
+        var visitor = FakePlayerFactory.get(level, new GameProfile(UUID.randomUUID(), "BuilderVisitor"));
+        visitor.setGameMode(GameType.SURVIVAL);
+        visitor.setPos(be.getBlockPos().getCenter());
+        CargoBuilderGameTests.registerBuilder(h, visitor);
+
+        var saved = be.saveWithoutMetadata(level.registryAccess());
+        saved.putUUID("Owner", player.getUUID());
+        be.loadWithComponents(saved, level.registryAccess());
+        h.assertTrue(!be.saveWithoutMetadata(level.registryAccess()).contains("Owner"),
+                "Builder retained its legacy owner after loading");
+
         be.inputs.clearContent();
         player.setYRot(180);
         player.setXRot(-80); // Body clicks must not target a control button.
@@ -98,10 +116,10 @@ public final class CargoBuilderBlueprintGameTests {
                     "Empty-handed body click did not retrieve blueprint");
             player.getInventory().clearContent();
         }
-        player.setItemInHand(
+        visitor.setItemInHand(
                 InteractionHand.OFF_HAND, CargoBlueprints.create("cargoverse:aui/atlas_sd_s"));
         h.assertTrue(
-                be.transferBlueprint(player, InteractionHand.OFF_HAND), "Offhand insertion failed");
+                be.transferBlueprint(visitor, InteractionHand.OFF_HAND), "Visitor offhand insertion failed");
         var menu = new CargoBuilderMenu(91, player.getInventory(), be);
         var slot = menu.slots.getFirst();
         h.assertTrue(
@@ -111,7 +129,12 @@ public final class CargoBuilderBlueprintGameTests {
         h.assertTrue(
                 CargoBlueprints.recipe(be.inputs.getItem(0)) != null && menu.getCarried().isEmpty(),
                 "GUI modified physical blueprint");
-        h.assertTrue(be.start(player), "Construction could not start");
+        var visitorMenu = new CargoBuilderMenu(92, visitor.getInventory(), be);
+        h.assertTrue(visitorMenu.stillValid(visitor) && be.start(visitor),
+                "Public builder rejected a qualified visiting player");
+        var asset = CargoInstanceRepository.get(level).peekById(be.visualJobId());
+        h.assertTrue(asset != null && visitor.getUUID().equals(asset.ownerId()),
+                "Cargo must belong to the player who starts construction");
         h.assertTrue(
                 !be.transferBlueprint(player, InteractionHand.MAIN_HAND),
                 "Active construction released escrow");

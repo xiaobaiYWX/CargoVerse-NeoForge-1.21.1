@@ -32,7 +32,6 @@ public final class StarterContainerGameTests {
         var level = h.getLevel();
         var second =
                 CargoBuilderGameTests.setup(h, Direction.NORTH, new BlockPos(3, 1, 12)).builder();
-        second.setOwner(player.getUUID());
         var repo = CargoInstanceRepository.get(level);
         var filler =
                 new CargoContainerSnapshot(
@@ -132,7 +131,6 @@ public final class StarterContainerGameTests {
                     var second =
                             CargoBuilderGameTests.setup(h, Direction.NORTH, new BlockPos(3, 1, 12))
                                     .builder();
-                    second.setOwner(player.getUUID());
                     second.inputs.setItem(0, CargoBlueprints.create(BASIC));
                     player.setPos(second.getBlockPos().getCenter());
                     h.assertTrue(

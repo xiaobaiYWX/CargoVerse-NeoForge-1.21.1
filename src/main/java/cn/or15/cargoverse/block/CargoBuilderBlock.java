@@ -73,9 +73,6 @@ public final class CargoBuilderBlock extends BaseEntityBlock implements WorldUiP
             Level level, BlockPos pos, BlockState state, LivingEntity who, ItemStack item) {
         if (level.isClientSide || state.getValue(PART) != Part.CONTROLLER) return;
         placeMissingParts(level, pos, state.getValue(FACING));
-        if (who instanceof Player player
-                && level.getBlockEntity(pos) instanceof CargoBuilderBlockEntity be)
-            be.setOwner(player.getUUID());
     }
 
     public static boolean placeMissingParts(Level level, BlockPos pos, Direction facing) {

@@ -28,11 +28,9 @@ public final class CargoBuilderEntitlementGameTests {
                         h.getLevel(), new GameProfile(UUID.randomUUID(), "UnregisteredBuilder"));
         unregistered.setGameMode(GameType.CREATIVE);
         unregistered.setPos(be.getBlockPos().getCenter());
-        be.setOwner(unregistered.getUUID());
         h.assertTrue(
                 !be.start(unregistered) && be.status.equals("license"),
                 "Unregistered creative player started construction");
-        be.setOwner(player.getUUID());
         var licenses = CargoShippingLicenseSavedData.get(h.getLevel());
         licenses.setExperience(player.getUUID(), 0);
         be.inputs.setItem(0, CargoBlueprints.create("cargoverse:aui/atlas_sd_m"));
@@ -90,7 +88,6 @@ public final class CargoBuilderEntitlementGameTests {
         var player = s.owner();
         var other =
                 CargoBuilderGameTests.setup(h, Direction.NORTH, new BlockPos(3, 1, 12)).builder();
-        other.setOwner(player.getUUID());
         var repo = CargoInstanceRepository.get(h.getLevel());
         int budget = repo.dispatchPointUsage(player.getUUID(), "S").budget();
         int required =

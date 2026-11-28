@@ -12,7 +12,10 @@ const RUNTIME_FIELDS = new Set([
   'LoadingPointIds', 'UnloadingPointIds', 'SpawnPointId', 'ManuallyBoundTerminals',
   'TradePointInstance', 'PendingStructureInstance',
   'UiActivity', 'UiActivityDelta', 'UiCurrentDayTradeValue',
+  'UiTradePointDisplayName', 'UiProsperityLevel', 'UiDailyTradeValue',
+  'UiTicksPerDay', 'UiRevision',
 ]);
+const BUILDER_EDITOR_FIELDS = new Set(['Owner', 'Job', 'Inputs']);
 
 // Remove instance-binding and obsolete display tags from CargoVerse block entities. All other NBT
 // bytes, including geometry, block states, locator offsets and widths, survive.
@@ -49,10 +52,14 @@ function releaseTemplate(compressed, runtimeFields = RUNTIME_FIELDS) {
           const name = string(), content = value(childType, [...context, name]);
           entries.push({name, content, start, end: offset});
         }
+        const blockEntityId = entries.find(e => e.name === 'id')?.content;
         if (context.length === 3 && context[0] === 'blocks' && context[2] === 'nbt'
-            && entries.some(e => e.name === 'id' && typeof e.content === 'string' && e.content.startsWith('cargoverse:'))) {
+            && typeof blockEntityId === 'string' && blockEntityId.startsWith('cargoverse:')) {
           removals.push(...entries.filter(e => runtimeFields.has(e.name)));
           if (runtimeFields === RUNTIME_FIELDS) {
+            if (blockEntityId === 'cargoverse:cargo_builder') {
+              removals.push(...entries.filter(e => BUILDER_EDITOR_FIELDS.has(e.name)));
+            }
             const persistentData = entries.find(e => e.name === 'NeoForgeData')?.content;
             if (Array.isArray(persistentData)) {
               removals.push(...persistentData.filter(e => e.name === 'CargoVerseTradeBindingInitialized'));

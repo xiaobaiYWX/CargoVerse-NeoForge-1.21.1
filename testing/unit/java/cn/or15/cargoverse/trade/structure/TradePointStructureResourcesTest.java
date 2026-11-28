@@ -35,7 +35,9 @@ class TradePointStructureResourcesTest {
         .resolve("src/main/resources/data/cargoverse");
     private static final Set<String> INSTANCE_FIELDS = Set.of(
         "InstanceId", "TradePointId", "TradePointDefinitionId", "GeneratedTradePointId",
-        "LoadingPointIds", "UnloadingPointIds", "SpawnPointId");
+        "LoadingPointIds", "UnloadingPointIds", "SpawnPointId", "ManuallyBoundTerminals",
+        "TradePointInstance", "PendingStructureInstance", "UiTradePointDisplayName",
+        "UiProsperityLevel", "UiDailyTradeValue", "UiTicksPerDay", "UiRevision");
 
     // Full supply identity resolution needs the loaded mod registries and runs in the station GameTests.
     private static Map<ResourceLocation, TradePointDefinition> stationDefinitions() throws IOException {
@@ -413,6 +415,7 @@ class TradePointStructureResourcesTest {
             CompoundTag template = nbt(file);
             var palette = template.getList("palette", Tag.TAG_COMPOUND);
             Map<String, Integer> controllers = new HashMap<>(), locators = new HashMap<>();
+            int prosperityScreens = 0;
             for (Tag value : template.getList("blocks", Tag.TAG_COMPOUND)) {
                 CompoundTag block = (CompoundTag) value;
                 CompoundTag state = palette.getCompound(block.getInt("state"));
@@ -422,9 +425,21 @@ class TradePointStructureResourcesTest {
                 if (!name.startsWith("cargoverse:")) continue;
                 CompoundTag data = block.getCompound("nbt");
                 for (String field : INSTANCE_FIELDS) assertFalse(data.contains(field), file + ": " + field);
-                if ("controller".equals(state.getCompound("Properties").getString("part"))) {
+                assertFalse(data.getCompound("NeoForgeData").contains("CargoVerseTradeBindingInitialized"), file.toString());
+                CompoundTag properties = state.getCompound("Properties");
+                if ("controller".equals(properties.getString("part"))) {
                     assertFalse(data.getString("id").isBlank(), file.toString());
                     controllers.merge(name, 1, Integer::sum);
+                    if (name.equals("cargoverse:cargo_builder")) {
+                        for (String field : Set.of("Owner", "Job", "Inputs")) {
+                            assertFalse(data.contains(field), file + ": builder " + field);
+                        }
+                    }
+                }
+                if (name.equals("cargoverse:trade_point_prosperity_panel")
+                    && "true".equals(properties.getString("controller"))) {
+                    assertEquals(name, data.getString("id"), file.toString());
+                    prosperityScreens++;
                 }
                 if (name.matches("cargoverse:container_(spawn|loading|unloading)_point")) {
                     assertEquals("cargoverse:cargo_locator", data.getString("id"));
@@ -439,7 +454,12 @@ class TradePointStructureResourcesTest {
             assertEquals(1, controllers.get("cargoverse:warehouse_input_information_cabinet"), file.toString());
             assertEquals(1, controllers.get("cargoverse:warehouse_output_information_cabinet"), file.toString());
             boolean ground = file.toString().contains("ground_station");
-            assertEquals(ground ? 0 : 1, controllers.getOrDefault("cargoverse:cargo_manufacturing_platform", 0), file.toString());
+            int printers = controllers.getOrDefault("cargoverse:cargo_manufacturing_platform", 0);
+            assertTrue(ground ? printers == 0 : printers > 0, file.toString());
+            int builders = controllers.getOrDefault("cargoverse:cargo_builder", 0);
+            assertTrue(ground ? builders == 0 : builders > 0, file.toString());
+            assertTrue(controllers.getOrDefault("cargoverse:material_supply_terminal", 0) > 0, file.toString());
+            assertTrue(prosperityScreens > 0, file.toString());
             assertEquals(1, controllers.get("cargoverse:container_loader"), file.toString());
             assertEquals(1, controllers.get("cargoverse:cargo_unloader"), file.toString());
             assertEquals(0, locators.getOrDefault("cargoverse:container_spawn_point", 0),
