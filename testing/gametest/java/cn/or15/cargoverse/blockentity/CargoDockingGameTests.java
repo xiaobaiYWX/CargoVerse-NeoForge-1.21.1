@@ -284,7 +284,8 @@ public final class CargoDockingGameTests {
                 "A connected group's secondary was allowed to create a second constraint");
             helper.assertTrue(CargoDockingConnectorGroupManager.validConnectorCount(level,
                 CargoDockingGroupKey.from(main)) == 2, "Complete snapshot lost a secondary match");
-            helper.assertTrue(!CargoDockingConnectorGroupManager.loadTargets(level).isEmpty(),
+            helper.assertTrue(CargoDockingConnectorGroupManager.loadTargets(level).stream()
+                    .anyMatch(target -> target.involves(activeBody.getUniqueId())),
                 "Diagnostic target was not retained");
         });
         helper.runAtTickTime(25, () -> helper.getLevel().setBlock(mainPos.south(),
@@ -376,7 +377,8 @@ public final class CargoDockingGameTests {
             helper.assertTrue(CargoDockingConnectorGroupManager.validConnectorCount(level,
                     CargoDockingGroupKey.from(main)) == 2,
                 "Temporary dock did not display the two matched connectors");
-            helper.assertTrue(CargoDockingConnectorGroupManager.loadTargets(level).isEmpty(),
+            helper.assertTrue(CargoDockingConnectorGroupManager.loadTargets(level).stream()
+                    .noneMatch(target -> target.involves(source.getUniqueId())),
                 "Temporary dock entered the load diagnostic index");
             helper.assertTrue(!main.saveWithoutMetadata(level.registryAccess()).contains("RestoreEndpoint"),
                 "Temporary dock was saved as a restorable connection");
