@@ -208,9 +208,9 @@ class TradePointStructureResourcesTest {
         }
         assertEquals(40, templates.size());
         Set<String> placed = new HashSet<>();
-        var expected = Map.of("sky_platforms", new int[]{8, 312, 32, 24, 15487102},
-            "ground_stations", new int[]{16, 54, 32, 16, 15487105});
-        var frequencies = Map.of("sky_platforms", 1.0, "ground_stations", 1.0);
+        var expected = Map.of("sky_platforms", new int[]{8, 312, 96, 72, 15487102},
+            "ground_stations", new int[]{16, 54, 56, 32, 15487105});
+        var frequencies = Map.of("sky_platforms", 0.75, "ground_stations", 0.75);
         var sets = directory("worldgen/structure_set/trade_points");
         assertEquals(2, sets.size());
         assertFalse(Files.exists(DATA.resolve("worldgen/structure_set/trade_points/land_settlements.json")));

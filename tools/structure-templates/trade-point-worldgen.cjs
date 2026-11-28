@@ -5,8 +5,8 @@ const path = require('node:path');
 const assert = require('node:assert/strict');
 
 const SETS = {
-  sky_platforms: {spacing: 32, separation: 24, frequency: 1, salt: 15487102},
-  ground_stations: {spacing: 32, separation: 16, frequency: 1, salt: 15487105},
+  sky_platforms: {spacing: 96, separation: 72, frequency: 0.75, salt: 15487102},
+  ground_stations: {spacing: 56, separation: 32, frequency: 0.75, salt: 15487105},
 };
 const BIOMES = {
   ground_open: ['plains', 'sunflower_plains', 'savanna'],
