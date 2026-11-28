@@ -1,6 +1,9 @@
 package cn.or15.cargoverse.navigation;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.GlobalPos;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.Tag;
@@ -21,6 +24,10 @@ public record NavigationTarget(ResourceLocation dimension, BlockPos position, St
 
     public String displayName() {
         return name.isBlank() ? "x" + position.getX() + " y" + position.getY() + " z" + position.getZ() : name;
+    }
+
+    public GlobalPos globalPos() {
+        return GlobalPos.of(ResourceKey.create(Registries.DIMENSION, dimension), position);
     }
 
     public CompoundTag toTag() {

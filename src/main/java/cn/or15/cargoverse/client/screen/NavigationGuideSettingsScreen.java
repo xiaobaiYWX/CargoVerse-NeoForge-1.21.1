@@ -5,23 +5,33 @@ import cn.or15.cargoverse.navigation.NavigationPidSettings;
 import cn.or15.cargoverse.network.OpenNavigationGuideSettingsPacket;
 import cn.or15.cargoverse.network.UpdateNavigationGuideSettingsPacket;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
 import net.neoforged.neoforge.network.PacketDistributor;
+import org.lwjgl.glfw.GLFW;
 
 /** Explicit apply/cancel: closing the screen never accidentally changes the controller. */
 public final class NavigationGuideSettingsScreen extends CargoScreen {
-    private static final int PANEL_WIDTH = 264;
-    private static final int PANEL_HEIGHT = 218;
-    private static final int TEXT = 0xFFE8D7B2;
+    private static final ResourceLocation ATLAS = ResourceLocation.parse("cargoverse:textures/gui/navigation_guide_pid.png");
+    private static final int PANEL_WIDTH = 206;
+    private static final int PANEL_HEIGHT = 152;
+    private static final int INPUT_X = 78;
+    private static final int FIRST_INPUT_Y = 29;
+    private static final int ROW_HEIGHT = 23;
+    private static final int BUTTON_Y = 128;
+    private static final int PANEL_TEXT_COLOR = 0xFF333333;
+    private static final int TEXT_COLOR = 0xFFE8D7B2;
     private static final String[] KEYS = {"p", "i", "d", "dead_zone"};
+    private static final String[] LABELS = {"P", "I", "D", "±°"};
     private final OpenNavigationGuideSettingsPacket snapshot;
     private final EditBox[] fields = new EditBox[4];
-    private Button applyButton;
+    private CargoGuiButton applyButton;
     private String[] values;
     private NavigationPidSettings validatedSettings;
+    private int left;
+    private int top;
 
     public NavigationGuideSettingsScreen(OpenNavigationGuideSettingsPacket snapshot) {
         super(text("title"));
@@ -31,10 +41,15 @@ public final class NavigationGuideSettingsScreen extends CargoScreen {
 
     @Override protected void init() {
         // Preserve edits when GUI scale or window size changes.
-        if (fields[0] != null) for (int index = 0; index < 4; index++) values[index] = fields[index].getValue();
-        int left = (width - PANEL_WIDTH) / 2, top = (height - PANEL_HEIGHT) / 2;
-        for (int index = 0; index < 4; index++) {
-            var field = new EditBox(font, left + 132, top + 31 + index * 27, 118, 20, text(KEYS[index]));
+        if (fields[0] != null) {
+            for (int index = 0; index < fields.length; index++) values[index] = fields[index].getValue();
+        }
+        left = (width - PANEL_WIDTH) / 2;
+        top = (height - PANEL_HEIGHT) / 2;
+        for (int index = 0; index < fields.length; index++) {
+            var field = new EditBox(font, left + INPUT_X, top + FIRST_INPUT_Y + index * ROW_HEIGHT,
+                64, 12, text(KEYS[index]));
+            field.setBordered(false);
             field.setMaxLength(24);
             field.setFilter(value -> value.matches("[0-9eE+\\-.]*"));
             field.setValue(values[index]);
@@ -42,36 +57,33 @@ public final class NavigationGuideSettingsScreen extends CargoScreen {
             field.setResponder(value -> updateApplyButton());
             fields[index] = addRenderableWidget(field);
         }
-        applyButton = addRenderableWidget(new CargoGuiButton(left + 14, top + 181, 72, 20, text("apply"), button -> saveAndExit()));
-        addRenderableWidget(new CargoGuiButton(left + 96, top + 181, 72, 20, text("reset"), button -> {
+        var reset = addRenderableWidget(CargoGuiButton.atlas(left + 145, top + BUTTON_Y, 18, 18, text("reset"), () -> {
             String[] defaults = values(NavigationPidSettings.DEFAULT);
-            for (int index = 0; index < 4; index++) fields[index].setValue(defaults[index]);
+            for (int index = 0; index < fields.length; index++) fields[index].setValue(defaults[index]);
         }));
-        addRenderableWidget(new CargoGuiButton(left + 178, top + 181, 72, 20,
-            Component.translatable("gui.cancel"), button -> onClose()));
+        reset.setTooltip(Tooltip.create(text("reset")));
+        applyButton = addRenderableWidget(CargoGuiButton.atlas(left + 173, top + BUTTON_Y, 18, 18, text("apply"), this::apply));
+        applyButton.setTooltip(Tooltip.create(text("apply")));
         updateApplyButton();
         setInitialFocus(fields[0]);
     }
 
     @Override public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
         renderBackground(graphics, mouseX, mouseY, partialTick);
-        graphics.flush();
-        graphics.fill(0, 0, width, height, 0x99000000);
-        int left = (width - PANEL_WIDTH) / 2, top = (height - PANEL_HEIGHT) / 2;
-        UiSkin.drawCargoVersePanel(graphics, left, top, PANEL_WIDTH, PANEL_HEIGHT);
-        graphics.drawCenteredString(font, title, width / 2, top + 12, TEXT);
-        for (int index = 0; index < 4; index++) {
-            graphics.drawString(font, text(KEYS[index]), left + 14, top + 37 + index * 27, TEXT, false);
+        graphics.blit(ATLAS, left, top, 0, 0, PANEL_WIDTH, PANEL_HEIGHT, 256, 256);
+        graphics.drawString(font, title, left + 5, top + 4, PANEL_TEXT_COLOR, false);
+        for (int index = 0; index < fields.length; index++) {
+            int labelWidth = font.width(LABELS[index]);
+            graphics.drawString(font, LABELS[index], left + 68 - labelWidth,
+                top + FIRST_INPUT_Y + index * ROW_HEIGHT, TEXT_COLOR, false);
         }
-        graphics.drawString(font, text("limits"), left + 14, top + 146, TEXT, false);
-        if (parsed() == null) graphics.drawString(font, text("invalid"), left + 14, top + 162, 0xFFFF7777, false);
-        // Screen.render invokes the background blur again; render only widgets after the panel/text.
+        graphics.drawString(font, text("gain_limits"), left + 6, top + 127, PANEL_TEXT_COLOR, false);
+        graphics.drawString(font, text("dead_zone_limits"), left + 6, top + 139, PANEL_TEXT_COLOR, false);
+        if (validatedSettings == null) {
+            var error = text("invalid");
+            graphics.drawString(font, error, left + 99 - font.width(error) / 2, top + 112, 0xFFFFA29C, false);
+        }
         renderables.forEach(renderable -> renderable.render(graphics, mouseX, mouseY, partialTick));
-        graphics.flush();
-    }
-
-    private NavigationPidSettings parsed() {
-        return validatedSettings;
     }
 
     private NavigationPidSettings readFields() {
@@ -79,7 +91,7 @@ public final class NavigationGuideSettingsScreen extends CargoScreen {
             return new NavigationPidSettings(Double.parseDouble(fields[0].getValue()),
                 Double.parseDouble(fields[1].getValue()), Double.parseDouble(fields[2].getValue()),
                 Double.parseDouble(fields[3].getValue()));
-        } catch (IllegalArgumentException | NullPointerException exception) {
+        } catch (IllegalArgumentException exception) {
             return null;
         }
     }
@@ -93,7 +105,7 @@ public final class NavigationGuideSettingsScreen extends CargoScreen {
     @Override protected void saveAndExit() { apply(); }
 
     private void apply() {
-        var settings = parsed();
+        var settings = validatedSettings;
         if (settings == null) return;
         PacketDistributor.sendToServer(new UpdateNavigationGuideSettingsPacket(snapshot.dimension(), snapshot.pos(),
             settings.p(), settings.i(), settings.d(), settings.deadZone()));
@@ -101,7 +113,7 @@ public final class NavigationGuideSettingsScreen extends CargoScreen {
     }
 
     @Override public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
-        if (keyCode == 257 || keyCode == 335) { apply(); return true; }
+        if (keyCode == GLFW.GLFW_KEY_ENTER || keyCode == GLFW.GLFW_KEY_KP_ENTER) { apply(); return true; }
         return super.keyPressed(keyCode, scanCode, modifiers);
     }
 

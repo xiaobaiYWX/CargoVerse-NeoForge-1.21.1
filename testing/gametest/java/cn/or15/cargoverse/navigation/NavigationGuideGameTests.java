@@ -10,8 +10,17 @@ import com.simibubi.create.content.kinetics.motor.CreativeMotorBlockEntity;
 import com.simibubi.create.content.kinetics.simpleRelays.CogWheelBlock;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.GlobalPos;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.component.LodestoneTracker;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.common.util.FakePlayerFactory;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
@@ -60,15 +69,15 @@ public final class NavigationGuideGameTests {
         for (Direction side : Direction.Plane.HORIZONTAL)
             helper.setBlock(GUIDE.relative(side), AllBlocks.COGWHEEL.get().defaultBlockState()
                 .setValue(CogWheelBlock.AXIS, Direction.Axis.Y));
-        var dimension = helper.getLevel().dimension().location();
+        var dimension = helper.getLevel().dimension();
         BlockPos center = helper.absolutePos(GUIDE);
-        guide.setDestination(new NavigationTarget(dimension, center.east(100)));
+        guide.setDestination(GlobalPos.of(dimension, center.east(100)));
         helper.runAtTickTime(15, () -> {
             helper.assertTrue(guide.getSpeed() != 0, "Bottom motor did not power the guide");
             helper.assertTrue(guide.calculateStressApplied() == 0 && guide.calculateAddedStressCapacity() == 0,
                 "Guide created stress impact or free capacity");
             outputs(helper, -Math.abs(guide.getSpeed()));
-            guide.setDestination(new NavigationTarget(dimension, center.west(100)));
+            guide.setDestination(GlobalPos.of(dimension, center.west(100)));
         });
         helper.runAtTickTime(30, () -> {
             outputs(helper, Math.abs(guide.getSpeed()));
@@ -78,15 +87,15 @@ public final class NavigationGuideGameTests {
         helper.runAtTickTime(45, () -> {
             helper.assertTrue(guide.getSpeed() < 0, "Motor reversal did not reach bottom input");
             outputs(helper, Math.abs(guide.getSpeed()));
-            guide.setDestination(new NavigationTarget(dimension, center.south(100)));
+            guide.setDestination(GlobalPos.of(dimension, center.south(100)));
         });
         helper.runAtTickTime(60, () -> {
             outputs(helper, -guide.getSpeed());
-            guide.setDestination(new NavigationTarget(dimension, center.north(100).east(2)));
+            guide.setDestination(GlobalPos.of(dimension, center.north(100).east(2)));
         });
         helper.runAtTickTime(75, () -> {
             outputs(helper, 0);
-            guide.setDestination(new NavigationTarget(dimension, center.east(100)));
+            guide.setDestination(GlobalPos.of(dimension, center.east(100)));
         });
         helper.runAtTickTime(90, () -> {
             outputs(helper, -Math.abs(guide.getSpeed()));
@@ -94,7 +103,7 @@ public final class NavigationGuideGameTests {
         });
         helper.runAtTickTime(105, () -> {
             outputs(helper, 0);
-            guide.setDestination(new NavigationTarget(dimension, center.east(100)));
+            guide.setDestination(GlobalPos.of(dimension, center.east(100)));
         });
         helper.runAtTickTime(120, () -> {
             outputs(helper, -Math.abs(guide.getSpeed()));
@@ -117,7 +126,7 @@ public final class NavigationGuideGameTests {
         var target = new NavigationTarget(helper.getLevel().dimension().location(),
             helper.absolutePos(GUIDE).east(100));
         PlayerNavigationService.select(player, waypoint(target));
-        guide.setDestination(target);
+        guide.setDestination(target.globalPos());
         // A powered horizontal gear must not become an alternative input.
         helper.setBlock(GUIDE.east(), AllBlocks.COGWHEEL.get().defaultBlockState()
             .setValue(CogWheelBlock.AXIS, Direction.Axis.Y));
@@ -153,7 +162,7 @@ public final class NavigationGuideGameTests {
     public static void bottomInputHonorsCreateClutch(GameTestHelper helper) {
         helper.setBlock(GUIDE, ModBlocks.NAVIGATION_GUIDE.get().defaultBlockState());
         NavigationGuideBlockEntity guide = helper.getBlockEntity(GUIDE);
-        guide.setDestination(new NavigationTarget(helper.getLevel().dimension().location(),
+        guide.setDestination(GlobalPos.of(helper.getLevel().dimension(),
             helper.absolutePos(GUIDE).east(100)));
         var clutch = AllBlocks.CLUTCH.get().defaultBlockState()
             .setValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.AXIS, Direction.Axis.Y)
@@ -192,7 +201,7 @@ public final class NavigationGuideGameTests {
         for (Direction side : Direction.Plane.HORIZONTAL) helper.setBlock(GUIDE.relative(side),
             AllBlocks.COGWHEEL.get().defaultBlockState().setValue(CogWheelBlock.AXIS, Direction.Axis.Y));
         guide.setPidSettings(new NavigationPidSettings(0.05, 0.01, 0, 0.5));
-        guide.setDestination(new NavigationTarget(helper.getLevel().dimension().location(),
+        guide.setDestination(GlobalPos.of(helper.getLevel().dimension(),
             helper.absolutePos(GUIDE).north(1000).east(100)));
         var shaftState = AllBlocks.SHAFT.get().defaultBlockState()
             .setValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.AXIS, Direction.Axis.Y);
@@ -232,7 +241,7 @@ public final class NavigationGuideGameTests {
             .setValue(DirectionalKineticBlock.FACING, Direction.UP));
         for (Direction side : Direction.Plane.HORIZONTAL) helper.setBlock(GUIDE.relative(side),
             AllBlocks.COGWHEEL.get().defaultBlockState().setValue(CogWheelBlock.AXIS, Direction.Axis.Y));
-        var target = new NavigationTarget(level.dimension().location(), pos.north(1000).east(100));
+        var target = GlobalPos.of(level.dimension(), pos.north(1000).east(100));
         guide.setDestination(target);
         var player = FakePlayerFactory.get(level, new com.mojang.authlib.GameProfile(
             java.util.UUID.randomUUID(), "GuidePid"));
@@ -303,15 +312,15 @@ public final class NavigationGuideGameTests {
         BlockPos descendant = GUIDE.east().above();
         helper.setBlock(descendant, AllBlocks.SHAFT.get().defaultBlockState()
             .setValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.AXIS, Direction.Axis.Y));
-        var dimension = helper.getLevel().dimension().location();
+        var dimension = helper.getLevel().dimension();
         BlockPos center = helper.absolutePos(GUIDE);
-        guide.setDestination(new NavigationTarget(dimension, center.north(1000).east(200)));
+        guide.setDestination(GlobalPos.of(dimension, center.north(1000).east(200)));
         for (int step = 0; step < 50; step++) {
             int progress = step < 25 ? step : 49 - step;
             int east = (int) Math.round(25.0D + 152.0D * progress / 24.0D);
             int tick = 10 + step * 3;
             helper.runAtTickTime(tick, () -> guide.setDestination(
-                new NavigationTarget(dimension, center.north(1000).east(east))));
+                GlobalPos.of(dimension, center.north(1000).east(east))));
             helper.runAtTickTime(tick + 2, () -> {
                 helper.assertTrue(helper.getBlockState(GUIDE).is(ModBlocks.NAVIGATION_GUIDE.get()),
                     "Continuous ramp destroyed the guide");
@@ -350,9 +359,9 @@ public final class NavigationGuideGameTests {
             helper.setBlock(GUIDE.relative(side), AllBlocks.COGWHEEL.get().defaultBlockState()
                 .setValue(CogWheelBlock.AXIS, Direction.Axis.Y));
         }
-        var dimension = helper.getLevel().dimension().location();
+        var dimension = helper.getLevel().dimension();
         BlockPos center = helper.absolutePos(GUIDE);
-        guide.setDestination(new NavigationTarget(dimension, center.north(10000).east(300)));
+        guide.setDestination(GlobalPos.of(dimension, center.north(10000).east(300)));
         for (int step = 0; step < 120; step++) {
             int east = 275 + (step % 60 < 30 ? step % 30 : 29 - step % 30) * 40;
             helper.runAtTickTime(10 + step, () -> {
@@ -361,78 +370,73 @@ public final class NavigationGuideGameTests {
                     helper.assertTrue(cog.getSpeed() < 0 && cog.hasSource(),
                         "A nonzero same-direction ramp temporarily stopped/disconnected " + side);
                 }
-                guide.setDestination(new NavigationTarget(dimension, center.north(10000).east(east)));
+                guide.setDestination(GlobalPos.of(dimension, center.north(10000).east(east)));
             });
         }
         helper.runAtTickTime(132, helper::succeed);
     }
 
     @GameTest(template = "rail_empty", timeoutTicks = 30)
-    public static void rightClickCopiesOnlySavedPersonalDestinationAndSneakingConfigures(GameTestHelper helper) {
+    public static void navigationItemsWriteWorldCoordinatesAndEmptyHandOpensPid(GameTestHelper helper) {
         var level = helper.getLevel();
         var pos = helper.absolutePos(GUIDE);
         var state = ModBlocks.NAVIGATION_GUIDE.get().defaultBlockState();
         helper.setBlock(GUIDE, state);
         NavigationGuideBlockEntity guide = helper.getBlockEntity(GUIDE);
         var player = FakePlayerFactory.get(level, new com.mojang.authlib.GameProfile(
-            java.util.UUID.randomUUID(), "GuideHandbook"));
-        player.setPos(net.minecraft.world.phys.Vec3.atCenterOf(pos).add(0, 0, 2));
-        var hand = net.minecraft.world.InteractionHand.MAIN_HAND;
-        var handbook = new net.minecraft.world.item.ItemStack(cn.or15.cargoverse.registry.ModItems.PLAYER_SHIPPING_PROFILE.get());
-        player.setItemInHand(hand, handbook);
-        var hit = new net.minecraft.world.phys.BlockHitResult(
-            net.minecraft.world.phys.Vec3.atCenterOf(pos), Direction.UP, pos, false);
-        var target = new NavigationTarget(level.dimension().location(), pos.east(100), "云港集配站");
-        PlayerNavigationService.select(player, waypoint(target));
-        var result = state.useItemOn(handbook, level, player, hand, hit);
-        helper.assertTrue(result.consumesAction() && target.equals(guide.destination()),
-            "Handbook click did not copy the player's named destination");
-        helper.assertTrue(guide.destinationName().getString().equals(target.name()),
-            "The instrument did not receive the destination name");
+            java.util.UUID.randomUUID(), "GuideWaypoints"));
+        player.setPos(Vec3.atCenterOf(pos).add(0, 0, 2));
+        var hit = new BlockHitResult(Vec3.atCenterOf(pos), Direction.UP, pos, false);
+        var hand = InteractionHand.MAIN_HAND;
+        var handbook = new ItemStack(cn.or15.cargoverse.registry.ModItems.PLAYER_SHIPPING_PROFILE.get());
+        var mapTarget = new NavigationTarget(level.dimension().location(), pos.east(100), "云港集配站");
+        PlayerNavigationService.select(player, waypoint(mapTarget));
+        helper.assertTrue(state.useWithoutItem(level, player, hit).consumesAction() && guide.destination() == null,
+            "Empty-hand settings click wrote the player's waypoint");
 
-        var next = new NavigationTarget(level.dimension().location(), pos.west(50), "新目标");
-        PlayerNavigationService.select(player, waypoint(next));
-        helper.assertTrue(target.equals(guide.destination()), "Guide still follows live player navigation");
-        PlayerNavigationService.select(player, null);
-        state.useItemOn(handbook, level, player, hand, hit);
-        helper.assertTrue(target.equals(guide.destination()), "Empty handbook selection erased the guide");
+        player.setItemInHand(hand, handbook);
+        helper.assertTrue(state.useItemOn(handbook, level, player, hand, hit).consumesAction()
+            && mapTarget.globalPos().equals(guide.destination()), "Handbook did not write its saved coordinates");
+
+        var compass = new ItemStack(Items.COMPASS);
+        player.setItemInHand(hand, compass);
+        state.useItemOn(compass, level, player, hand, hit);
+        helper.assertTrue(mapTarget.globalPos().equals(guide.destination()), "Unbound compass replaced the target");
+        compass.set(DataComponents.LODESTONE_TRACKER, new LodestoneTracker(
+            java.util.Optional.of(GlobalPos.of(Level.NETHER, pos)), false));
+        state.useItemOn(compass, level, player, hand, hit);
+        helper.assertTrue(mapTarget.globalPos().equals(guide.destination()), "Cross-dimension compass replaced the target");
+
+        var lodestone = GlobalPos.of(level.dimension(), pos.north(70).below(5));
+        compass.set(DataComponents.LODESTONE_TRACKER, new LodestoneTracker(java.util.Optional.of(lodestone), false));
+        player.setItemInHand(hand, ItemStack.EMPTY);
+        player.setItemInHand(InteractionHand.OFF_HAND, compass);
+        helper.assertTrue(!state.useWithoutItem(level, player, hit).consumesAction(), "PID screen preempted offhand compass");
+        state.useItemOn(compass, level, player, InteractionHand.OFF_HAND, hit);
+        helper.assertTrue(lodestone.equals(guide.destination()) && compass.getCount() == 1,
+            "Lodestone compass did not copy its bound coordinates");
+
+        var recovery = new ItemStack(Items.RECOVERY_COMPASS);
+        player.setItemInHand(hand, recovery);
+        state.useItemOn(recovery, level, player, hand, hit);
+        helper.assertTrue(lodestone.equals(guide.destination()), "Missing death location erased the target");
+        var death = GlobalPos.of(level.dimension(), pos.south(35).above(50));
+        player.setLastDeathLocation(java.util.Optional.of(death));
+        state.useItemOn(recovery, level, player, hand, hit);
+        helper.assertTrue(death.equals(guide.destination()) && recovery.getCount() == 1,
+            "Recovery compass did not copy the player's last death coordinates");
+        helper.assertTrue(mapTarget.equals(PlayerNavigationService.target(level, player.getUUID())),
+            "Using a navigation item modified the personal map waypoint");
 
         var restored = new NavigationGuideBlockEntity(pos, state);
-        restored.loadWithComponents(guide.saveWithoutMetadata(level.registryAccess()), level.registryAccess());
-        helper.assertTrue(target.equals(restored.destination()), "Guide destination/name did not survive NBT restore");
-        player.setItemInHand(hand, net.minecraft.world.item.ItemStack.EMPTY);
-        player.setItemInHand(net.minecraft.world.InteractionHand.OFF_HAND, net.minecraft.world.item.ItemStack.EMPTY);
-        state.useWithoutItem(level, player, hit);
-        helper.assertTrue(target.equals(guide.destination()), "Empty personal selection erased the destination");
-        PlayerNavigationService.select(player, waypoint(next));
-        state.useWithoutItem(level, player, hit);
-        helper.assertTrue(next.equals(guide.destination()), "Empty-hand click did not copy the personal destination");
-        player.setShiftKeyDown(true);
-        state.useWithoutItem(level, player, hit);
-        helper.assertTrue(next.equals(guide.destination()), "PID settings click changed the destination");
-
-        // Sneaking with a held handbook opens settings, not copying/clearing (vanilla sneak bypass).
-        guide.setDestination(target);
-        player.setItemInHand(hand, handbook);
-        var sneakEvent = new net.neoforged.neoforge.event.entity.player.PlayerInteractEvent.RightClickBlock(
-            player, hand, pos, hit);
-        net.neoforged.neoforge.common.NeoForge.EVENT_BUS.post(sneakEvent);
-        helper.assertTrue(sneakEvent.isCanceled() && target.equals(guide.destination()),
-            "Held-item settings click changed the destination");
-        player.setItemInHand(hand, net.minecraft.world.item.ItemStack.EMPTY);
-
-        // Off-hand handbook is usable and must not be preempted by empty-main-hand clearing.
-        player.setShiftKeyDown(false);
-        PlayerNavigationService.select(player, waypoint(target));
-        player.setItemInHand(net.minecraft.world.InteractionHand.OFF_HAND, handbook);
-        state.useWithoutItem(level, player, hit);
-        state.useItemOn(handbook, level, player, net.minecraft.world.InteractionHand.OFF_HAND, hit);
-        helper.assertTrue(target.equals(guide.destination()), "Off-hand handbook did not set the destination");
+        var serialized = guide.saveWithoutMetadata(level.registryAccess());
+        restored.loadWithComponents(serialized, level.registryAccess());
+        helper.assertTrue(death.equals(restored.destination()), "Unified target did not survive NBT restore");
+        serialized.put("Destination", mapTarget.toTag());
+        restored.loadWithComponents(serialized, level.registryAccess());
+        helper.assertTrue(mapTarget.globalPos().equals(restored.destination()), "Legacy named target did not restore");
         PlayerNavigationService.select(player, null);
-        helper.runAtTickTime(5, () -> {
-            helper.assertTrue(target.equals(guide.destination()), "Guide lost copied destination after clearing personal navigation");
-            helper.succeed();
-        });
+        helper.succeed();
     }
 
     private static PlayerNavigationWaypoint waypoint(NavigationTarget target) {

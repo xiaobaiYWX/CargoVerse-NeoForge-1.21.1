@@ -12,19 +12,20 @@ import com.simibubi.create.content.kinetics.base.KineticBlockEntity;
 import com.simibubi.create.foundation.blockEntity.behaviour.BlockEntityBehaviour;
 import java.util.List;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.GlobalPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.NbtOps;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.network.chat.Component;
 import net.minecraft.nbt.Tag;
 
 /** Passive variable-sign transmission: output loads remain on the input network. */
 public final class NavigationGuideBlockEntity extends KineticBlockEntity {
     private static final double TICK_SECONDS = 1.0D / 20.0D;
     private static final double POINTER_CHASE_SPEED = 0.8D;
-    private NavigationTarget destination;
+    private GlobalPos destination;
     private NavigationPidSettings pidSettings = NavigationPidSettings.DEFAULT;
     private final NavigationPidController controller = new NavigationPidController();
     private float heading;
@@ -38,7 +39,7 @@ public final class NavigationGuideBlockEntity extends KineticBlockEntity {
     @Override public void addBehaviours(List<BlockEntityBehaviour> behaviours) {}
     @Override public float calculateStressApplied() { return lastStressApplied = 0.0F; }
     @Override public float calculateAddedStressCapacity() { return lastCapacityProvided = 0.0F; }
-    public NavigationTarget destination() { return destination; }
+    public GlobalPos destination() { return destination; }
     public NavigationPidSettings pidSettings() { return pidSettings; }
     public void setPidSettings(NavigationPidSettings settings) {
         if (pidSettings.equals(settings)) return;
@@ -47,19 +48,16 @@ public final class NavigationGuideBlockEntity extends KineticBlockEntity {
         setChanged();
         sendData();
     }
-    public Component destinationName() {
-        return destination == null ? Component.translatable("display.cargoverse.navigation_guide.unset")
-            : Component.literal(destination.displayName());
-    }
-    public void setDestination(NavigationTarget destination) {
+    public boolean setDestination(GlobalPos destination) {
         if (level instanceof ServerLevel serverLevel && destination != null
-            && (!destination.dimension().equals(serverLevel.dimension().location())
-                || !serverLevel.isInWorldBounds(destination.position()))) return;
-        if (java.util.Objects.equals(this.destination, destination)) return;
+            && (!destination.dimension().equals(serverLevel.dimension())
+                || !serverLevel.isInWorldBounds(destination.pos()))) return false;
+        if (java.util.Objects.equals(this.destination, destination)) return true;
         this.destination = destination;
         controller.reset();
         setChanged();
         sendData();
+        return true;
     }
     public float outputSpeed() { return getSpeed() * outputModifier; }
     public float outputModifier() { return outputModifier; }
@@ -81,7 +79,7 @@ public final class NavigationGuideBlockEntity extends KineticBlockEntity {
     }
 
     private void tickServer(ServerLevel serverLevel) {
-        var target = destination != null && destination.dimension().equals(serverLevel.dimension().location())
+        var target = destination != null && destination.dimension().equals(serverLevel.dimension())
             ? destination : null;
         double error = NavigationGuideHeading.error(this, target);
         float nextHeading = Double.isFinite(error) ? (float) error : 0;
@@ -120,7 +118,7 @@ public final class NavigationGuideBlockEntity extends KineticBlockEntity {
     @Override protected void write(CompoundTag tag, HolderLookup.Provider registries, boolean clientPacket) {
         super.write(tag, registries, clientPacket);
         tag.put("PidSettings", pidSettings.toTag());
-        if (destination != null) tag.put("Destination", destination.toTag());
+        if (destination != null) tag.put("Destination", GlobalPos.CODEC.encodeStart(NbtOps.INSTANCE, destination).getOrThrow());
         else tag.remove("Destination");
         if (clientPacket) { tag.putFloat("Heading", heading); tag.putFloat("OutputModifier", outputModifier); }
     }
@@ -129,11 +127,18 @@ public final class NavigationGuideBlockEntity extends KineticBlockEntity {
         pidSettings = NavigationPidSettings.fromTag(tag.getCompound("PidSettings"));
         if (!clientPacket) controller.reset();
         destination = tag.contains("Destination", Tag.TAG_COMPOUND)
-            ? NavigationTarget.fromTag(tag.getCompound("Destination")) : null;
+            ? readDestination(tag.getCompound("Destination")) : null;
         if (clientPacket) {
             heading = tag.getFloat("Heading");
             outputModifier = tag.getFloat("OutputModifier");
             arrowAngle.chase(heading, POINTER_CHASE_SPEED, LerpedFloat.Chaser.EXP);
         }
+    }
+
+    private static GlobalPos readDestination(CompoundTag tag) {
+        return GlobalPos.CODEC.parse(NbtOps.INSTANCE, tag).result().orElseGet(() -> {
+            var previous = NavigationTarget.fromTag(tag);
+            return previous == null ? null : previous.globalPos();
+        });
     }
 }

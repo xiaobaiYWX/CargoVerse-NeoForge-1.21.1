@@ -8,8 +8,11 @@ import com.simibubi.create.content.kinetics.simpleRelays.ICogWheel;
 import com.simibubi.create.foundation.block.IBE;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.GlobalPos;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelReader;
@@ -51,31 +54,24 @@ public final class NavigationGuideBlock extends HorizontalKineticBlock
     }
     @Override protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state,
         Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
-        if (player.isShiftKeyDown()) {
-            openSettings(level, pos, player);
-            return ItemInteractionResult.sidedSuccess(level.isClientSide);
-        }
-        if (!stack.is(ModItems.PLAYER_SHIPPING_PROFILE.get())) {
+        if (!isNavigationItem(stack)) {
             return super.useItemOn(stack, state, level, pos, player, hand, hit);
         }
-        copyPlayerDestination(level, pos, player);
-        // Consume the click so the handbook doesn't also open its GUI.
+        if (!level.isClientSide && player instanceof ServerPlayer serverPlayer) {
+            var guide = NavigationGuideConfiguration.accessibleGuide(player, level.dimension().location(), pos);
+            if (guide != null) writeDestination(guide, serverPlayer, stack);
+        }
         return ItemInteractionResult.sidedSuccess(level.isClientSide);
     }
 
     @Override protected InteractionResult useWithoutItem(BlockState state, Level level,
         BlockPos pos, Player player, BlockHitResult hit) {
-        if (player.isShiftKeyDown()) {
-            openSettings(level, pos, player);
-        } else {
-            if (!player.getMainHandItem().isEmpty()
-                || player.getOffhandItem().is(ModItems.PLAYER_SHIPPING_PROFILE.get())) return InteractionResult.PASS;
-            copyPlayerDestination(level, pos, player);
-        }
+        if (!player.getMainHandItem().isEmpty() || isNavigationItem(player.getOffhandItem())) return InteractionResult.PASS;
+        openSettings(level, pos, player);
         return InteractionResult.sidedSuccess(level.isClientSide);
     }
 
-    public static void openSettings(Level level, BlockPos pos, Player player) {
+    private static void openSettings(Level level, BlockPos pos, Player player) {
         if (level.isClientSide || !(player instanceof ServerPlayer serverPlayer)) return;
         var guide = NavigationGuideConfiguration.accessibleGuide(player, level.dimension().location(), pos);
         if (guide == null) return;
@@ -83,18 +79,36 @@ public final class NavigationGuideBlock extends HorizontalKineticBlock
             level.dimension().location(), pos, guide.pidSettings()));
     }
 
-    private static void copyPlayerDestination(Level level, BlockPos pos, Player player) {
-        if (level.isClientSide || !(player instanceof ServerPlayer serverPlayer)) return;
-        var guide = NavigationGuideConfiguration.accessibleGuide(player, level.dimension().location(), pos);
-        if (guide == null) return;
-        var target = PlayerNavigationService.target(serverPlayer.serverLevel(), player.getUUID());
+    private static boolean isNavigationItem(ItemStack stack) {
+        return stack.is(ModItems.PLAYER_SHIPPING_PROFILE.get()) || stack.is(Items.COMPASS)
+            || stack.is(Items.RECOVERY_COMPASS) || stack.has(DataComponents.LODESTONE_TRACKER);
+    }
+
+    private static void writeDestination(NavigationGuideBlockEntity guide, ServerPlayer player, ItemStack stack) {
+        GlobalPos target;
+        String missing;
+        if (stack.is(ModItems.PLAYER_SHIPPING_PROFILE.get())) {
+            var waypoint = PlayerNavigationService.target(player.serverLevel(), player.getUUID());
+            target = waypoint == null ? null : waypoint.globalPos();
+            missing = "select_first";
+        } else if (stack.is(Items.RECOVERY_COMPASS)) {
+            target = player.getLastDeathLocation().orElse(null);
+            missing = "no_death_location";
+        } else {
+            var tracker = stack.get(DataComponents.LODESTONE_TRACKER);
+            target = tracker == null ? null : tracker.target().orElse(null);
+            missing = "unbound_compass";
+        }
         if (target == null) {
-            player.displayClientMessage(Component.translatable("message.cargoverse.navigation_guide.select_first"), true);
+            player.displayClientMessage(Component.translatable("message.cargoverse.navigation_guide." + missing), true);
             return;
         }
-        guide.setDestination(target);
+        if (!guide.setDestination(target)) {
+            player.displayClientMessage(Component.translatable("message.cargoverse.navigation_guide.invalid_destination"), true);
+            return;
+        }
         player.displayClientMessage(Component.translatable("message.cargoverse.navigation_guide.destination_written",
-            target.displayName()), true);
+            target.pos().getX(), target.pos().getZ()), true);
     }
     @Override public Class<NavigationGuideBlockEntity> getBlockEntityClass() {
         return NavigationGuideBlockEntity.class;

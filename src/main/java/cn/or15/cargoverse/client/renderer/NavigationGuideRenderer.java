@@ -11,6 +11,7 @@ import cn.or15.cargoverse.worldui.SurfaceAnchor;
 import net.minecraft.client.gui.Font;
 import net.minecraft.world.phys.Vec3;
 import java.util.Map;
+import java.util.Objects;
 import java.util.WeakHashMap;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
@@ -22,11 +23,12 @@ import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.core.Direction;
+import net.minecraft.core.GlobalPos;
 import net.minecraft.world.phys.AABB;
 
 public final class NavigationGuideRenderer extends KineticBlockEntityRenderer<NavigationGuideBlockEntity> {
     private static final PartialModel ARROW = ModPartialModels.block("navigation_guide/arrow");
-    private static final SplitFlapDisplay DESTINATION = new SplitFlapDisplay(16, SplitFlapDisplay.Alignment.LEFT);
+    private static final SplitFlapDisplay DESTINATION = new SplitFlapDisplay(21, SplitFlapDisplay.Alignment.CENTER);
     private final Map<NavigationGuideBlockEntity, DisplayState> displayStates = new WeakHashMap<>();
     private final Font font;
 
@@ -68,15 +70,20 @@ public final class NavigationGuideRenderer extends KineticBlockEntityRenderer<Na
         pose.popPose();
 
         var display = displayStates.get(guide);
+        var target = guide.destination();
         if (display == null || display.facing() != facing) {
             display = new DisplayState(facing, NavigationGuideDisplaySurface.create(guide.getBlockPos(), facing),
                 Vec3.atLowerCornerOf(guide.getBlockPos()),
-                display == null ? DESTINATION.createAnimationState() : display.animation());
+                display == null ? DESTINATION.createAnimationState() : display.animation(), target, coordinates(target));
+            displayStates.put(guide, display);
+        } else if (!Objects.equals(target, display.target())) {
+            display = new DisplayState(facing, display.surface(), display.origin(), display.animation(),
+                target, coordinates(target));
             displayStates.put(guide, display);
         }
         var displayContext = new WorldUiRenderContext(pose, buffers, font, display.surface(),
             display.origin(), light, overlay);
-        DESTINATION.renderAnimated(displayContext, guide.destinationName().getString(),
+        DESTINATION.renderAnimated(displayContext, display.coordinates(),
             displayContext.canvasBounds(), 0.0005D, display.animation());
     }
 
@@ -84,7 +91,11 @@ public final class NavigationGuideRenderer extends KineticBlockEntityRenderer<Na
         return new AABB(guide.getBlockPos()).inflate(0.25D);
     }
 
+    private static String coordinates(GlobalPos target) {
+        return target == null ? "X--- Z---" : "X" + target.pos().getX() + " Z" + target.pos().getZ();
+    }
+
     // Pure model-space values: retaining a display state cannot retain its weak entity key or level.
     private record DisplayState(Direction facing, SurfaceAnchor surface, Vec3 origin,
-                                SplitFlapDisplay.AnimationState animation) {}
+                                SplitFlapDisplay.AnimationState animation, GlobalPos target, String coordinates) {}
 }

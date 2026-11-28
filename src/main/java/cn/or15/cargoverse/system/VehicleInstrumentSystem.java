@@ -5,9 +5,6 @@ import net.minecraft.world.item.CreativeModeTab;
 
 /** 载具仪表系统：载具端信息显示与航行仪表。 */
 public final class VehicleInstrumentSystem {
-    public static void registerGameEvents(net.neoforged.bus.api.IEventBus gameBus) {
-        gameBus.register(cn.or15.cargoverse.navigation.NavigationGuideInteractionHandler.class);
-    }
     public static void addCreativeItems(CreativeModeTab.Output output) {
         output.accept(ModItems.MASS_TRIM_BLOCK.get());
         output.accept(ModItems.PLAYER_TRADE_BEACON.get());
