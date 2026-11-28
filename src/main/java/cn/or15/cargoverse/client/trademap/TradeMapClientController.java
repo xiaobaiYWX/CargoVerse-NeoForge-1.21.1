@@ -1,15 +1,20 @@
 package cn.or15.cargoverse.client.trademap;
 
+import cn.or15.cargoverse.navigation.PlayerNavigationWaypoint;
+import cn.or15.cargoverse.network.PlayerNavigationPacket;
 import cn.or15.cargoverse.network.TradeMapStructureMarkersPacket;
 import cn.or15.cargoverse.network.TradeMapTradePointMarkersPacket;
 import cn.or15.cargoverse.trademap.TradeMapWorldIdentity;
+import cn.or15.cargoverse.client.screen.PlayerShippingProfileScreen;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.ChunkPos;
+import net.neoforged.neoforge.network.PacketDistributor;
 
 import java.nio.file.Path;
 import java.util.List;
@@ -32,7 +37,6 @@ final class TradeMapClientController {
     private String worldIdentity = "";
     private int saveTicker;
     private final TradeMapNavigationSession navigation = new TradeMapNavigationSession();
-    private cn.or15.cargoverse.navigation.NavigationTarget sentNavigationTarget;
 
     TradeMapClientController(Minecraft minecraft) {
         this.minecraft = minecraft;
@@ -44,11 +48,10 @@ final class TradeMapClientController {
         ClientLevel level = this.minecraft.level;
         if (level == null || this.minecraft.player == null) {
             if (this.store != null) closeSession();
-            this.worldIdentity = "";
             return;
         }
         if (!ensureSession(level)) return;
-        if (level.getGameTime() % 20 == 0) syncNavigationTarget();
+        if (level.getGameTime() % 20 == 0) refreshNavigation(level.dimension().location());
         this.samplingScheduler.tick(level, this.store);
         updateBackgroundTextures();
         if (++this.saveTicker >= 100) {
@@ -80,54 +83,37 @@ final class TradeMapClientController {
 
     void navigateTo(TradeMapSelectableMarker marker) {
         // Only current-session, known markers can become destinations.
-        if (this.minecraft.player == null || marker(marker.reference()) == null) return;
-        this.navigation.select(marker, this.minecraft.player.getUUID());
-        syncNavigationTarget();
+        if (minecraft.getConnection() == null) return;
+        var knownMarker = marker(marker.reference());
+        if (knownMarker == null) return;
+        var dimension = minecraft.level.dimension().location();
+        PacketDistributor.sendToServer(new PlayerNavigationPacket(dimension, navigation.select(knownMarker, dimension)));
     }
 
     void clearNavigation() {
-        if (store() == null || minecraft.player == null) return;
-        navigation.clear();
-        syncNavigationTarget();
+        if (minecraft.getConnection() == null || navigationReference() == null) return;
+        navigation.set(null);
+        PacketDistributor.sendToServer(new PlayerNavigationPacket(minecraft.level.dimension().location(), null));
     }
 
-    private void syncNavigationTarget() {
-        if (this.minecraft.player == null || this.minecraft.level == null
-            || this.minecraft.getConnection() == null) return;
-        var destination = this.navigation.resolve(this.minecraft.player.getUUID(), this::marker);
-        var target = destination == null ? null : new cn.or15.cargoverse.navigation.NavigationTarget(
-            this.minecraft.level.dimension().location(), destination.position(), destination.name().getString());
-        if (java.util.Objects.equals(target, sentNavigationTarget)) return;
-        sentNavigationTarget = target;
-        net.neoforged.neoforge.network.PacketDistributor.sendToServer(
-            new cn.or15.cargoverse.network.SetNavigationTargetPacket(
-                this.minecraft.level.dimension().location(), target == null ? null : target.position(),
-                target == null ? "" : target.name()));
+    void receiveNavigation(PlayerNavigationWaypoint waypoint) {
+        navigation.set(waypoint);
+    }
+
+    private void refreshNavigation(ResourceLocation dimension) {
+        if (minecraft.getConnection() == null) return;
+        var updated = navigation.refresh(dimension, marker(navigation.reference(dimension)));
+        if (updated != null) PacketDistributor.sendToServer(new PlayerNavigationPacket(dimension, updated));
     }
 
     TradeMapNavigationDestination navigationDestination() {
-        // Establish the world/dimension first; a session change clears old targets.
-        if (store() == null || this.minecraft.player == null) return null;
-        return this.navigation.resolve(this.minecraft.player.getUUID(), this::marker);
+        if (minecraft.level == null || minecraft.player == null) return null;
+        return navigation.resolve(minecraft.level.dimension().location(), this::marker);
     }
 
     TradeMapSelectableMarker.Reference navigationReference() {
-        if (store() == null || minecraft.player == null) return null;
-        return navigation.reference(minecraft.player.getUUID(), this::marker);
-    }
-
-    TradeMapSelectableMarker.Reference knownDestinationReference(
-        cn.or15.cargoverse.navigation.NavigationTarget target) {
-        if (store() == null || !minecraft.level.dimension().location().equals(target.dimension())) return null;
-        // One catalogue scan per editor target change, including hidden-but-known beacon records.
-        for (var markers : List.of(tradePointMarkers.markers(), structureMarkers.markers())) {
-            for (var marker : markers) {
-                if (marker.position().equals(target.position())
-                    && cn.or15.cargoverse.trademap.TradeMapMarkerNames.normalizeName(
-                        marker.mapName().getString()).equals(target.name())) return marker.reference();
-            }
-        }
-        return null;
+        if (minecraft.level == null || minecraft.player == null) return null;
+        return navigation.reference(minecraft.level.dimension().location());
     }
 
     TradeMapVisibleMarkers markersInside(double minX, double minZ,
@@ -180,8 +166,8 @@ final class TradeMapClientController {
     }
 
     private void updateBackgroundTextures() {
-        if (this.minecraft.screen instanceof TradeMapViewHost host
-            && host.isTradeMapExpanded()) return;
+        if (this.minecraft.screen instanceof PlayerShippingProfileScreen profile
+            && profile.isTradeMapExpanded()) return;
         int centerTileX = Math.floorDiv((int) Math.floor(this.minecraft.player.getX()),
             TradeMapTile.WORLD_BLOCKS);
         int centerTileZ = Math.floorDiv((int) Math.floor(this.minecraft.player.getZ()),
@@ -197,6 +183,7 @@ final class TradeMapClientController {
 
     void disconnect() {
         closeSession();
+        navigation.set(null);
         TradeMapPlayerSkinResolver.clear();
         this.worldIdentity = "";
     }
@@ -218,13 +205,6 @@ final class TradeMapClientController {
     }
 
     private void closeSession() {
-        if (this.sentNavigationTarget != null && this.minecraft.getConnection() != null) {
-            net.neoforged.neoforge.network.PacketDistributor.sendToServer(
-                new cn.or15.cargoverse.network.SetNavigationTargetPacket(
-                    this.sentNavigationTarget.dimension(), null));
-        }
-        this.navigation.clear();
-        this.sentNavigationTarget = null;
         if (this.store != null) this.store.flushAll();
         if (this.structureMarkers != null) this.structureMarkers.flush();
         if (this.tradePointMarkers != null) this.tradePointMarkers.flush();

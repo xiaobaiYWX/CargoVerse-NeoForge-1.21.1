@@ -1,6 +1,7 @@
 package cn.or15.cargoverse.player;
 
 import cn.or15.cargoverse.maintenance.SavedDataLimits;
+import cn.or15.cargoverse.navigation.PlayerNavigationWaypoint;
 import cn.or15.cargoverse.registration.RegistrationPointDefinition;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
@@ -22,12 +23,13 @@ import java.util.Objects;
 import java.util.UUID;
 import java.util.concurrent.ThreadLocalRandom;
 
-/** Persists shipping licenses and personal manufacturer history. */
+/** Persists shipping licenses, personal manufacturer history and map destinations. */
 public final class PlayerShippingProfileSavedData extends SavedData {
     private static final String DATA_NAME = "cargoverse_player_shipping_profiles";
     private final Map<UUID, Entry> entries = new LinkedHashMap<>();
     private final Map<UUID, ManufacturerHistory> manufacturerHistories =
         new LinkedHashMap<>();
+    private final Map<UUID, PlayerNavigationWaypoint> navigationWaypoints = new LinkedHashMap<>();
 
     public static PlayerShippingProfileSavedData get(ServerLevel level) {
         return level.getServer().overworld().getDataStorage().computeIfAbsent(
@@ -58,7 +60,23 @@ public final class PlayerShippingProfileSavedData extends SavedData {
             data.manufacturerHistories.put(row.getUUID("PlayerId"),
                 ManufacturerHistory.fromTag(row));
         }
+        ListTag waypoints = tag.getList("NavigationWaypoints", Tag.TAG_COMPOUND);
+        for (int i = 0; i < Math.min(waypoints.size(), SavedDataLimits.MAX_ENTRIES); i++) {
+            CompoundTag row = waypoints.getCompound(i);
+            if (!row.hasUUID("PlayerId")) continue;
+            var waypoint = PlayerNavigationWaypoint.fromTag(row);
+            if (waypoint != null) data.navigationWaypoints.put(row.getUUID("PlayerId"), waypoint);
+        }
         return data;
+    }
+
+    public PlayerNavigationWaypoint navigationWaypoint(UUID playerId) {
+        return navigationWaypoints.get(playerId);
+    }
+
+    public void setNavigationWaypoint(UUID playerId, PlayerNavigationWaypoint waypoint) {
+        var previous = waypoint == null ? navigationWaypoints.remove(playerId) : navigationWaypoints.put(playerId, waypoint);
+        if (!Objects.equals(previous, waypoint)) setDirty();
     }
 
     public Registration register(UUID playerId, String name, long now,
@@ -242,6 +260,14 @@ public final class PlayerShippingProfileSavedData extends SavedData {
             manufacturerProfiles.add(profileTag);
         }
         tag.put("ManufacturerProfiles", manufacturerProfiles);
+        ListTag waypoints = new ListTag();
+        for (var entry : navigationWaypoints.entrySet()) {
+            if (waypoints.size() >= SavedDataLimits.MAX_ENTRIES) break;
+            CompoundTag row = entry.getValue().toTag();
+            row.putUUID("PlayerId", entry.getKey());
+            waypoints.add(row);
+        }
+        tag.put("NavigationWaypoints", waypoints);
         return tag;
     }
 

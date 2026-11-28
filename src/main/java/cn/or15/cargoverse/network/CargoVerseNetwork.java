@@ -4,7 +4,7 @@ import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 import net.neoforged.neoforge.network.registration.PayloadRegistrar;
 
 public final class CargoVerseNetwork {
-    private static final String PROTOCOL_VERSION = "118";
+    private static final String PROTOCOL_VERSION = "119";
 
     public static void register(RegisterPayloadHandlersEvent event) {
         PayloadRegistrar registrar = event.registrar(PROTOCOL_VERSION);
@@ -21,16 +21,12 @@ public final class CargoVerseNetwork {
         registrar.playToClient(OpenCargoBlueprintPacket.TYPE,OpenCargoBlueprintPacket.STREAM_CODEC,OpenCargoBlueprintPacket::handle);
         registrar.playToClient(CargoInspectionPacket.TYPE,CargoInspectionPacket.STREAM_CODEC,CargoInspectionPacket::handle);
         registrar.playToServer(CargoInspectionActionPacket.TYPE,CargoInspectionActionPacket.STREAM_CODEC,CargoInspectionActionPacket::handle);
-        registrar.playToClient(OpenNavigationGuideMapPacket.TYPE,
-            OpenNavigationGuideMapPacket.STREAM_CODEC, OpenNavigationGuideMapPacket::handle);
-        registrar.playToServer(UpdateNavigationGuideDestinationPacket.TYPE,
-            UpdateNavigationGuideDestinationPacket.STREAM_CODEC, UpdateNavigationGuideDestinationPacket::handle);
         registrar.playToClient(OpenNavigationGuideSettingsPacket.TYPE,
             OpenNavigationGuideSettingsPacket.STREAM_CODEC, OpenNavigationGuideSettingsPacket::handle);
         registrar.playToServer(UpdateNavigationGuideSettingsPacket.TYPE,
             UpdateNavigationGuideSettingsPacket.STREAM_CODEC, UpdateNavigationGuideSettingsPacket::handle);
-        registrar.playToServer(SetNavigationTargetPacket.TYPE,
-            SetNavigationTargetPacket.STREAM_CODEC, SetNavigationTargetPacket::handle);
+        registrar.playBidirectional(PlayerNavigationPacket.TYPE,
+            PlayerNavigationPacket.STREAM_CODEC, PlayerNavigationPacket::handle);
         registrar.playToClient(ItemCargoCatalogPacket.TYPE, ItemCargoCatalogPacket.STREAM_CODEC, ItemCargoCatalogPacket::handle);
         registrar.playToClient(ItemCargoClassificationsPacket.TYPE, ItemCargoClassificationsPacket.STREAM_CODEC,
             ItemCargoClassificationsPacket::handle);

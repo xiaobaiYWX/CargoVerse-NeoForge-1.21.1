@@ -7,12 +7,11 @@ import org.junit.jupiter.api.Test;
 
 import java.util.HashMap;
 import java.util.List;
-import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.*;
 
 class TradeMapNavigationSessionTest {
-    private final UUID player = UUID.randomUUID();
+    private final ResourceLocation dimension = ResourceLocation.withDefaultNamespace("overworld");
     private final TradeMapNavigationSession session = new TradeMapNavigationSession();
     private final HashMap<TradeMapSelectableMarker.Reference, TradeMapSelectableMarker> markers = new HashMap<>();
 
@@ -20,27 +19,29 @@ class TradeMapNavigationSessionTest {
     void resolvesLatestMarkerWithoutDependingOnAMapView() {
         var original = point("Original");
         markers.put(original.reference(), original);
-        session.select(original, player);
-        assertEquals("Original", session.resolve(player, markers::get).name().getString());
+        session.select(original, dimension);
+        assertEquals("Original", session.resolve(dimension, markers::get).name().getString());
         markers.put(original.reference(), point("Renamed"));
-        assertEquals("Renamed", session.resolve(player, markers::get).name().getString());
-        session.clear();
-        assertNull(session.resolve(player, markers::get));
+        assertEquals("Renamed", session.resolve(dimension, markers::get).name().getString());
+        assertEquals("Renamed", session.refresh(dimension, markers.get(original.reference())).target().name());
+        assertNull(session.refresh(dimension, markers.get(original.reference())));
+        session.set(null);
+        assertNull(session.resolve(dimension, markers::get));
     }
 
     @Test
-    void switchingPlayerOrRemovingDestinationClearsTheSelection() {
+    void restoredWaypointWorksBeforeMarkerCacheLoadsAndIsScopedToItsDimension() {
         var marker = point("Harbor");
         markers.put(marker.reference(), marker);
-        session.select(marker, player);
-        assertNull(session.resolve(UUID.randomUUID(), markers::get));
-        assertNull(session.resolve(player, markers::get));
-
-        session.select(marker, player);
+        var saved = session.select(marker, dimension);
+        var rejoined = new TradeMapNavigationSession();
+        rejoined.set(saved);
         markers.clear();
-        assertNull(session.resolve(player, markers::get));
+        assertEquals("Harbor", rejoined.resolve(dimension, markers::get).name().getString());
+        assertEquals(2, rejoined.resolve(dimension, markers::get).prosperityLevel());
+        assertNull(rejoined.resolve(ResourceLocation.withDefaultNamespace("the_nether"), markers::get));
         markers.put(marker.reference(), marker);
-        assertNull(session.resolve(player, markers::get));
+        assertEquals(marker.reference(), rejoined.reference(dimension));
     }
 
     @Test
@@ -51,16 +52,15 @@ class TradeMapNavigationSessionTest {
             new TradeMapDiscoveryInfo("", 0L), 0L);
         markers.put(point.reference(), point);
         markers.put(structure.reference(), structure);
-        session.select(point, player);
-        assertEquals(point.reference(), session.reference(player, markers::get));
-        assertEquals("Harbor", session.resolve(player, markers::get).name().getString());
-        session.select(structure, player);
-        assertEquals(structure.reference(), session.reference(player, markers::get));
-        var destination = session.resolve(player, markers::get);
+        session.select(point, dimension);
+        assertEquals(point.reference(), session.reference(dimension));
+        assertEquals("Harbor", session.resolve(dimension, markers::get).name().getString());
+        session.select(structure, dimension);
+        assertEquals(structure.reference(), session.reference(dimension));
+        var destination = session.resolve(dimension, markers::get);
         assertEquals("Igloo", destination.name().getString());
         assertEquals(structure.icon(), destination.markerIcon());
-        assertNull(session.reference(UUID.randomUUID(), markers::get));
-        assertNull(session.reference(player, markers::get));
+        assertEquals(structure.icon(), session.resolve(dimension, ignored -> null).markerIcon());
     }
 
     private static TradeMapTradePointMarker point(String name) {
@@ -75,16 +75,15 @@ class TradeMapNavigationSessionTest {
         markers.put(marker.reference(), marker);
         var info = new TradeMapInfoSelectionState();
         info.select(marker);
-        session.select(marker, player);
+        session.select(marker, dimension);
 
-        session.clear();
-        session.clear();
-        assertNull(session.reference(player, markers::get));
-        assertNull(session.resolve(player, markers::get));
+        session.set(null);
+        assertNull(session.reference(dimension));
+        assertNull(session.resolve(dimension, markers::get));
         assertSame(marker, markers.get(marker.reference()));
         assertEquals(marker.reference(), info.selected());
 
-        session.select(marker, player);
-        assertEquals(marker.reference(), session.reference(player, markers::get));
+        session.select(marker, dimension);
+        assertEquals(marker.reference(), session.reference(dimension));
     }
 }

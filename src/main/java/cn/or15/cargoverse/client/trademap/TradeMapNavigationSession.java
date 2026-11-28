@@ -1,46 +1,49 @@
 package cn.or15.cargoverse.client.trademap;
 
-import java.util.UUID;
+import cn.or15.cargoverse.navigation.NavigationTarget;
+import cn.or15.cargoverse.navigation.PlayerNavigationWaypoint;
+import net.minecraft.resources.ResourceLocation;
+
 import java.util.function.Function;
 
-/** Personal client-session selection, independent of map views and marker caches. */
+/** Client view of the saved waypoint, independent of map views and marker caches. */
 final class TradeMapNavigationSession {
-    private TradeMapSelectableMarker.Reference destination;
-    private UUID playerId;
+    private PlayerNavigationWaypoint waypoint;
 
-    void select(TradeMapSelectableMarker marker, UUID playerId) {
-        this.destination = marker.reference();
-        this.playerId = playerId;
+    void set(PlayerNavigationWaypoint waypoint) {
+        this.waypoint = waypoint;
     }
 
-    TradeMapNavigationDestination resolve(UUID currentPlayer,
+    PlayerNavigationWaypoint select(TradeMapSelectableMarker marker, ResourceLocation dimension) {
+        var target = new NavigationTarget(dimension, marker.position(), marker.mapName().getString());
+        waypoint = switch (marker) {
+            case TradeMapTradePointMarker point -> new PlayerNavigationWaypoint(
+                target, point.instanceId(), null, point.prosperityLevel(), point.ownerId());
+            case TradeMapStructureMarker structure -> new PlayerNavigationWaypoint(
+                target, structure.instanceId(), structure.structureId(), 0, null);
+        };
+        return waypoint;
+    }
+
+    TradeMapNavigationDestination resolve(ResourceLocation dimension,
         Function<TradeMapSelectableMarker.Reference, TradeMapSelectableMarker> lookup) {
-        var marker = resolveMarker(currentPlayer, lookup);
-        return marker == null ? null : TradeMapNavigationDestination.from(marker);
+        var reference = reference(dimension);
+        if (reference == null) return null;
+        var marker = lookup.apply(reference);
+        return marker == null ? TradeMapNavigationDestination.from(waypoint) : TradeMapNavigationDestination.from(marker);
     }
 
-    TradeMapSelectableMarker.Reference reference(UUID currentPlayer,
-        Function<TradeMapSelectableMarker.Reference, TradeMapSelectableMarker> lookup) {
-        return resolveMarker(currentPlayer, lookup) == null ? null : destination;
+    TradeMapSelectableMarker.Reference reference(ResourceLocation dimension) {
+        if (waypoint == null || !waypoint.target().dimension().equals(dimension)) return null;
+        var kind = waypoint.structureId() == null
+            ? TradeMapSelectableMarker.Kind.TRADE_POINT : TradeMapSelectableMarker.Kind.STRUCTURE;
+        return new TradeMapSelectableMarker.Reference(kind, waypoint.markerId());
     }
 
-    private TradeMapSelectableMarker resolveMarker(UUID currentPlayer,
-        Function<TradeMapSelectableMarker.Reference, TradeMapSelectableMarker> lookup) {
-        if (destination == null) return null;
-        if (currentPlayer == null || !currentPlayer.equals(playerId)) {
-            clear();
-            return null;
-        }
-        var marker = lookup.apply(destination);
-        if (marker == null) {
-            clear();
-            return null;
-        }
-        return marker;
-    }
-
-    void clear() {
-        destination = null;
-        playerId = null;
+    PlayerNavigationWaypoint refresh(ResourceLocation dimension, TradeMapSelectableMarker marker) {
+        if (marker == null) return null;
+        var previous = waypoint;
+        var latest = select(marker, dimension);
+        return latest.equals(previous) ? null : latest;
     }
 }

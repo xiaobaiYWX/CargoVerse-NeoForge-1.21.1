@@ -27,8 +27,7 @@ import java.util.UUID;
 /**
  * Top-level lifecycle coordinator for the player shipping profile book.
  */
-public final class PlayerShippingProfileScreen extends CargoScreen
-    implements cn.or15.cargoverse.client.trademap.TradeMapViewHost {
+public final class PlayerShippingProfileScreen extends CargoScreen {
     private static final Map<UUID, ReadingPosition> READING_POSITIONS =
         new HashMap<>();
     public static final int BACKGROUND_WIDTH =

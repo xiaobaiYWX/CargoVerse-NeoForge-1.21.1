@@ -20,16 +20,6 @@ public final class NavigationGuideConfiguration {
         return true;
     }
 
-    /** Map input edits a nearby instrument, never the player's handbook destination. */
-    public static boolean setDestination(ServerPlayer player, ResourceLocation dimension, BlockPos position,
-                                         NavigationTarget target) {
-        var guide = accessibleGuide(player, dimension, position);
-        if (guide == null || target != null && (!dimension.equals(target.dimension())
-            || !player.serverLevel().isInWorldBounds(target.position()))) return false;
-        guide.setDestination(target);
-        return true;
-    }
-
     /** Does not load chunks; physical distance also works for instruments on moving structures. */
     public static NavigationGuideBlockEntity accessibleGuide(Player player,
                                                               ResourceLocation dimension, BlockPos position) {

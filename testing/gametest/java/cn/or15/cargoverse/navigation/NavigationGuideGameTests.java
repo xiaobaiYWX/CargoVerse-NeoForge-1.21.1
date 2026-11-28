@@ -23,52 +23,21 @@ public final class NavigationGuideGameTests {
     private static final BlockPos GUIDE = new BlockPos(4, 2, 4);
 
     @GameTest(template = "rail_empty", timeoutTicks = 30)
-    public static void independentMapDestinationValidatesReachAndDoesNotChangeHandbook(GameTestHelper helper) {
+    public static void guideAccessRequiresNearbyLoadedBlock(GameTestHelper helper) {
         var level = helper.getLevel();
         var dimension = level.dimension().location();
         var pos = helper.absolutePos(GUIDE);
         helper.setBlock(GUIDE, ModBlocks.NAVIGATION_GUIDE.get().defaultBlockState());
-        helper.setBlock(GUIDE.east(2), ModBlocks.NAVIGATION_GUIDE.get().defaultBlockState());
         NavigationGuideBlockEntity guide = helper.getBlockEntity(GUIDE);
-        NavigationGuideBlockEntity other = helper.getBlockEntity(GUIDE.east(2));
         var player = FakePlayerFactory.get(level, new com.mojang.authlib.GameProfile(
-            java.util.UUID.randomUUID(), "GuideMap"));
-        player.setPos(net.minecraft.world.phys.Vec3.atCenterOf(pos).add(0, 0, 2));
-        var handbook = new NavigationTarget(dimension, pos.west(100), "Handbook");
-        PlayerNavigationService.select(player, handbook);
-        var target = new NavigationTarget(dimension, pos.east(100), "Independent guide");
-        helper.assertTrue(NavigationGuideConfiguration.setDestination(player, dimension, pos, target),
-            "Nearby empty-handed map edit failed");
-        helper.assertTrue(target.equals(guide.destination()) && other.destination() == null,
-            "Map edit leaked into another instrument");
-        helper.assertTrue(handbook.equals(PlayerNavigationService.target(level, player.getUUID())),
-            "Instrument map changed personal navigation");
-        var restored = new NavigationGuideBlockEntity(pos, guide.getBlockState());
-        restored.loadWithComponents(guide.saveWithoutMetadata(level.registryAccess()), level.registryAccess());
-        helper.assertTrue(target.equals(restored.destination()), "Independent target did not persist");
-        var otherDimension = net.minecraft.resources.ResourceLocation.parse("minecraft:the_nether");
-        helper.assertTrue(!NavigationGuideConfiguration.setDestination(player, otherDimension, pos, null)
-            && !NavigationGuideConfiguration.setDestination(player, dimension, pos,
-                new NavigationTarget(otherDimension, pos, "wrong dimension"))
-            && !NavigationGuideConfiguration.setDestination(player, dimension, pos,
-                new NavigationTarget(dimension, new BlockPos(31_000_000, 80, 0), "out of bounds"))
-            && !NavigationGuideConfiguration.setDestination(player, dimension, pos.above(3), target),
-            "Invalid destination edit was accepted");
-        player.setGameMode(net.minecraft.world.level.GameType.SPECTATOR);
-        helper.assertTrue(!NavigationGuideConfiguration.setDestination(player, dimension, pos, null),
-            "Spectator cleared an instrument");
-        player.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
-        player.setPos(net.minecraft.world.phys.Vec3.atCenterOf(pos).add(0, 0, 100));
-        helper.assertTrue(!NavigationGuideConfiguration.setDestination(player, dimension, pos, null)
-            && target.equals(guide.destination()), "Remote player cleared the destination");
-        player.setPos(net.minecraft.world.phys.Vec3.atCenterOf(pos).add(0, 0, 2));
-        helper.assertTrue(NavigationGuideConfiguration.setDestination(player, dimension, pos, null)
-            && guide.destination() == null, "Nearby map clear failed");
-        helper.assertTrue(handbook.equals(PlayerNavigationService.target(level, player.getUUID())),
-            "Map clear erased the handbook selection");
+            java.util.UUID.randomUUID(), "GuideAccess"));
         player.setPos(net.minecraft.world.phys.Vec3.atCenterOf(pos).add(8, 0, 0));
         helper.assertTrue(NavigationGuideConfiguration.accessibleGuide(player, dimension, pos) == guide,
             "The eight-block access boundary was excluded");
+        player.setGameMode(net.minecraft.world.level.GameType.SPECTATOR);
+        helper.assertTrue(NavigationGuideConfiguration.accessibleGuide(player, dimension, pos) == null,
+            "Spectator could access the guide");
+        player.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
         player.setPos(net.minecraft.world.phys.Vec3.atCenterOf(pos).add(8.01, 0, 0));
         helper.assertTrue(NavigationGuideConfiguration.accessibleGuide(player, dimension, pos) == null,
             "Access was allowed beyond the boundary");
@@ -78,7 +47,6 @@ public final class NavigationGuideGameTests {
         helper.assertTrue(!level.hasChunk(chunkX, chunkZ), "Expected an unloaded test location");
         helper.assertTrue(NavigationGuideConfiguration.accessibleGuide(player, dimension, unloadedPos) == null
             && !level.hasChunk(chunkX, chunkZ), "Access checking force-loaded a chunk");
-        PlayerNavigationService.select(player, null);
         helper.succeed();
     }
 
@@ -148,7 +116,7 @@ public final class NavigationGuideGameTests {
             java.util.UUID.randomUUID(), "GuidePorts"));
         var target = new NavigationTarget(helper.getLevel().dimension().location(),
             helper.absolutePos(GUIDE).east(100));
-        PlayerNavigationService.select(player, target);
+        PlayerNavigationService.select(player, waypoint(target));
         guide.setDestination(target);
         // A powered horizontal gear must not become an alternative input.
         helper.setBlock(GUIDE.east(), AllBlocks.COGWHEEL.get().defaultBlockState()
@@ -164,8 +132,8 @@ public final class NavigationGuideGameTests {
                 "The placer's session target was lost");
             helper.assertTrue(PlayerNavigationService.target(helper.getLevel(), java.util.UUID.randomUUID()) == null,
                 "A different player inherited the target");
-            PlayerNavigationService.select(player, new NavigationTarget(
-                net.minecraft.resources.ResourceLocation.parse("minecraft:the_nether"), BlockPos.ZERO));
+            PlayerNavigationService.select(player, waypoint(new NavigationTarget(
+                net.minecraft.resources.ResourceLocation.parse("minecraft:the_nether"), BlockPos.ZERO)));
             helper.assertTrue(target.equals(PlayerNavigationService.target(helper.getLevel(), player.getUUID())),
                 "Cross-dimension target was accepted");
             PlayerNavigationService.select(player, null);
@@ -400,7 +368,7 @@ public final class NavigationGuideGameTests {
     }
 
     @GameTest(template = "rail_empty", timeoutTicks = 30)
-    public static void handbookCopiesDestinationRightClickOpensMapAndSneakingConfigures(GameTestHelper helper) {
+    public static void rightClickCopiesOnlySavedPersonalDestinationAndSneakingConfigures(GameTestHelper helper) {
         var level = helper.getLevel();
         var pos = helper.absolutePos(GUIDE);
         var state = ModBlocks.NAVIGATION_GUIDE.get().defaultBlockState();
@@ -415,14 +383,15 @@ public final class NavigationGuideGameTests {
         var hit = new net.minecraft.world.phys.BlockHitResult(
             net.minecraft.world.phys.Vec3.atCenterOf(pos), Direction.UP, pos, false);
         var target = new NavigationTarget(level.dimension().location(), pos.east(100), "云港集配站");
-        PlayerNavigationService.select(player, target);
+        PlayerNavigationService.select(player, waypoint(target));
         var result = state.useItemOn(handbook, level, player, hand, hit);
         helper.assertTrue(result.consumesAction() && target.equals(guide.destination()),
             "Handbook click did not copy the player's named destination");
         helper.assertTrue(guide.destinationName().getString().equals(target.name()),
             "The instrument did not receive the destination name");
 
-        PlayerNavigationService.select(player, new NavigationTarget(level.dimension().location(), pos.west(50), "新目标"));
+        var next = new NavigationTarget(level.dimension().location(), pos.west(50), "新目标");
+        PlayerNavigationService.select(player, waypoint(next));
         helper.assertTrue(target.equals(guide.destination()), "Guide still follows live player navigation");
         PlayerNavigationService.select(player, null);
         state.useItemOn(handbook, level, player, hand, hit);
@@ -434,10 +403,13 @@ public final class NavigationGuideGameTests {
         player.setItemInHand(hand, net.minecraft.world.item.ItemStack.EMPTY);
         player.setItemInHand(net.minecraft.world.InteractionHand.OFF_HAND, net.minecraft.world.item.ItemStack.EMPTY);
         state.useWithoutItem(level, player, hit);
-        helper.assertTrue(target.equals(guide.destination()), "Map click erased the destination");
+        helper.assertTrue(target.equals(guide.destination()), "Empty personal selection erased the destination");
+        PlayerNavigationService.select(player, waypoint(next));
+        state.useWithoutItem(level, player, hit);
+        helper.assertTrue(next.equals(guide.destination()), "Empty-hand click did not copy the personal destination");
         player.setShiftKeyDown(true);
         state.useWithoutItem(level, player, hit);
-        helper.assertTrue(target.equals(guide.destination()), "PID settings click erased the destination");
+        helper.assertTrue(next.equals(guide.destination()), "PID settings click changed the destination");
 
         // Sneaking with a held handbook opens settings, not copying/clearing (vanilla sneak bypass).
         guide.setDestination(target);
@@ -451,15 +423,19 @@ public final class NavigationGuideGameTests {
 
         // Off-hand handbook is usable and must not be preempted by empty-main-hand clearing.
         player.setShiftKeyDown(false);
-        PlayerNavigationService.select(player, target);
+        PlayerNavigationService.select(player, waypoint(target));
         player.setItemInHand(net.minecraft.world.InteractionHand.OFF_HAND, handbook);
         state.useWithoutItem(level, player, hit);
         state.useItemOn(handbook, level, player, net.minecraft.world.InteractionHand.OFF_HAND, hit);
         helper.assertTrue(target.equals(guide.destination()), "Off-hand handbook did not set the destination");
         PlayerNavigationService.select(player, null);
         helper.runAtTickTime(5, () -> {
-            helper.assertTrue(target.equals(guide.destination()), "Guide lost copied destination after player session ended");
+            helper.assertTrue(target.equals(guide.destination()), "Guide lost copied destination after clearing personal navigation");
             helper.succeed();
         });
+    }
+
+    private static PlayerNavigationWaypoint waypoint(NavigationTarget target) {
+        return new PlayerNavigationWaypoint(target, "test-waypoint", null, 0, null);
     }
 }

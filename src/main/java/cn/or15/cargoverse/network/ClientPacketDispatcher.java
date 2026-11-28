@@ -1,6 +1,7 @@
 package cn.or15.cargoverse.network;
 
 import cn.or15.cargoverse.locator.CargoLocatorType;
+import cn.or15.cargoverse.navigation.PlayerNavigationWaypoint;
 import net.minecraft.core.BlockPos;
 
 import java.util.List;
@@ -25,8 +26,8 @@ public final class ClientPacketDispatcher {
         handler = Objects.requireNonNull(clientHandler, "clientHandler");
     }
 
-    public static void openNavigationGuideMap(OpenNavigationGuideMapPacket packet) {
-        handler.openNavigationGuideMap(packet);
+    public static void syncPlayerNavigation(PlayerNavigationWaypoint waypoint) {
+        handler.syncPlayerNavigation(waypoint);
     }
 
     public static void openCargoBlueprint(OpenCargoBlueprintPacket packet) { handler.openCargoBlueprint(packet); }
@@ -96,7 +97,7 @@ public final class ClientPacketDispatcher {
     public interface Handler {
         default void openCargoBlueprint(OpenCargoBlueprintPacket packet) {}
         default void inspectCargo(CargoInspectionPacket packet) { }
-        default void openNavigationGuideMap(OpenNavigationGuideMapPacket packet) {
+        default void syncPlayerNavigation(PlayerNavigationWaypoint waypoint) {
         }
         default void openNavigationGuideSettings(OpenNavigationGuideSettingsPacket packet) {
         }

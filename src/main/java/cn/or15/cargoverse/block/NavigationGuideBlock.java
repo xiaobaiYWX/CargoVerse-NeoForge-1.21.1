@@ -25,7 +25,6 @@ import cn.or15.cargoverse.navigation.PlayerNavigationService;
 import cn.or15.cargoverse.navigation.NavigationGuideConfiguration;
 import net.minecraft.network.chat.Component;
 import cn.or15.cargoverse.network.OpenNavigationGuideSettingsPacket;
-import cn.or15.cargoverse.network.OpenNavigationGuideMapPacket;
 import net.neoforged.neoforge.network.PacketDistributor;
 
 /** Bottom shaft input, horizontal small-cog outputs; the top is not a kinetic port. */
@@ -59,16 +58,7 @@ public final class NavigationGuideBlock extends HorizontalKineticBlock
         if (!stack.is(ModItems.PLAYER_SHIPPING_PROFILE.get())) {
             return super.useItemOn(stack, state, level, pos, player, hand, hit);
         }
-        if (!level.isClientSide && player instanceof ServerPlayer serverPlayer) {
-            var guide = NavigationGuideConfiguration.accessibleGuide(player, level.dimension().location(), pos);
-            if (guide == null) return ItemInteractionResult.sidedSuccess(false);
-            var target = PlayerNavigationService.target(serverPlayer.serverLevel(), player.getUUID());
-            if (target == null) {
-                player.displayClientMessage(Component.translatable("message.cargoverse.navigation_guide.select_first"), true);
-            } else {
-                guide.setDestination(target);
-            }
-        }
+        copyPlayerDestination(level, pos, player);
         // Consume the click so the handbook doesn't also open its GUI.
         return ItemInteractionResult.sidedSuccess(level.isClientSide);
     }
@@ -78,26 +68,33 @@ public final class NavigationGuideBlock extends HorizontalKineticBlock
         if (player.isShiftKeyDown()) {
             openSettings(level, pos, player);
         } else {
-            // Leave off-hand handbook selection available when the main hand is empty.
-            if (player.getMainHandItem().isEmpty()
-                && player.getOffhandItem().is(ModItems.PLAYER_SHIPPING_PROFILE.get())) return InteractionResult.PASS;
-            openEditor(level, pos, player, false);
+            if (!player.getMainHandItem().isEmpty()
+                || player.getOffhandItem().is(ModItems.PLAYER_SHIPPING_PROFILE.get())) return InteractionResult.PASS;
+            copyPlayerDestination(level, pos, player);
         }
         return InteractionResult.sidedSuccess(level.isClientSide);
     }
 
     public static void openSettings(Level level, BlockPos pos, Player player) {
-        openEditor(level, pos, player, true);
-    }
-
-    private static void openEditor(Level level, BlockPos pos, Player player, boolean settings) {
         if (level.isClientSide || !(player instanceof ServerPlayer serverPlayer)) return;
         var guide = NavigationGuideConfiguration.accessibleGuide(player, level.dimension().location(), pos);
         if (guide == null) return;
-        if (settings) PacketDistributor.sendToPlayer(serverPlayer, new OpenNavigationGuideSettingsPacket(
+        PacketDistributor.sendToPlayer(serverPlayer, new OpenNavigationGuideSettingsPacket(
             level.dimension().location(), pos, guide.pidSettings()));
-        else PacketDistributor.sendToPlayer(serverPlayer, new OpenNavigationGuideMapPacket(
-            level.dimension().location(), pos, guide.destination()));
+    }
+
+    private static void copyPlayerDestination(Level level, BlockPos pos, Player player) {
+        if (level.isClientSide || !(player instanceof ServerPlayer serverPlayer)) return;
+        var guide = NavigationGuideConfiguration.accessibleGuide(player, level.dimension().location(), pos);
+        if (guide == null) return;
+        var target = PlayerNavigationService.target(serverPlayer.serverLevel(), player.getUUID());
+        if (target == null) {
+            player.displayClientMessage(Component.translatable("message.cargoverse.navigation_guide.select_first"), true);
+            return;
+        }
+        guide.setDestination(target);
+        player.displayClientMessage(Component.translatable("message.cargoverse.navigation_guide.destination_written",
+            target.displayName()), true);
     }
     @Override public Class<NavigationGuideBlockEntity> getBlockEntityClass() {
         return NavigationGuideBlockEntity.class;

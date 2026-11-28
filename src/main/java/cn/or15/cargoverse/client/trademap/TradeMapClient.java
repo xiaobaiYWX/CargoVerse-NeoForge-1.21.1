@@ -1,7 +1,7 @@
 package cn.or15.cargoverse.client.trademap;
 
 import cn.or15.cargoverse.CargoVerseMod;
-import cn.or15.cargoverse.navigation.NavigationTarget;
+import cn.or15.cargoverse.navigation.PlayerNavigationWaypoint;
 import cn.or15.cargoverse.network.TradeMapStructureMarkersPacket;
 import cn.or15.cargoverse.network.TradeMapTradePointMarkersPacket;
 import net.minecraft.client.Minecraft;
@@ -20,10 +20,8 @@ import net.neoforged.neoforge.event.level.ChunkEvent;
 
 import java.util.List;
 import java.util.Locale;
-import java.util.function.Consumer;
-import java.util.function.Supplier;
 
-/** Shared player map facade: lifecycle, host-specific views, queries and network delivery. */
+/** Player map facade for lifecycle, views, queries and network delivery. */
 @EventBusSubscriber(modid = CargoVerseMod.MOD_ID, value = Dist.CLIENT)
 public final class TradeMapClient {
     private static final TradeMapClientController CONTROLLER =
@@ -62,14 +60,8 @@ public final class TradeMapClient {
         return new TradeMapView(CONTROLLER, playerPosition());
     }
 
-    /** Shares map knowledge, not destination state, with the handbook or other instruments. */
-    public static TradeMapView createInstrumentView(
-        Supplier<NavigationTarget> destination, Consumer<NavigationTarget> update) {
-        var selection = new TradeMapInstrumentSelection();
-        return new TradeMapView(CONTROLLER, playerPosition(), marker -> {
-            var level = Minecraft.getInstance().level;
-            if (level != null) selection.select(marker, level.dimension().location(), update);
-        }, () -> selection.reference(destination.get(), CONTROLLER::knownDestinationReference));
+    public static void receiveNavigation(PlayerNavigationWaypoint waypoint) {
+        CONTROLLER.receiveNavigation(waypoint);
     }
 
     private static Vec3 playerPosition() {

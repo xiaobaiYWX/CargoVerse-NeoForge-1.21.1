@@ -1,5 +1,6 @@
 package cn.or15.cargoverse.system;
 
+import cn.or15.cargoverse.navigation.PlayerNavigationService;
 import cn.or15.cargoverse.player.PlayerProfileDefinitionReloadListener;
 import cn.or15.cargoverse.registry.ModItems;
 import cn.or15.cargoverse.trademap.marker.TradeMapSharedMarkerSync;
@@ -11,9 +12,7 @@ import net.neoforged.bus.api.IEventBus;
 /** 玩家档案系统：航运手册、贸易地图、许可证和玩家长期进度。 */
 public final class PlayerProfileSystem {
     public static void registerGameEvents(IEventBus gameBus) {
-        gameBus.addListener(cn.or15.cargoverse.navigation.PlayerNavigationService::onLogin);
-        gameBus.addListener(cn.or15.cargoverse.navigation.PlayerNavigationService::onLogout);
-        gameBus.addListener(cn.or15.cargoverse.navigation.PlayerNavigationService::onDimensionChange);
+        gameBus.addListener(PlayerNavigationService::onLogin);
         gameBus.addListener(
             PlayerProfileDefinitionReloadListener::onAddReloadListeners);
         TradeMapStructureDiscovery.registerGameEvents(gameBus);

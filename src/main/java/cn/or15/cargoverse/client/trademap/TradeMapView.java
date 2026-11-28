@@ -9,10 +9,8 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
-import java.util.function.Consumer;
-import java.util.function.Supplier;
 
-/** Reusable player-state map canvas; each host supplies its own destination interaction. */
+/** Player-state map canvas for the shipping handbook. */
 public final class TradeMapView {
     private static final double MIN_SCALE = 0.125D;
     private static final double MAX_SCALE = 1.0D;
@@ -20,7 +18,6 @@ public final class TradeMapView {
     private final TradeMapClientController controller;
     private final TradeMapTileTextureCache textureCache;
     private final TradeMapMarkerLayer markerLayer;
-    private final Supplier<TradeMapSelectableMarker.Reference> destination;
     private double centerBlockX;
     private double centerBlockZ;
     private double sourceBlockX;
@@ -35,16 +32,9 @@ public final class TradeMapView {
     private double scale = 1.0D;
 
     TradeMapView(TradeMapClientController controller, Vec3 sourcePosition) {
-        this(controller, sourcePosition, controller::navigateTo, controller::navigationReference);
-    }
-
-    TradeMapView(TradeMapClientController controller, Vec3 sourcePosition,
-                 Consumer<TradeMapSelectableMarker> navigateTo,
-                 Supplier<TradeMapSelectableMarker.Reference> destination) {
         this.controller = controller;
         this.markerLayer = new TradeMapMarkerLayer(controller::marker,
-            this::centerOnMarker, navigateTo, destination);
-        this.destination = destination;
+            this::centerOnMarker, controller::navigateTo, controller::navigationReference);
         this.textureCache = controller.textureCache();
         this.sourceBlockX = sourcePosition.x;
         this.sourceBlockZ = sourcePosition.z;
@@ -227,7 +217,11 @@ public final class TradeMapView {
 
     /** Focus the personal destination, including structures and non-broadcast marker records. */
     public boolean focusNavigationDestination() {
-        return focusMarker(controller.marker(destination.get()));
+        if (focusMarker(controller.marker(controller.navigationReference()))) return true;
+        var target = controller.navigationDestination();
+        if (target == null) return false;
+        centerOnPosition(target.position());
+        return true;
     }
 
     /** Coordinate snapshots remain usable even when their marker is no longer in the catalogue. */

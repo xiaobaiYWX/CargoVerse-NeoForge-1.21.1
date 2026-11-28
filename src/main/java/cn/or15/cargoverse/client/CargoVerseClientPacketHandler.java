@@ -33,12 +33,8 @@ final class CargoVerseClientPacketHandler implements ClientPacketDispatcher.Hand
             minecraft.setScreen(new cn.or15.cargoverse.client.screen.CargoBlueprintScreen(packet.details()));
         }
     }
-    @Override public void openNavigationGuideMap(
-        cn.or15.cargoverse.network.OpenNavigationGuideMapPacket packet) {
-        var minecraft = Minecraft.getInstance();
-        if (minecraft.level != null && minecraft.level.dimension().location().equals(packet.dimension())) {
-            minecraft.setScreen(new cn.or15.cargoverse.client.screen.NavigationGuideMapScreen(packet));
-        }
+    @Override public void syncPlayerNavigation(cn.or15.cargoverse.navigation.PlayerNavigationWaypoint waypoint) {
+        TradeMapClient.receiveNavigation(waypoint);
     }
     @Override public void openNavigationGuideSettings(
         cn.or15.cargoverse.network.OpenNavigationGuideSettingsPacket packet) {

@@ -9,7 +9,6 @@ import org.junit.jupiter.api.io.TempDir;
 
 import java.nio.file.Path;
 import java.util.List;
-import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
@@ -93,11 +92,10 @@ class TradeMapTradePointMarkerStoreTest {
         var store = new TradeMapTradePointMarkerStore(directory);
         store.putAll(List.of(entry));
         var navigation = new TradeMapNavigationSession();
-        UUID player = UUID.randomUUID();
-        navigation.select(store.find(entry.instanceId()), player);
+        navigation.select(store.find(entry.instanceId()), entry.dimension());
         store.apply(List.of(), List.of(entry.instanceId()));
         assertEquals(0, store.markersInside(0, 0, 100, 100).size());
-        assertEquals("Trade Beacon", navigation.resolve(player,
+        assertEquals("Trade Beacon", navigation.resolve(entry.dimension(),
             ref -> store.find(ref.instanceId())).name().getString());
         store.flush();
         var reloaded = new TradeMapTradePointMarkerStore(directory);
