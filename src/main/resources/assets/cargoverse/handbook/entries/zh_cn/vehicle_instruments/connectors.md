@@ -28,4 +28,4 @@ icon: cargoverse:player_shipping_profile
 
 货柜稳定跟随、整组连接有效后，再进行低速起吊测试。
 
-满载试航见[载荷、质量与配平](entry:cargoverse:vehicle_instruments/balance)，港内搬运见[货柜轨道与装卸](entry:cargoverse:vehicle_instruments/handling)。
+满载试航见[载荷、质量与配平](entry:cargoverse:vehicle_instruments/balance)，吊装和短距离搬运可参考[机械直轨与滑车](entry:cargoverse:vehicle_instruments/handling)。

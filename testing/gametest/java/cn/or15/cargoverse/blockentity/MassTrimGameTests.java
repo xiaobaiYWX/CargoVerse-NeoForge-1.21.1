@@ -7,6 +7,8 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.context.DirectionalPlaceContext;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.RedStoneWireBlock;
@@ -21,16 +23,25 @@ public final class MassTrimGameTests {
     private MassTrimGameTests() {}
 
     @GameTest(template = "rail_empty", timeoutTicks = 20, batch = "mass_trim_properties")
-    public static void allSixteenStatesHaveTheirExactSableMass(GameTestHelper helper) {
+    public static void allFacingsHaveTheirExactSableMassAtEveryPower(GameTestHelper helper) {
         var block = ModBlocks.MASS_TRIM_BLOCK.get();
         var state = block.defaultBlockState();
-        helper.setBlock(TRIM, state);
-        helper.assertTrue(block.getStateDefinition().getPossibleStates().size() == 16, "Unexpected trim block state count");
+        helper.assertTrue(block.getStateDefinition().getPossibleStates().size() == 4 * 16, "Unexpected trim block state count");
+        helper.assertTrue(state.getValue(MassTrimBlock.FACING) == Direction.NORTH, "Default model orientation changed");
         helper.assertTrue(state.getValue(MassTrimBlock.POWER) == 0, "Default state is not massless");
-        for (int power = 0; power <= 15; power++) {
-            var powered = state.setValue(MassTrimBlock.POWER, power);
+        for (Direction looking : Direction.Plane.HORIZONTAL) {
+            var context = new DirectionalPlaceContext(helper.getLevel(), helper.absolutePos(TRIM),
+                looking, new ItemStack(block), Direction.UP);
+            var placed = block.getStateForPlacement(context);
+            helper.assertTrue(placed != null && placed.getValue(MassTrimBlock.FACING) == looking.getOpposite(),
+                "Trim block did not face the player looking " + looking);
+        }
+        helper.setBlock(TRIM, state);
+        for (var powered : block.getStateDefinition().getPossibleStates()) {
+            int power = powered.getValue(MassTrimBlock.POWER);
+            Direction facing = powered.getValue(MassTrimBlock.FACING);
             double mass = PhysicsBlockPropertyHelper.getMass(helper.getLevel(), helper.absolutePos(TRIM), powered);
-            helper.assertTrue(mass == power, "Power " + power + " has incorrect Sable mass: " + mass);
+            helper.assertTrue(mass == power, "Power " + power + " facing " + facing + " has incorrect Sable mass: " + mass);
             helper.assertTrue(!powered.hasBlockEntity(), "Trim block unnecessarily owns a block entity");
             helper.assertTrue(Block.isShapeFullBlock(
                 powered.getCollisionShape(helper.getLevel(), helper.absolutePos(TRIM))),
@@ -49,7 +60,7 @@ public final class MassTrimGameTests {
     @GameTest(template = "rail_empty", timeoutTicks = 20, batch = "mass_trim_redstone")
     public static void analogInputTracksAllLevelsAndUsesTheStrongestNeighbor(GameTestHelper helper) {
         var level = helper.getLevel();
-        helper.setBlock(TRIM, ModBlocks.MASS_TRIM_BLOCK.get().defaultBlockState());
+        helper.setBlock(TRIM, ModBlocks.MASS_TRIM_BLOCK.get().defaultBlockState().setValue(MassTrimBlock.FACING, Direction.EAST));
         var target = helper.absolutePos(TRIM);
         var source = target.east();
         level.setBlock(source.below(), Blocks.STONE.defaultBlockState(), Block.UPDATE_ALL);
@@ -70,6 +81,8 @@ public final class MassTrimGameTests {
         helper.assertTrue(level.getBlockState(target).getValue(MassTrimBlock.POWER) == 4, "Lower remaining input was lost");
         wire(helper, source, 0);
         helper.assertTrue(level.getBlockState(target).getValue(MassTrimBlock.POWER) == 0, "Trim power latched after losing input");
+        helper.assertTrue(level.getBlockState(target).getValue(MassTrimBlock.FACING) == Direction.EAST,
+            "Changing power changed the trim block facing");
         helper.succeed();
     }
 
