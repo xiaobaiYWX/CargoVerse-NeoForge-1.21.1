@@ -3,6 +3,7 @@ package cn.or15.cargoverse.rail;
 import cn.or15.cargoverse.CargoVerseMod;
 import cn.or15.cargoverse.block.CargoRailBlock;
 import cn.or15.cargoverse.blockentity.CargoRailTrolleyBlockEntity;
+import cn.or15.cargoverse.registry.ModParticles;
 import dev.ryanhcode.sable.Sable;
 import dev.ryanhcode.sable.api.physics.constraint.ConstraintJointAxis;
 import dev.ryanhcode.sable.api.physics.constraint.FixedConstraintConfiguration;
@@ -39,6 +40,8 @@ public final class StraightRailTrolleys {
     private static final Map<ServerLevel, State> LEVELS = new IdentityHashMap<>();
     private static final int CAPTURE_INTERVAL_TICKS = 5;
     private static final int ALIGNMENT_TICKS = 8;
+    private static final int SPARK_INTERVAL_TICKS = 2;
+    private static final double MIN_SPARK_TRAVEL = 0.005;
     private static final double AXIAL_VELOCITY_RETAINED_PER_TICK = .85;
     private static final double AXIAL_STOP_SPEED = .05;
     private static final EnumSet<ConstraintJointAxis> LOCKS = EnumSet.of(
@@ -203,7 +206,35 @@ public final class StraightRailTrolleys {
         } catch (RuntimeException error) {
             CargoVerseMod.LOGGER.warn("[StraightRail] Unable to attach trolley at {}", c.trolley.getBlockPos(), error);
             release(state, c, true);
+            return;
         }
+        emitSlidingSpark(level, c, hit, powered);
+    }
+
+    private static void emitSlidingSpark(ServerLevel level, Connection c, Hit hit, boolean powered) {
+        if (!powered || c.handle == null || !c.handle.isValid()) {
+            c.previousSparkPosition = Double.NaN;
+            return;
+        }
+        // Measure along the rail in its own coordinates, including when the trolley crosses a cell.
+        double position = hit.point().dot(hit.axis());
+        double travel = position - c.previousSparkPosition;
+        c.previousSparkPosition = position;
+        if (!Double.isFinite(travel) || Math.abs(travel) < MIN_SPARK_TRAVEL
+            || level.players().isEmpty()
+            || Math.floorMod(level.getGameTime() + c.trolley.getBlockPos().asLong(), SPARK_INTERVAL_TICKS) != 0) return;
+
+        double trailing = -Math.signum(travel);
+        var random = level.getRandom();
+        Vector3d side = new Vector3d(hit.axis()).cross(hit.normal()).mul(random.nextBoolean() ? 1 : -1);
+        // Start just outside the housing at the trailing end of one of the two guides.
+        Vector3d contact = new Vector3d(hit.point()).fma(0.3 * trailing, hit.axis()).fma(0.51, side);
+        Vector3d origin = global(c.main, contact);
+        Vector3d velocity = direction(c.main, new Vector3d(side).mul(0.08 + random.nextDouble() * 0.06)
+            .fma(0.1 * trailing, hit.axis()).fma(0.04, hit.normal()));
+        // Vanilla's zero-count particle packet carries one particle with the given velocity.
+        level.sendParticles(ModParticles.SPARKS_CONTINUED.get(), origin.x, origin.y, origin.z,
+            0, velocity.x, velocity.y, velocity.z, 1.0);
     }
 
     private static void updateStopLimits(ServerLevel level, Connection c) {
@@ -282,6 +313,7 @@ public final class StraightRailTrolleys {
         int alignmentTicks;
         Vector3d slideOrigin;
         double lowerLimit = Double.NaN, upperLimit = Double.NaN;
+        double previousSparkPosition = Double.NaN;
 
         Connection(CargoRailTrolleyBlockEntity trolley, ServerSubLevel cargo, Hit hit) {
             this.trolley = trolley;
