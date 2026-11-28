@@ -15,8 +15,6 @@ public final class HandbookArticleReader {
     public enum Navigation { NONE, FORWARD, BACK }
     private static final ResourceLocation PAPER = ResourceLocation.fromNamespaceAndPath("cargoverse",
         "textures/gui/player_shipping_profile/page_turn/blank_page.png");
-    private static final ResourceLocation BACK_ICON = ResourceLocation.fromNamespaceAndPath("cargoverse",
-        "textures/gui/player_shipping_profile/encyclopedia/back_button.png");
     private static final String LANG = HandbookCategory.LANGUAGE_PREFIX;
     private static final int INK = 0xFF70451F;
     private static final int MUTED = 0xFF936A40;
@@ -232,7 +230,7 @@ public final class HandbookArticleReader {
     }
 
     private static void drawBack(GuiGraphics graphics, int x, int y, int mouseX, int mouseY) {
-        graphics.blit(BACK_ICON, x, y, 0, 0, BACK_SIZE, BACK_SIZE, BACK_SIZE, BACK_SIZE);
+        HandbookArtwork.BACK.draw(graphics, HandbookArtwork.ATLAS, x, y);
         GuiButtonFeedback.draw(graphics, x, y, BACK_SIZE, BACK_SIZE, inside(mouseX, mouseY, x, y, BACK_SIZE, BACK_SIZE));
     }
 

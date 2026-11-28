@@ -51,12 +51,6 @@ record TradeMapTradePointMarker(String instanceId, ResourceLocation structureId,
         return Kind.TRADE_POINT;
     }
 
-    TradeMapTradePointMarker withManufacturer(String name) {
-        return new TradeMapTradePointMarker(instanceId, structureId, displayName,
-            prosperityLevel, position, minX, minZ, maxX, maxZ,
-            consumedCargoGoods, outputCargoGoods, discovery, lastVisitedAt, name);
-    }
-
     boolean playerTradePoint() {
         return prosperityLevel
             == cn.or15.cargoverse.network.TradeMapTradePointMarkersPacket

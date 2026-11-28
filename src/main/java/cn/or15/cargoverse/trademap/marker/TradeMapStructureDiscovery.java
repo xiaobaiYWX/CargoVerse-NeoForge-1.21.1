@@ -10,10 +10,8 @@ import cn.or15.cargoverse.trade.TradePointStructureBindingReloadListener;
 import cn.or15.cargoverse.trade.TradePointStructureInstanceSavedData;
 import cn.or15.cargoverse.trademap.TradeMapDiscoveryInfo;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
@@ -34,6 +32,9 @@ import java.util.Set;
 public final class TradeMapStructureDiscovery {
     // Matches ServerPlayer's vanilla CriteriaTriggers.LOCATION cadence.
     private static final int CHECK_INTERVAL_TICKS = 20;
+    private static final Set<ResourceLocation> HIDDEN_STRUCTURES = Set.of(
+        ResourceLocation.withDefaultNamespace("nether_fossil"),
+        ResourceLocation.withDefaultNamespace("buried_treasure"));
     private static final PlayerSessionStore<DiscoveryState> SESSIONS = new PlayerSessionStore<>();
 
     public static void registerGameEvents(IEventBus bus) { SESSIONS.registerGameEvents(bus); }
@@ -75,18 +76,13 @@ public final class TradeMapStructureDiscovery {
                     seenTradePoints, discoveredTradePoints);
                 continue;
             }
-            Holder<Structure> holder = registry.getHolder(ResourceKey.create(
-                Registries.STRUCTURE, structureId)).orElse(null);
-            TradeMapStructureMarkerRules.Resolution resolution =
-                TradeMapStructureMarkerRules.INSTANCE.resolve(structureId, holder);
-            if (!resolution.visible()) continue;
+            if (HIDDEN_STRUCTURES.contains(structureId)) continue;
 
             // This is the same piece-level containment query used by vanilla
             // LocationPredicate for advancements such as entering a fortress.
             StructureStart start = level.structureManager()
                 .getStructureWithPieceAt(position, structure);
-            add(player, level, structureId, resolution.iconSet(), resolution.displayName(),
-                start, previousStructures, seenStructures, discovered);
+            add(player, level, structureId, start, previousStructures, seenStructures, discovered);
         }
 
         if (!discovered.isEmpty()) {
@@ -104,7 +100,6 @@ public final class TradeMapStructureDiscovery {
 
     private static void add(ServerPlayer player, ServerLevel level,
                             ResourceLocation structureId,
-                            ResourceLocation iconSet, String displayName,
                             StructureStart start,
                             Set<String> previouslyActive,
                             Set<String> seenAtPosition,
@@ -117,7 +112,7 @@ public final class TradeMapStructureDiscovery {
         BoundingBox bounds = start.getBoundingBox();
         TradeMapSharedMarkerSavedData.StructureMarker candidate =
             new TradeMapSharedMarkerSavedData.StructureMarker(instanceId, dimension,
-                structureId, iconSet, displayName, bounds.getCenter(),
+                structureId, bounds.getCenter(),
                 bounds.minX(), bounds.minZ(), bounds.maxX(), bounds.maxZ(),
                 new TradeMapDiscoveryInfo(player.getGameProfile().getName(),
                     System.currentTimeMillis()));

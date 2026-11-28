@@ -97,7 +97,7 @@ public final class SupplyCatalogScreen extends CargoScreen {
     }
 
     private static void blit(GuiGraphics graphics, int x, int y, int u, int v, int width, int height) {
-        graphics.blit(ATLAS, x, y, u, v, width, height, PANEL_WIDTH, ATLAS_HEIGHT);
+        graphics.blit(ATLAS, x, y, u, v, width, height, 256, ATLAS_HEIGHT);
     }
 
     @Override public boolean mouseScrolled(double x, double y, double scrollX, double scrollY) {

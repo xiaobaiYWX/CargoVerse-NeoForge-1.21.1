@@ -42,7 +42,6 @@ public final class TradeMapGameTests {
             "Unbound beacon rejected a name change");
         var data = TradeMapSharedMarkerSavedData.get(helper.getLevel().getServer());
         helper.assertTrue(!beacon.beaconBroadcasting() && beacon.beaconRotorAngle(0.5F) == 0
-            && data.navigationMarkers().stream().noneMatch(marker -> marker.position().equals(beacon.getBlockPos()))
             && data.playerTradePoints().stream().noneMatch(marker -> marker.position().equals(beacon.getBlockPos())),
             "Unbound beacon broadcast or animated");
         helper.succeed();
@@ -72,7 +71,6 @@ public final class TradeMapGameTests {
             .filter(value -> value.position().equals(beacon.getBlockPos())).findFirst().orElseThrow();
         helper.assertTrue(beacon.beaconBroadcasting()
             && beacon.beaconRotorAngle(0.5F) != beacon.beaconRotorAngle(0), "Bound beacon did not animate");
-        helper.assertTrue(marker.visibleTo(java.util.UUID.randomUUID()), "Bound marker was not publicly visible");
         beacon.unbind();
         helper.assertTrue(data.playerTradePoint(marker.markerId()) == null && !beacon.beaconBroadcasting(),
             "Unbinding retained a live broadcast");

@@ -30,7 +30,7 @@ class TradeMapInfoSelectionStateTest {
         var tradePoint = marker();
         var structure = new TradeMapStructureMarker(tradePoint.instanceId(),
             ResourceLocation.parse("minecraft:village_plains"),
-            ResourceLocation.parse("cargoverse:village"), "Village", BlockPos.ZERO,
+            BlockPos.ZERO,
             0, 0, 1, 1, new TradeMapDiscoveryInfo("", 0L), 0L);
 
         state.select(structure);

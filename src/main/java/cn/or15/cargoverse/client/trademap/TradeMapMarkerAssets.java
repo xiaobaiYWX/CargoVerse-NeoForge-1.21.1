@@ -1,12 +1,19 @@
 package cn.or15.cargoverse.client.trademap;
 
+import cn.or15.cargoverse.client.gui.GuiAtlasRegion;
 import net.minecraft.resources.ResourceLocation;
 
 /** Single source of truth for map-marker artwork dimensions and locations. */
 final class TradeMapMarkerAssets {
-    static final ResourceLocation DESTINATION_BADGE = ResourceLocation.fromNamespaceAndPath("cargoverse",
-        "textures/gui/trade_map/markers/navigation_target.png");
-    static final int DESTINATION_BADGE_SIZE = 38;
+    static final ResourceLocation MARKER_ATLAS = ResourceLocation.parse("cargoverse:textures/gui/trade_map/marker_widgets.png");
+    static final GuiAtlasRegion STRUCTURE_START = new GuiAtlasRegion(2, 2, 65, 89);
+    static final GuiAtlasRegion STRUCTURE_EXTENSION = new GuiAtlasRegion(72, 2, 50, 43);
+    static final GuiAtlasRegion STRUCTURE_END = new GuiAtlasRegion(126, 2, 16, 43);
+    static final GuiAtlasRegion TRADE_POINT_START = new GuiAtlasRegion(2, 96, 62, 96);
+    static final GuiAtlasRegion TRADE_POINT_EXTENSION = new GuiAtlasRegion(72, 96, 50, 35);
+    static final GuiAtlasRegion TRADE_POINT_END = new GuiAtlasRegion(126, 96, 27, 47);
+    static final GuiAtlasRegion DESTINATION_BADGE = new GuiAtlasRegion(157, 2, 38, 38);
+    static final int DESTINATION_BADGE_SIZE = DESTINATION_BADGE.width();
     private static final int DESTINATION_BADGE_GAP = 4;
 
     static NavigationBadgeLayout navigationBadgeLayout(int markerLeft, int iconCenterY) {
@@ -15,9 +22,6 @@ final class TradeMapMarkerAssets {
     }
 
     record NavigationBadgeLayout(int left, int top) {}
-    static final ResourceLocation STRUCTURE_START = markerBackground("start");
-    static final ResourceLocation STRUCTURE_EXTENSION = markerBackground("extension");
-    static final ResourceLocation STRUCTURE_END = markerBackground("end");
     static final int STRUCTURE_START_WIDTH = 65;
     static final int STRUCTURE_START_HEIGHT = 89;
     static final int STRUCTURE_EXTENSION_WIDTH = 50;
@@ -31,12 +35,6 @@ final class TradeMapMarkerAssets {
     static final int STRUCTURE_ICON_CENTER_Y = 29;
     static final int STRUCTURE_TEXT_PADDING = 10;
 
-    static final ResourceLocation TRADE_POINT_START =
-        tradePointMarkerBackground("start");
-    static final ResourceLocation TRADE_POINT_EXTENSION =
-        tradePointMarkerBackground("extension");
-    static final ResourceLocation TRADE_POINT_END =
-        tradePointMarkerBackground("end");
     static final int TRADE_POINT_START_WIDTH = 62;
     static final int TRADE_POINT_START_HEIGHT = 96;
     static final int TRADE_POINT_EXTENSION_WIDTH = 50;
@@ -50,55 +48,4 @@ final class TradeMapMarkerAssets {
     static final int TRADE_POINT_ICON_CENTER_X = 27;
     static final int TRADE_POINT_ICON_CENTER_Y = 27;
     static final int TRADE_POINT_TEXT_PADDING = 10;
-    static final ResourceLocation NAVIGATION_END =
-        navigationMarkerBackground("end");
-    static final ResourceLocation NAVIGATION_EXTENSION =
-        navigationMarkerBackground("extension");
-    static final ResourceLocation NAVIGATION_START =
-        navigationMarkerBackground("start");
-    static final ResourceLocation NAVIGATION_END_RIGHT =
-        navigationMarkerBackground("end1");
-    static final int NAVIGATION_START_WIDTH = 17;
-    static final int NAVIGATION_START_HEIGHT = 73;
-    static final int NAVIGATION_EXTENSION_SOURCE_WIDTH = 36;
-    static final int NAVIGATION_BAR_HEIGHT = 40;
-    static final int NAVIGATION_END_WIDTH = 16;
-    static final int NAVIGATION_ANCHOR_X = 8;
-    static final int NAVIGATION_ANCHOR_Y = 72;
-    static final int NAVIGATION_TEXT_PADDING = 10;
-    private static final int NAVIGATION_MINIMUM_SIDE_WIDTH = 18;
-    static final int MARKER_INK = 0xFF4B3425;
-
-    static NavigationLabelLayout navigationLabelLayout(int textWidth) {
-        int remaining = Math.max(NAVIGATION_MINIMUM_SIDE_WIDTH * 2,
-            Math.max(0, textWidth) + NAVIGATION_TEXT_PADDING * 2
-                - NAVIGATION_START_WIDTH);
-        int left = remaining / 2;
-        int right = remaining - left;
-        return new NavigationLabelLayout(left, right,
-            left + NAVIGATION_START_WIDTH + right);
-    }
-
-    record NavigationLabelLayout(int leftExtensionWidth,
-                                 int rightExtensionWidth,
-                                 int contentWidth) {
-    }
-
-    private static ResourceLocation markerBackground(String path) {
-        return ResourceLocation.fromNamespaceAndPath("cargoverse",
-            "textures/gui/trade_map/marker_background/" + path + ".png");
-    }
-
-    private static ResourceLocation tradePointMarkerBackground(String path) {
-        return ResourceLocation.fromNamespaceAndPath("cargoverse",
-            "textures/gui/trade_map/trade_point_marker_background/" + path + ".png");
-    }
-
-    private static ResourceLocation navigationMarkerBackground(String path) {
-        return ResourceLocation.fromNamespaceAndPath("cargoverse",
-            "textures/gui/trade_map/navigation_marker_background/" + path + ".png");
-    }
-
-    private TradeMapMarkerAssets() {
-    }
 }

@@ -1,13 +1,12 @@
 package cn.or15.cargoverse.client.screen;
 
-import cn.or15.cargoverse.CargoVerseMod;
+import cn.or15.cargoverse.client.handbook.HandbookArtwork;
 import cn.or15.cargoverse.client.ItemCargoNames;
 import cn.or15.cargoverse.client.gui.CargoClassIcon;
 import cn.or15.cargoverse.client.preview.CargoStructurePreview;
 import cn.or15.cargoverse.player.PlayerShippingProfileCargoContainerData;
 import cn.or15.cargoverse.player.PlayerShippingProfileViewData;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
 
 import java.util.List;
 import java.util.Locale;
@@ -22,9 +21,6 @@ final class PlayerShippingProfileCargoArchivePage {
     private static final float PREVIEW_SCALE = 1.05F;
     private static final int VALUE_X = 53;
     private static final int TRAITS_OFFSET_Y = -3;
-    private static final ResourceLocation DELETE_BUTTON =
-        ResourceLocation.fromNamespaceAndPath(CargoVerseMod.MOD_ID,
-            "textures/gui/player_shipping_profile/delete_button.png");
     private static final int DELETE_X = 86;
     private static final int DELETE_Y = -6;
     private static final int DELETE_WIDTH = 21;
@@ -109,10 +105,8 @@ final class PlayerShippingProfileCargoArchivePage {
 
     private static void renderDeleteButton(
         PlayerShippingProfileContent.PageCanvas canvas) {
-        canvas.graphics().blit(DELETE_BUTTON, canvas.screenX(DELETE_X),
-            canvas.screenY(DELETE_Y), DELETE_WIDTH, DELETE_HEIGHT,
-            0.0F, 0.0F, DELETE_WIDTH, DELETE_HEIGHT,
-            DELETE_WIDTH, DELETE_HEIGHT);
+        HandbookArtwork.DELETE.draw(canvas.graphics(), HandbookArtwork.ATLAS,
+            canvas.screenX(DELETE_X), canvas.screenY(DELETE_Y));
         canvas.buttonFeedback(DELETE_X, DELETE_Y, DELETE_WIDTH, DELETE_HEIGHT);
     }
 

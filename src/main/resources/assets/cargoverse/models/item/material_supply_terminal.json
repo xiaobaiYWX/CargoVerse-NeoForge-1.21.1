@@ -11,7 +11,7 @@
     "5": "cargoverse:block/trade_terminal/natural/terminal_components_1",
     "6": "cargoverse:block/trade_terminal/natural/miscellaneous",
     "7": "cargoverse:block/trade_terminal/natural/box/box",
-    "8": "cargoverse:block/trade_terminal/natural/cargo_drones",
+    "8": "cargoverse:block/shared/cargo_drones",
     "particle": "cargoverse:block/trade_terminal/natural/box/box"
   },
   "elements": [

@@ -1,7 +1,6 @@
 package cn.or15.cargoverse.client.trademap;
 
 import cn.or15.cargoverse.network.TradeMapStructureMarkersPacket;
-import cn.or15.cargoverse.trademap.marker.TradeMapMarkerIconSets;
 import cn.or15.cargoverse.trademap.TradeMapDiscoveryInfo;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceLocation;
@@ -15,7 +14,7 @@ import java.util.Map;
 /** Small client-local index independent from terrain raster cache versions. */
 final class TradeMapStructureMarkerStore {
     private static final int MAGIC = 0x43564D53; // CVMS
-    private static final int VERSION = 7;
+    private static final int VERSION = 8;
     private static final int MAX_MARKERS = 100_000;
 
     private final Path file;
@@ -47,14 +46,13 @@ final class TradeMapStructureMarkerStore {
         if (entries == null) return;
         long now = System.currentTimeMillis();
         for (TradeMapStructureMarkersPacket.Entry entry : entries) {
-            if (entry == null || entry.instanceId().isBlank()
-                || !TradeMapMarkerIconSets.isStructureIconSet(entry.iconSet())) continue;
+            if (entry == null || entry.instanceId().isBlank()) continue;
             TradeMapStructureMarker previous = this.markers.get(entry.instanceId());
             if (previous == null && this.markers.size() >= MAX_MARKERS) break;
             long lastVisitedAt = previous == null ? 0L : previous.lastVisitedAt();
             if (entry.visitedByRecipient()) lastVisitedAt = now;
             TradeMapStructureMarker marker = new TradeMapStructureMarker(entry.instanceId(),
-                entry.structureId(), entry.iconSet(), entry.displayName(), entry.position(),
+                entry.structureId(), entry.position(),
                 entry.minX(), entry.minZ(), entry.maxX(), entry.maxZ(),
                 entry.discovery(), lastVisitedAt);
             this.markers.put(entry.instanceId(), marker);
@@ -72,8 +70,6 @@ final class TradeMapStructureMarkerStore {
                 for (TradeMapStructureMarker marker : this.markers.values()) {
                     output.writeUTF(marker.instanceId());
                     output.writeUTF(marker.structureId().toString());
-                    output.writeUTF(marker.iconSet().toString());
-                    output.writeUTF(marker.displayName());
                     output.writeInt(marker.position().getX());
                     output.writeInt(marker.position().getY());
                     output.writeInt(marker.position().getZ());
@@ -95,8 +91,6 @@ final class TradeMapStructureMarkerStore {
             for (int index = 0; index < count; index++) {
                 String instanceId = input.readUTF();
                 ResourceLocation structureId = ResourceLocation.tryParse(input.readUTF());
-                ResourceLocation iconSet = ResourceLocation.tryParse(input.readUTF());
-                String displayName = input.readUTF();
                 BlockPos position = new BlockPos(input.readInt(), input.readInt(), input.readInt());
                 int minX = input.readInt();
                 int minZ = input.readInt();
@@ -105,10 +99,9 @@ final class TradeMapStructureMarkerStore {
                 TradeMapDiscoveryInfo discovery = new TradeMapDiscoveryInfo(
                     input.readUTF(), input.readLong());
                 long lastVisitedAt = input.readLong();
-                if (!instanceId.isBlank() && structureId != null
-                    && TradeMapMarkerIconSets.isStructureIconSet(iconSet)) {
+                if (!instanceId.isBlank() && structureId != null) {
                     TradeMapStructureMarker marker = new TradeMapStructureMarker(instanceId,
-                        structureId, iconSet, displayName, position,
+                        structureId, position,
                         minX, minZ, maxX, maxZ, discovery, lastVisitedAt);
                     this.markers.put(instanceId, marker);
                     this.spatialIndex.upsert(instanceId, marker.minX(), marker.minZ(),

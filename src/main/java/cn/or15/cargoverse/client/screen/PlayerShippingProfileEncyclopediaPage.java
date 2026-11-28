@@ -1,6 +1,7 @@
 package cn.or15.cargoverse.client.screen;
 
 import cn.or15.cargoverse.client.handbook.HandbookCategory;
+import cn.or15.cargoverse.client.handbook.HandbookArtwork;
 import cn.or15.cargoverse.client.handbook.HandbookClient;
 import cn.or15.cargoverse.client.handbook.HandbookDocument;
 import cn.or15.cargoverse.client.handbook.HandbookLibrary;
@@ -29,8 +30,6 @@ final class PlayerShippingProfileEncyclopediaPage {
     static final int ROW_HEIGHT = 15;
     private static final int LIST_LEFT = 9;
     private static final int LIST_RIGHT = 123;
-    private static final ResourceLocation ENTRY_BACKGROUND = ResourceLocation.fromNamespaceAndPath(
-        "cargoverse", "textures/gui/player_shipping_profile/encyclopedia/entry_button.png");
     private static final int INK = 0xFF70451F;
     private static final int MUTED = 0xFF936A40;
     private static final String LANG = HandbookCategory.LANGUAGE_PREFIX;
@@ -213,8 +212,8 @@ final class PlayerShippingProfileEncyclopediaPage {
     }
 
     private static void drawEntryBackground(PlayerShippingProfileContent.PageCanvas canvas, int y) {
-        canvas.graphics().blit(ENTRY_BACKGROUND, canvas.screenX(LIST_LEFT), canvas.screenY(y),
-            LIST_RIGHT - LIST_LEFT, ENTRY_HEIGHT, 0.0F, 0.0F, 114, ENTRY_HEIGHT, 114, ENTRY_HEIGHT);
+        HandbookArtwork.ENTRY_BACKGROUND.draw(canvas.graphics(), HandbookArtwork.ATLAS,
+            canvas.screenX(LIST_LEFT), canvas.screenY(y), LIST_RIGHT - LIST_LEFT, ENTRY_HEIGHT);
     }
 
     private static void drawIcon(PlayerShippingProfileContent.PageCanvas canvas, HandbookCategory category, int x, int y) {

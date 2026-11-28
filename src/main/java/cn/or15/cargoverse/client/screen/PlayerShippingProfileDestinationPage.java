@@ -1,14 +1,14 @@
 package cn.or15.cargoverse.client.screen;
 
 import cn.or15.cargoverse.client.trademap.TradeMapClient;
-import cn.or15.cargoverse.CargoVerseMod;
+import cn.or15.cargoverse.client.gui.GuiAtlasRegion;
+import cn.or15.cargoverse.client.handbook.HandbookArtwork;
 import cn.or15.cargoverse.player.PlayerShippingProfileViewData;
 import com.mojang.blaze3d.systems.RenderSystem;
 import net.minecraft.client.gui.Font;
 import cn.or15.cargoverse.client.gui.GuiButtonFeedback;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
 
 import java.util.Locale;
 
@@ -22,10 +22,6 @@ final class PlayerShippingProfileDestinationPage {
     private static final int SHOW_X = 114, SHOW_WIDTH = 14, SHOW_HEIGHT = 12;
     private static final int DETAILS_X = 57;
     private static final int DETAILS_WIDTH = 72;
-    private static final ResourceLocation CLEAR_ICON = ResourceLocation.fromNamespaceAndPath(
-        CargoVerseMod.MOD_ID, "textures/gui/player_shipping_profile/delete_button.png");
-    private static final ResourceLocation SHOW_ICON = ResourceLocation.fromNamespaceAndPath(
-        CargoVerseMod.MOD_ID, "textures/gui/player_shipping_profile/buttons/show_on_map.png");
 
     enum Action { NONE, CLEAR, SHOW_ON_MAP }
 
@@ -36,8 +32,8 @@ final class PlayerShippingProfileDestinationPage {
                        PlayerShippingProfileViewData profile) {
         centered(canvas, Component.translatable(LANG + "title"), 65, 122, 48, 0.75F);
         var destination = TradeMapClient.navigationDestination();
-        drawButton(canvas, CLEAR_ICON, CLEAR_X, 21, 25, CLEAR_WIDTH, CLEAR_HEIGHT, destination != null);
-        drawButton(canvas, SHOW_ICON, SHOW_X, 14, 12, SHOW_WIDTH, SHOW_HEIGHT, destination != null);
+        drawButton(canvas, HandbookArtwork.DELETE, CLEAR_X, CLEAR_WIDTH, CLEAR_HEIGHT, destination != null);
+        drawButton(canvas, HandbookArtwork.SHOW_ON_MAP, SHOW_X, SHOW_WIDTH, SHOW_HEIGHT, destination != null);
         if (destination == null) {
             centered(canvas, Component.translatable(LANG + "none"), 65, 165, 114, 0.6F);
             return;
@@ -84,15 +80,13 @@ final class PlayerShippingProfileDestinationPage {
     private static int buttonTop(int height) { return BUTTON_Y + BUTTON_SIZE - height; }
 
     private static void drawButton(PlayerShippingProfileContent.PageCanvas canvas,
-                                     ResourceLocation icon, int x, int sourceWidth, int sourceHeight,
+                                     GuiAtlasRegion icon, int x,
                                      int width, int height, boolean enabled) {
         var graphics = canvas.graphics();
         graphics.flush();
         RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, enabled ? 1.0F : 0.35F);
         try {
-            graphics.blit(icon, canvas.screenX(x),
-                canvas.screenY(buttonTop(height)), width, height,
-                0.0F, 0.0F, sourceWidth, sourceHeight, sourceWidth, sourceHeight);
+            icon.draw(graphics, HandbookArtwork.ATLAS, canvas.screenX(x), canvas.screenY(buttonTop(height)), width, height);
             graphics.flush();
         } finally {
             RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);

@@ -6,7 +6,7 @@
   ],
   "textures": {
     "0": "cargoverse:block/automatic_cargo_unloader/box",
-    "1": "cargoverse:block/automatic_cargo_unloader/cargo_drones",
+    "1": "cargoverse:block/shared/cargo_drones",
     "4": "cargoverse:block/automatic_cargo_unloader/automatic_loader",
     "particle": "cargoverse:block/automatic_cargo_unloader/box"
   },

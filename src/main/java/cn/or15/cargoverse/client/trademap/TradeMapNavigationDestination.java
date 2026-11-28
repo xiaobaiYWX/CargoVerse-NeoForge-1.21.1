@@ -2,7 +2,6 @@ package cn.or15.cargoverse.client.trademap;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.phys.Vec3;
 
 import java.util.UUID;
@@ -10,7 +9,7 @@ import java.util.UUID;
 /** Read-only destination for the handbook; no vehicle steering or server state. */
 public record TradeMapNavigationDestination(String markerId, Component name,
                                             BlockPos position, int prosperityLevel,
-                                            UUID ownerId, ResourceLocation structureIconSet) {
+                                            UUID ownerId, TradeMapMarkerIcon markerIcon) {
     public TradeMapNavigationDestination {
         position = position.immutable();
         name = name.copy();
@@ -23,10 +22,7 @@ public record TradeMapNavigationDestination(String markerId, Component name,
                 point.prosperityLevel(), point.ownerId(), null);
             case TradeMapStructureMarker structure -> new TradeMapNavigationDestination(
                 structure.instanceId(), structure.mapName(), structure.position(),
-                0, null, structure.iconSet());
-            case TradeMapNavigationMarker beacon -> new TradeMapNavigationDestination(
-                beacon.instanceId(), beacon.mapName(), beacon.position(), 0, null,
-                ResourceLocation.fromNamespaceAndPath("cargoverse", "lighthouse"));
+                0, null, structure.icon());
         };
     }
 
@@ -37,7 +33,7 @@ public record TradeMapNavigationDestination(String markerId, Component name,
     }
 
     public boolean playerTradePoint() {
-        return structureIconSet == null && prosperityLevel < 0;
+        return markerIcon == null && prosperityLevel < 0;
     }
 
     /** Horizontal, direct map distance: one world block is one metre. */

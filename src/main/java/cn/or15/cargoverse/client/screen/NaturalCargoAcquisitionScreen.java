@@ -14,7 +14,7 @@ import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.util.List;
 
-import static cn.or15.cargoverse.client.screen.NaturalCargoCatalogueCard.ATLAS;
+import static cn.or15.cargoverse.client.screen.NaturalCargoCatalogueCard.BACKGROUND;
 
 /** Read-only acquisition catalogue. Selection never leaves this screen or changes terminal instruments. */
 public final class NaturalCargoAcquisitionScreen extends CargoMenuScreen<NaturalCargoAcquisitionMenu> {
@@ -53,7 +53,7 @@ public final class NaturalCargoAcquisitionScreen extends CargoMenuScreen<Natural
         return super.mouseScrolled(x,y,dx,dy);
     }
     @Override protected void renderBg(GuiGraphics g,float partial,int mx,int my) {
-        g.blit(ATLAS,leftPos,topPos,0,0,227,208,227,256);
+        g.blit(BACKGROUND,leftPos,topPos,0,0,227,208,256,256);
         g.drawString(font,title,leftPos+4,topPos+3,0xff333333,false);
         scrollRow=Math.min(scrollRow,maxScroll());
         var selectedRow=menu.rows().stream().filter(row->!row.locked() && row.key().equals(selected)).findFirst().orElse(null);

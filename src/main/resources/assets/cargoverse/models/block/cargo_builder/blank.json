@@ -6,8 +6,8 @@
     32
   ],
   "textures": {
-    "0": "cargoverse:block/cargo_builder/blank",
-    "particle": "cargoverse:block/cargo_builder/blank"
+    "0": "cargoverse:block/shared/blueprint_blank",
+    "particle": "cargoverse:block/shared/blueprint_blank"
   },
   "elements": [
     {

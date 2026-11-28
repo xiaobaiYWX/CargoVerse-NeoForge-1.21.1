@@ -116,8 +116,7 @@ public final class NaturalTradePointBindingScreen extends CargoMenuScreen<Natura
                 name = font.plainSubstrByWidth(name, available - font.width("...")) + "...";
             g.drawString(font, name, getX() + 4, getY() + 5, 0xFF6B4B32, false);
             if (selection == menu.selectedButton())
-                g.blit(TradePointInformationCabinetAdminScreen.ATLAS,
-                    getX() + 74, getY() + 4, 107, 242, 12, 10, 256, 256);
+                StationBindingArtwork.NATURAL_CHECK.draw(g, StationBindingArtwork.ATLAS, getX() + 74, getY() + 4);
         }
     }
 }

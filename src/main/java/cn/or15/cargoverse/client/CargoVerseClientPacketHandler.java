@@ -4,7 +4,6 @@ import cn.or15.cargoverse.network.CargoDamageFlashPacket;
 import cn.or15.cargoverse.network.ClientPacketDispatcher;
 import cn.or15.cargoverse.network.TradeMapStructureMarkersPacket;
 import cn.or15.cargoverse.network.TradeMapTradePointMarkersPacket;
-import cn.or15.cargoverse.network.TradeMapNavigationMarkersPacket;
 import cn.or15.cargoverse.client.trademap.TradeMapClient;
 import cn.or15.cargoverse.client.screen.CargoTransferOrderScreen;
 import cn.or15.cargoverse.client.screen.TradePointInformationCabinetAdminScreen;
@@ -132,14 +131,6 @@ final class CargoVerseClientPacketHandler implements ClientPacketDispatcher.Hand
     @Override
     public void beginWorldUiSliderSession(WorldUiSliderSessionPacket packet) {
         WorldUiSliderValueScreen.open(packet);
-    }
-
-    @Override
-    public void syncTradeMapNavigationMarkers(
-        List<TradeMapNavigationMarkersPacket.Entry> entries,
-        List<String> removedMarkerIds, boolean fullSnapshot) {
-        TradeMapClient.receiveNavigationMarkers(entries, removedMarkerIds,
-            fullSnapshot);
     }
 
     @Override

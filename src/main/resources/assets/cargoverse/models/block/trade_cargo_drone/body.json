@@ -6,8 +6,8 @@
     32
   ],
   "textures": {
-    "3": "cargoverse:block/trade_terminal/player/cargo_drones",
-    "particle": "cargoverse:block/trade_terminal/player/cargo_drones"
+    "3": "cargoverse:block/shared/cargo_drones",
+    "particle": "cargoverse:block/shared/cargo_drones"
   },
   "elements": [
     {

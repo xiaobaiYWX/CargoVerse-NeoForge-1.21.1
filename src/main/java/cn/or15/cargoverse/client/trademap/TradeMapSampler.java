@@ -40,7 +40,7 @@ final class TradeMapSampler {
         int blockX = chunk.getPos().getMinBlockX() + localX;
         int blockZ = chunk.getPos().getMinBlockZ() + localZ;
         int minY = level.getMinBuildHeight();
-        int y = chunk.getHeight(Heightmap.Types.WORLD_SURFACE, localX, localZ) - 1;
+        int y = chunk.getHeight(Heightmap.Types.WORLD_SURFACE, localX, localZ);
         BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
         for (; y >= minY; y--) {
             pos.set(blockX, y, blockZ);

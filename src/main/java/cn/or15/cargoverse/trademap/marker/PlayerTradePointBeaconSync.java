@@ -2,7 +2,6 @@ package cn.or15.cargoverse.trademap.marker;
 
 import cn.or15.cargoverse.block.PlayerTradeBeaconBlock;
 import cn.or15.cargoverse.blockentity.PlayerTradePointAuxiliaryBlockEntity;
-import cn.or15.cargoverse.network.TradeMapNavigationMarkersPacket;
 import cn.or15.cargoverse.network.TradeMapTradePointMarkersPacket;
 import cn.or15.cargoverse.playertrade.PlayerTradeListing;
 import cn.or15.cargoverse.trademap.TradeMapDiscoveryInfo;
@@ -27,11 +26,7 @@ public final class PlayerTradePointBeaconSync {
             remove(level, previousPosition);
         }
         beacon.setPublishedBeaconPosition(beacon.getBlockPos());
-        String id = markerId(level, beacon.getBlockPos());
         var data = TradeMapSharedMarkerSavedData.get(level.getServer());
-        if (data.removeNavigation(id)) {
-            broadcastNavigation(level, new TradeMapNavigationMarkersPacket(List.of(), List.of(id)));
-        }
         var marker = marker(level, beacon);
         if (data.upsertPlayerTradePoint(marker)) {
             broadcast(level, new TradeMapTradePointMarkersPacket(List.of(entry(marker)), List.of()));
@@ -50,9 +45,6 @@ public final class PlayerTradePointBeaconSync {
         var data = TradeMapSharedMarkerSavedData.get(level.getServer());
         if (data.removePlayerTradePoint(id)) {
             broadcast(level, new TradeMapTradePointMarkersPacket(List.of(), List.of(id)));
-        }
-        if (data.removeNavigation(id)) {
-            broadcastNavigation(level, new TradeMapNavigationMarkersPacket(List.of(), List.of(id)));
         }
     }
 
@@ -83,11 +75,7 @@ public final class PlayerTradePointBeaconSync {
         }
         return new TradeMapSharedMarkerSavedData.PlayerTradePointMarker(id,
             level.dimension().location(), beacon.markerName(), beacon.getBlockPos(),
-            beacon.ownerId(), true, consumed, output);
-    }
-
-    private static void broadcastNavigation(ServerLevel level, TradeMapNavigationMarkersPacket packet) {
-        for (var player : level.players()) PacketDistributor.sendToPlayer(player, packet);
+            beacon.ownerId(), consumed, output);
     }
 
     private static void broadcast(ServerLevel level, TradeMapTradePointMarkersPacket packet) {

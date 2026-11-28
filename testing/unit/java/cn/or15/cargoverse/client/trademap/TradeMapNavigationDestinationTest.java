@@ -64,17 +64,18 @@ class TradeMapNavigationDestinationTest {
 
     @Test
     void structureDestinationUsesItsOwnNameCoordinatesAndMapIcon() {
-        var icon = ResourceLocation.parse("cargoverse:village");
         var marker = new TradeMapStructureMarker("village-one",
-            ResourceLocation.parse("minecraft:village_plains"), icon, "Plains Village",
+            ResourceLocation.parse("minecraft:village_plains"),
             new BlockPos(30, 80, 40), 20, 30, 40, 50,
             new TradeMapDiscoveryInfo("Player", 0L), 0L);
         var destination = TradeMapNavigationDestination.from(marker);
 
         assertEquals("village-one", destination.markerId());
-        assertEquals("Plains Village", destination.name().getString());
+        var name = assertInstanceOf(net.minecraft.network.chat.contents.TranslatableContents.class,
+            destination.name().getContents());
+        assertEquals("screen.cargoverse.trade_map.structure.village", name.getKey());
         assertEquals(marker.position(), destination.position());
-        assertEquals(icon, destination.structureIconSet());
+        assertEquals(TradeMapMarkerIcon.VILLAGE, destination.markerIcon());
         assertFalse(destination.playerTradePoint());
         assertNull(destination.ownerId());
         assertEquals(50.0D, destination.distanceFrom(Vec3.ZERO), 1.0E-9);

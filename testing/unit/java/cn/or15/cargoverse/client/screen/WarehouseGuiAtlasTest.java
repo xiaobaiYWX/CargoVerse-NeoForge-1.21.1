@@ -10,8 +10,8 @@ class WarehouseGuiAtlasTest {
         for (var type : cn.or15.cargoverse.playertrade.PlayerWarehouseType.values()) {
             int x = typeButtonX(type.ordinal());
             assertTrue(x >= TYPE_PANEL_X);
-            assertTrue(x + 10 + CONNECTED_W <= WIDTH);
-            assertTrue(TYPE_BUTTON_Y + 11 + STATUS_H <= HEIGHT);
+            assertTrue(x + 10 + StationBindingArtwork.PLAYER_CHECK.width() <= WIDTH);
+            assertTrue(TYPE_BUTTON_Y + 11 + StationBindingArtwork.PLAYER_CHECK.height() <= HEIGHT);
         }
         assertTrue(typeButtonX(0) > 64);
         assertEquals(java.util.List.of("solid", "liquid", "living"), java.util.Arrays.stream(

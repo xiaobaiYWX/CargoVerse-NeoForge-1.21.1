@@ -154,7 +154,7 @@ public final class CargoBlueprintScreen extends CargoScreen {
 
     /** Source pixels are displayed at the blueprint's existing two-times UI scale. */
     private static void atlas(GuiGraphics g, int x, int y, int u, int v, int width, int height) {
-        g.blit(BACKGROUND, x, y, width * 2, height * 2, u, v, width, height, 224, 256);
+        g.blit(BACKGROUND, x, y, width * 2, height * 2, u, v, width, height, 256, 256);
     }
 
     private void fit(GuiGraphics g, String text, int x, int y, int width, int height) {

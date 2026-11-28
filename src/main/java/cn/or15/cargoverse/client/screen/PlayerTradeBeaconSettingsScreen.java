@@ -26,7 +26,6 @@ public final class PlayerTradeBeaconSettingsScreen extends CargoMenuScreen<Playe
     private static final int SAVE_X = 149, SAVE_Y = 78, BUTTON_SIZE = 18;
     private static final int STATIONS_X = PANEL_WIDTH, STATIONS_Y = 14;
     private static final int STATION_WIDTH = 93, STATION_HEIGHT = 18, STATION_STEP = 19, VISIBLE_STATIONS = 4;
-    private static final int STATION_V = 102, CHECK_U = 93, CHECK_V = 110, CHECK_WIDTH = 12, CHECK_HEIGHT = 10;
     private EditBox nameBox;
     private String draft;
     private final List<StationButton> stationButtons = new ArrayList<>();
@@ -112,14 +111,14 @@ public final class PlayerTradeBeaconSettingsScreen extends CargoMenuScreen<Playe
                 station.id().equals(menu.boundStation()) ? null : station.id()));
         }
         @Override protected void renderFace(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
-            g.blit(ATLAS, getX(), getY(), 0, STATION_V, STATION_WIDTH, STATION_HEIGHT, 256, 256);
+            StationBindingArtwork.BEACON_LABEL.draw(g, StationBindingArtwork.ATLAS, getX(), getY());
             if (station != null) {
                 String name = station.name();
                 int available = STATION_WIDTH - 24;
                 if (font.width(name) > available) name = font.plainSubstrByWidth(name, available - font.width("...")) + "...";
                 g.drawString(font, name, getX() + 4, getY() + 5, 0x6B4B32, false);
                 if (station.id().equals(menu.boundStation()))
-                    g.blit(ATLAS, getX() + STATION_WIDTH - 15, getY() + 3, CHECK_U, CHECK_V, CHECK_WIDTH, CHECK_HEIGHT, 256, 256);
+                    StationBindingArtwork.BEACON_CHECK.draw(g, StationBindingArtwork.ATLAS, getX() + STATION_WIDTH - 15, getY() + 3);
             }
         }
     }

@@ -69,7 +69,7 @@ public final class PlayerTradeCoreScreen extends CargoMenuScreen<PlayerTradeCore
     }
     @Override protected void renderLabels(GuiGraphics graphics, int x, int y) {}
     @Override protected void renderBg(GuiGraphics g, float partialTick, int mouseX, int mouseY) {
-        g.blit(ATLAS, leftPos, topPos, 0, 0, WIDTH, PANEL_HEIGHT, WIDTH, ATLAS_HEIGHT);
+        g.blit(ATLAS, leftPos, topPos, 0, 0, WIDTH, PANEL_HEIGHT, 256, ATLAS_HEIGHT);
         var state = menu.snapshot();
         if (!editingName) {
             String name = state == null ? text("loading").getString()

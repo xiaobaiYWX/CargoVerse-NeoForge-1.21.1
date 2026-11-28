@@ -1,7 +1,7 @@
 {
   "parent": "cargoverse:block/trade_point_display_panel",
   "textures": {
-    "north": "cargoverse:block/trade_point_commodity_panel/north",
+    "north": "cargoverse:block/shared/trade_screen_front",
     "south": "cargoverse:block/trade_point_commodity_panel/south",
     "side": "cargoverse:block/trade_point_commodity_panel/side",
     "particle": "cargoverse:block/trade_point_commodity_panel/side"

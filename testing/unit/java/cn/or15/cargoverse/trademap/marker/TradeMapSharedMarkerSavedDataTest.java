@@ -28,6 +28,9 @@ final class TradeMapSharedMarkerSavedDataTest {
         assertEquals("Alice", repeated.marker().discovery().playerName());
         assertEquals(100L, repeated.marker().discovery().discoveredAt());
         assertEquals(1, data.structures().size());
+        var reloaded = TradeMapSharedMarkerSavedData.load(
+            data.save(new net.minecraft.nbt.CompoundTag(), null), null);
+        assertEquals(first, reloaded.structures().iterator().next());
     }
 
     @Test
@@ -42,46 +45,27 @@ final class TradeMapSharedMarkerSavedDataTest {
     }
 
     @Test
-    void navigationMarkersAreUpdatedAndRemovedByStableId() {
-        TradeMapSharedMarkerSavedData data = new TradeMapSharedMarkerSavedData();
-        ResourceLocation dimension = ResourceLocation.withDefaultNamespace("overworld");
-        UUID owner = UUID.randomUUID();
-        assertTrue(data.upsertNavigation(new TradeMapSharedMarkerSavedData.NavigationMarker(
-            "beacon", dimension, "North", BlockPos.ZERO, owner, false)));
-        assertTrue(data.upsertNavigation(new TradeMapSharedMarkerSavedData.NavigationMarker(
-            "beacon", dimension, "South", BlockPos.ZERO.above(), owner, true)));
-        assertEquals("South", data.navigationMarkers().getFirst().displayName());
-        assertTrue(data.navigationMarkers().getFirst().visibleTo(UUID.randomUUID()));
-        assertTrue(data.removeNavigation("beacon"));
-        assertTrue(data.navigationMarkers().isEmpty());
-    }
-
-    @Test
-    void broadcastOffHidesNavigationMarkerEvenFromItsOwner() {
-        UUID owner = UUID.randomUUID();
-        var marker = new TradeMapSharedMarkerSavedData.NavigationMarker("private",
-            ResourceLocation.withDefaultNamespace("overworld"), "Private",
-            BlockPos.ZERO, owner, false);
-
-        assertFalse(marker.visibleTo(owner));
-        assertFalse(marker.visibleTo(UUID.randomUUID()));
-    }
-
-    @Test
-    void legacyBeaconMarkersFollowTheNewBindingRuleOnReload() {
+    void broadcastTradePointMarkersRoundTripAndCanBeWithdrawn() {
         var data = new TradeMapSharedMarkerSavedData();
-        String id = "player_trade_point|minecraft:overworld|1|80|2";
-        var marker = new TradeMapSharedMarkerSavedData.NavigationMarker(id,
-            ResourceLocation.parse("minecraft:overworld"), "Waypoint", BlockPos.ZERO, null, true);
-        data.upsertNavigation(marker);
-        String boundId = "player_trade_point|minecraft:overworld|2|80|2";
-        data.upsertPlayerTradePoint(new TradeMapSharedMarkerSavedData.PlayerTradePointMarker(boundId,
+        String id = "player_trade_point|minecraft:overworld|2|80|2";
+        var marker = new TradeMapSharedMarkerSavedData.PlayerTradePointMarker(id,
             ResourceLocation.withDefaultNamespace("overworld"), "Harbor", BlockPos.ZERO.above(),
-            UUID.randomUUID(), false, List.of(), List.of()));
-        var loaded = TradeMapSharedMarkerSavedData.load(
-            data.save(new net.minecraft.nbt.CompoundTag(), null), null);
-        assertTrue(loaded.navigationMarkers().isEmpty());
-        assertTrue(loaded.playerTradePoint(boundId).visibleTo(UUID.randomUUID()));
+            UUID.randomUUID(), List.of(), List.of());
+        assertTrue(data.upsertPlayerTradePoint(marker));
+        var saved = data.save(new net.minecraft.nbt.CompoundTag(), null);
+        assertFalse(saved.contains("NavigationMarkers"));
+        var loaded = TradeMapSharedMarkerSavedData.load(saved, null);
+        assertEquals(marker, loaded.playerTradePoint(id));
+        assertTrue(loaded.removePlayerTradePoint(id));
+        assertTrue(loaded.playerTradePoints().isEmpty());
+    }
+
+    @Test
+    void rejectsPreviousSharedMarkerFormat() {
+        var saved = new net.minecraft.nbt.CompoundTag();
+        saved.putInt("DataVersion", 4);
+        org.junit.jupiter.api.Assertions.assertThrows(IllegalArgumentException.class,
+            () -> TradeMapSharedMarkerSavedData.load(saved, null));
     }
 
     @Test
@@ -101,7 +85,6 @@ final class TradeMapSharedMarkerSavedDataTest {
         return new TradeMapSharedMarkerSavedData.StructureMarker("instance",
             ResourceLocation.withDefaultNamespace("overworld"),
             ResourceLocation.parse("example:ruin"),
-            ResourceLocation.parse("cargoverse:ruins"), "Ruin",
             new BlockPos(10, 70, 20), 0, 0, 20, 30,
             new TradeMapDiscoveryInfo(player, time));
     }

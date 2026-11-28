@@ -11,7 +11,7 @@ import net.minecraft.world.entity.player.Inventory;
 import java.math.*;
 import java.util.*;
 
-import static cn.or15.cargoverse.client.screen.NaturalCargoCatalogueCard.ATLAS;
+import static cn.or15.cargoverse.client.screen.NaturalCargoCatalogueCard.BACKGROUND;
 
 /** Authored read-only product cards; selection is acknowledged by the server. */
 public final class NaturalCargoSalesScreen extends CargoMenuScreen<NaturalCargoSalesMenu> {
@@ -50,7 +50,7 @@ public final class NaturalCargoSalesScreen extends CargoMenuScreen<NaturalCargoS
         return super.mouseScrolled(x,y,dx,dy);
     }
     @Override protected void renderBg(GuiGraphics g,float partial,int mx,int my) {
-        g.blit(ATLAS,leftPos,topPos,0,0,227,208,227,256);
+        g.blit(BACKGROUND,leftPos,topPos,0,0,227,208,256,256);
         g.drawString(font,title,leftPos+4,topPos+3,0xff333333,false);
         scrollRow=Math.min(scrollRow,maxScroll());
         var selected=menu.catalogueRows().stream().filter(row->!row.locked() && row.key().equals(menu.selected())).findFirst().orElse(null);

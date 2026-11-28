@@ -11,13 +11,15 @@ import java.io.IOException;
 import java.nio.file.Path;
 import java.util.Collection;
 import java.util.LinkedHashMap;
+import java.util.HashSet;
 import java.util.Map;
 import java.util.List;
+import java.util.Set;
 
 /** Client-local discovered trade-point index, separate from generic structures. */
 final class TradeMapTradePointMarkerStore {
     private static final int MAGIC = 0x43565450; // CVTP
-    private static final int VERSION = 5;
+    private static final int VERSION = 6;
     private static final int MAX_MARKERS = 100_000;
 
     private final Path file;
@@ -26,7 +28,7 @@ final class TradeMapTradePointMarkerStore {
     private final TradeMapMarkerSpatialIndex spatialIndex =
         new TradeMapMarkerSpatialIndex();
     private boolean dirty;
-    private final TradeMapMarkerVisibility visibility = new TradeMapMarkerVisibility();
+    private final Set<String> hiddenMarkers = new HashSet<>();
 
     TradeMapTradePointMarkerStore(Path directory) {
         this.file = directory.resolve("trade_point_markers.cvmarks");
@@ -82,7 +84,7 @@ final class TradeMapTradePointMarkerStore {
                 entry.consumedCargoGoods(), entry.outputCargoGoods(),
                 entry.discovery(), now, entry.manufacturerName());
             this.markers.put(entry.instanceId(), marker);
-            if (visibility.show(entry.instanceId())) this.dirty = true;
+            if (hiddenMarkers.remove(entry.instanceId())) this.dirty = true;
             this.spatialIndex.upsert(entry.instanceId(), marker.minX(), marker.minZ(),
                 marker.maxX(), marker.maxZ());
             if (!marker.equals(previous)) this.dirty = true;
@@ -109,15 +111,9 @@ final class TradeMapTradePointMarkerStore {
                     output.writeUTF(marker.discovery().playerName());
                     output.writeLong(marker.discovery().discoveredAt());
                     output.writeLong(marker.lastVisitedAt());
-                }
-                // Optional metadata tail keeps all existing version-5 discoveries readable.
-                output.writeInt(0x4D465256);
-                output.writeInt(this.markers.size());
-                for (var marker : this.markers.values()) {
-                    output.writeUTF(marker.instanceId());
                     output.writeUTF(marker.manufacturerName());
+                    output.writeBoolean(hiddenMarkers.contains(marker.instanceId()));
                 }
-                visibility.write(output);
             });
         if (saved) this.dirty = false;
     }
@@ -140,42 +136,29 @@ final class TradeMapTradePointMarkerStore {
                 TradeMapDiscoveryInfo discovery = new TradeMapDiscoveryInfo(
                     input.readUTF(), input.readLong());
                 long lastVisitedAt = input.readLong();
+                String manufacturerName = input.readUTF();
+                boolean hidden = input.readBoolean();
                 if (!instanceId.isBlank() && structureId != null) {
                     TradeMapTradePointMarker marker = new TradeMapTradePointMarker(
                         instanceId, structureId, displayName, prosperityLevel,
                         position, minX, minZ, maxX, maxZ,
                         consumedCargoGoods, outputCargoGoods,
-                        discovery, lastVisitedAt);
+                        discovery, lastVisitedAt, manufacturerName);
                     this.markers.put(instanceId, marker);
-                    this.spatialIndex.upsert(instanceId, marker.minX(), marker.minZ(),
-                        marker.maxX(), marker.maxZ());
+                    if (hidden) {
+                        this.hiddenMarkers.add(instanceId);
+                    } else {
+                        this.spatialIndex.upsert(instanceId, marker.minX(), marker.minZ(),
+                            marker.maxX(), marker.maxZ());
+                    }
                 }
-            }
-            if (input.available() > 0) {
-                if (input.readInt() != 0x4D465256) {
-                    throw new IOException("Invalid trade-point metadata tail");
-                }
-                int metadataCount = input.readInt();
-                if (metadataCount < 0 || metadataCount > MAX_MARKERS) {
-                    throw new IOException("Invalid trade-point metadata count");
-                }
-                for (int index = 0; index < metadataCount; index++) {
-                    String id = input.readUTF();
-                    String name = input.readUTF();
-                    this.markers.computeIfPresent(id,
-                        (ignored, marker) -> marker.withManufacturer(name));
-                }
-            }
-            visibility.read(input, MAX_MARKERS);
-            for (String id : markers.keySet()) {
-                if (!visibility.visible(id)) spatialIndex.remove(id);
             }
         });
     }
 
     private void hide(String id) {
         if (!markers.containsKey(id)) return;
-        if (visibility.hide(id)) dirty = true;
+        if (hiddenMarkers.add(id)) dirty = true;
         spatialIndex.remove(id);
     }
 

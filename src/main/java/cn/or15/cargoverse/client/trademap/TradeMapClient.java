@@ -4,7 +4,6 @@ import cn.or15.cargoverse.CargoVerseMod;
 import cn.or15.cargoverse.navigation.NavigationTarget;
 import cn.or15.cargoverse.network.TradeMapStructureMarkersPacket;
 import cn.or15.cargoverse.network.TradeMapTradePointMarkersPacket;
-import cn.or15.cargoverse.network.TradeMapNavigationMarkersPacket;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.multiplayer.ClientLevel;
@@ -45,6 +44,13 @@ public final class TradeMapClient {
         if (event.getLevel() instanceof ClientLevel level
             && event.getChunk() instanceof LevelChunk chunk) {
             CONTROLLER.onChunkLoaded(level, chunk.getPos());
+        }
+    }
+
+    @SubscribeEvent
+    public static void onChunkUnload(ChunkEvent.Unload event) {
+        if (event.getLevel() instanceof ClientLevel level) {
+            CONTROLLER.onChunkUnloaded(level, event.getChunk().getPos());
         }
     }
 
@@ -99,13 +105,6 @@ public final class TradeMapClient {
         List<TradeMapTradePointMarkersPacket.Entry> entries,
         List<String> removedMarkerIds, boolean fullPlayerSnapshot) {
         CONTROLLER.receiveTradePointMarkers(entries, removedMarkerIds, fullPlayerSnapshot);
-    }
-
-    public static void receiveNavigationMarkers(
-        List<TradeMapNavigationMarkersPacket.Entry> entries,
-        List<String> removedMarkerIds, boolean fullSnapshot) {
-        CONTROLLER.receiveNavigationMarkers(entries, removedMarkerIds,
-            fullSnapshot);
     }
 
     public static void receiveWorldIdentity(String fingerprint) {

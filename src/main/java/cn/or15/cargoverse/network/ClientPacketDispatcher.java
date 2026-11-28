@@ -86,13 +86,6 @@ public final class ClientPacketDispatcher {
         handler.beginWorldUiSliderSession(packet);
     }
 
-    public static void syncTradeMapNavigationMarkers(
-        List<TradeMapNavigationMarkersPacket.Entry> entries,
-        List<String> removedMarkerIds, boolean fullSnapshot) {
-        handler.syncTradeMapNavigationMarkers(entries, removedMarkerIds,
-            fullSnapshot);
-    }
-
     public static void syncTradeMapWorldIdentity(String fingerprint) {
         handler.syncTradeMapWorldIdentity(fingerprint);
     }
@@ -142,11 +135,6 @@ public final class ClientPacketDispatcher {
 
         default void beginWorldUiSliderSession(
             WorldUiSliderSessionPacket packet) {
-        }
-
-        default void syncTradeMapNavigationMarkers(
-            List<TradeMapNavigationMarkersPacket.Entry> entries,
-            List<String> removedMarkerIds, boolean fullSnapshot) {
         }
 
         default void syncTradeMapWorldIdentity(String fingerprint) {

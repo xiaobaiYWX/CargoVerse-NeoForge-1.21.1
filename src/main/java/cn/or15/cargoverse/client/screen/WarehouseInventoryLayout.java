@@ -12,9 +12,9 @@ public final class WarehouseInventoryLayout {
     public static final int TYPE_PANEL_X = 172, TYPE_PANEL_U = 172, TYPE_PANEL_V = 208, TYPE_PANEL_W = 84, TYPE_PANEL_H = 30;
     public static final int TYPE_BUTTON_Y = PANEL_HEIGHT + 1, TYPE_BUTTON_SIZE = 18;
     public static final int SALE_ARROW_U = 99, PURCHASE_ARROW_U = 107, STATUS_V = 246;
-    public static final int DISCONNECTED_U = 115, DISCONNECTED_W = 9, CONNECTED_U = 125, CONNECTED_W = 11, STATUS_H = 10;
+    public static final int DISCONNECTED_U = 115, DISCONNECTED_W = 9, STATUS_H = 10;
     public static final int STATIONS_X = WIDTH, STATIONS_Y = 16, STATION_W = 116, STATION_H = 18;
-    public static final int STATION_STEP = 22, VISIBLE_STATIONS = 9, STATION_U = 40, STATION_V = 220, STATION_SOURCE_W = 89;
+    public static final int STATION_STEP = 22, VISIBLE_STATIONS = 9;
     public static final int TOTAL_WIDTH = WIDTH + STATION_W;
     public static int maxStationScroll(int count) { return Math.max(0, count - VISIBLE_STATIONS); }
     public static boolean overStations(double x, double y) {

@@ -6,7 +6,7 @@
     64
   ],
   "textures": {
-    "1": "cargoverse:block/trade_terminal/player/cargo_drones",
+    "1": "cargoverse:block/shared/cargo_drones",
     "2": "cargoverse:block/trade_terminal/player/box",
     "4": "cargoverse:block/trade_terminal/player/shipping_point",
     "7": "cargoverse:block/trade_terminal/player/terminal_components_2",

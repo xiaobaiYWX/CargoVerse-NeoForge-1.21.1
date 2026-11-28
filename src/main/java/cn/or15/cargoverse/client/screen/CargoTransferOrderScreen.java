@@ -216,7 +216,7 @@ public final class CargoTransferOrderScreen extends CargoScreen {
         int top = (height - layout.panelHeight()) / 2;
         g.fill(0, 0, width, height, 0x99000000);
         g.blit(layout.atlas(), left, top, 0, 0, CargoTransferConfirmationLayout.WIDTH, layout.panelHeight(),
-            CargoTransferConfirmationLayout.WIDTH, layout.atlasHeight());
+            CargoTransferConfirmationLayout.WIDTH, 256);
         drawFitted(g, title, left + 128, top + 3, 240, 0.85F, TEXT);
         ItemCargoIcon.render(g, order.cargoGood(), left + 20, top + 25, 48);
         drawFitted(g, Component.literal(order.cargoName().isBlank() ? "---" : order.cargoName()),
@@ -301,7 +301,7 @@ public final class CargoTransferOrderScreen extends CargoScreen {
         if (projected == 0) return;
         var layout = CargoTransferConfirmationLayout.SUPPLY;
         graphics.blit(layout.atlas(), x, y, 0, CargoTransferConfirmationLayout.SUPPLY_EXPERIENCE_SOURCE_Y,
-            projected, fill.height(), CargoTransferConfirmationLayout.WIDTH, layout.atlasHeight());
+            projected, fill.height(), CargoTransferConfirmationLayout.WIDTH, 256);
         if (filled < projected) graphics.fill(x + filled, y, x + projected, y + fill.height(), 0x88000000);
     }
 

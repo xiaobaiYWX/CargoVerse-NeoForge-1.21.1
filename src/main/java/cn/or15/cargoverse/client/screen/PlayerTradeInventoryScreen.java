@@ -391,11 +391,10 @@ public final class PlayerTradeInventoryScreen extends CargoMenuScreen<PlayerTrad
         }
         @Override protected void renderFace(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
             // Keep the end cap and selection socket at native resolution while extending the label body.
-            int cap = 16, body = STATION_W - cap;
-            graphics.blit(ATLAS, getX(), getY(), body, STATION_H, STATION_U, STATION_V,
-                STATION_SOURCE_W - cap, STATION_H, 256, 256);
-            graphics.blit(ATLAS, getX() + body, getY(), STATION_U + STATION_SOURCE_W - cap,
-                STATION_V, cap, STATION_H, 256, 256);
+            int body = STATION_W - StationBindingArtwork.TRADE_LABEL_CAP.width();
+            StationBindingArtwork.TRADE_LABEL_BODY.draw(graphics, StationBindingArtwork.ATLAS,
+                getX(), getY(), body, STATION_H);
+            StationBindingArtwork.TRADE_LABEL_CAP.draw(graphics, StationBindingArtwork.ATLAS, getX() + body, getY());
             if (station != null) {
                 String name = station.name();
                 int available = STATION_W - 24;
@@ -403,8 +402,8 @@ public final class PlayerTradeInventoryScreen extends CargoMenuScreen<PlayerTrad
                     name = font.plainSubstrByWidth(name, available - font.width("...")) + "...";
                 graphics.drawString(font, name, getX() + 4, getY() + 5, 0x6B4B32, false);
                 if (station.id().equals(menu.boundStation()))
-                    graphics.blit(ATLAS, getX() + STATION_W - 13, getY() + 4,
-                        CONNECTED_U, STATUS_V, CONNECTED_W, STATUS_H, 256, 256);
+                    StationBindingArtwork.PLAYER_CHECK.draw(graphics, StationBindingArtwork.ATLAS,
+                        getX() + STATION_W - 13, getY() + 4);
             }
         }
     }
@@ -422,9 +421,12 @@ public final class PlayerTradeInventoryScreen extends CargoMenuScreen<PlayerTrad
             if (u >= 0) graphics.blit(ATLAS, getX(), getY(), width, height, u, v, sw, sh, 256, 256);
             if (warehouseType != null && menu.snapshotReceived()) {
                 boolean connected = menu.warehouseConnected(warehouseType);
-                graphics.blit(ATLAS, getX() + 10, getY() + 11,
-                    connected ? CONNECTED_U : DISCONNECTED_U, STATUS_V,
-                    connected ? CONNECTED_W : DISCONNECTED_W, STATUS_H, 256, 256);
+                if (connected) {
+                    StationBindingArtwork.PLAYER_CHECK.draw(graphics, StationBindingArtwork.ATLAS, getX() + 10, getY() + 11);
+                } else {
+                    graphics.blit(ATLAS, getX() + 10, getY() + 11,
+                        DISCONNECTED_U, STATUS_V, DISCONNECTED_W, STATUS_H, 256, 256);
+                }
             }
             if (!active) graphics.fill(getX(), getY(), getX() + width, getY() + height, 0x88000000);
             if (selected) graphics.renderOutline(getX(), getY(), width, height, 0xFFE1C574);

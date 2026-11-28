@@ -1,6 +1,7 @@
 package cn.or15.cargoverse.trademap.marker;
 
 import cn.or15.cargoverse.trademap.TradeMapMarkerNames;
+import cn.or15.cargoverse.maintenance.AuthoritativeSavedData;
 import cn.or15.cargoverse.maintenance.SavedDataLimits;
 import cn.or15.cargoverse.trademap.TradeMapDiscoveryInfo;
 import net.minecraft.core.BlockPos;
@@ -21,19 +22,17 @@ import java.util.UUID;
  */
 public final class TradeMapSharedMarkerSavedData extends SavedData {
     private static final String DATA_NAME = "cargoverse_trade_map_shared_markers";
+    private static final SavedData.Factory<TradeMapSharedMarkerSavedData> FACTORY =
+        new SavedData.Factory<>(TradeMapSharedMarkerSavedData::new, TradeMapSharedMarkerSavedData::load);
 
     private final Map<String, StructureMarker> structures = new LinkedHashMap<>();
-    private final Map<String, NavigationMarker> navigationMarkers =
-        new LinkedHashMap<>();
     private final Map<String, PlayerTradePointMarker> playerTradePoints =
         new LinkedHashMap<>();
     private final Map<String, TradeMapDiscoveryInfo> tradePointDiscoveries =
         new LinkedHashMap<>();
 
     public static TradeMapSharedMarkerSavedData get(MinecraftServer server) {
-        return server.overworld().getDataStorage().computeIfAbsent(
-            new SavedData.Factory<>(TradeMapSharedMarkerSavedData::new,
-                TradeMapSharedMarkerSavedData::load), DATA_NAME);
+        return AuthoritativeSavedData.get(server.overworld(), FACTORY, DATA_NAME);
     }
 
     public static TradeMapSharedMarkerSavedData load(
@@ -54,18 +53,6 @@ public final class TradeMapSharedMarkerSavedData extends SavedData {
         this.structures.put(candidate.instanceId(), candidate);
         setDirty();
         return new StructureRegistration(candidate, true);
-    }
-
-    public synchronized boolean upsertNavigation(NavigationMarker marker) {
-        NavigationMarker previous = this.navigationMarkers.get(marker.markerId());
-        if (marker.equals(previous)) return false;
-        if (previous == null
-            && this.navigationMarkers.size() >= SavedDataLimits.MAX_ENTRIES) {
-            return false;
-        }
-        this.navigationMarkers.put(marker.markerId(), marker);
-        setDirty();
-        return true;
     }
 
     public synchronized TradeMapDiscoveryInfo discoverTradePoint(
@@ -103,12 +90,6 @@ public final class TradeMapSharedMarkerSavedData extends SavedData {
         return this.playerTradePoints.get(safe(markerId, 256));
     }
 
-    public synchronized boolean removeNavigation(String markerId) {
-        if (this.navigationMarkers.remove(safe(markerId, 256)) == null) return false;
-        setDirty();
-        return true;
-    }
-
     public synchronized boolean removePlayerTradePoint(String markerId) {
         if (this.playerTradePoints.remove(safe(markerId, 256)) == null) {
             return false;
@@ -121,10 +102,6 @@ public final class TradeMapSharedMarkerSavedData extends SavedData {
         return List.copyOf(this.structures.values());
     }
 
-    public synchronized List<NavigationMarker> navigationMarkers() {
-        return List.copyOf(this.navigationMarkers.values());
-    }
-
     public synchronized List<PlayerTradePointMarker> playerTradePoints() {
         return List.copyOf(this.playerTradePoints.values());
     }
@@ -133,7 +110,7 @@ public final class TradeMapSharedMarkerSavedData extends SavedData {
     public synchronized CompoundTag save(CompoundTag tag,
                                          HolderLookup.Provider registries) {
         return TradeMapSharedMarkerCodec.write(tag, this.structures.values(),
-            this.navigationMarkers.values(), this.playerTradePoints.values(),
+            this.playerTradePoints.values(),
             this.tradePointDiscoveries);
     }
 
@@ -150,8 +127,6 @@ public final class TradeMapSharedMarkerSavedData extends SavedData {
         String instanceId,
         ResourceLocation dimension,
         ResourceLocation structureId,
-        ResourceLocation iconSet,
-        String displayName,
         BlockPos position,
         int minX,
         int minZ,
@@ -161,7 +136,6 @@ public final class TradeMapSharedMarkerSavedData extends SavedData {
     ) {
         public StructureMarker {
             instanceId = safe(instanceId, 256);
-            displayName = safe(displayName, 256);
             discovery = discovery == null
                 ? new TradeMapDiscoveryInfo("", 0L) : discovery;
             position = position == null ? BlockPos.ZERO : position.immutable();
@@ -179,32 +153,12 @@ public final class TradeMapSharedMarkerSavedData extends SavedData {
 
     }
 
-    public record NavigationMarker(
-        String markerId,
-        ResourceLocation dimension,
-        String displayName,
-        BlockPos position,
-        UUID ownerId,
-        boolean shared
-    ) {
-        public NavigationMarker {
-            markerId = safe(markerId, 256);
-            displayName = TradeMapMarkerNames.normalizeName(displayName);
-            position = position == null ? BlockPos.ZERO : position.immutable();
-        }
-
-        public boolean visibleTo(UUID playerId) {
-            return this.shared;
-        }
-    }
-
     public record PlayerTradePointMarker(
         String markerId,
         ResourceLocation dimension,
         String displayName,
         BlockPos position,
         UUID ownerId,
-        boolean shared,
         List<String> consumedCargoGoods,
         List<String> outputCargoGoods
     ) {
@@ -214,10 +168,6 @@ public final class TradeMapSharedMarkerSavedData extends SavedData {
             position = position == null ? BlockPos.ZERO : position.immutable();
             consumedCargoGoods = sanitizeCargoGoods(consumedCargoGoods);
             outputCargoGoods = sanitizeCargoGoods(outputCargoGoods);
-        }
-
-        public boolean visibleTo(UUID playerId) {
-            return this.shared;
         }
 
         private static List<String> sanitizeCargoGoods(List<String> values) {

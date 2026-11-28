@@ -1,6 +1,5 @@
 package cn.or15.cargoverse.client.trademap;
 
-import cn.or15.cargoverse.network.TradeMapNavigationMarkersPacket;
 import cn.or15.cargoverse.network.TradeMapStructureMarkersPacket;
 import cn.or15.cargoverse.network.TradeMapTradePointMarkersPacket;
 import cn.or15.cargoverse.trademap.TradeMapWorldIdentity;
@@ -29,7 +28,6 @@ final class TradeMapClientController {
     private TradeMapStore store;
     private TradeMapStructureMarkerStore structureMarkers;
     private TradeMapTradePointMarkerStore tradePointMarkers;
-    private TradeMapNavigationMarkerStore navigationMarkers;
     private ResourceKey<Level> sessionDimension;
     private String worldIdentity = "";
     private int saveTicker;
@@ -58,7 +56,6 @@ final class TradeMapClientController {
             this.store.flushOne();
             this.structureMarkers.flush();
             this.tradePointMarkers.flush();
-            this.navigationMarkers.flush();
         }
     }
 
@@ -78,7 +75,6 @@ final class TradeMapClientController {
         return switch (reference.kind()) {
             case TRADE_POINT -> this.tradePointMarkers.find(reference.instanceId());
             case STRUCTURE -> this.structureMarkers.find(reference.instanceId());
-            case NAVIGATION -> this.navigationMarkers.find(reference.instanceId());
         };
     }
 
@@ -124,7 +120,7 @@ final class TradeMapClientController {
         cn.or15.cargoverse.navigation.NavigationTarget target) {
         if (store() == null || !minecraft.level.dimension().location().equals(target.dimension())) return null;
         // One catalogue scan per editor target change, including hidden-but-known beacon records.
-        for (var markers : List.of(tradePointMarkers.markers(), structureMarkers.markers(), navigationMarkers.markers())) {
+        for (var markers : List.of(tradePointMarkers.markers(), structureMarkers.markers())) {
             for (var marker : markers) {
                 if (marker.position().equals(target.position())
                     && cn.or15.cargoverse.trademap.TradeMapMarkerNames.normalizeName(
@@ -136,12 +132,10 @@ final class TradeMapClientController {
 
     TradeMapVisibleMarkers markersInside(double minX, double minZ,
                                          double maxX, double maxZ) {
-        if (this.structureMarkers == null || this.tradePointMarkers == null
-            || this.navigationMarkers == null) return TradeMapVisibleMarkers.EMPTY;
+        if (this.structureMarkers == null || this.tradePointMarkers == null) return TradeMapVisibleMarkers.EMPTY;
         return new TradeMapVisibleMarkers(
             this.structureMarkers.markersInside(minX, minZ, maxX, maxZ),
-            this.tradePointMarkers.markersInside(minX, minZ, maxX, maxZ),
-            this.navigationMarkers.markersInside(minX, minZ, maxX, maxZ));
+            this.tradePointMarkers.markersInside(minX, minZ, maxX, maxZ));
     }
 
     void receiveStructureMarkers(List<TradeMapStructureMarkersPacket.Entry> entries) {
@@ -166,21 +160,12 @@ final class TradeMapClientController {
         this.tradePointMarkers.apply(localEntries, removedMarkerIds, fullPlayerSnapshot);
     }
 
-    void receiveNavigationMarkers(List<TradeMapNavigationMarkersPacket.Entry> entries,
-                                  List<String> removedMarkerIds,
-                                  boolean fullSnapshot) {
-        ClientLevel level = this.minecraft.level;
-        if (level == null) return;
-        if (!ensureSession(level)) return;
-        var dimension = level.dimension().location();
-        List<TradeMapNavigationMarkersPacket.Entry> localEntries = entries == null
-            ? List.of() : entries.stream()
-                .filter(entry -> dimension.equals(entry.dimension())).toList();
-        this.navigationMarkers.apply(localEntries, removedMarkerIds, fullSnapshot);
-    }
-
     void onChunkLoaded(ClientLevel level, ChunkPos position) {
         this.samplingScheduler.onChunkLoaded(level, position);
+    }
+
+    void onChunkUnloaded(ClientLevel level, ChunkPos position) {
+        this.samplingScheduler.onChunkUnloaded(level, position);
     }
 
     void onBlockUpdated(ClientLevel level, BlockPos position) {
@@ -228,7 +213,6 @@ final class TradeMapClientController {
             TradeMapPlacementSeed.fromKey(nextKey));
         this.structureMarkers = new TradeMapStructureMarkerStore(directory);
         this.tradePointMarkers = new TradeMapTradePointMarkerStore(directory);
-        this.navigationMarkers = new TradeMapNavigationMarkerStore(directory);
         this.sessionDimension = level.dimension();
         return true;
     }
@@ -244,12 +228,10 @@ final class TradeMapClientController {
         if (this.store != null) this.store.flushAll();
         if (this.structureMarkers != null) this.structureMarkers.flush();
         if (this.tradePointMarkers != null) this.tradePointMarkers.flush();
-        if (this.navigationMarkers != null) this.navigationMarkers.flush();
         this.textureCache.reset();
         this.store = null;
         this.structureMarkers = null;
         this.tradePointMarkers = null;
-        this.navigationMarkers = null;
         this.sessionDimension = null;
         this.samplingScheduler.reset();
         this.saveTicker = 0;

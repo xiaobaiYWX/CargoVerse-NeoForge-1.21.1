@@ -17,7 +17,7 @@ class TradeMapInstrumentSelectionTest {
 
     private static TradeMapStructureMarker marker(String id) {
         return new TradeMapStructureMarker(id, ResourceLocation.parse("minecraft:igloo"),
-            ResourceLocation.parse("cargoverse:igloo"), id, new BlockPos(12, 80, 14),
+            new BlockPos(12, 80, 14),
             0, 0, 1, 1, new TradeMapDiscoveryInfo("", 0L), 0L);
     }
 
@@ -31,7 +31,7 @@ class TradeMapInstrumentSelectionTest {
         var updated = new AtomicReference<NavigationTarget>();
         var selected = marker("selected");
         first.select(selected, DIMENSION, updated::set);
-        assertEquals(new NavigationTarget(DIMENSION, selected.position(), "selected"), updated.get());
+        assertEquals(new NavigationTarget(DIMENSION, selected.position(), selected.mapName().getString()), updated.get());
         assertEquals(selected.reference(), first.reference(updated.get(), target -> fail("No scan after select")));
         assertNull(second.reference(null, target -> fail("No lookup without destination")));
         assertEquals(known.reference(), handbook.reference(player, ignored -> known));
@@ -43,7 +43,7 @@ class TradeMapInstrumentSelectionTest {
     @Test void persistedSnapshotResolvesOnlyOncePerChangeIncludingUnknownMarkers() {
         var selection = new TradeMapInstrumentSelection();
         var marker = marker("Harbor");
-        var target = new NavigationTarget(DIMENSION, marker.position(), marker.displayName());
+        var target = new NavigationTarget(DIMENSION, marker.position(), marker.mapName().getString());
         var calls = new AtomicInteger();
         for (int index = 0; index < 200; index++) {
             assertEquals(marker.reference(), selection.reference(target, ignored -> {

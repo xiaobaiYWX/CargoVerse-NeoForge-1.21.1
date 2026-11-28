@@ -4,7 +4,6 @@ import cn.or15.cargoverse.player.PlayerProfileDefinitionReloadListener;
 import cn.or15.cargoverse.registry.ModItems;
 import cn.or15.cargoverse.trademap.marker.TradeMapSharedMarkerSync;
 import cn.or15.cargoverse.trademap.marker.TradeMapStructureDiscovery;
-import cn.or15.cargoverse.trademap.marker.TradeMapStructureMarkerRules;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.world.item.CreativeModeTab;
 import net.neoforged.bus.api.IEventBus;
@@ -17,8 +16,6 @@ public final class PlayerProfileSystem {
         gameBus.addListener(cn.or15.cargoverse.navigation.PlayerNavigationService::onDimensionChange);
         gameBus.addListener(
             PlayerProfileDefinitionReloadListener::onAddReloadListeners);
-        gameBus.addListener(
-            TradeMapStructureMarkerRules::onAddReloadListeners);
         TradeMapStructureDiscovery.registerGameEvents(gameBus);
         gameBus.addListener(TradeMapSharedMarkerSync::onPlayerLoggedIn);
         gameBus.addListener(

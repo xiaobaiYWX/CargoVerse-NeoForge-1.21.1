@@ -1,6 +1,5 @@
 package cn.or15.cargoverse.trademap.marker;
 
-import cn.or15.cargoverse.network.TradeMapNavigationMarkersPacket;
 import cn.or15.cargoverse.network.TradeMapStructureMarkersPacket;
 import cn.or15.cargoverse.network.TradeMapTradePointMarkersPacket;
 import cn.or15.cargoverse.network.TradeMapWorldIdentityPacket;
@@ -33,23 +32,10 @@ public final class TradeMapSharedMarkerSync {
                 player.getServer().overworld().getSeed())));
         TradeMapSharedMarkerSavedData data =
             TradeMapSharedMarkerSavedData.get(player.getServer());
-        List<TradeMapNavigationMarkersPacket.Entry> navigation = data.navigationMarkers()
-            .stream()
-            .filter(marker -> player.serverLevel().dimension().location()
-                .equals(marker.dimension()))
-            .filter(marker -> marker.visibleTo(player.getUUID()))
-            .map(TradeMapSharedMarkerSync::navigationEntry)
-            .toList();
-        List<String> legacyPlayerMarkerIds = data.playerTradePoints().stream()
-            .map(TradeMapSharedMarkerSavedData.PlayerTradePointMarker::markerId)
-            .toList();
-        sendNavigationSnapshot(player, navigation);
-        sendNavigationRemovals(player, legacyPlayerMarkerIds);
         List<TradeMapTradePointMarkersPacket.Entry> playerTradePoints =
             data.playerTradePoints().stream()
                 .filter(marker -> player.serverLevel().dimension().location()
                     .equals(marker.dimension()))
-                .filter(marker -> marker.visibleTo(player.getUUID()))
                 .map(PlayerTradePointBeaconSync::entry)
                 .toList();
         sendPlayerTradePointSnapshot(player, playerTradePoints);
@@ -59,44 +45,9 @@ public final class TradeMapSharedMarkerSync {
         TradeMapSharedMarkerSavedData.StructureMarker marker,
         boolean visitedByRecipient) {
         return new TradeMapStructureMarkersPacket.Entry(marker.instanceId(),
-            marker.dimension(), marker.structureId(), marker.iconSet(),
-            marker.displayName(), marker.position(), marker.minX(), marker.minZ(),
+            marker.dimension(), marker.structureId(), marker.position(), marker.minX(), marker.minZ(),
             marker.maxX(), marker.maxZ(), marker.discovery(),
             visitedByRecipient);
-    }
-
-    public static TradeMapNavigationMarkersPacket.Entry navigationEntry(
-        TradeMapSharedMarkerSavedData.NavigationMarker marker) {
-        return new TradeMapNavigationMarkersPacket.Entry(marker.markerId(),
-            marker.dimension(), marker.displayName(), marker.position());
-    }
-
-    private static void sendNavigationSnapshot(
-        ServerPlayer player, List<TradeMapNavigationMarkersPacket.Entry> entries) {
-        if (entries.isEmpty()) {
-            PacketDistributor.sendToPlayer(player,
-                new TradeMapNavigationMarkersPacket(List.of(), List.of(), true));
-            return;
-        }
-        boolean first = true;
-        for (int start = 0; start < entries.size(); start += PACKET_BATCH_SIZE) {
-            int end = Math.min(entries.size(), start + PACKET_BATCH_SIZE);
-            PacketDistributor.sendToPlayer(player,
-                new TradeMapNavigationMarkersPacket(
-                    entries.subList(start, end), List.of(), first));
-            first = false;
-        }
-    }
-
-    private static void sendNavigationRemovals(ServerPlayer player,
-                                                List<String> markerIds) {
-        for (int start = 0; start < markerIds.size();
-             start += PACKET_BATCH_SIZE) {
-            int end = Math.min(markerIds.size(), start + PACKET_BATCH_SIZE);
-            PacketDistributor.sendToPlayer(player,
-                new TradeMapNavigationMarkersPacket(List.of(),
-                    markerIds.subList(start, end)));
-        }
     }
 
     private static void sendPlayerTradePointSnapshot(ServerPlayer player,

@@ -1,9 +1,9 @@
 package cn.or15.cargoverse.client.screen;
 
-import cn.or15.cargoverse.CargoVerseMod;
+import cn.or15.cargoverse.client.gui.GuiAtlasRegion;
 import cn.or15.cargoverse.client.gui.GuiButtonFeedback;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.resources.ResourceLocation;
+import cn.or15.cargoverse.client.handbook.HandbookArtwork;
 
 import java.util.List;
 
@@ -12,14 +12,10 @@ import java.util.List;
  */
 final class PlayerShippingProfileNavigationControls {
     private static final List<ChapterTabTextures> CHAPTER_TABS = List.of(
-        chapterTab("tag1"),
-        chapterTab("tag2"),
-        chapterTab("tag3"),
-        chapterTab("tag4"),
-        chapterTab("tag5")
+        chapterTab(2), chapterTab(35), chapterTab(68), chapterTab(101), chapterTab(134)
     );
-    private static final ResourceLocation PAGE_ARROW = texture("page_arrow");
-    private static final ResourceLocation TRADE_MAP_TAB = texture("trade_map_tab");
+    private static final GuiAtlasRegion PAGE_ARROW = new GuiAtlasRegion(67, 2, 14, 18);
+    private static final GuiAtlasRegion TRADE_MAP_TAB = new GuiAtlasRegion(87, 2, 32, 120);
 
     void render(GuiGraphics graphics, int bookLeft, int bookTop,
                 int mouseX, int mouseY, int chapterCount,
@@ -81,7 +77,7 @@ final class PlayerShippingProfileNavigationControls {
         int y = bookTop + PlayerShippingProfileLayout.TRADE_MAP_TAB_Y;
         int width = PlayerShippingProfileLayout.TRADE_MAP_TAB_WIDTH;
         int height = PlayerShippingProfileLayout.TRADE_MAP_TAB_HEIGHT;
-        graphics.blit(TRADE_MAP_TAB, x, y, width, height, 0.0F, 0.0F, width, height, width, height);
+        TRADE_MAP_TAB.draw(graphics, HandbookArtwork.ATLAS, x, y, width, height);
         GuiButtonFeedback.draw(graphics, x, y, width, height, isTradeMapTabAt(mouseX, mouseY, bookLeft, bookTop));
     }
 
@@ -117,29 +113,10 @@ final class PlayerShippingProfileNavigationControls {
         int centralWidth = PlayerShippingProfileLayout.CHAPTER_TAB_CENTRAL_WIDTH
             + extension;
 
-        blitTabPart(graphics, textures.start(), x, y,
-            PlayerShippingProfileLayout.CHAPTER_TAB_START_WIDTH,
-            PlayerShippingProfileLayout.CHAPTER_TAB_START_WIDTH);
-        int centralX = x
-            + PlayerShippingProfileLayout.CHAPTER_TAB_START_WIDTH;
-        blitTabPart(graphics, textures.central(), centralX, y,
-            centralWidth,
-            PlayerShippingProfileLayout.CHAPTER_TAB_CENTRAL_WIDTH);
-        blitTabPart(graphics, textures.end(), centralX + centralWidth, y,
-            PlayerShippingProfileLayout.CHAPTER_TAB_END_WIDTH,
-            PlayerShippingProfileLayout.CHAPTER_TAB_END_WIDTH);
-
-    }
-
-    private static void blitTabPart(GuiGraphics graphics,
-                                    ResourceLocation texture,
-                                    int x, int y, int width,
-                                    int textureWidth) {
-        graphics.blit(texture, x, y, width,
-            PlayerShippingProfileLayout.CHAPTER_TAB_HEIGHT,
-            0.0F, 0.0F, textureWidth,
-            PlayerShippingProfileLayout.CHAPTER_TAB_HEIGHT,
-            textureWidth, PlayerShippingProfileLayout.CHAPTER_TAB_HEIGHT);
+        textures.start().draw(graphics, HandbookArtwork.ATLAS, x, y);
+        int centralX = x + PlayerShippingProfileLayout.CHAPTER_TAB_START_WIDTH;
+        textures.central().draw(graphics, HandbookArtwork.ATLAS, centralX, y, centralWidth, textures.central().height());
+        textures.end().draw(graphics, HandbookArtwork.ATLAS, centralX + centralWidth, y);
     }
 
     private static void drawPageArrow(GuiGraphics graphics, int bookLeft,
@@ -159,18 +136,14 @@ final class PlayerShippingProfileNavigationControls {
     }
 
     private static void blitPageArrow(GuiGraphics graphics, int x, int y) {
-        int width = PlayerShippingProfileLayout.PAGE_ARROW_WIDTH;
-        int height = PlayerShippingProfileLayout.PAGE_ARROW_HEIGHT;
-        graphics.blit(PAGE_ARROW, x, y, width, height,
-            0.0F, 0.0F, width, height, width, height);
+        PAGE_ARROW.draw(graphics, HandbookArtwork.ATLAS, x, y);
     }
 
-    private static void blitMirroredPageArrow(GuiGraphics graphics,
-                                               int x, int y) {
-        int width = PlayerShippingProfileLayout.PAGE_ARROW_WIDTH;
-        int height = PlayerShippingProfileLayout.PAGE_ARROW_HEIGHT;
-        graphics.blit(PAGE_ARROW, x, y, width, height,
-            (float) width, 0.0F, -width, height, width, height);
+    private static void blitMirroredPageArrow(GuiGraphics graphics, int x, int y) {
+        int width = PAGE_ARROW.width();
+        int height = PAGE_ARROW.height();
+        graphics.blit(HandbookArtwork.ATLAS, x, y, width, height, PAGE_ARROW.u() + width, PAGE_ARROW.v(),
+            -width, height, GuiAtlasRegion.SIZE, GuiAtlasRegion.SIZE);
     }
 
     private static boolean isPageArrowAt(double mouseX, double mouseY,
@@ -188,20 +161,10 @@ final class PlayerShippingProfileNavigationControls {
             && mouseY >= y && mouseY < y + height;
     }
 
-    private static ResourceLocation texture(String name) {
-        return ResourceLocation.fromNamespaceAndPath(CargoVerseMod.MOD_ID,
-            "textures/gui/player_shipping_profile/navigation/" + name
-                + ".png");
+    private static ChapterTabTextures chapterTab(int v) {
+        return new ChapterTabTextures(new GuiAtlasRegion(2, v, 25, 29),
+            new GuiAtlasRegion(31, v, 13, 29), new GuiAtlasRegion(48, v, 12, 29));
     }
 
-    private static ChapterTabTextures chapterTab(String tag) {
-        String root = "chapter_tabs/" + tag + "/";
-        return new ChapterTabTextures(texture(root + "start"),
-            texture(root + "central"), texture(root + "end"));
-    }
-
-    private record ChapterTabTextures(ResourceLocation start,
-                                      ResourceLocation central,
-                                      ResourceLocation end) {
-    }
+    private record ChapterTabTextures(GuiAtlasRegion start, GuiAtlasRegion central, GuiAtlasRegion end) {}
 }

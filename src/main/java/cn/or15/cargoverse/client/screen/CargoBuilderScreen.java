@@ -33,7 +33,7 @@ public final class CargoBuilderScreen extends CargoMenuScreen<CargoBuilderMenu> 
     @Override
     protected void renderBg(GuiGraphics g, float partial, int mx, int my) {
         int x = leftPos, y = topPos;
-        g.blit(ATLAS, x, y, 0, 0, 227, 200, 227, 256);
+        g.blit(ATLAS, x, y, 0, 0, 227, 200, 256, 256);
         g.drawString(font, title, x + 5, y + 3, 0xffebd8b5, false);
         var be = menu.builder;
         String name = be == null || be.name.isBlank() ? "---" : be.name;
@@ -51,11 +51,11 @@ public final class CargoBuilderScreen extends CargoMenuScreen<CargoBuilderMenu> 
                     false);
         for (int i = 0; i < menu.rowCount(); i++) {
             int cx = x + 4 + (i % 5) * 43, cy = y + 67 + (i / 5) * 46;
-            g.blit(ATLAS, cx, cy, 0, 216, 40, 31, 227, 256);
+            g.blit(ATLAS, cx, cy, 0, 216, 40, 31, 256, 256);
             var icon = menu.icon(i);
             if (!icon.isEmpty()) g.renderItem(icon, cx + 13, cy + 4);
             boolean enough = menu.stored(i) >= menu.required(i);
-            g.blit(ATLAS, cx + 8, cy + 3, enough ? 202 : 214, 249, 7, 7, 227, 256);
+            g.blit(ATLAS, cx + 8, cy + 3, enough ? 202 : 214, 249, 7, 7, 256, 256);
             String amount = menu.stored(i) + "/" + menu.required(i);
             g.pose().pushPose();
             g.pose().translate(cx + 20, cy + 25, 0);
@@ -73,7 +73,7 @@ public final class CargoBuilderScreen extends CargoMenuScreen<CargoBuilderMenu> 
                 be == null || be.duration <= 0
                         ? 0
                         : (int) Math.min(183, (long) be.progress * 183 / be.duration);
-        if (progress > 0) g.blit(ATLAS, x + 8, y + 187, 0, 249, progress, 7, 227, 256);
+        if (progress > 0) g.blit(ATLAS, x + 8, y + 187, 0, 249, progress, 7, 256, 256);
         if (be != null && be.duration > 0)
             g.drawString(
                     font,

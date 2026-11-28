@@ -42,8 +42,6 @@ public record TradeMapStructureMarkersPacket(List<Entry> entries)
             buffer.writeUtf(entry.instanceId, 256);
             buffer.writeUtf(entry.dimension.toString(), 256);
             buffer.writeUtf(entry.structureId.toString(), 256);
-            buffer.writeUtf(entry.iconSet.toString(), 256);
-            buffer.writeUtf(entry.displayName, 256);
             buffer.writeBlockPos(entry.position);
             buffer.writeInt(entry.minX);
             buffer.writeInt(entry.minZ);
@@ -61,8 +59,6 @@ public record TradeMapStructureMarkersPacket(List<Entry> entries)
             String instanceId = buffer.readUtf(256);
             ResourceLocation dimension = ResourceLocation.tryParse(buffer.readUtf(256));
             ResourceLocation structure = ResourceLocation.tryParse(buffer.readUtf(256));
-            ResourceLocation iconSet = ResourceLocation.tryParse(buffer.readUtf(256));
-            String displayName = buffer.readUtf(256);
             BlockPos position = buffer.readBlockPos();
             int minX = buffer.readInt();
             int minZ = buffer.readInt();
@@ -70,10 +66,9 @@ public record TradeMapStructureMarkersPacket(List<Entry> entries)
             int maxZ = buffer.readInt();
             TradeMapDiscoveryInfo discovery = TradeMapDiscoveryInfo.read(buffer);
             boolean visitedByRecipient = buffer.readBoolean();
-            if (!instanceId.isBlank() && dimension != null && structure != null
-                && iconSet != null) {
-                entries.add(new Entry(instanceId, dimension, structure, iconSet,
-                    displayName, position, minX, minZ, maxX, maxZ,
+            if (!instanceId.isBlank() && dimension != null && structure != null) {
+                entries.add(new Entry(instanceId, dimension, structure,
+                    position, minX, minZ, maxX, maxZ,
                     discovery, visitedByRecipient));
             }
         }
@@ -87,16 +82,11 @@ public record TradeMapStructureMarkersPacket(List<Entry> entries)
     }
 
     public record Entry(String instanceId, ResourceLocation dimension,
-                        ResourceLocation structureId, ResourceLocation iconSet,
-                        String displayName, BlockPos position,
+                        ResourceLocation structureId, BlockPos position,
                         int minX, int minZ, int maxX, int maxZ,
                         TradeMapDiscoveryInfo discovery,
                         boolean visitedByRecipient) {
         public Entry {
-            displayName = displayName == null ? "" : displayName.trim();
-            if (displayName.length() > 256) {
-                displayName = displayName.substring(0, 256);
-            }
             discovery = discovery == null
                 ? new TradeMapDiscoveryInfo("", 0L) : discovery;
             if (minX > maxX) {

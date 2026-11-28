@@ -47,8 +47,8 @@ class TradeMapNavigationSessionTest {
     void distinguishesStructureAndTradePointIdsWhenReplacingDestination() {
         var point = point("Harbor");
         var structure = new TradeMapStructureMarker(point.instanceId(),
-            ResourceLocation.parse("minecraft:igloo"), ResourceLocation.parse("cargoverse:igloo"),
-            "Igloo", BlockPos.ZERO, 0, 0, 1, 1, new TradeMapDiscoveryInfo("", 0L), 0L);
+            ResourceLocation.parse("minecraft:igloo"), BlockPos.ZERO, 0, 0, 1, 1,
+            new TradeMapDiscoveryInfo("", 0L), 0L);
         markers.put(point.reference(), point);
         markers.put(structure.reference(), structure);
         session.select(point, player);
@@ -58,7 +58,7 @@ class TradeMapNavigationSessionTest {
         assertEquals(structure.reference(), session.reference(player, markers::get));
         var destination = session.resolve(player, markers::get);
         assertEquals("Igloo", destination.name().getString());
-        assertEquals(structure.iconSet(), destination.structureIconSet());
+        assertEquals(structure.icon(), destination.markerIcon());
         assertNull(session.reference(UUID.randomUUID(), markers::get));
         assertNull(session.reference(player, markers::get));
     }

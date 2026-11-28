@@ -43,7 +43,6 @@ final class TradeMapMarkerInfoPanel {
         return switch (marker) {
             case TradeMapTradePointMarker point -> height(point);
             case TradeMapStructureMarker ignored -> PADDING * 2 + DETAIL_HEADER_HEIGHT;
-            case TradeMapNavigationMarker ignored -> PADDING * 2 + DETAIL_HEADER_HEIGHT;
         };
     }
 
@@ -82,7 +81,6 @@ final class TradeMapMarkerInfoPanel {
         switch (marker) {
             case TradeMapTradePointMarker point -> render(graphics, font, point, left, top);
             case TradeMapStructureMarker structure -> renderLocation(graphics, font, structure, left, top);
-            case TradeMapNavigationMarker beacon -> renderLocation(graphics, font, beacon, left, top);
         }
     }
 

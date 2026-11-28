@@ -1,6 +1,6 @@
 package cn.or15.cargoverse.client.screen;
 
-import cn.or15.cargoverse.CargoVerseMod;
+import cn.or15.cargoverse.client.handbook.HandbookArtwork;
 import cn.or15.cargoverse.player.PlayerShippingProfileViewData;
 import cn.or15.cargoverse.player.RecentNaturalTrade;
 import com.mojang.blaze3d.systems.RenderSystem;
@@ -8,7 +8,6 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
 
 import java.time.Instant;
 import java.time.ZoneId;
@@ -23,8 +22,6 @@ final class PlayerShippingProfileRecentTradesPage {
     private static final int SHOW_BUTTON_Y = 15;
     private static final int SHOW_BUTTON_WIDTH = 12;
     private static final int SHOW_BUTTON_HEIGHT = 10;
-    private static final ResourceLocation SHOW_ON_MAP = ResourceLocation.fromNamespaceAndPath(
-        CargoVerseMod.MOD_ID, "textures/gui/player_shipping_profile/buttons/show_on_map.png");
     private static final DateTimeFormatter DATE = DateTimeFormatter.ofPattern("yyyy/MM/dd")
         .withZone(ZoneId.systemDefault());
     private static final DateTimeFormatter TIME = DateTimeFormatter.ofPattern("HH:mm:ss")
@@ -89,9 +86,8 @@ final class PlayerShippingProfileRecentTradesPage {
         graphics.flush();
         RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, enabled ? 1.0F : 0.35F);
         try {
-            graphics.blit(SHOW_ON_MAP, canvas.screenX(SHOW_BUTTON_X),
-                canvas.screenY(y + SHOW_BUTTON_Y), SHOW_BUTTON_WIDTH, SHOW_BUTTON_HEIGHT,
-                0.0F, 0.0F, 14, 12, 14, 12);
+            HandbookArtwork.SHOW_ON_MAP.draw(graphics, HandbookArtwork.ATLAS, canvas.screenX(SHOW_BUTTON_X),
+                canvas.screenY(y + SHOW_BUTTON_Y), SHOW_BUTTON_WIDTH, SHOW_BUTTON_HEIGHT);
             graphics.flush();
         } finally {
             RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
