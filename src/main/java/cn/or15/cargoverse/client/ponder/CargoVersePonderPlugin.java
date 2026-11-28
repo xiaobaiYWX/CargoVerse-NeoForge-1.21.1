@@ -16,6 +16,10 @@ public final class CargoVersePonderPlugin implements PonderPlugin {
     static final String CONTAINER_BUILDER_SCENE = "container_builder";
     static final String NAVIGATION_TOWER_SCENE = "navigation_tower";
     static final String VEHICLE_INSTRUMENTS_SCENE = "vehicle_instruments";
+    static final String BALLAST_BLOCKS_SCENE = "ballast_blocks";
+    static final String NAVIGATION_GUIDE_CONTROLS_SCENE = "guiding_desk_0";
+    static final String NAVIGATION_GUIDE_AIRSHIP_SCENE = "guiding_desk_1";
+    static final String SLIDE_RAIL_SCENE = "slide_rail";
 
     public static void register() {
         PonderIndex.addPlugin(new CargoVersePonderPlugin());
@@ -49,5 +53,12 @@ public final class CargoVersePonderPlugin implements PonderPlugin {
                 ModItems.VEHICLE_SPEEDOMETER_MPS.getId(), ModItems.VEHICLE_SPEEDOMETER_KPH.getId(),
                 ModItems.VEHICLE_SPEEDOMETER_KNOTS.getId(), ModItems.VEHICLE_BAROMETER.getId())
             .addStoryBoard(VEHICLE_INSTRUMENTS_SCENE, VehicleInstrumentsScene::build);
+        helper.forComponents(ModItems.MASS_TRIM_BLOCK.getId())
+            .addStoryBoard(BALLAST_BLOCKS_SCENE, BallastBlocksScene::build);
+        helper.addStoryBoard(ModItems.NAVIGATION_GUIDE.getId(), NAVIGATION_GUIDE_CONTROLS_SCENE, NavigationGuideScenes::controls);
+        helper.addStoryBoard(ModItems.NAVIGATION_GUIDE.getId(), NAVIGATION_GUIDE_AIRSHIP_SCENE, NavigationGuideScenes::airship)
+            .orderAfter(NAVIGATION_GUIDE_CONTROLS_SCENE);
+        helper.forComponents(ModItems.CARGO_RAIL.getId(), ModItems.CARGO_RAIL_STOP.getId(), ModItems.CARGO_RAIL_INTERFACE.getId())
+            .addStoryBoard(SLIDE_RAIL_SCENE, SlideRailScene::build);
     }
 }
