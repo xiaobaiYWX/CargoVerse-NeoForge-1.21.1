@@ -22,6 +22,7 @@ import java.util.UUID;
  */
 public final class TradeMapSharedMarkerSavedData extends SavedData {
     private static final String DATA_NAME = "cargoverse_trade_map_shared_markers";
+    private static final String WORLD_ID_TAG = "WorldId";
     private static final SavedData.Factory<TradeMapSharedMarkerSavedData> FACTORY =
         new SavedData.Factory<>(TradeMapSharedMarkerSavedData::new, TradeMapSharedMarkerSavedData::load);
 
@@ -30,6 +31,16 @@ public final class TradeMapSharedMarkerSavedData extends SavedData {
         new LinkedHashMap<>();
     private final Map<String, TradeMapDiscoveryInfo> tradePointDiscoveries =
         new LinkedHashMap<>();
+    private final UUID worldId;
+
+    TradeMapSharedMarkerSavedData() {
+        this(UUID.randomUUID());
+        setDirty();
+    }
+
+    private TradeMapSharedMarkerSavedData(UUID worldId) {
+        this.worldId = worldId;
+    }
 
     public static TradeMapSharedMarkerSavedData get(MinecraftServer server) {
         return AuthoritativeSavedData.get(server.overworld(), FACTORY, DATA_NAME);
@@ -37,10 +48,17 @@ public final class TradeMapSharedMarkerSavedData extends SavedData {
 
     public static TradeMapSharedMarkerSavedData load(
         CompoundTag tag, HolderLookup.Provider registries) {
-        TradeMapSharedMarkerSavedData data = new TradeMapSharedMarkerSavedData();
+        if (!tag.hasUUID(WORLD_ID_TAG)) {
+            throw new IllegalArgumentException("Missing trade map world identity");
+        }
+        TradeMapSharedMarkerSavedData data = new TradeMapSharedMarkerSavedData(tag.getUUID(WORLD_ID_TAG));
         TradeMapSharedMarkerCodec.read(tag, data.structures,
             data.playerTradePoints, data.tradePointDiscoveries);
         return data;
+    }
+
+    public UUID worldId() {
+        return worldId;
     }
 
     public synchronized StructureRegistration discoverStructure(
@@ -109,6 +127,7 @@ public final class TradeMapSharedMarkerSavedData extends SavedData {
     @Override
     public synchronized CompoundTag save(CompoundTag tag,
                                          HolderLookup.Provider registries) {
+        tag.putUUID(WORLD_ID_TAG, worldId);
         return TradeMapSharedMarkerCodec.write(tag, this.structures.values(),
             this.playerTradePoints.values(),
             this.tradePointDiscoveries);

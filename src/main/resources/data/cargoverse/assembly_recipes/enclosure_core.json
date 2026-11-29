@@ -1,0 +1,9 @@
+{
+  "template": "cargoverse:assembly/enclosure_core",
+  "results": [
+    {
+      "id": "cargoverse:enclosure_core",
+      "count": 1
+    }
+  ]
+}

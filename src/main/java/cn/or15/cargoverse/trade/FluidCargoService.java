@@ -122,7 +122,6 @@ public final class FluidCargoService {
     }
     public static CargoContainerInstance append(ServerLevel level,CargoContainerInstance asset,FluidCargoIdentity id,int amount,int cost) {
         var data=CargoDataReloadListener.INSTANCE.get();
-        asset=CargoEquipmentUpgrade.forLoading(asset);
         var definition=data.container(ResourceLocation.parse(asset.containerDefinitionId())).orElseThrow();
         var rules=data.fluidTransport(id.fluidId());
         if(asset.hasCargo() && !(asset.load().content() instanceof FluidCargoLoad)) throw new IllegalArgumentException("Other cargo loaded");
@@ -162,8 +161,8 @@ public final class FluidCargoService {
                     var offer=TradePointDayProcessor.recoveredState(level,point).acquisition(preview.key()).orElseThrow();
                     var award=NaturalTransportExperienceService.quote(level,point,asset.load(),preview.amount(),offer);
                     TradePointTransactionService.recordSale(level,point,preview.key(),preview.price(),units);
-                    var licenses=CargoShippingLicenseSavedData.get(level);
-                    tx.apply("fluid.license",()->licenses.addExperience(player.getUUID(),award.licenseExperience()),licenses.compensationFor(player.getUUID()));
+                    var licenses=PlayerShippingProfileSavedData.get(level);
+                    tx.apply("fluid.license",()->licenses.addLicenseExperience(player.getUUID(),award.licenseExperience()),licenses.licenseExperienceCompensation(player.getUUID()));
                 } else TradePointTransactionService.recordPurchase(level,point,preview.key(),preview.price(),units);
                 tx.apply("fluid.style",()->style.recordPortMutation(level,player.getUUID(),point,asset,updated),style.compensationFor(player.getUUID(),asset.containerId()));
                 var career=cn.or15.cargoverse.player.PlayerCareerStatisticsSavedData.get(level);

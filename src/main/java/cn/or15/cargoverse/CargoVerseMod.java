@@ -15,7 +15,6 @@ import cn.or15.cargoverse.registry.ModParticles;
 import cn.or15.cargoverse.system.CargoVerseSystems;
 import cn.or15.cargoverse.worldui.WorldUiBootstrap;
 import cn.or15.cargoverse.worldui.slider.WorldUiSliderSessionService;
-import net.minecraft.resources.ResourceLocation;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;

@@ -2,7 +2,6 @@ package cn.or15.cargoverse.network;
 
 import cn.or15.cargoverse.CargoVerseMod;
 import cn.or15.cargoverse.worldui.button.WorldUiButtonKey;
-import net.minecraft.core.BlockPos;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;

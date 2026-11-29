@@ -17,11 +17,14 @@
     "minecraft.PersistentEntityStorageAccessor"
   ],
   "client": [
+    "create.AssemblyPonderRegistryMixin",
     "create.NavigationGuidePhaseMixin",
     "create.NavigationKineticPhaseMixin",
     "create.NavigationKineticRendererMixin",
     "create.NavigationRotatingInstanceMixin",
     "minecraft.ClientLevelMixin",
+    "minecraft.CreativeItemPickerMenuAccessor",
+    "minecraft.CreativeModeInventoryScreenMixin",
     "minecraft.CargoPdaItemRendererMixin",
     "minecraft.TradeMapNavigationProjectionMixin"
   ],

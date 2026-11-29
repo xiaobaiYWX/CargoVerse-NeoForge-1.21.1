@@ -1,5 +1,6 @@
 package cn.or15.cargoverse.trade;
 
+import cn.or15.cargoverse.maintenance.AuthoritativeSavedData;
 import cn.or15.cargoverse.maintenance.SavedDataLimits;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
@@ -15,19 +16,15 @@ import java.util.Map;
 public final class TradePointStructureInstanceSavedData extends SavedData {
     private static final String DATA_NAME = "cargoverse_trade_point_structure_instances";
     private static final int DATA_VERSION = 1;
+    private static final SavedData.Factory<TradePointStructureInstanceSavedData> FACTORY =
+        new SavedData.Factory<>(TradePointStructureInstanceSavedData::new, TradePointStructureInstanceSavedData::load);
 
     private final Map<String, Instance> instances = new LinkedHashMap<>();
     private final Map<InstanceKey, String> instanceIdsByLocation =
         new LinkedHashMap<>();
 
     public static TradePointStructureInstanceSavedData get(ServerLevel level) {
-        return level.getServer().overworld().getDataStorage().computeIfAbsent(
-            new SavedData.Factory<>(
-                TradePointStructureInstanceSavedData::new,
-                TradePointStructureInstanceSavedData::load
-            ),
-            DATA_NAME
-        );
+        return AuthoritativeSavedData.get(level, FACTORY, DATA_NAME);
     }
 
     public static TradePointStructureInstanceSavedData load(
@@ -36,18 +33,21 @@ public final class TradePointStructureInstanceSavedData extends SavedData {
     ) {
         TradePointStructureInstanceSavedData data = new TradePointStructureInstanceSavedData();
         if (tag.getInt("DataVersion") != DATA_VERSION) {
-            return data;
+            throw new IllegalArgumentException("Unsupported trade-point structure ledger version " + tag.getInt("DataVersion"));
         }
-        ListTag rows = tag.getList("Instances", Tag.TAG_COMPOUND);
-        for (int i = 0; i < Math.min(rows.size(), SavedDataLimits.MAX_ENTRIES); i++) {
+        if (!(tag.get("Instances") instanceof ListTag rows)
+            || (!rows.isEmpty() && rows.getElementType() != Tag.TAG_COMPOUND)
+            || rows.size() > SavedDataLimits.MAX_ENTRIES) {
+            throw new IllegalArgumentException("Invalid trade-point structure instance list");
+        }
+        for (int i = 0; i < rows.size(); i++) {
             CompoundTag row = rows.getCompound(i);
             Instance instance = Instance.fromTag(row);
-            if (!instance.instanceId().isBlank()) {
-                Instance previous = data.instances.put(instance.instanceId(),
-                    instance);
-                if (previous != null) data.unindex(previous);
-                data.index(instance);
+            if (instance.instanceId().isBlank() || !row.contains("Origin", Tag.TAG_LONG)
+                || data.instances.putIfAbsent(instance.instanceId(), instance) != null) {
+                throw new IllegalArgumentException("Invalid or duplicate trade-point structure instance at row " + i);
             }
+            data.index(instance);
         }
         return data;
     }

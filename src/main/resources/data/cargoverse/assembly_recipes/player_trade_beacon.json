@@ -1,0 +1,9 @@
+{
+  "template": "cargoverse:assembly/player_trade_beacon",
+  "results": [
+    {
+      "id": "cargoverse:player_trade_beacon",
+      "count": 1
+    }
+  ]
+}

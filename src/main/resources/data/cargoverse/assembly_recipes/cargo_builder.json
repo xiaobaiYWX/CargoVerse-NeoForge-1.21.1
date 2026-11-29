@@ -1,0 +1,9 @@
+{
+  "template": "cargoverse:assembly/cargo_builder",
+  "results": [
+    {
+      "id": "cargoverse:cargo_builder",
+      "count": 1
+    }
+  ]
+}

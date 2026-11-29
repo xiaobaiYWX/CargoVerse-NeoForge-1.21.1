@@ -94,7 +94,14 @@ public final class ClientPacketDispatcher {
         handler.syncTradeMapWorldIdentity(fingerprint);
     }
 
+    public static void syncAssemblyScenes(AssemblyScenesPacket packet) {
+        handler.syncAssemblyScenes(packet);
+    }
+
     public interface Handler {
+        default void syncAssemblyScenes(AssemblyScenesPacket packet) {
+        }
+
         default void openCargoBlueprint(OpenCargoBlueprintPacket packet) {}
         default void inspectCargo(CargoInspectionPacket packet) { }
         default void syncPlayerNavigation(PlayerNavigationWaypoint waypoint) {

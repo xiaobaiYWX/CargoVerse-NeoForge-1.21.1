@@ -16,7 +16,6 @@ import java.util.*;
 public record CargoPhysicalLayout(boolean captured, List<DisplaySlot> displays, List<BlockPos> massAnchors) {
     public static final CargoPhysicalLayout UNRECORDED = new CargoPhysicalLayout(false,List.of(),List.of());
     public static final int MAX_COMPONENTS=4096;
-    private static final int LEGACY_MAX_SLOT = 15;
     public CargoPhysicalLayout {
         displays=List.copyOf(displays);
         massAnchors=massAnchors.stream().map(BlockPos::immutable).toList();
@@ -65,6 +64,10 @@ public record CargoPhysicalLayout(boolean captured, List<DisplaySlot> displays, 
         tag.put("Displays",slots); tag.putLongArray("MassAnchors",massAnchors.stream().mapToLong(BlockPos::asLong).toArray()); return tag;
     }
     public static CargoPhysicalLayout load(CompoundTag tag) {
+        if (!tag.contains("Captured", Tag.TAG_BYTE) || !tag.contains("Displays", Tag.TAG_LIST)
+            || !tag.contains("MassAnchors", Tag.TAG_LONG_ARRAY)) {
+            throw new IllegalArgumentException("Missing saved cargo component layout");
+        }
         var rows=tag.getList("Displays",Tag.TAG_COMPOUND); var masses=tag.getLongArray("MassAnchors");
         if(rows.size()+masses.length>MAX_COMPONENTS) throw new IllegalArgumentException("Too many saved cargo components");
         var slots=new ArrayList<DisplaySlot>();
@@ -72,9 +75,8 @@ public record CargoPhysicalLayout(boolean captured, List<DisplaySlot> displays, 
             var row=rows.getCompound(i); var facing=Direction.byName(row.getString("Facing"));
             var size=Arrays.stream(StaticDecalBlock.DecalSize.values()).filter(s->s.getSerializedName().equals(row.getString("Size"))).findFirst().orElseThrow();
             if(facing==null) throw new IllegalArgumentException("Invalid cargo display direction");
+            if (!row.contains("Slot", Tag.TAG_INT)) throw new IllegalArgumentException("Missing cargo display slot");
             int slot = row.getInt("Slot");
-            // Match the default block-state slot when reading retired slot numbers.
-            if (slot > AffixDecalMarkerBlock.MAX_SLOT && slot <= LEGACY_MAX_SLOT) slot = 0;
             slots.add(new DisplaySlot(BlockPos.of(row.getLong("Pos")),row.getBoolean("Condition"),facing,size,slot));
         }
         return new CargoPhysicalLayout(tag.getBoolean("Captured"),slots,Arrays.stream(masses).mapToObj(BlockPos::of).toList());

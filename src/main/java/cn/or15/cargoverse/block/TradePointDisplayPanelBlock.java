@@ -14,7 +14,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
-import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
@@ -100,7 +99,6 @@ public final class TradePointDisplayPanelBlock extends BaseEntityBlock {
         if (level instanceof ServerLevel server
             && (!newState.is(this) || state.getValue(FACING) != newState.getValue(FACING))) {
             if (server.getBlockEntity(pos) instanceof TradePointDisplayPanelBlockEntity panel) {
-                recoverLegacyMap(server, pos, panel);
                 TradePointTerminalBindingService.removeLoadedTerminal(panel);
             }
             for (Direction side : connections(state.getValue(FACING))) {
@@ -112,23 +110,12 @@ public final class TradePointDisplayPanelBlock extends BaseEntityBlock {
     }
 
     @Override protected void tick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
-        if (level.getBlockEntity(pos) instanceof TradePointDisplayPanelBlockEntity panel) {
-            recoverLegacyMap(level, pos, panel);
-            if (!state.getValue(CONTROLLER) && panel.generatedInstanceId().isBlank()) {
-                removePanelEntity(level, pos);
-            }
+        if (!state.getValue(CONTROLLER)
+            && level.getBlockEntity(pos) instanceof TradePointDisplayPanelBlockEntity panel
+            && panel.generatedInstanceId().isBlank()) {
+            removePanelEntity(level, pos);
         }
         assemble(level, pos, state.getValue(FACING));
-    }
-
-    private static void recoverLegacyMap(ServerLevel level, BlockPos pos, TradePointDisplayPanelBlockEntity panel) {
-        if (panel instanceof TradePointProsperityPanelBlockEntity prosperity) {
-            ItemStack oldMap = prosperity.takeLegacyMap();
-            if (!oldMap.isEmpty()) {
-                popResource(level, pos, oldMap);
-                panel.setChanged();
-            }
-        }
     }
 
     public void stageStructurePanel(WorldGenLevel level, BlockPos pos, BlockState state, String instanceId) {

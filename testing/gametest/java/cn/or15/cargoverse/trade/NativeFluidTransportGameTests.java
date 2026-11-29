@@ -396,7 +396,7 @@ public final class NativeFluidTransportGameTests {
                         .success(),
                 "Natural fluid unloading failed");
         helper.assertTrue(
-                CargoShippingLicenseSavedData.get(level).getExperience(owner.getUUID()) == 2
+                PlayerShippingProfileSavedData.get(level).licenseExperience(owner.getUUID()) == 2
                         && CurrencyService.availableValue(
                                         owner, CurrencyService.DEFAULT_CURRENCY_ID)
                                 == 993
@@ -415,7 +415,7 @@ public final class NativeFluidTransportGameTests {
                 "Public sub-bucket tail sale failed");
         helper.assertTrue(
                 CurrencyService.availableValue(owner, CurrencyService.DEFAULT_CURRENCY_ID) == 994
-                        && CargoShippingLicenseSavedData.get(level).getExperience(owner.getUUID())
+                        && PlayerShippingProfileSavedData.get(level).licenseExperience(owner.getUUID())
                                 == 2
                         && !CargoInstanceRepository.get(level)
                                 .findById(asset.containerId())

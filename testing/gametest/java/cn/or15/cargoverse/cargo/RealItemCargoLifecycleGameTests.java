@@ -21,9 +21,10 @@ public final class RealItemCargoLifecycleGameTests {
         var stack=new ItemStack(Items.IRON_INGOT);
         stack.set(DataComponents.CUSTOM_NAME,Component.literal("Named iron"));
         var identity=ItemCargoIdentity.capture(stack,helper.getLevel().registryAccess());
-        var transport=new ItemTransportProfile(ResourceLocation.parse("test:raw"),CargoClass.RAW_RESOURCE,2,null,List.of()).snapshot();
+        var transport=new ItemTransportProfile(ResourceLocation.parse("test:raw"),CargoClass.SOLID,2,List.of(),3,
+            ItemAdmissionPolicy.STANDARD,ItemPropertyDefinition.DEFAULT_DECAL).snapshot();
         var equipment=new CargoContainerSnapshot("Test","","test:template","test:manufacturer","S",1,100,45,
-            List.of("raw_resource"),List.of(),"cargoverse:void_byte",800);
+            List.of("solid"),List.of(),"cargoverse:void_byte",800);
         var load=new CargoLoad(ItemCargoLoad.load(new ItemCargoPayload(identity,12),transport,equipment,0),
             new CompoundTag(),240,"active","",0);
         return new CargoContainerInstance(71,UUID.randomUUID(),"test","test:container",equipment,load,null,
@@ -86,7 +87,8 @@ public final class RealItemCargoLifecycleGameTests {
         var source=asset(helper);
         var spec=cn.or15.cargoverse.cargo.data.CargoAffixSpec.fromJson(com.google.gson.JsonParser.parseString(
             "{\"id\":\"cargoverse:time_limit\",\"protection_ticks\":0,\"loss_interval_ticks\":1,\"loss_count\":3}").getAsJsonObject(),"test");
-        var transport=new ItemTransportProfile(ResourceLocation.parse("test:timed"),CargoClass.RAW_RESOURCE,2,null,List.of(spec)).snapshot();
+        var transport=new ItemTransportProfile(ResourceLocation.parse("test:timed"),CargoClass.SOLID,2,List.of(spec),3,
+            ItemAdmissionPolicy.STANDARD,ItemPropertyDefinition.DEFAULT_DECAL).snapshot();
         var repository=CargoInstanceRepository.get(helper.getLevel());
         long id=repository.allocateId();
         long now=helper.getLevel().getServer().overworld().getGameTime();

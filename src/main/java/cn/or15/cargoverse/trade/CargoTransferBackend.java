@@ -1,7 +1,6 @@
 package cn.or15.cargoverse.trade;
 
 import cn.or15.cargoverse.cargo.content.CargoKind;
-import cn.or15.cargoverse.cargo.content.CargoMeasure;
 import cn.or15.cargoverse.network.CargoTransferOrderPacket;
 import java.util.UUID;
 import net.minecraft.network.chat.Component;

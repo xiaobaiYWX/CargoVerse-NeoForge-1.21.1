@@ -57,8 +57,8 @@ public final class CargoInstanceRepository {
         return settle(data.get(containerId));
     }
 
-    public CargoContainerInstance findOwnedById(UUID ownerId, long containerId) {
-        CargoContainerInstance asset = findById(containerId);
+    public CargoContainerInstance peekOwnedById(UUID ownerId, long containerId) {
+        CargoContainerInstance asset = peekById(containerId);
         return asset == null || !asset.ownerId().equals(ownerId) ? null : asset;
     }
 
@@ -158,16 +158,6 @@ public final class CargoInstanceRepository {
     public void completePhysicalRefresh(long containerId) { data.completePhysicalRefresh(containerId); }
     public List<Long> pollPendingPhysicalRefreshes(int budget) {
         return data.pollPendingPhysicalRefreshes(budget);
-    }
-
-    public void attachPhysical(long containerId, CargoPhysicalState physical) {
-        CargoContainerInstance asset = data.get(containerId);
-        if (asset != null) save(asset.withPhysical(physical));
-    }
-
-    public void clearPhysical(long containerId) {
-        CargoContainerInstance asset = data.get(containerId);
-        if (asset != null) save(asset.withPhysical(null));
     }
 
     private static boolean derivedPhysicalStateChanged(CargoContainerInstance previous,

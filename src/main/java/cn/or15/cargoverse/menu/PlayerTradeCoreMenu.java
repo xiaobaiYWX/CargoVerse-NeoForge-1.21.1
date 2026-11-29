@@ -9,6 +9,7 @@ import cn.or15.cargoverse.registry.ModMenus;
 import java.util.Comparator;
 import java.util.UUID;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.SectionPos;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Inventory;
@@ -77,7 +78,7 @@ public final class PlayerTradeCoreMenu extends AbstractContainerMenu {
         if (player.distanceToSqr(pos.getX() + .5, pos.getY() + .5, pos.getZ() + .5) > 64) return false;
         if (player.level().isClientSide) return true; // Server owns all identity and permission checks.
         return core != null && !core.isRemoved()
-            && player.level().hasChunkAt(pos)
+            && player.level().hasChunk(SectionPos.blockToSectionCoord(pos.getX()), SectionPos.blockToSectionCoord(pos.getZ()))
             && player.level().getBlockEntity(pos) == core
             && java.util.Objects.equals(openedPointId, core.tradePointId())
             && core.isWorldUiStructureValid() && PlayerTradeFacilityAccess.isStatic(player.level(), pos)

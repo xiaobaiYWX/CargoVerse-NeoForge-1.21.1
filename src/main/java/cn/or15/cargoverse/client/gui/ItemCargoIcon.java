@@ -1,5 +1,4 @@
 package cn.or15.cargoverse.client.gui;
-import cn.or15.cargoverse.client.ItemCargoNames;
 import cn.or15.cargoverse.client.gui.instrument.IconMonitor;
 import cn.or15.cargoverse.client.worldui.WorldUiRenderContext;
 import cn.or15.cargoverse.worldui.SurfaceRect;

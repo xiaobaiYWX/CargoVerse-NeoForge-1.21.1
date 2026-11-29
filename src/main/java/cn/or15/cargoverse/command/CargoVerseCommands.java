@@ -15,7 +15,6 @@ import cn.or15.cargoverse.ship.CargoContainerSpawner;
 import cn.or15.cargoverse.ship.CargoContainerSpawnResult;
 import cn.or15.cargoverse.trade.CargoContainerOfferService;
 import cn.or15.cargoverse.trade.CargoLoadingService;
-import cn.or15.cargoverse.trade.CargoShippingLicenseSavedData;
 import cn.or15.cargoverse.trade.PlayerShippingStyleSavedData;
 import cn.or15.cargoverse.trade.TradePointDayProcessor;
 import com.mojang.brigadier.CommandDispatcher;
@@ -190,9 +189,9 @@ public final class CargoVerseCommands {
     }
 
     private static int reset(CommandSourceStack source, Collection<ServerPlayer> targets) {
-        CargoShippingLicenseSavedData data = CargoShippingLicenseSavedData.get(source.getLevel());
+        PlayerShippingProfileSavedData data = PlayerShippingProfileSavedData.get(source.getLevel());
         for (ServerPlayer player : targets) {
-            data.resetExperience(player.getUUID());
+            data.setLicenseExperience(player.getUUID(), 0);
         }
 
         if (targets.size() == 1) {
@@ -229,8 +228,6 @@ public final class CargoVerseCommands {
 
         PlayerShippingProfileSavedData profiles =
             PlayerShippingProfileSavedData.get(source.getLevel());
-        CargoShippingLicenseSavedData licenses =
-            CargoShippingLicenseSavedData.get(source.getLevel());
         int updated = 0;
         int unregistered = 0;
         ServerPlayer updatedPlayer = null;
@@ -239,7 +236,7 @@ public final class CargoVerseCommands {
                 unregistered++;
                 continue;
             }
-            licenses.setExperience(player.getUUID(),
+            profiles.setLicenseExperience(player.getUUID(),
                 definition.requiredExperience());
             updated++;
             updatedPlayer = player;

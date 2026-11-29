@@ -73,18 +73,17 @@ class TransportDefinitionTest {
         assertThrows(IllegalArgumentException.class, () -> new TransportProperties.Rates(List.of(Double.NaN), List.of(1.0, 1.0)));
     }
     @Test void capabilityOmissionsAreDiagnosedAndLevelsValidated() {
-        var partial = TransportJson.capabilities(JsonParser.parseString("{\"sealing_level\":1}").getAsJsonObject(), "test:cabinet");
-        assertEquals(5, partial.omittedFields().size()); assertEquals(1, partial.value().sealingLevel());
-        partial.value().requireLiquidChamber();
+        var partial = TransportConfiguration.abilities(JsonParser.parseString("{\"cargoverse:sealing\":{\"level\":1}}"), "test:cabinet").compile();
+        assertEquals(1, partial.capabilities().sealingLevel());
+        partial.capabilities().requireLiquidChamber();
         assertThrows(IllegalArgumentException.class, TransportCapabilities.NONE::requireLiquidChamber);
         assertThrows(IllegalArgumentException.class, () -> new TransportCapabilities(3, 0, 0, 0, 0, 0));
         assertThrows(IllegalArgumentException.class, () -> new TransportCapabilities(0, 0, -1, 0, 0, 0));
-        assertThrows(IllegalArgumentException.class, () -> TransportJson.capabilities(JsonParser.parseString("{\"special_designs\":[]}").getAsJsonObject(), "test:cabinet"));
+        assertThrows(IllegalArgumentException.class, () -> TransportConfiguration.abilities(JsonParser.parseString("{\"special_designs\":[]}"), "test:cabinet"));
     }
     @Test void thermalSettingsCannotExceedFrozenDeviceSupport() {
-        var parsed = TransportJson.thermalControl(JsonParser.parseString("""
-            {"supported_modes":["cooling"],"target_min":0,"target_max":80,"default_target":15}
-            """).getAsJsonObject(), "thermal");
+        var parsed = new TransportCapabilities.ThermalControl(Set.of(TransportCapabilities.Mode.COOLING), 0, 80,
+            new TransportCapabilities.Settings(TransportCapabilities.Mode.OFF, 15));
         assertEquals(TransportCapabilities.Mode.OFF, parsed.defaults().mode());
         assertThrows(IllegalArgumentException.class, () -> parsed.validate(new TransportCapabilities.Settings(TransportCapabilities.Mode.HEATING, 20)));
         assertThrows(IllegalArgumentException.class, () -> parsed.validate(new TransportCapabilities.Settings(TransportCapabilities.Mode.COOLING, 81)));

@@ -341,13 +341,13 @@ public final class NaturalLivingCargoService {
                             preview.key(),
                             preview.price(),
                             units);
-                    var licenses = CargoShippingLicenseSavedData.get(level);
+                    var licenses = PlayerShippingProfileSavedData.get(level);
                     tx.apply(
                             "natural_living.license",
                             () ->
-                                    licenses.addExperience(
+                                    licenses.addLicenseExperience(
                                             player.getUUID(), award.licenseExperience()),
-                            licenses.compensationFor(player.getUUID()));
+                            licenses.licenseExperienceCompensation(player.getUUID()));
                 } else
                     TradePointTransactionService.recordPurchase(
                             level, point, preview.key(), preview.price(), units);

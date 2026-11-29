@@ -4,7 +4,6 @@ import cn.or15.cargoverse.blockentity.LicenseRegistrationTerminalBlockEntity;
 import cn.or15.cargoverse.cargo.data.CargoDataReloadListener;
 import cn.or15.cargoverse.player.PlayerProfileDefinitionReloadListener;
 import cn.or15.cargoverse.player.PlayerShippingProfileSavedData;
-import cn.or15.cargoverse.trade.CargoShippingLicenseSavedData;
 import cn.or15.cargoverse.trade.TradePointDefinitionResolver;
 import cn.or15.cargoverse.manufacturing.builder.CargoBlueprints;
 import net.minecraft.network.chat.Component;
@@ -49,7 +48,7 @@ public final class PlayerRegistrationService {
             System.currentTimeMillis(), issuingAuthority,
             tradePoint.manufacturer(), definition);
         if (registration.newlyRegistered()) {
-            CargoShippingLicenseSavedData.get(level).setExperience(player.getUUID(), license.requiredExperience());
+            profiles.setLicenseExperience(player.getUUID(), license.requiredExperience());
             if (!player.getInventory().add(blueprint)) player.drop(blueprint, false);
         }
         return Component.translatable(registration.newlyRegistered()

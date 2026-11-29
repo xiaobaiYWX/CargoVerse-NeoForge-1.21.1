@@ -142,8 +142,7 @@ public record ContainerLoaderDisplaySnapshot(
             tag.getDouble("CargoUnitMass"),
             tag.getInt("CargoTotalPrice"), tag.getString("CurrencyName"),
             tag.getInt("RequestedUnits"), tag.getDouble("RequestedMass"),
-            tag.getBoolean("CapacityExceeded"), tag.contains("Medium") ? CargoKind.require(tag.getString("Medium"))
-                : CargoSelectors.kind(tag.getString("ItemCargoKey")),Math.max(1,tag.getInt("OperationStep")));
+            tag.getBoolean("CapacityExceeded"), CargoKind.require(tag.getString("Medium")),Math.max(1,tag.getInt("OperationStep")));
     }
 
     private static double finite(double value) {

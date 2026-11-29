@@ -156,8 +156,7 @@ public final class WarehouseInformationCabinetBlockEntity extends BlockEntity
         super.loadAdditional(tag, registries);
         this.tradePointId = TradePointIds.normalize(tag.getString("TradePointId"));
         this.uiRevision = Math.max(0L, tag.getLong("UiRevision"));
-        this.page = tag.contains("Page") ? Math.max(0, tag.getInt("Page"))
-            : Math.max(0, tag.getInt(inputMode() ? "InputPage" : "OutputPage"));
+        this.page = Math.max(0, tag.getInt("Page"));
         if (tag.contains("UiEntries", Tag.TAG_LIST)) {
             this.entries = readEntries(tag.getList("UiEntries", Tag.TAG_COMPOUND));
         }

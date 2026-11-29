@@ -4,6 +4,7 @@ import cn.or15.cargoverse.cargo.*;
 import cn.or15.cargoverse.manufacturing.CargoManufacturingRecipes;
 import cn.or15.cargoverse.manufacturing.builder.*;
 import cn.or15.cargoverse.menu.*;
+import cn.or15.cargoverse.player.PlayerShippingProfileSavedData;
 import cn.or15.cargoverse.registry.*;
 import cn.or15.cargoverse.ship.*;
 import cn.or15.cargoverse.trade.*;
@@ -189,12 +190,12 @@ public final class CargoBuilderBlockEntity extends BlockEntity
         var offer = CargoContainerOfferService.resolve(recipe.container().toString()).orElse(null);
         if (offer == null) return reject("recipe");
         var server = (ServerLevel) level;
-        if (!cn.or15.cargoverse.player.PlayerShippingProfileSavedData.get(server)
-                .isRegistered(player.getUUID())) {
+        var profiles = PlayerShippingProfileSavedData.get(server);
+        if (!profiles.isRegistered(player.getUUID())) {
             return rejectPlayer(player,"license","message.cargoverse.builder.registration_required");
         }
-        String license = CargoShippingLicense.progress(CargoShippingLicenseSavedData.get(server)
-            .getExperience(player.getUUID())).currentLevel();
+        String license = CargoShippingLicense.progress(
+            profiles.licenseExperience(player.getUUID())).currentLevel();
         String required = !CargoShippingLicense.canPurchase(license,offer.cargoLevel())
             ? offer.cargoLevel() : recipe.license();
         if (!CargoShippingLicense.canPurchase(license,required)) {
@@ -373,7 +374,7 @@ public final class CargoBuilderBlockEntity extends BlockEntity
         be.name = asset.displayName();
         if (be.preview.isEmpty()) be.preview = makePreview(server, j);
         if (asset.physical() != null) {
-            be.complete(j);
+            be.complete();
             return;
         }
         if (!cn.or15.cargoverse.playertrade.PlayerTradeFacilityAccess.isStatic(level, p)) {
@@ -420,7 +421,7 @@ public final class CargoBuilderBlockEntity extends BlockEntity
                             BlockPos.of(j.getLong("Center")),
                             be.frozen,
                             Rotation.values()[be.rotation]);
-            if (result.success()) be.complete(j);
+            if (result.success()) be.complete();
             else {
                 be.status = "error";
                 be.updated();
@@ -454,7 +455,7 @@ public final class CargoBuilderBlockEntity extends BlockEntity
         updated();
     }
 
-    private void complete(CompoundTag j) {
+    private void complete() {
         var paper = CargoBlueprints.blank();
         repository().removeBuilderJob(jobId);
         jobId = 0;

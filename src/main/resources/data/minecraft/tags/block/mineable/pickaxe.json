@@ -3,6 +3,7 @@
   "values": [
     "cargoverse:player_trade_logistics_tunnel",
     "cargoverse:mass_trim_block",
+    "cargoverse:assembly_core",
     "cargoverse:navigation_guide",
     "cargoverse:vehicle_instrument_base",
     "cargoverse:enclosure_core",

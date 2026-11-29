@@ -23,6 +23,11 @@ import java.util.List;
 
 /** Client-only implementation of the common packet dispatch bridge. */
 final class CargoVerseClientPacketHandler implements ClientPacketDispatcher.Handler {
+    @Override
+    public void syncAssemblyScenes(cn.or15.cargoverse.network.AssemblyScenesPacket packet) {
+        cn.or15.cargoverse.client.ponder.AssemblyPonderScenes.receive(packet);
+    }
+
     @Override public void openCargoBlueprint(cn.or15.cargoverse.network.OpenCargoBlueprintPacket packet) {
         var minecraft = Minecraft.getInstance();
         if (minecraft.level == null || minecraft.player == null || minecraft.screen != null

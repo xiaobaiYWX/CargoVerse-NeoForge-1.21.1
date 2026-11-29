@@ -4,7 +4,6 @@ import cn.or15.cargoverse.CargoVerseMod;
 import cn.or15.cargoverse.cargo.CargoInstanceRepository;
 import cn.or15.cargoverse.cargo.CargoContainerInstance;
 import cn.or15.cargoverse.cargo.CargoLoad;
-import cn.or15.cargoverse.cargo.CargoNumbers;
 import cn.or15.cargoverse.cargo.CargoPhysicalRefreshService;
 import cn.or15.cargoverse.cargo.data.CargoContainerDefinition;
 import cn.or15.cargoverse.cargo.data.CargoDataReloadListener;

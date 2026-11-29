@@ -70,7 +70,7 @@ public record TransportProperties(DirectRequirements direct, StateConditions con
     public boolean hasThermalCondition() { return needsTemperature() || aging()!=null || frozenExposure()!=null || warmExposure()!=null; }
     public boolean pressureUsesAltitude() {
         return declarations != null && declarations.entries().stream()
-            .anyMatch(e -> e.parameters() instanceof TransportTypes.Pressure rule && rule.altitude());
+            .anyMatch(e -> e.parameters() instanceof TransportTypes.Pressure);
     }
     public record Loss(long graceTicks, long intervalTicks, int amount) {
         public Loss {

@@ -83,7 +83,7 @@ public final class CargoSpatialIndex {
             if (this.lastProcessGameTime == gameTime) return;
             this.lastProcessGameTime = gameTime;
             this.refreshMovingCargo(level, metadata, gameTime);
-            this.continueInitialBuild(level, metadata, gameTime);
+            this.continueInitialBuild(level, metadata);
         }
 
         private void refreshMovingCargo(ServerLevel level, CargoContainerSavedData metadata, long gameTime) {
@@ -98,17 +98,17 @@ public final class CargoSpatialIndex {
             }
         }
 
-        private void continueInitialBuild(ServerLevel level, CargoContainerSavedData metadata, long gameTime) {
+        private void continueInitialBuild(ServerLevel level, CargoContainerSavedData metadata) {
             if (this.initialBuildComplete) return;
-            List<Map.Entry<Long, CargoPhysicalState>> batch = metadata.physicalEntriesAfter(
+            var batch = metadata.physicalEntriesAfter(
                 this.initialBuildCursor, INITIAL_BUILD_BUDGET_PER_TICK, level.dimension().location().toString());
-            for (Map.Entry<Long, CargoPhysicalState> row : batch) {
-                this.initialBuildCursor = row.getKey();
+            for (var row : batch.entries()) {
                 if (!this.cargoById.containsKey(row.getKey())) {
                     this.resolveAndPut(level, row.getKey(), row.getValue());
                 }
             }
-            if (batch.size() < INITIAL_BUILD_BUDGET_PER_TICK) this.initialBuildComplete = true;
+            this.initialBuildCursor = batch.cursor();
+            this.initialBuildComplete = batch.complete();
         }
 
         private void resolveAndPut(ServerLevel level, long cargoBoxId,

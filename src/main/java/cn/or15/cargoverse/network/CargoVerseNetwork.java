@@ -4,10 +4,11 @@ import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 import net.neoforged.neoforge.network.registration.PayloadRegistrar;
 
 public final class CargoVerseNetwork {
-    private static final String PROTOCOL_VERSION = "121";
+    private static final String PROTOCOL_VERSION = "122";
 
     public static void register(RegisterPayloadHandlersEvent event) {
         PayloadRegistrar registrar = event.registrar(PROTOCOL_VERSION);
+        registrar.playToClient(AssemblyScenesPacket.TYPE, AssemblyScenesPacket.STREAM_CODEC, AssemblyScenesPacket::handle);
         registrar.playToClient(PlayerTerminalStationsPacket.TYPE,PlayerTerminalStationsPacket.STREAM_CODEC,PlayerTerminalStationsPacket::handle);
         registrar.playToServer(BindPlayerTerminalPacket.TYPE,BindPlayerTerminalPacket.STREAM_CODEC,BindPlayerTerminalPacket::handle);
         registrar.playToServer(UpdateCargoDockingFrequencyPacket.TYPE,

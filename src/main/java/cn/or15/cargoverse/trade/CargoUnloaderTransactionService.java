@@ -6,19 +6,15 @@ import cn.or15.cargoverse.cargo.CargoContainerInstance;
 import cn.or15.cargoverse.cargo.CargoInstanceRepository;
 import cn.or15.cargoverse.cargo.CargoLoad;
 import cn.or15.cargoverse.cargo.CargoLoadMutation;
-import cn.or15.cargoverse.cargo.CargoNumbers;
 import cn.or15.cargoverse.cargo.CargoPhysicalRefreshService;
-import cn.or15.cargoverse.cargo.data.CargoDataReloadListener;
 import cn.or15.cargoverse.currency.CurrencyService;
 import cn.or15.cargoverse.player.PlayerCareerStatisticsSavedData;
 import cn.or15.cargoverse.player.PlayerCareerStatisticsSavedData.TradeKind;
 import cn.or15.cargoverse.player.PlayerShippingProfileSavedData;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 
-import java.util.List;
 
 /** Server-authoritative transaction owned by the physical cargo unloader. */
 public final class CargoUnloaderTransactionService {
@@ -116,8 +112,8 @@ public final class CargoUnloaderTransactionService {
                 level, pointId);
             TradePointEconomySavedData pointData =
                 TradePointEconomySavedData.get(level);
-            CargoShippingLicenseSavedData licenses =
-                CargoShippingLicenseSavedData.get(level);
+            PlayerShippingProfileSavedData licenses =
+                PlayerShippingProfileSavedData.get(level);
             PlayerShippingStyleSavedData shippingStyle =
                 PlayerShippingStyleSavedData.get(level);
             PlayerCareerStatisticsSavedData careerStatistics =
@@ -141,9 +137,9 @@ public final class CargoUnloaderTransactionService {
                     loaded.cargoGood(), payout, units),
                 () -> pointData.put(previousPoint));
             transaction.apply("unload.license_recorded",
-                () -> licenses.addExperience(player.getUUID(),
+                () -> licenses.addLicenseExperience(player.getUUID(),
                     experience.licenseExperience()),
-                licenses.compensationFor(player.getUUID()));
+                licenses.licenseExperienceCompensation(player.getUUID()));
             transaction.apply("unload.shipping_style_recorded",
                 () -> shippingStyle.recordPortMutation(level,
                     player.getUUID(), pointId, asset, updated),

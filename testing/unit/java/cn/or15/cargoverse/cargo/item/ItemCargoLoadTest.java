@@ -34,7 +34,8 @@ class ItemCargoLoadTest {
 
     private static ItemTransportSnapshot profile(double mass, boolean timed) {
         var json = JsonParser.parseString("""
-            {"schema_version":2,"admission_policy":"standard","cargo_class":"solid","unit_mass":2,"transport_requirements":[]}
+            {"schema_version":3,"admission_policy":"standard","cargo_class":"solid","unit_mass":2,
+             "decal":"cargoverse:decal_none","transport":{},"transport_requirements":[]}
             """).getAsJsonObject();
         json.addProperty("unit_mass", mass);
         if (timed) json.add("transport", JsonParser.parseString("""

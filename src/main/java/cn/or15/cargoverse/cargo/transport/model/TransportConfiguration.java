@@ -9,7 +9,7 @@ import static cn.or15.cargoverse.cargo.transport.model.TransportJson.*;
 /** Authoring and freezing boundary: typed declarations compile into the ONE existing evaluator. */
 public final class TransportConfiguration {
     private TransportConfiguration() {}
-    /** Live authoring uses only registered declarations; frozen envelopes have their own decoder. */
+    /** Authored and frozen declarations use the same parameter schema. */
     public static TransportProperties authoredProperties(JsonObject o, String path) {
         return checked(path, () -> {
             if(o.has("transport") || o.has("transport_requirements"))
@@ -20,60 +20,12 @@ public final class TransportConfiguration {
         });
     }
     public static Conditions conditions(JsonElement json, String path) {
-        return checked(path, () -> new Conditions(read(json, Side.CONDITION, path, false)));
+        return checked(path, () -> new Conditions(read(json, Side.CONDITION, path)));
     }
     public static Abilities abilities(JsonElement json, String path) {
-        return checked(path, () -> new Abilities(read(json, Side.ABILITY, path, false)));
+        return checked(path, () -> new Abilities(read(json, Side.ABILITY, path)));
     }
-    /** Version 6 snapshots may still carry the pre-simplification authoring fields. */
-    static Conditions frozenConditions(JsonElement json, String path) {
-        var entries = requireObject(json, path).deepCopy();
-        entries.remove("cargoverse:fragments");
-        var oldAging = entries.remove("cargoverse:perishable");
-        var frozen = entries.getAsJsonObject("cargoverse:frozen_transport");
-        if (oldAging != null && (frozen == null || frozen.has("max_temperature"))) {
-            var old = requireObject(oldAging, path + ".perishable");
-            var timed = new JsonObject();
-            timed.add("budget_ticks", old.get("budget_ticks"));
-            timed.add("loss", old.get("loss"));
-            entries.add(frozen == null ? "cargoverse:warm_transport" : "cargoverse:frozen_transport", timed);
-        } else if (frozen != null && frozen.has("max_temperature")) {
-            frozen.remove("max_temperature");
-            frozen.remove("preferred_target");
-        }
-        for (var name : List.of("frozen_transport","warm_transport")) {
-            var condition=entries.getAsJsonObject("cargoverse:"+name);
-            if (condition!=null && condition.has("budget_ticks"))
-                object(condition,"loss",path+"."+name).add("grace_ticks",condition.remove("budget_ticks"));
-        }
-        for (var name : List.of("cold_sensitive", "heat_sensitive", "keep_dry", "pressure_sensitive")) {
-            var old = entries.getAsJsonObject("cargoverse:" + name);
-            if (old == null) continue;
-            old.remove("preferred_target");
-            if (name.equals("keep_dry")) old.remove("max_humidity");
-        }
-        return new Conditions(read(entries, Side.CONDITION, path, true));
-    }
-
-    static Abilities frozenAbilities(JsonElement json, String path) {
-        var entries = requireObject(json, path).deepCopy();
-        if (entries.remove("cargoverse:humidity_control") != null && !entries.has("cargoverse:waterproof_body"))
-            entries.add("cargoverse:waterproof_body", new JsonObject());
-        for (var name : List.of("pressure_control", "thermal_control", "vacuum_insulation")) {
-            var old = entries.getAsJsonObject("cargoverse:" + name);
-            if (old == null) continue;
-            var flag = new JsonObject();
-            if (old.has("level")) flag.add("level", old.get("level"));
-            entries.add("cargoverse:" + name, flag);
-        }
-        for (var name : List.of("containment", "sealing")) {
-            var old = entries.getAsJsonObject("cargoverse:" + name);
-            if (old != null && intValue(old, "level", path + "." + name) == 2) old.addProperty("level", 1);
-        }
-        return abilities(entries, path);
-    }
-
-    private static List<Entry> read(JsonElement json, Side side, String path, boolean frozen) {
+    private static List<Entry> read(JsonElement json, Side side, String path) {
         var o = requireObject(json, path); var entries = new ArrayList<Entry>();
         for (var e : o.entrySet()) {
             var type = TransportTypes.require(side, e.getKey());
@@ -82,12 +34,12 @@ public final class TransportConfiguration {
             boolean separateGrade=side==Side.ABILITY && !type.name().equals("containment") && !type.name().equals("sealing");
             int grade=separateGrade && fields.has("level")?intValue(fields,"level",p):1;
             if(separateGrade && fields.has("level")) { fields=fields.deepCopy(); fields.remove("level"); }
-            var parameters=readParameters(type,fields,p,frozen);
+            var parameters=readParameters(type,fields,p);
             entries.add(separateGrade?new Entry(type,parameters,grade):new Entry(type,parameters));
         }
         return entries;
     }
-    private static Parameters readParameters(Type t, JsonObject o, String p, boolean frozen) {
+    private static Parameters readParameters(Type t, JsonObject o, String p) {
         if (t.side() == Side.CONDITION) return switch (t.name()) {
             case "powder", "volatile" -> {
                 fields(o,p,"loss");
@@ -101,19 +53,16 @@ public final class TransportConfiguration {
                 String key = boundaryField(t);
                 fields(o,p,key,"loss");
                 double value = key.endsWith("light") ? intValue(o,key,p) : number(o,key,p);
-                yield new Bound(value,null,loss(object(o,"loss",p),p+".loss",false));
+                yield new Bound(value, loss(object(o,"loss",p),p+".loss",false));
             }
             case "keep_dry", "frozen_transport", "warm_transport" -> {
                 fields(o,p,"loss");
                 yield new ExposureLoss(loss(object(o,"loss",p),p+".loss",false));
             }
             case "pressure_sensitive" -> {
-                boolean altitude = !frozen || o.has("min_y") || o.has("max_y");
-                String min = altitude ? "min_y" : "min_pressure", max = altitude ? "max_y" : "max_pressure";
-                if(altitude) fields(o,p,min,max,"loss");
-                else fields(o,p,min,max,"loss","preferred_target");
-                yield new Pressure(optionalNumber(o,min,p),optionalNumber(o,max,p),optionalNumber(o,"preferred_target",p),
-                    loss(object(o,"loss",p),p+".loss",false),altitude);
+                fields(o,p,"min_y","max_y","loss");
+                yield new Pressure(optionalNumber(o,"min_y",p),optionalNumber(o,"max_y",p),
+                    loss(object(o,"loss",p),p+".loss",false));
             }
             default -> throw error(p,"Unimplemented parameter schema");
         };
@@ -153,8 +102,7 @@ public final class TransportConfiguration {
             default -> Flag.class;
         };
         if (!expected.isInstance(p)) throw new IllegalArgumentException(t.id()+": Wrong typed parameters");
-        if (p instanceof Bound b && (b.preferred()!=null
-            || name.equals("keep_upright") && (b.value()<0 || b.value()>180)
+        if (p instanceof Bound b && (name.equals("keep_upright") && (b.value()<0 || b.value()>180)
             || (name.equals("light_sensitive") || name.equals("requires_light")) && (b.value()<0 || b.value()>15 || b.value()!=Math.rint(b.value()))))
             throw new IllegalArgumentException(t.id()+": Invalid boundary");
         if (p instanceof Scalar scalar && scalar.value()<0) throw new IllegalArgumentException(t.id()+": Invalid response value");
@@ -188,6 +136,7 @@ public final class TransportConfiguration {
     }
     public record CompiledAbilities(TransportCapabilities capabilities, TransportCapabilities.ThermalControl thermalControl) {}
     static CompiledAbilities compile(Abilities source) {
+        if (source.entries().isEmpty()) return new CompiledAbilities(TransportCapabilities.NONE, null);
         return new CompiledAbilities(new TransportCapabilities(source.integer("containment",0),
             source.integer("sealing",0),0,0,0,0,source),null);
     }
@@ -211,10 +160,13 @@ public final class TransportConfiguration {
         if(e.type().side()==Side.ABILITY && !(p instanceof Level)) o.addProperty("level",e.level());
         if(p instanceof MaterialLoss r) o.add("loss",writeLoss(r.loss(),false));
         else if(p instanceof ExposureLoss r) o.add("loss",writeLoss(r.loss(),false));
-        else if(p instanceof Bound b) { o.addProperty(boundaryField(e.type()),b.value()); if(b.preferred()!=null) o.addProperty("preferred_target",b.preferred()); o.add("loss",writeLoss(b.loss(),false)); }
+        else if(p instanceof Bound b) {
+            o.addProperty(boundaryField(e.type()),b.value());
+            o.add("loss",writeLoss(b.loss(),false));
+        }
         else if(p instanceof Pressure r) {
-            if(r.min()!=null) o.addProperty(r.altitude()?"min_y":"min_pressure",r.min());
-            if(r.max()!=null) o.addProperty(r.altitude()?"max_y":"max_pressure",r.max());
+            if(r.min()!=null) o.addProperty("min_y",r.min());
+            if(r.max()!=null) o.addProperty("max_y",r.max());
             o.add("loss",writeLoss(r.loss(),false));
         } else if(p instanceof Fragile f) { o.addProperty("max_velocity_change",f.maximumVelocityChange()); o.addProperty("damage_amount",f.damageAmount()); }
         else if(p instanceof Level l) o.addProperty("level",l.value());

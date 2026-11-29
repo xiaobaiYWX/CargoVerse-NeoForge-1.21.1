@@ -5,6 +5,7 @@ import cn.or15.cargoverse.blockentity.CargoBuilderBlockEntity;
 import cn.or15.cargoverse.manufacturing.CargoManufacturingItemMatcher;
 import cn.or15.cargoverse.manufacturing.CargoManufacturingRecipes;
 
+import net.minecraft.core.SectionPos;
 import net.minecraft.nbt.Tag;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
@@ -22,9 +23,9 @@ public final class CargoBuilderMaterials {
             if (job.contains("SupplyPos")) {
                 var pos = net.minecraft.core.BlockPos.of(job.getLong("SupplyPos"));
                 var face = net.minecraft.core.Direction.byName(job.getString("SupplyFace"));
-                if (be.getLevel().hasChunkAt(pos))
+                if (face != null && be.getLevel().hasChunk(SectionPos.blockToSectionCoord(pos.getX()), SectionPos.blockToSectionCoord(pos.getZ())))
                     target = be.getLevel().getCapability(Capabilities.ItemHandler.BLOCK, pos, face);
-            } else target = source(be);
+            }
         } catch (RuntimeException error) {
             cn.or15.cargoverse.CargoVerseMod.LOGGER.error(
                     "Builder timeout supply lookup failed", error);
@@ -53,7 +54,7 @@ public final class CargoBuilderMaterials {
         if (level == null || level.isClientSide) return null;
         var front = be.getBlockState().getValue(CargoBuilderBlock.FACING);
         var pos = be.getBlockPos().relative(front.getOpposite());
-        if (!level.hasChunkAt(pos)) return null;
+        if (!level.hasChunk(SectionPos.blockToSectionCoord(pos.getX()), SectionPos.blockToSectionCoord(pos.getZ()))) return null;
         return level.getCapability(Capabilities.ItemHandler.BLOCK, pos, front);
     }
 

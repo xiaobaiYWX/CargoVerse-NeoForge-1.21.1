@@ -5,7 +5,6 @@ import cn.or15.cargoverse.client.gui.GuiButtonFeedback;
 import cn.or15.cargoverse.blockentity.CargoDockingFrequency;
 import cn.or15.cargoverse.menu.CargoDockingFrequencyMenu;
 import cn.or15.cargoverse.network.UpdateCargoDockingFrequencyPacket;
-import com.simibubi.create.foundation.gui.AllIcons;
 import com.simibubi.create.foundation.gui.widget.ScrollInput;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Tooltip;

@@ -11,13 +11,11 @@ import net.minecraft.nbt.Tag;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
-import java.util.TreeMap;
 import java.util.UUID;
 
 /** Typed native-content format. Development builds intentionally do not migrate old asset formats. */
 final class CargoContainerInstanceCodec {
-    static final int FORMAT_VERSION = 14;
+    static final int FORMAT_VERSION = 15;
     private static final UUID NIL_UUID = new UUID(0L, 0L);
 
     private CargoContainerInstanceCodec() {}

@@ -12,11 +12,11 @@ class CargoContainerSavedDataTest {
         assertFalse(raw.contains("Items")); assertFalse(raw.contains("Good")); assertFalse(raw.contains("Integrity"));
     }
     @Test void oldAbstractFormatIsNotMigrated() {
-        for(int version:new int[]{1,2,3,4,5,6,7,8,9,10,11,12,13}) {
+        for (int version = 1; version < CargoContainerInstanceCodec.FORMAT_VERSION; version++) {
             var tag=CargoContainerInstanceCodec.encode(loaded(1)); tag.putInt("FormatVersion",version);
             assertNull(CargoContainerInstanceCodec.decode(tag,null));
         }
-        var old=new CompoundTag(); old.putInt("DataVersion",4);
+        var old=new CompoundTag(); old.putInt("DataVersion",5);
         assertThrows(IllegalArgumentException.class, () -> CargoContainerSavedData.load(old, null));
     }
     @Test void unreadableAssetCannotDisappearFromAnOtherwiseCurrentLedger() {
@@ -41,6 +41,30 @@ class CargoContainerSavedDataTest {
         assertEquals(Set.of(first), data.livingReleases(1).keySet());
     }
 
+    @Test void invalidLoadIndexTracksReplacementRemovalAndReload() {
+        var data = new CargoContainerSavedData();
+        var valid = loaded(1);
+        var invalid = valid.withLoad(valid.load().withStatus("invalid", "test"));
+        data.put(valid);
+        assertTrue(data.invalid().isEmpty());
+        data.put(invalid);
+        data.put(loaded(2));
+        assertEquals(List.of(invalid), data.invalid());
+        var saved = data.save(new CompoundTag(), null);
+        var rows = saved.getList("Containers", Tag.TAG_COMPOUND);
+        // An unresolved load is quarantined by the current codec. The normal equipment
+        // test fixture deliberately strips loads, so exercise the actual decoder here.
+        rows.getCompound(0).put("Load", new CompoundTag());
+        rows.getCompound(1).remove("Load");
+        var restored = CargoContainerSavedData.load(saved, null);
+        assertEquals(List.of(1L), restored.invalid().stream().map(CargoContainerInstance::containerId).toList());
+        restored.put(valid);
+        assertTrue(restored.invalid().isEmpty());
+        restored.put(invalid);
+        restored.remove(1);
+        assertTrue(restored.invalid().isEmpty());
+    }
+
     @Test void physicalRefreshQueueRemainsFairAfterRestart() {
         var data=new CargoContainerSavedData();
         for(long id:new long[]{41,42,43}) { data.put(loaded(id)); data.queuePhysicalRefresh(id); }
@@ -56,7 +80,7 @@ class CargoContainerSavedDataTest {
         var water=new cn.or15.cargoverse.cargo.transport.model.TransportProperties(null,null,null,
             new cn.or15.cargoverse.cargo.transport.model.TransportProperties.Loss(0,20,1),null,null,null,null);
         var profile=new cn.or15.cargoverse.cargo.transport.ItemTransportProfile(
-            original.transport().profileId(),original.transport().cargoClass(),2,List.of(),1,
+            original.transport().profileId(),original.transport().cargoClass(),2,List.of(),3,
             cn.or15.cargoverse.cargo.transport.ItemAdmissionPolicy.STANDARD,original.transport().decal(),water);
         var content=new cn.or15.cargoverse.cargo.item.ItemCargoLoad(original.payload(),profile.snapshot().withStackSize(1),
             cn.or15.cargoverse.cargo.transport.model.TransportSession.draft(water));
@@ -71,7 +95,7 @@ class CargoContainerSavedDataTest {
     }
     static CargoContainerInstance loaded(long id) {
         var equipment=new CargoContainerSnapshot("Atlas M","Container","cargoverse:cargo/aui/atlas/aui_atlas_sd_m","cargoverse:aui",
-            "M",2,22,45,List.of("raw_resource"),List.of(new CargoClassCapacitySnapshot("raw_resource",28)),"cargoverse:void_byte",800);
+            "M",2,22,45,List.of("solid"),List.of(new CargoClassCapacitySnapshot("solid",28)),"cargoverse:void_byte",800);
         var physical=new CargoPhysicalState("minecraft:overworld","sable","00000000-0000-0000-0000-000000000001",5,
             equipment.templateId(),new BlockPos(1,2,3),5,4,7,100);
         return new CargoContainerInstance(id,OWNER,"runtime","cargoverse:aui/atlas_sd_m",equipment,CargoTestFixtures.load(12,240),physical,

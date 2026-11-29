@@ -31,6 +31,7 @@ final class TradeMapSharedMarkerSavedDataTest {
         var reloaded = TradeMapSharedMarkerSavedData.load(
             data.save(new net.minecraft.nbt.CompoundTag(), null), null);
         assertEquals(first, reloaded.structures().iterator().next());
+        assertEquals(data.worldId(), reloaded.worldId());
     }
 
     @Test
@@ -62,10 +63,21 @@ final class TradeMapSharedMarkerSavedDataTest {
 
     @Test
     void rejectsPreviousSharedMarkerFormat() {
-        var saved = new net.minecraft.nbt.CompoundTag();
-        saved.putInt("DataVersion", 4);
+        var saved = new TradeMapSharedMarkerSavedData().save(new net.minecraft.nbt.CompoundTag(), null);
+        saved.putInt("DataVersion", 5);
         org.junit.jupiter.api.Assertions.assertThrows(IllegalArgumentException.class,
             () -> TradeMapSharedMarkerSavedData.load(saved, null));
+    }
+
+    @Test
+    void savesWorldIdentityEvenWithoutMarkers() {
+        var data = new TradeMapSharedMarkerSavedData();
+        assertTrue(data.isDirty());
+        assertFalse(data.worldId().equals(new TradeMapSharedMarkerSavedData().worldId()));
+        var saved = data.save(new net.minecraft.nbt.CompoundTag(), null);
+        var reloaded = TradeMapSharedMarkerSavedData.load(saved, null);
+        assertEquals(data.worldId(), reloaded.worldId());
+        assertFalse(reloaded.isDirty());
     }
 
     @Test

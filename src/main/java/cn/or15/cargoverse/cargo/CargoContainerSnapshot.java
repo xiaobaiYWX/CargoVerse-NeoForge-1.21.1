@@ -51,7 +51,7 @@ public record CargoContainerSnapshot(
     }
 
     public boolean supports(cn.or15.cargoverse.cargo.transport.ItemTransportSnapshot transport) {
-        return transport != null && (transport.schemaVersion() < 3 || transport.cargoClass() == cn.or15.cargoverse.trade.CargoClass.SOLID)
+        return transport != null && transport.cargoClass() == CargoClass.SOLID
             && transport.admissionPolicy() != cn.or15.cargoverse.cargo.transport.ItemAdmissionPolicy.BLOCKED
             && allowedCargoClasses.contains(transport.cargoClass().id());
     }

@@ -1,7 +1,6 @@
 package cn.or15.cargoverse.trade;
 import cn.or15.cargoverse.cargo.CargoContainerInstance;
 import cn.or15.cargoverse.cargo.CargoContainerSnapshot;
-import cn.or15.cargoverse.cargo.CargoEquipmentUpgrade;
 import cn.or15.cargoverse.cargo.data.CargoDataReloadListener;
 import cn.or15.cargoverse.cargo.data.ItemCargoOption;
 import cn.or15.cargoverse.cargo.item.ItemCargoAdmission;
@@ -15,9 +14,8 @@ import net.minecraft.resources.ResourceLocation;
 public final class CargoLoadingRules {
     private CargoLoadingRules() {}
 
-    /** Preview only: failed transfers must never persist an equipment upgrade. */
     public static CargoContainerSnapshot equipment(CargoContainerInstance asset) {
-        return CargoEquipmentUpgrade.forLoading(asset).container();
+        return asset.container();
     }
 
     public static boolean acceptsCurrentLoad(String currentCargoGood, int currentUnits, String requestedCargoGood) {
@@ -41,11 +39,11 @@ public final class CargoLoadingRules {
         if (container == null) return true;
         if (container.isInvalid() || container.load().isInvalid()) return false;
         if (container.hasCargo() && (!(container.load().content() instanceof ItemCargoLoad items)
-            || items.transport().schemaVersion() < 3 || !items.identity().equals(option.identity()))) return false;
+            || !items.identity().equals(option.identity()))) return false;
         return equipment(container).supports(option.transport());
     }
 
-    /** Shared fail-closed preflight before payment, stock extraction or an asset upgrade. */
+    /** Shared fail-closed preflight before payment or stock extraction. */
     public static String loadingReason(CargoContainerInstance container, String requestedCargoGood) {
         var listener = CargoDataReloadListener.INSTANCE;
         if (listener.revision() == 0) return "rules_unavailable";
@@ -62,19 +60,13 @@ public final class CargoLoadingRules {
         }
         if (container == null) return null;
         if (container.isInvalid() || container.load().isInvalid()) return "invalid";
+        if (container.hasCargo() && !(container.load().content() instanceof ItemCargoLoad)) return "other_cargo_loaded";
+        if (!container.container().supports(option.transport())) return "incompatible_container";
         if (container.hasCargo()) {
-            if (!(container.load().content() instanceof ItemCargoLoad items)) return "other_cargo_loaded";
-            if (items.transport().schemaVersion() < 3) return "legacy_cargo";
-        }
-        var prepared = CargoEquipmentUpgrade.forLoading(container);
-        if (!prepared.hasCargo() && prepared.container().allowedCargoClasses().stream()
-            .noneMatch(id -> CargoClass.from(id).current())) return "legacy_container";
-        if (!prepared.container().supports(option.transport())) return "incompatible_container";
-        if (prepared.hasCargo()) {
-            if (!prepared.load().identity().equals(option.identity())) return "other_cargo_loaded";
-            var definition = data.container(ResourceLocation.tryParse(prepared.containerDefinitionId())).orElse(null);
-            if (definition == null || !prepared.load().content().transport().equals(option.transport())) return "transport_changed";
-            if (!CargoTransportService.compatible(prepared, definition, option.transport().properties())) return "transport_changed";
+            if (!container.load().identity().equals(option.identity())) return "other_cargo_loaded";
+            var definition = data.container(ResourceLocation.tryParse(container.containerDefinitionId())).orElse(null);
+            if (definition == null || !container.load().content().transport().equals(option.transport())) return "transport_changed";
+            if (!CargoTransportService.compatible(container, definition, option.transport().properties())) return "transport_changed";
         }
         return null;
     }

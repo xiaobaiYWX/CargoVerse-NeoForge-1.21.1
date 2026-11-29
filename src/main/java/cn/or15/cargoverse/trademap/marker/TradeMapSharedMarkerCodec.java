@@ -16,7 +16,7 @@ import static cn.or15.cargoverse.trademap.marker.TradeMapSharedMarkerSavedData.*
 
 /** Versioned NBT codec for shared trade-map metadata. */
 final class TradeMapSharedMarkerCodec {
-    private static final int DATA_VERSION = 5;
+    private static final int DATA_VERSION = 6;
 
     private TradeMapSharedMarkerCodec() {
     }

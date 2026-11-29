@@ -121,5 +121,4 @@ public final class CargoContainerSpawner {
             }
     }
 
-    private static String safe(String value) { return value == null ? "" : value.trim(); }
 }

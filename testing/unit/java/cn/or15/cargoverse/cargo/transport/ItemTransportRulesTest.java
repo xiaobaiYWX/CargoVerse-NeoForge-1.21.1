@@ -85,18 +85,14 @@ class ItemTransportRulesTest {
         assertEquals(Set.of(CAKE,POTATO),catalog.overrides().keySet());assertEquals(CargoClass.SOLID,catalog.resolve(CUSTOM));
         assertEquals(ItemAdmissionPolicy.STANDARD,catalog.details().get(CAKE).admission());
     }
-    @Test void frozenLegacyConditionsKeepIntegerLossAndPerItemParameters() {
-        var timed=JsonParser.parseString("""
-            {"schema_version":2,"cargo_class":"solid","unit_mass":0.1,"admission_policy":"standard",
-             "transport_requirements":[{"id":"cargoverse:time_limit","protection_ticks":100,"loss_interval_ticks":20,"loss_count":10}]}
+    @Test void frozenDefinitionsRejectPreviousTransportSchemas() {
+        var old = JsonParser.parseString("""
+            {"schema_version":2,"cargo_class":"solid","unit_mass":0.1,
+             "admission_policy":"standard","transport_requirements":[]}
             """).getAsJsonObject();
-        var cake=ItemTransportProfile.fromSnapshot(id("saved:cake"),timed).snapshot();
-        assertNull(cake.properties().aging());
-        var copy=cake.requirements();copy.get(0).getAsJsonObject().addProperty("loss_count",999);
-        assertEquals(10,cake.requirements().get(0).getAsJsonObject().get("loss_count").getAsInt());
-        for(String bad:List.of("0","-1","1.5","\"10\"")) {
-            var invalid=timed.deepCopy();invalid.getAsJsonArray("transport_requirements").get(0).getAsJsonObject().add("loss_count",JsonParser.parseString(bad));
-            assertThrows(IllegalArgumentException.class,()->ItemTransportProfile.fromSnapshot(id("saved:cake"),invalid));
+        for (int version : List.of(1, 2)) {
+            old.addProperty("schema_version", version);
+            assertThrows(IllegalArgumentException.class, () -> ItemTransportProfile.fromSnapshot(id("saved:cake"), old));
         }
     }
     @Test void liveDefinitionsRejectBothPreviousSchemasEvenWithEmptyConditions() {
@@ -109,10 +105,11 @@ class ItemTransportRulesTest {
         assertEquals(0.3,property(CAKE.toString(),json()).snapshot().massFor(3));var value=json();value.addProperty("mass_per_item",0.3);
         assertEquals(0.9,property(CAKE.toString(),value).snapshot().massFor(3));value.addProperty("mass_per_item",1_000_000);
         assertEquals(1_000_000D*Integer.MAX_VALUE,property(CAKE.toString(),value).snapshot().massFor(Integer.MAX_VALUE));
-        var old=JsonParser.parseString("""
-            {"schema_version":2,"cargo_class":"powder","unit_mass":0.055556,"admission_policy":"standard","transport_requirements":[]}
-            """).getAsJsonObject();var legacy=ItemTransportProfile.fromSnapshot(id("old:powder"),old).snapshot();
-        assertEquals(4.6,legacy.massFor(81));assertEquals(CargoClass.POWDER,legacy.cargoClass());
+        var frozen = JsonParser.parseString("""
+            {"schema_version":3,"cargo_class":"solid","unit_mass":0.055556,"admission_policy":"standard",
+             "decal":"cargoverse:decal_none","transport":{},"transport_requirements":[]}
+            """).getAsJsonObject();
+        assertEquals(4.6, ItemTransportProfile.fromSnapshot(id("saved:powder"), frozen).snapshot().massFor(81));
     }
 
     @Test void authoredMassAllowsZeroAndRejectsValuesBetweenTenths() {

@@ -7,6 +7,7 @@ import cn.or15.cargoverse.cargo.data.CargoDataReloadListener;
 import cn.or15.cargoverse.cargo.entity.*;
 import cn.or15.cargoverse.currency.CurrencyService;
 import cn.or15.cargoverse.network.CargoTransferOrderPacket;
+import cn.or15.cargoverse.player.PlayerShippingProfileSavedData;
 
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.*;
@@ -173,7 +174,7 @@ final class LivingCargoTransferBackend implements CargoTransferBackend {
                                 p.amount(),
                                 acquisition)
                         : NaturalTransportExperienceService.Award.NONE;
-        int xp = CargoShippingLicenseSavedData.get(level).getExperience(player.getUUID());
+        int xp = PlayerShippingProfileSavedData.get(level).licenseExperience(player.getUUID());
         var progress = CargoShippingLicense.progress(xp);
         int next =
                 progress.nextLevel().isBlank()

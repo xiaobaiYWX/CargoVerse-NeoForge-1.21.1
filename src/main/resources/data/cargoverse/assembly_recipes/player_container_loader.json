@@ -1,0 +1,9 @@
+{
+  "template": "cargoverse:assembly/player_container_loader",
+  "results": [
+    {
+      "id": "cargoverse:player_container_loader",
+      "count": 1
+    }
+  ]
+}

@@ -1,39 +1,12 @@
 package cn.or15.cargoverse.system;
 
-import cn.or15.cargoverse.item.VoidSettlementUnitItem;
-import cn.or15.cargoverse.registry.ModItems;
 import cn.or15.cargoverse.trade.NaturalTradePointBindingInteractionHandler;
-import net.minecraft.world.item.CreativeModeTab;
-import net.minecraft.world.item.ItemStack;
 import net.neoforged.bus.api.IEventBus;
 
 /** 主要贸易点系统：普通终端、自然贸易点功能方块及其经济交互。 */
 public final class MainTradePointSystem {
     public static void registerGameEvents(IEventBus gameBus) {
         gameBus.register(NaturalTradePointBindingInteractionHandler.class);
-    }
-
-    public static void addCreativeItems(CreativeModeTab.Output output) {
-        output.accept(ModItems.TRADE_POINT_INFORMATION_CABINET.get());
-        output.accept(ModItems.TRADE_POINT_PROSPERITY_PANEL.get());
-        output.accept(ModItems.TRADE_POINT_COMMODITY_PANEL.get());
-        output.accept(ModItems.WAREHOUSE_INPUT_INFORMATION_CABINET.get());
-        output.accept(ModItems.WAREHOUSE_OUTPUT_INFORMATION_CABINET.get());
-        output.accept(ModItems.CONTAINER_LOADER.get());
-        output.accept(ModItems.CARGO_UNLOADER.get());
-        output.accept(ModItems.MATERIAL_SUPPLY_TERMINAL.get());
-        output.accept(ModItems.CARGO_MANUFACTURING_PLATFORM.get());
-        output.accept(ModItems.CONTAINER_LOADING_POINT.get());
-        output.accept(ModItems.CONTAINER_UNLOADING_POINT.get());
-        output.accept(ModItems.ITEM_VENDING_MACHINE.get());
-        output.accept(ModItems.FOUNDATION_EXTENSION_MARKER.get());
-        output.accept(ModItems.FOUNDATION_FILL_MARKER.get());
-        output.accept(ModItems.VOID_SETTLEMENT_UNIT.get());
-        ItemStack fullSettlementUnit = new ItemStack(
-            ModItems.VOID_SETTLEMENT_UNIT.get());
-        VoidSettlementUnitItem.setBalance(fullSettlementUnit,
-            VoidSettlementUnitItem.MAX_BALANCE);
-        output.accept(fullSettlementUnit);
     }
 
     private MainTradePointSystem() {

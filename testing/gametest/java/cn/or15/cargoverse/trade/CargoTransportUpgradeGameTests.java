@@ -3,6 +3,7 @@ import cn.or15.cargoverse.cargo.item.ItemCargoLoads;
 
 import cn.or15.cargoverse.cargo.*;
 import cn.or15.cargoverse.cargo.data.CargoDataReloadListener;
+import cn.or15.cargoverse.cargo.data.CargoContainerDefinition;
 import cn.or15.cargoverse.cargo.item.*;
 import cn.or15.cargoverse.cargo.transport.*;
 import com.simibubi.create.AllBlocks;
@@ -18,7 +19,7 @@ import net.minecraft.world.item.*;
 import net.minecraft.world.item.component.*;
 import net.neoforged.neoforge.gametest.*;
 
-/** New loading form, exact restoration and atomic legacy upgrade contracts with real registries. */
+/** Current cargo and template contracts with real registries. */
 @GameTestHolder("cargoverse_transport")
 @PrefixGameTestTemplate(false)
 public final class CargoTransportUpgradeGameTests {
@@ -53,47 +54,26 @@ public final class CargoTransportUpgradeGameTests {
         helper.assertTrue(models == 73, "Expected 65 current models + 8 starter models, found " + models);
         helper.succeed();
     }
-    private static CargoContainerInstance legacy(String definition) {
-        var box = new CargoContainerSnapshot("Legacy", "", "legacy:template", "cargoverse:aui", "S",
-            9, 200, 999, List.of("construction_material"), List.of(), "cargoverse:void_byte", 123);
-        return new CargoContainerInstance(991, UUID.randomUUID(), "preserve-instance", definition,
+    private static CargoContainerInstance equipment(CargoContainerDefinition definition, String medium) {
+        var box = new CargoContainerSnapshot("Test", "", definition.template().toString(), "cargoverse:aui", "S",
+            9, 200, 999, List.of(medium), List.of(), "cargoverse:void_byte", 123);
+        return new CargoContainerInstance(991, UUID.randomUUID(), "preserve-instance", definition.id().toString(),
             box, CargoLoad.EMPTY, null, "active", "", 1, 0, BlockPos.ZERO, true);
     }
+
     @GameTest(template="rail_empty",timeoutTicks=25,batch="transport_v2_contract")
-    public static void legacyPreviewIsPureAndOnlySuccessfulLoadingUpgradesEquipment(GameTestHelper helper) {
+    public static void currentLoadPreservesEquipmentAndRetiredCargoFormsAreRejected(GameTestHelper helper) {
         var data = CargoDataReloadListener.INSTANCE.get();
-        var source = legacy("cargoverse:aui/atlas_sd_s");
-        var definition = data.container(id(source.containerDefinitionId())).orElseThrow();
+        var definition = data.container(id("cargoverse:aui/atlas_sd_s")).orElseThrow();
         var glass = data.good(id("minecraft:glass")).orElseThrow();
-        helper.assertTrue(CargoLoadingRules.loadingReason(source, glass.id().toString()) == null, "Legacy empty box could not prepare");
-        helper.assertTrue(source.container().emptyMass() == 999 && source.container().capacity() == 200,
-            "Preview mutated original equipment");
-        var upgraded = CargoLoadAssembler.append(helper.getLevel(), source, definition, glass, 10, "cargoverse:void_byte", 3, 0);
-        helper.assertTrue(upgraded.container().emptyMass() == definition.emptyMass()
-            && upgraded.container().capacity() == definition.capacity() && ItemCargoLoads.require(upgraded.load()).transport().schemaVersion() == 3,
-            "Successful load did not atomically adopt new equipment/rules");
-        helper.assertTrue(upgraded.containerId() == source.containerId() && upgraded.ownerId().equals(source.ownerId())
-            && upgraded.instanceId().equals(source.instanceId()) && upgraded.starterContainer()
-            && upgraded.container().purchasePrice() == 123
-            && upgraded.containerDefinitionId().equals(source.containerDefinitionId()), "Upgrade changed asset identity");
-        var payload = new ItemCargoPayload(glass.identity(), 10);
-        var oldRules = new ItemTransportProfile(id("legacy:glass"), CargoClass.CONSTRUCTION_MATERIAL, 7, null, List.of()).snapshot().withStackSize(1);
-        var oldLoad = source.withLoad(new CargoLoad(ItemCargoLoad.load(payload, oldRules, source.container(), 0),
-            new CompoundTag(), 3, "active", "", 0));
-        helper.assertTrue(CargoLoadingRules.loadingReason(oldLoad, glass.id().toString()).equals("legacy_cargo"),
-            "Historical load accepted new cargo");
-        var ledger = new CargoContainerSavedData();
-        ledger.put(oldLoad);
-        var registries = helper.getLevel().registryAccess();
-        var restored = CargoContainerSavedData.load(ledger.save(new CompoundTag(), registries), registries).get(oldLoad.containerId());
-        helper.assertTrue(restored.load().cargoMass() == 70 && restored.container().emptyMass() == 999,
-            "Historical mass was recomputed");
-        var empty = restored.withLoad(CargoLoadMutation.remove(restored.load(), 10));
-        helper.assertTrue(!empty.hasCargo() && CargoLoadingRules.loadingReason(empty, glass.id().toString()) == null,
-            "Unloaded historical equipment could not upgrade");
-        var missing = legacy("cargoverse:hec/reclaimer_sd_m");
-        helper.assertTrue(CargoLoadingRules.loadingReason(missing, glass.id().toString()).equals("legacy_container")
-            && CargoEquipmentUpgrade.forLoading(missing).equals(missing), "Unavailable legacy model was silently remapped");
+        var old = equipment(definition, "construction_material");
+        helper.assertTrue("incompatible_container".equals(CargoLoadingRules.loadingReason(old, glass.id().toString())),
+            "Retired equipment was accepted under current cargo rules");
+        var source = equipment(definition, "solid");
+        var loaded = CargoLoadAssembler.append(helper.getLevel(), source, definition, glass, 10, "cargoverse:void_byte", 3, 0);
+        helper.assertTrue(loaded.load().units() == 10 && loaded.container().equals(source.container())
+            && loaded.ownerId().equals(source.ownerId()) && loaded.containerId() == source.containerId(),
+            "Loading rewrote the retained equipment or identity");
         helper.succeed();
     }
     @GameTest(template="rail_empty",timeoutTicks=25,batch="transport_v2_contract")
@@ -101,7 +81,7 @@ public final class CargoTransportUpgradeGameTests {
         var data = CargoDataReloadListener.INSTANCE.get();
         var definition = data.container(id("cargoverse:dmc/silo_sd_l")).orElseThrow();
         // Gunpowder now has active humidity requirements, so loading needs a real observed location.
-        var source = legacy(definition.id().toString()).withPhysical(new CargoPhysicalState(
+        var source = equipment(definition, "solid").withPhysical(new CargoPhysicalState(
             helper.getLevel().dimension().location().toString(), "", "", 0,
             definition.template().toString(), helper.absolutePos(new BlockPos(1, 1, 1)), 1, 1, 1, 1));
         var powder = data.good(id("minecraft:gunpowder")).orElseThrow();
@@ -109,7 +89,7 @@ public final class CargoTransportUpgradeGameTests {
         var loaded = CargoLoadAssembler.append(helper.getLevel(), source, definition, powder, 10, "cargoverse:void_byte", 0, 0);
         helper.assertTrue(loaded.load().units() == 10 && !loaded.load().content().transport().affixIdsRaw().contains("flammable")
             && loaded.load().content().transport().equals(powder.transport()), "Container rewrote intrinsic transport properties");
-        var atlas = legacy("cargoverse:aui/atlas_sd_s");
+        var atlas = equipment(data.container(id("cargoverse:aui/atlas_sd_s")).orElseThrow(), "solid");
         helper.assertTrue(CargoLoadingRules.loadingReason(atlas,powder.id().toString()) == null,
             "Independent-solid container rejected gunpowder despite matching form");
         helper.assertTrue(source.container().emptyMass() == 999, "Rejected/test load mutated caller");

@@ -224,7 +224,7 @@ public final class TradePointProsperityScreenGameTests {
     }
 
     @GameTest(template = "rail_empty", timeoutTicks = 40, batch = "prosperity_screen")
-    public static void roundTripsTheRegisteredPanelAndReturnsItsMap(GameTestHelper helper) {
+    public static void roundTripsTheRegisteredPanelWithoutRetainingChartTableData(GameTestHelper helper) {
         var level = helper.getLevel();
         BlockPos relative = new BlockPos(5, 1, 5);
         BlockPos pos = helper.absolutePos(relative);
@@ -253,15 +253,16 @@ public final class TradePointProsperityScreenGameTests {
         tag.put("Map", map.save(level.registryAccess()));
         var loaded = BlockEntity.loadStatic(pos, helper.getBlockState(relative), tag, level.registryAccess());
         helper.assertTrue(loaded instanceof TradePointProsperityPanelBlockEntity, "Could not read the prosperity panel");
-        helper.assertTrue(loaded.saveWithFullMetadata(level.registryAccess()).getString("id").equals(PANEL_ID),
+        var saved = loaded.saveWithFullMetadata(level.registryAccess());
+        helper.assertTrue(saved.getString("id").equals(PANEL_ID),
             "Block entity did not save its registered ID");
+        helper.assertTrue(!saved.contains("Map"), "Current prosperity panel retained retired chart table data");
         level.setBlockEntity(loaded);
         helper.runAfterDelay(3, () -> {
             helper.assertTrue(entityAt(helper, relative) == null, "Loose panel kept its block entity");
             var drops = level.getEntitiesOfClass(ItemEntity.class, new AABB(pos).inflate(2),
                 drop -> ItemStack.isSameItemSameComponents(drop.getItem(), map));
-            helper.assertTrue(drops.size() == 1 && drops.getFirst().getItem().getCount() == 1,
-                "Old chart table did not return exactly one map");
+            helper.assertTrue(drops.isEmpty(), "Prosperity panel still converted old chart table data into a map drop");
             helper.succeed();
         });
     }

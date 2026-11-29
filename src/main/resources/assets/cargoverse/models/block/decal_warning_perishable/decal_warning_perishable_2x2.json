@@ -1,1 +1,0 @@
-{"ambientocclusion":false,"render_type":"minecraft:cutout","textures":{"particle":"#decal","decal":"cargoverse:block/decal/transport/perishable"},"elements":[{"from":[-8,-7.4286,15],"to":[24,23.4286,16],"faces":{"north":{"uv":[0,0,16,16],"texture":"#decal"}}}]}

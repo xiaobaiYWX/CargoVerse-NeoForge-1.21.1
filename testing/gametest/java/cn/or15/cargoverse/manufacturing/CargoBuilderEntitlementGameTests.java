@@ -2,6 +2,7 @@ package cn.or15.cargoverse.manufacturing;
 
 import cn.or15.cargoverse.cargo.*;
 import cn.or15.cargoverse.manufacturing.builder.CargoBlueprints;
+import cn.or15.cargoverse.player.PlayerShippingProfileSavedData;
 import cn.or15.cargoverse.trade.*;
 
 import com.mojang.authlib.GameProfile;
@@ -31,8 +32,8 @@ public final class CargoBuilderEntitlementGameTests {
         h.assertTrue(
                 !be.start(unregistered) && be.status.equals("license"),
                 "Unregistered creative player started construction");
-        var licenses = CargoShippingLicenseSavedData.get(h.getLevel());
-        licenses.setExperience(player.getUUID(), 0);
+        var licenses = PlayerShippingProfileSavedData.get(h.getLevel());
+        licenses.setLicenseExperience(player.getUUID(), 0);
         be.inputs.setItem(0, CargoBlueprints.create("cargoverse:aui/atlas_sd_m"));
         for (var mode : List.of(GameType.CREATIVE, GameType.SURVIVAL)) {
             player.setGameMode(mode);
@@ -54,7 +55,7 @@ public final class CargoBuilderEntitlementGameTests {
                         .findFirst()
                         .orElseThrow()
                         .requiredExperience();
-        licenses.setExperience(player.getUUID(), experience);
+        licenses.setLicenseExperience(player.getUUID(), experience);
         var profiles = cn.or15.cargoverse.player.PlayerShippingProfileSavedData.get(h.getLevel());
         profiles.setManufacturerReputation(player.getUUID(), net.minecraft.resources.ResourceLocation.parse("cargoverse:spl"), 100000);
         profiles.setManufacturerReputation(player.getUUID(), net.minecraft.resources.ResourceLocation.parse("cargoverse:aui"), 0);

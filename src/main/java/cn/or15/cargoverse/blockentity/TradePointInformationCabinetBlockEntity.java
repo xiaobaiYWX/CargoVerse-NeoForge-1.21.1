@@ -28,15 +28,12 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.Level;
 
 import java.util.UUID;
-import java.util.LinkedHashSet;
-import java.util.Set;
 
 /** Registration controller for the scene-sized trade-point information cabinet. */
 public final class TradePointInformationCabinetBlockEntity extends BlockEntity
     implements TradePointRegistrationAnchor, WorldUiController {
     private static final String CARRY_ON_LOCK = "cargoverse:trade_point_information_cabinet";
     private static final int REFRESH_INTERVAL = 20;
-    private static final int MAX_LEGACY_TERMINALS = 512;
     private String instanceId = "";
     private String tradePointId = "";
     private String tradePointDefinitionId = "";
@@ -45,7 +42,6 @@ public final class TradePointInformationCabinetBlockEntity extends BlockEntity
     private int prosperityLevel;
     private long currentDayTradeValue;
     private long ticksPerDay = 24_000L;
-    private final Set<BlockPos> legacyTerminalPositions = new LinkedHashSet<>();
 
     public TradePointInformationCabinetBlockEntity(BlockPos pos, BlockState state) {
         super(ModBlockEntities.TRADE_POINT_INFORMATION_CABINET.get(), pos, state);
@@ -139,12 +135,6 @@ public final class TradePointInformationCabinetBlockEntity extends BlockEntity
         super.onLoad();
         ensureIds();
         registerDefinition();
-        if (this.level instanceof ServerLevel serverLevel && !legacyTerminalPositions.isEmpty()) {
-            var data = TradePointEconomySavedData.get(serverLevel);
-            legacyTerminalPositions.forEach(pos -> data.addTerminal(effectiveTradePointId(), pos));
-            legacyTerminalPositions.clear();
-            setChanged();
-        }
         refreshDisplay();
     }
 
@@ -228,12 +218,6 @@ public final class TradePointInformationCabinetBlockEntity extends BlockEntity
         this.currentDayTradeValue = Math.max(0L, tag.getLong("UiDailyTradeValue"));
         this.ticksPerDay = tag.contains("UiTicksPerDay")
             ? Math.max(1L, tag.getLong("UiTicksPerDay")) : 24_000L;
-        this.legacyTerminalPositions.clear();
-        long[] positions = tag.getLongArray("ManuallyBoundTerminals");
-        for (int index = 0; index < positions.length
-            && index < MAX_LEGACY_TERMINALS; index++) {
-            this.legacyTerminalPositions.add(BlockPos.of(positions[index]));
-        }
         ensureIds();
     }
 

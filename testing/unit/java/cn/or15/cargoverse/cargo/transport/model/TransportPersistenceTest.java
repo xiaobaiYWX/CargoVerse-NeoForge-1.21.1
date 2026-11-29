@@ -56,7 +56,7 @@ class TransportPersistenceTest {
     }
     @Test void rainCoolingHasNoCurrentFieldAndOldRulesAreIsolatedWithoutReinterpretation() {
         var raw=TransportJson.writeSnapshot(snapshot(TransportProperties.NONE));
-        assertEquals(6,raw.get("format_version").getAsInt());
+        assertEquals(7,raw.get("format_version").getAsInt());
         assertFalse(raw.getAsJsonObject("calibration").getAsJsonObject("environment").has("rain_cooling"));
         var old=raw.deepCopy(); old.addProperty("format_version",3);
         old.getAsJsonObject("calibration").getAsJsonObject("environment").addProperty("rain_cooling",5);
@@ -80,7 +80,9 @@ class TransportPersistenceTest {
             {"temperature":{"min":10,"max":60,"loss":{"grace_ticks":20,"interval_ticks":20,"amount":1}},
              "aging":{"budget_ticks":100,"temperature_rates":{"breakpoints":[20,40],"rates":[0.2,0.5,1]},"loss":{"interval_ticks":20,"amount":1}}}
             """);
-        var r = snapshot(p, new TransportCapabilities(2, 1, 2, 2, 2, 3));
+        var current = TransportConfiguration.abilities(JsonParser.parseString(
+            "{\"cargoverse:containment\":{\"level\":1},\"cargoverse:sealing\":{\"level\":1}}"), "current").compile();
+        var r = snapshot(p, current.capabilities());
         var json = TransportJson.writeSnapshot(r);
         var restored = TransportJson.restoreSnapshot(json, "saved-container.rules");
         assertFalse(restored.quarantined()); assertEquals(r, restored.value());

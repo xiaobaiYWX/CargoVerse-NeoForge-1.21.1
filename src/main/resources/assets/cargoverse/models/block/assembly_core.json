@@ -1,0 +1,9 @@
+{
+  "parent": "minecraft:block/orientable_with_bottom",
+  "textures": {
+    "front": "cargoverse:block/assembly_core/core_components_front",
+    "side": "cargoverse:block/assembly_core/core_components_topside",
+    "top": "cargoverse:block/assembly_core/core_components_top",
+    "bottom": "cargoverse:block/assembly_core/core_components_bottom"
+  }
+}

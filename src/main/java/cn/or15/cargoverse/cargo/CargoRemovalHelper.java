@@ -31,7 +31,7 @@ public final class CargoRemovalHelper {
         }
 
         CargoInstanceRepository repository = CargoInstanceRepository.get(level);
-        CargoContainerInstance instance = repository.findById(cargoBoxId);
+        CargoContainerInstance instance = repository.peekById(cargoBoxId);
         CargoPhysicalState entry = instance == null ? null : instance.physical();
         if (instance == null) return true;
         if (entry == null) {

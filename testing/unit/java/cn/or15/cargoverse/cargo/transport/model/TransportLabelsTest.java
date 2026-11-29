@@ -37,7 +37,7 @@ class TransportLabelsTest {
     @Test void noDemandNeverCreatesALabelAndLegacyNamesDoNotProduceCapabilities() {
         assertTrue(TransportLabels.properties(TransportProperties.NONE).isEmpty());
         assertTrue(TransportLabels.capabilities(TransportCapabilities.NONE,false).isEmpty());
-        assertEquals(6,TransportLabels.capabilities(TransportCapabilities.NONE,true).size());
+        assertTrue(TransportLabels.capabilities(TransportCapabilities.NONE,true).isEmpty());
         assertTrue(TransportLabels.parse("cargoverse:fragile,cargoverse:flammable").isEmpty());
         assertNull(TransportLabels.description("cargoverse:transport/capability/sealing/3"));
         assertNull(TransportLabels.description("cargoverse:transport/capability/cushioning/4"));

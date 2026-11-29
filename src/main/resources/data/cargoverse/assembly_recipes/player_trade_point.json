@@ -1,0 +1,17 @@
+{
+  "template": "cargoverse:assembly/player_trade_point",
+  "results": [
+    {
+      "id": "cargoverse:player_trade_point",
+      "count": 1
+    }
+  ],
+  "match": {
+    "minecraft:waxed_cut_copper_stairs": {
+      "properties": [
+        "facing",
+        "half"
+      ]
+    }
+  }
+}

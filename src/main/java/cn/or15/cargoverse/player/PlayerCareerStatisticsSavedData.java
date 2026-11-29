@@ -208,34 +208,12 @@ public final class PlayerCareerStatisticsSavedData extends SavedData {
                 var visit = RecentNaturalTrade.fromTag(visitTags.getCompound(index));
                 if (visit == null) continue;
                 String id = visit.tradePointId();
-                addLegacyStation(stations, id, visit.stationName());
                 if (stations.containsKey(id)) visits.putIfAbsent(id, visit);
             }
-            var oldVisits = tag.getList("VisitedTradePoints", Tag.TAG_STRING);
-            for (int index = 0; index < Math.min(oldVisits.size(), SavedDataLimits.MAX_ENTRIES); index++) {
-                String id = TradePointIds.normalize(oldVisits.getString(index));
-                if (!id.isBlank()) addLegacyStation(stations, id, id);
-            }
-            long items = tag.contains("TotalCarriedItems", Tag.TAG_LONG)
-                ? tag.getLong("TotalCarriedItems") : legacySolidUnits(tag);
-            return new Statistics(tag.getDouble("TotalTransportMass"), items, tag.getLong("CompletedLegs"),
+            return new Statistics(tag.getDouble("TotalTransportMass"), tag.getLong("TotalCarriedItems"), tag.getLong("CompletedLegs"),
                 tag.getLong("TotalCargoPurchaseSpend"), tag.getLong("TotalRevenue"),
                 stations, List.copyOf(visits.values()));
         }
 
-        private static void addLegacyStation(Map<String, StationTotal> stations, String id, String name) {
-            if (stations.size() < SavedDataLimits.MAX_ENTRIES) {
-                stations.putIfAbsent(id, new StationTotal(id, name, 0, -1));
-            }
-        }
-
-        private static long legacySolidUnits(CompoundTag tag) {
-            var classes = tag.getList("CargoClassTotals", Tag.TAG_COMPOUND);
-            for (int index = 0; index < Math.min(classes.size(), SavedDataLimits.MAX_ENTRIES); index++) {
-                var row = classes.getCompound(index);
-                if ("solid".equals(row.getString("CargoClass"))) return row.getLong("CarriedUnits");
-            }
-            return 0;
-        }
     }
 }

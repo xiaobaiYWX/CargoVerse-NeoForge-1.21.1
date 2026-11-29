@@ -10,6 +10,7 @@ import com.mojang.serialization.MapCodec;
 import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.SectionPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.*;
@@ -70,7 +71,9 @@ public final class AutomaticCargoMachineBlock extends BaseEntityBlock {
         var state = defaultBlockState().setValue(FACING, context.getHorizontalDirection().getOpposite());
         var side = cradle(context.getClickedPos(), state);
         var level = context.getLevel();
-        return level.getWorldBorder().isWithinBounds(side) && level.hasChunkAt(side) && level.getBlockState(side).canBeReplaced(context) ? state : null;
+        return level.getWorldBorder().isWithinBounds(side)
+            && level.hasChunk(SectionPos.blockToSectionCoord(side.getX()), SectionPos.blockToSectionCoord(side.getZ()))
+            && level.getBlockState(side).canBeReplaced(context) ? state : null;
     }
 
     @Override public void setPlacedBy(Level level, BlockPos pos, BlockState state, LivingEntity placer, ItemStack stack) {

@@ -29,7 +29,6 @@ import net.minecraft.world.level.block.state.BlockState;
 
 import cn.or15.cargoverse.manufacturing.builder.CargoBlueprints;
 import cn.or15.cargoverse.player.PlayerShippingProfileSavedData;
-import cn.or15.cargoverse.trade.CargoShippingLicenseSavedData;
 import cn.or15.cargoverse.cargo.data.CargoDataReloadListener;
 import cn.or15.cargoverse.trade.CargoShippingLicense;
 import cn.or15.cargoverse.currency.CurrencyService;
@@ -144,12 +143,13 @@ public final class CargoManufacturingPlatformBlockEntity extends BlockEntity
         if (recipe == null) return false;
         if (!cn.or15.cargoverse.manufacturing.CargoManufacturingAccess.checkBlueprintPrintingReputation(player, recipe)) return false;
         if (!player.isCreative()) {
-            if (!PlayerShippingProfileSavedData.get(serverLevel).isRegistered(player.getUUID())) {
+            var profiles = PlayerShippingProfileSavedData.get(serverLevel);
+            if (!profiles.isRegistered(player.getUUID())) {
                 tell(player,"message.cargoverse.cargo_manufacturing_platform.license_required");
                 return false;
             }
             String license = CargoShippingLicense.progress(
-                CargoShippingLicenseSavedData.get(serverLevel).getExperience(player.getUUID())).currentLevel();
+                profiles.licenseExperience(player.getUUID())).currentLevel();
             if (!CargoShippingLicense.canPurchase(license, recipe.license())) {
                 player.displayClientMessage(Component.translatable("message.cargoverse.purchase.license_locked",recipe.license(),license),true);
                 return false;

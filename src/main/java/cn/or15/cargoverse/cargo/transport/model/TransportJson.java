@@ -25,7 +25,7 @@ public final class TransportJson {
         return checked(path, () -> {
             if (json.has("registered_conditions")) {
                 fields(json,path,"registered_conditions");
-                return TransportConfiguration.frozenConditions(json.get("registered_conditions"),path+".registered_conditions").compile();
+                return TransportConfiguration.conditions(json.get("registered_conditions"),path+".registered_conditions").compile();
             }
             fields(json, path, "containment", "sealing", "impact", "water_exposure", "light_exposure", "temperature", "pressure", "aging");
             var impact = demand(json, "impact", path);
@@ -72,30 +72,6 @@ public final class TransportJson {
         if (aging) fields(o, path, "interval_ticks", "amount"); else fields(o, path, "grace_ticks", "interval_ticks", "amount");
         return new Loss(aging ? 0 : integer(o, "grace_ticks", path), integer(o, "interval_ticks", path), intValue(o, "amount", path));
     }
-    private static final String[] CAPABILITY_FIELDS = {"containment_level", "sealing_level", "cushioning_level", "insulation_level", "thermal_control_level", "light_blocking_level"};
-    public record ParsedCapabilities(TransportCapabilities value, Set<String> omittedFields) {
-        public ParsedCapabilities { omittedFields = Set.copyOf(omittedFields); }
-    }
-    /** Addon omissions are explicit diagnostics, not silently invisible defaults. */
-    public static ParsedCapabilities capabilities(JsonObject json, String path) {
-        return checked(path, () -> {
-            fields(json, path, CAPABILITY_FIELDS); int[] v = new int[CAPABILITY_FIELDS.length]; Set<String> omitted = new LinkedHashSet<>();
-            for (int i = 0; i < v.length; i++) if (json.has(CAPABILITY_FIELDS[i])) v[i] = intValue(json, CAPABILITY_FIELDS[i], path); else omitted.add(CAPABILITY_FIELDS[i]);
-            return new ParsedCapabilities(new TransportCapabilities(v[0], v[1], v[2], v[3], v[4], v[5]), omitted);
-        });
-    }
-    public static ThermalControl thermalControl(JsonObject o, String path) {
-        return checked(path, () -> {
-            fields(o, path, "supported_modes", "target_min", "target_max", "default_mode", "default_target");
-            Set<Mode> supported = EnumSet.noneOf(Mode.class);
-            for (JsonElement element : array(o, "supported_modes", path)) {
-                Mode mode = mode(string(element, path + ".supported_modes"), path);
-                if (!supported.add(mode)) throw error(path, "Duplicate thermal mode");
-            }
-            return new ThermalControl(supported, number(o, "target_min", path), number(o, "target_max", path),
-                new Settings(o.has("default_mode") ? mode(text(o, "default_mode", path), path) : Mode.OFF, number(o, "default_target", path)));
-        });
-    }
 
     public static JsonObject writeProperties(TransportProperties p) {
         JsonObject o = new JsonObject();
@@ -121,23 +97,14 @@ public final class TransportJson {
     static JsonObject writeLoss(Loss l, boolean aging) {
         var o = new JsonObject(); if (!aging) o.addProperty("grace_ticks", l.graceTicks()); o.addProperty("interval_ticks", l.intervalTicks()); o.addProperty("amount", l.amount()); return o;
     }
-    private static JsonObject writeCapabilities(TransportCapabilities c) {
-        int[] v = {c.containmentLevel(), c.sealingLevel(), c.cushioningLevel(), c.insulationLevel(), c.thermalControlLevel(), c.lightBlockingLevel()};
-        var o = new JsonObject(); for (int i = 0; i < v.length; i++) o.addProperty(CAPABILITY_FIELDS[i], v[i]); return o;
-    }
-    private static JsonObject writeControl(ThermalControl c) {
-        var o = new JsonObject(); var modes = new JsonArray(); c.supportedModes().stream().sorted().forEach(m -> modes.add(m.name().toLowerCase(Locale.ROOT)));
-        o.add("supported_modes", modes); o.addProperty("target_min", c.targetMin()); o.addProperty("target_max", c.targetMax());
-        o.addProperty("default_mode", c.defaults().mode().name().toLowerCase(Locale.ROOT)); o.addProperty("default_target", c.defaults().target()); return o;
-    }
     public static JsonObject writeSnapshot(TransportSnapshot snapshot) {
-        var o = new JsonObject(); o.addProperty("format_version", 6); o.addProperty("semantics_version", snapshot.semanticsVersion());
-        o.add("transport", writeProperties(snapshot.properties()));
-        if(snapshot.capabilities().declarations()!=null) o.add("abilities",TransportConfiguration.write(snapshot.capabilities().declarations()));
-        else {
-            o.add("transport_capabilities", writeCapabilities(snapshot.capabilities()));
-            if (snapshot.thermalControl() != null) o.add("thermal_control", writeControl(snapshot.thermalControl()));
+        var abilities = snapshot.capabilities().declarations();
+        if (abilities == null) {
+            throw new IllegalArgumentException("Only registered transport abilities can be saved");
         }
+        var o = new JsonObject(); o.addProperty("format_version", 7); o.addProperty("semantics_version", snapshot.semanticsVersion());
+        o.add("transport", writeProperties(snapshot.properties()));
+        o.add("abilities", TransportConfiguration.write(abilities));
         o.add("calibration", writeCalibration(snapshot.calibration())); return o;
     }
     private static JsonObject writeCalibration(TransportCalibration c) {
@@ -160,18 +127,11 @@ public final class TransportJson {
     }
     public static TransportSnapshot snapshot(JsonObject o, String path) {
         return checked(path, () -> {
-            fields(o, path, "format_version", "semantics_version", "transport", "transport_capabilities", "thermal_control", "calibration", "abilities");
-            if(integer(o,"format_version",path)!=6) throw error(path,"Unsupported transport snapshot format");
-            if(o.has("abilities")) {
-                if(o.has("transport_capabilities") || o.has("thermal_control")) throw error(path,"Choose abilities OR legacy capability fields, not both");
-                var compiled=TransportConfiguration.frozenAbilities(o.get("abilities"),path+".abilities").compile();
-                return new TransportSnapshot(intValue(o,"semantics_version",path),properties(object(o,"transport",path),path+".transport"),
-                    compiled.capabilities(),compiled.thermalControl(),calibration(object(o,"calibration",path),path+".calibration"));
-            }
-            var parsed = capabilities(object(o, "transport_capabilities", path), path + ".transport_capabilities");
-            if (!parsed.omittedFields().isEmpty()) throw error(path, "Saved capabilities cannot omit fields");
+            fields(o, path, "format_version", "semantics_version", "transport", "calibration", "abilities");
+            if (integer(o,"format_version",path) != 7) throw error(path,"Unsupported transport snapshot format");
+            var compiled = TransportConfiguration.abilities(o.get("abilities"), path + ".abilities").compile();
             return new TransportSnapshot(intValue(o, "semantics_version", path), properties(object(o, "transport", path), path + ".transport"),
-                parsed.value(), o.has("thermal_control") ? thermalControl(object(o, "thermal_control", path), path + ".thermal_control") : null,
+                compiled.capabilities(), compiled.thermalControl(),
                 calibration(object(o, "calibration", path), path + ".calibration"));
         });
     }
@@ -199,68 +159,33 @@ public final class TransportJson {
         var counters = new JsonObject(); state.violationTimers().forEach((factor, counter) -> {
             var c = new JsonObject(); c.addProperty("grace_remaining", counter.graceRemaining()); c.addProperty("remainder_ticks", counter.remainderTicks());
             counters.add(factor.name().toLowerCase(Locale.ROOT), c);
-        }); o.add("exposure_ticks", counters); // Retain the saved field name for compatibility.
+        }); o.add("exposure_ticks", counters);
         // Light/mechanics are transient. No motion/observation baseline may survive a restart.
         return o;
     }
     public static TransportState state(JsonObject o, TransportSnapshot snapshot, String path) {
         return checked(path, () -> {
-            fields(o, path, "format_version", "internal_temperature", "internal_pressure", "internal_humidity", "effective_age_ticks", "impact_sequence", "impact_settled", "exposure_ticks");
-            long format=integer(o,"format_version",path);
-            if (format < 3 || format > 6) throw error(path,"Unsupported transport state save format");
+            fields(o, path, "format_version", "effective_age_ticks", "impact_sequence", "impact_settled", "exposure_ticks");
+            if (integer(o,"format_version",path) != 6) throw error(path,"Unsupported transport state save format");
             double elapsed = number(o,"effective_age_ticks",path);
             if (elapsed < 0) throw error(path,"Negative effective age");
             var properties = snapshot.properties();
             Map<TransportState.Factor, TransportState.ViolationTimer> counters = new EnumMap<>(TransportState.Factor.class);
             var source = object(o, "exposure_ticks", path);
             for (var entry : source.entrySet()) {
-                var factor = restoredFactor(entry.getKey(),format,properties,path);
+                var factor = TransportState.Factor.valueOf(entry.getKey().toUpperCase(Locale.ROOT));
+                if (!entry.getKey().equals(factor.name().toLowerCase(Locale.ROOT))) throw error(path, "Non-canonical exposure key");
                 var c = requireObject(entry.getValue(), path); fields(c, path, "grace_remaining", "remainder_ticks");
                 var counter = new TransportState.ViolationTimer(number(c, "grace_remaining", path), number(c, "remainder_ticks", path));
                 Loss rule = lossFor(properties, factor);
-                if (format == 3 && rule == null) {
-                    if (factor == TransportState.Factor.CONTAINMENT) continue; // retired fragments
-                    if (factor == TransportState.Factor.TEMPERATURE_UPPER && properties.frozenExposure()!=null) {
-                        if (elapsed>0) continue; // An old spoilage counter carries the same shipment's progress.
-                        factor=TransportState.Factor.FROZEN_EXPOSURE;
-                        rule=properties.frozenExposure();
-                        counter=new TransportState.ViolationTimer(Math.min(counter.graceRemaining(),rule.graceTicks()),counter.remainderTicks());
-                    }
-                }
                 if (rule == null) throw error(path, "Counter without a material property: " + factor);
                 counter.advance(0, rule, 0); counters.put(factor, counter);
-            }
-            if (format<6 && (properties.frozenExposure()!=null || properties.warmExposure()!=null)) {
-                // Format 4 stored one counter when both conditions used identical schedules.
-                if (format==4 && properties.warmExposure()!=null && counters.containsKey(TransportState.Factor.FROZEN_EXPOSURE))
-                    counters.putIfAbsent(TransportState.Factor.WARM_EXPOSURE,counters.get(TransportState.Factor.FROZEN_EXPOSURE));
-                if (elapsed>0) {
-                    restoreThermalProgress(counters,TransportState.Factor.FROZEN_EXPOSURE,properties.frozenExposure(),elapsed);
-                    restoreThermalProgress(counters,TransportState.Factor.WARM_EXPOSURE,properties.warmExposure(),elapsed);
-                }
-                elapsed=0;
             }
             var result = new TransportState(TransportInteriorState.UNKNOWN,elapsed,counters,integer(o,"impact_sequence",path),bool(o,"impact_settled",path),null);
             if (properties.aging() == null && elapsed != 0 || properties.impact() == null && result.impactSequence() != 0)
                 throw error(path, "Saved state does not match frozen rules");
             return result;
         });
-    }
-    private static TransportState.Factor restoredFactor(String key,long format,TransportProperties properties,String path) {
-        if(format<6) {
-            if(key.equals("aging")) {
-                if(properties.frozenExposure()!=null) return TransportState.Factor.FROZEN_EXPOSURE;
-                if(properties.warmExposure()!=null) return TransportState.Factor.WARM_EXPOSURE;
-            }
-            if(key.equals("warm_aging")) return TransportState.Factor.WARM_EXPOSURE;
-        }
-        var factor=TransportState.Factor.valueOf(key.toUpperCase(Locale.ROOT));
-        if(!key.equals(factor.name().toLowerCase(Locale.ROOT))) throw error(path,"Non-canonical exposure key");
-        return factor;
-    }
-    private static void restoreThermalProgress(Map<TransportState.Factor, TransportState.ViolationTimer> counters,
-                                               TransportState.Factor factor,Loss loss,double elapsed) {
-        if(loss!=null) counters.computeIfAbsent(factor,ignored->TransportState.ViolationTimer.start(loss).advance(elapsed,loss,0).timer());
     }
     static Loss lossFor(TransportProperties p, TransportState.Factor f) {
         return switch (f) {

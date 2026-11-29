@@ -1,7 +1,6 @@
 package cn.or15.cargoverse.system;
 
 import net.minecraft.server.MinecraftServer;
-import net.minecraft.world.item.CreativeModeTab;
 import net.neoforged.bus.api.IEventBus;
 
 /**
@@ -14,6 +13,7 @@ public final class CargoVerseSystems {
     public static void registerGameEvents(IEventBus gameBus) {
         cn.or15.cargoverse.worldui.slider.WorldUiSliderSessionService.registerGameEvents(gameBus);
         cn.or15.cargoverse.worldui.action.WorldUiInteractionService.registerGameEvents(gameBus);
+        cn.or15.cargoverse.assembly.AssemblyRecipes.registerGameEvents(gameBus);
         CargoSystem.registerGameEvents(gameBus);
         PlayerProfileSystem.registerGameEvents(gameBus);
         PlayerTradePointSystem.registerGameEvents(gameBus);
@@ -23,14 +23,6 @@ public final class CargoVerseSystems {
     public static void tick(MinecraftServer server) {
         CargoSystem.tick(server);
         PlayerProfileSystem.tick(server);
-    }
-
-    public static void addCreativeItems(CreativeModeTab.Output output) {
-        MainTradePointSystem.addCreativeItems(output);
-        PlayerTradePointSystem.addCreativeItems(output);
-        CargoSystem.addCreativeItems(output);
-        PlayerProfileSystem.addCreativeItems(output);
-        VehicleInstrumentSystem.addCreativeItems(output);
     }
 
     private CargoVerseSystems() {

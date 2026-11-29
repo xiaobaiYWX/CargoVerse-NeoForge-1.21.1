@@ -6,6 +6,7 @@ import org.junit.jupiter.api.Test;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class CargoSpatialIndexTest {
@@ -35,13 +36,18 @@ class CargoSpatialIndexTest {
     @Test
     void savedPhysicalStatesAreReadInStableBoundedBatches() {
         CargoContainerSavedData data = new CargoContainerSavedData();
-        for (long id = 1; id <= 5; id++) data.put(CargoContainerSavedDataTest.loaded(id));
-        List<Long> first = data.physicalEntriesAfter(0L, 2, "minecraft:overworld").stream()
-            .map(java.util.Map.Entry::getKey).toList();
-        List<Long> second = data.physicalEntriesAfter(first.getLast(), 2, "minecraft:overworld").stream()
-            .map(java.util.Map.Entry::getKey).toList();
-        assertEquals(List.of(1L, 2L), first);
-        assertEquals(List.of(3L, 4L), second);
+        data.put(CargoContainerSavedDataTest.loaded(1).withPhysical(null));
+        data.put(CargoContainerSavedDataTest.loaded(2).withPhysical(new CargoPhysicalState(
+            "minecraft:the_nether", "", "", 0, "template", BlockPos.ZERO, 1, 1, 1, 1)));
+        data.put(CargoContainerSavedDataTest.loaded(3));
+        data.put(CargoContainerSavedDataTest.loaded(4));
+        var first = data.physicalEntriesAfter(0L, 2, "minecraft:overworld");
+        assertTrue(first.entries().isEmpty());
+        assertEquals(2L, first.cursor());
+        assertFalse(first.complete());
+        var second = data.physicalEntriesAfter(first.cursor(), 2, "minecraft:overworld");
+        assertEquals(List.of(3L, 4L), second.entries().stream().map(java.util.Map.Entry::getKey).toList());
+        assertTrue(second.complete());
     }
 
     private static List<Long> ids(List<CargoSpatialIndex.IndexedCargo> cargo) {

@@ -304,8 +304,8 @@ final class ItemCargoTransferBackend implements CargoTransferBackend {
         var experience = reason == null ? NaturalTransportExperienceService.quote(level,
             draft.tradePointId(), load, units, acquisition) : NaturalTransportExperienceService.Award.NONE;
         int licenseDelta = experience.licenseExperience();
-        int licenseCurrent = CargoShippingLicenseSavedData.get(level)
-            .getExperience(player.getUUID());
+        int licenseCurrent = PlayerShippingProfileSavedData.get(level)
+            .licenseExperience(player.getUUID());
         CargoShippingLicense.Progress licenseProgress =
             CargoShippingLicense.progress(licenseCurrent);
         int licenseMaximum = licenseProgress.nextLevel().isBlank() ? 0

@@ -71,42 +71,21 @@ final class PlayerCareerStatisticsSavedDataTest {
     }
 
     @Test
-    void restoresOnlyKnownSolidQuantityFromTheOldMixedTotal() {
+    void retiredStatisticsFieldsDoNotInventCurrentTotals() {
         UUID player = UUID.randomUUID();
         var tag = new CompoundTag();
         var row = new CompoundTag();
         row.putUUID("PlayerId", player);
-        row.putDouble("TotalTransportMass", 25.0);
-        row.putLong("TotalCarriedUnits", 1_003);
-        var classes = new ListTag();
-        for (String cargoClass : List.of("solid", "liquid")) {
-            var entry = new CompoundTag();
-            entry.putString("CargoClass", cargoClass);
-            entry.putLong("CarriedUnits", cargoClass.equals("solid") ? 3 : 1_000);
-            classes.add(entry);
-        }
-        row.put("CargoClassTotals", classes);
+        row.putLong("TotalCarriedUnits", 1003);
         var oldVisits = new ListTag();
         oldVisits.add(StringTag.valueOf("test:old"));
         row.put("VisitedTradePoints", oldVisits);
-        var recent = new ListTag();
-        recent.add(trade("recent", 20).toTag());
-        row.put("RecentNaturalTrades", recent);
         var players = new ListTag();
         players.add(row);
         tag.put("Players", players);
-
         var restored = PlayerCareerStatisticsSavedData.load(tag, null).statistics(player);
-        assertEquals(25.0, restored.totalTransportMass());
-        assertEquals(3L, restored.totalCarriedItems());
-        assertEquals(2, restored.visitedTradePointCount());
-        assertEquals(List.of(trade("recent", 20)), restored.recentVisits());
-        assertNull(restored.preferredTradePoint());
-
-        var data = PlayerCareerStatisticsSavedData.load(tag, null);
-        data.recordTrade(player, trade("old", 30), 2, 0, TradeKind.CARGO_PURCHASE);
-        assertEquals("test:old", data.statistics(player).preferredTradePoint().tradePointId());
-        assertEquals(0L, data.statistics(player).preferredTradePoint().amount());
+        assertEquals(0L, restored.totalCarriedItems());
+        assertEquals(0, restored.visitedTradePointCount());
     }
 
     @Test

@@ -1,7 +1,6 @@
 package cn.or15.cargoverse.registry;
 
 import cn.or15.cargoverse.CargoVerseMod;
-import cn.or15.cargoverse.system.CargoVerseSystems;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.CreativeModeTab;
@@ -18,7 +17,7 @@ public final class ModCreativeTabs {
             .title(Component.translatable("itemGroup.cargoverse.main"))
             .icon(() -> new ItemStack(ModItems.CARGO_MANUFACTURING_PLATFORM.get()))
             .displayItems((parameters, output) ->
-                CargoVerseSystems.addCreativeItems(output))
+                CreativeTabSections.addItems(output))
             .build());
 
     private ModCreativeTabs() {

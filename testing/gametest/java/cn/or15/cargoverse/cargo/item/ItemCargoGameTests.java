@@ -100,12 +100,13 @@ public final class ItemCargoGameTests {
         var registries = helper.getLevel().registryAccess();
         var payload = new ItemCargoPayload(ItemCargoIdentity.capture(new ItemStack(Items.IRON_INGOT), registries), 100);
         var rules = ItemTransportProfile.fromSnapshot(ResourceLocation.parse("test:metal"), JsonParser.parseString("""
-            {"schema_version":1,"cargo_class":"processed_resource","unit_mass":2,
+            {"schema_version":3,"cargo_class":"solid","unit_mass":2,"admission_policy":"standard",
+             "decal":"cargoverse:decal_none","transport":{},
              "transport_requirements":[{"id":"cargoverse:time_limit","protection_ticks":100,
               "loss_interval_ticks":20,"loss_count":10}]}
             """).getAsJsonObject()).snapshot();
         var container = new CargoContainerSnapshot("Test", "", "test:box", "", "S", 1, 100, 5,
-            List.of("processed_resource"), List.of(), "", 0);
+            List.of("solid"), List.of(), "", 0);
         var load = ItemCargoLoad.load(payload, rules, container, 0);
         var raw = ItemCargoLoadCodec.encode(load);
         var decoded = ItemCargoLoadCodec.decode(raw, registries);

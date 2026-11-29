@@ -25,10 +25,11 @@ public final class CargoContainerSavedData extends SavedData {
     static final String DATA_NAME = "cargoverse_container_runtime_v2";
     private static final SavedData.Factory<CargoContainerSavedData> FACTORY =
         new SavedData.Factory<>(CargoContainerSavedData::new, CargoContainerSavedData::load);
-    static final int DATA_VERSION = 5;
+    static final int DATA_VERSION = 6;
 
     private final TreeMap<Long, CargoContainerInstance> entries = new TreeMap<>();
     private final Map<UUID, Set<Long>> byOwner = new LinkedHashMap<>();
+    private final Set<Long> invalidLoadIds = new LinkedHashSet<>();
     private final LinkedHashMap<Long, CargoPhysicalRemoval> pendingRemovals = new LinkedHashMap<>();
     private final LinkedHashSet<Long> pendingPhysicalRefreshes = new LinkedHashSet<>();
     private final Map<Long, CargoAssetActivity> activity = new LinkedHashMap<>();
@@ -231,6 +232,7 @@ public final class CargoContainerSavedData extends SavedData {
         refreshLivingOwners(previous,null);
         if (previous == null) return;
         removeOwner(previous.ownerId(), id);
+        invalidLoadIds.remove(id);
         pendingRemovals.remove(id);
         pendingPhysicalRefreshes.remove(id);
         activity.remove(id);
@@ -242,7 +244,7 @@ public final class CargoContainerSavedData extends SavedData {
         return entries.values().stream().filter(CargoContainerSavedData::scheduled).toList();
     }
     public List<CargoContainerInstance> invalid() {
-        return entries.values().stream().filter(value -> value.hasCargo() && value.load().isInvalid()).toList();
+        return invalidLoadIds.stream().map(entries::get).toList();
     }
     /** Every inspected asset consumes budget, including active and pending assets. */
     public List<CargoContainerInstance> pollMaintenance(int budget) {
@@ -279,18 +281,24 @@ public final class CargoContainerSavedData extends SavedData {
     }
     public long transportScheduleVersion() { return transportScheduleVersion; }
 
-    public List<Map.Entry<Long, CargoPhysicalState>> physicalEntriesAfter(long exclusiveId, int limit,
-                                                                          String dimensionId) {
-        if (limit <= 0) return List.of();
-        List<Map.Entry<Long, CargoPhysicalState>> out = new ArrayList<>();
-        for (Map.Entry<Long, CargoContainerInstance> row : entries.tailMap(exclusiveId, false).entrySet()) {
+    /** The budget counts every ledger row inspected, including rows from other dimensions. */
+    PhysicalEntryBatch physicalEntriesAfter(long exclusiveId, int budget, String dimensionId) {
+        var remaining = entries.tailMap(exclusiveId, false).entrySet().iterator();
+        List<Map.Entry<Long, CargoPhysicalState>> matches = new ArrayList<>();
+        long cursor = exclusiveId;
+        while (budget > 0 && remaining.hasNext()) {
+            var row = remaining.next();
+            budget--;
+            cursor = row.getKey();
             CargoPhysicalState physical = row.getValue().physical();
-            if (physical == null || !sameDimension(physical, dimensionId)) continue;
-            out.add(Map.entry(row.getKey(), physical));
-            if (out.size() >= limit) break;
+            if (physical != null && sameDimension(physical, dimensionId)) {
+                matches.add(Map.entry(cursor, physical));
+            }
         }
-        return List.copyOf(out);
+        return new PhysicalEntryBatch(List.copyOf(matches), cursor, !remaining.hasNext());
     }
+
+    record PhysicalEntryBatch(List<Map.Entry<Long, CargoPhysicalState>> entries, long cursor, boolean complete) {}
 
     public Map.Entry<Long, CargoPhysicalState> physicalContaining(BlockPos pos, String dimensionId) {
         if (pos == null) return null;
@@ -347,6 +355,11 @@ public final class CargoContainerSavedData extends SavedData {
     private void putInternal(CargoContainerInstance value) {
         refreshLivingOwners(entries.get(value.containerId()),value);
         CargoContainerInstance previous = entries.put(value.containerId(), value);
+        if (value.hasCargo() && value.load().isInvalid()) {
+            invalidLoadIds.add(value.containerId());
+        } else {
+            invalidLoadIds.remove(value.containerId());
+        }
         if (previous != null && !Objects.equals(previous.ownerId(), value.ownerId())) {
             activity.remove(value.containerId());
         } else if (previous != null && !Objects.equals(previous.physical(), value.physical())) {

@@ -19,16 +19,6 @@ public record ItemTransportProfile(ResourceLocation id, CargoClass cargoClass, d
         this(id,cargoClass,unitMass,requirements,schemaVersion,admissionPolicy,decal,
             cn.or15.cargoverse.cargo.transport.model.TransportProperties.NONE);
     }
-    public ItemTransportProfile(ResourceLocation id, CargoClass cargoClass, double unitMass,
-        ResourceLocation membershipTag, List<CargoAffixSpec> requirements, int schemaVersion,
-        ItemAdmissionPolicy admissionPolicy) {
-        this(id,cargoClass,unitMass,requirements,schemaVersion,admissionPolicy,
-            ResourceLocation.parse("cargoverse:decal_" + cargoClass.decalId()));
-    }
-    public ItemTransportProfile(ResourceLocation id, CargoClass cargoClass, double unitMass,
-        ResourceLocation membershipTag, List<CargoAffixSpec> requirements) {
-        this(id,cargoClass,unitMass,membershipTag,requirements,cargoClass.current()?2:1,ItemAdmissionPolicy.STANDARD);
-    }
     private static final Set<String> FIELDS = Set.of("schema_version", "cargo_class", "unit_mass",
         "transport_requirements", "admission_policy", "decal", "transport");
 
@@ -38,7 +28,7 @@ public record ItemTransportProfile(ResourceLocation id, CargoClass cargoClass, d
         Objects.requireNonNull(admissionPolicy, "admissionPolicy");
         Objects.requireNonNull(decal, "decal");
         Objects.requireNonNull(properties, "properties");
-        if (schemaVersion < 1 || schemaVersion > 3 || schemaVersion == 3 && !cargoClass.current())
+        if (schemaVersion != 3 || !cargoClass.current())
             throw new IllegalArgumentException("Invalid transport schema/class");
         if (!Double.isFinite(unitMass) || unitMass < 0 || unitMass > 1_000_000) {
             throw new IllegalArgumentException("Invalid transport unit mass in " + id);
@@ -52,31 +42,23 @@ public record ItemTransportProfile(ResourceLocation id, CargoClass cargoClass, d
         }
     }
 
-    /** Old schemas are read only for frozen loads, never a live datapack fallback. */
+    /** The Beta save baseline uses the same identity and decal fields as live definitions. */
     public static ItemTransportProfile fromSnapshot(ResourceLocation id, JsonObject json) {
-        return parse(id,json);
-    }
-
-    private static ItemTransportProfile parse(ResourceLocation id, JsonObject json) {
         String context = "item transport profile " + id;
         for (String field : json.keySet()) {
             if (!FIELDS.contains(field)) throw new IllegalArgumentException("Unknown field " + field + " in " + context);
         }
-        int schema = CargoDataJson.requiredInt(json,"schema_version",1,3,context);
+        int schema = CargoDataJson.requiredInt(json,"schema_version",3,3,context);
         if (!json.has("transport_requirements"))
             throw new IllegalArgumentException("Missing transport_requirements in " + context);
-        if (schema == 1 && json.has("admission_policy")) throw new IllegalArgumentException("Legacy policy field");
         String classId = CargoDataJson.requiredString(json, "cargo_class", context);
         CargoClass cargoClass = CargoClass.require(classId);
         return new ItemTransportProfile(id, cargoClass,
             CargoDataJson.requiredDouble(json, "unit_mass", 0, 1_000_000, context),
             CargoDataJson.affixSpecs(json, "transport_requirements", context), schema,
-            schema == 1 ? ItemAdmissionPolicy.STANDARD : ItemAdmissionPolicy.require(
-                CargoDataJson.requiredString(json,"admission_policy",context)),
-            schema == 3 ? CargoDataJson.requiredResourceLocation(json,"decal",context)
-                : ResourceLocation.parse("cargoverse:decal_" + cargoClass.decalId()),
-            json.has("transport") ? cn.or15.cargoverse.cargo.transport.model.TransportJson.properties(json.get("transport"),context+".transport")
-                : cn.or15.cargoverse.cargo.transport.model.TransportProperties.NONE);
+            ItemAdmissionPolicy.require(CargoDataJson.requiredString(json,"admission_policy",context)),
+            CargoDataJson.requiredResourceLocation(json,"decal",context),
+            cn.or15.cargoverse.cargo.transport.model.TransportJson.properties(json.getAsJsonObject("transport"),context+".transport"));
     }
 
     public ItemTransportSnapshot snapshot() {

@@ -83,19 +83,12 @@ public final class TransportTypes {
     public record ExposureLoss(Loss loss) implements Parameters {
         public ExposureLoss { Objects.requireNonNull(loss); }
     }
-    public record Bound(double value, Double preferred, Loss loss) implements Parameters {
-        public Bound { finite(value); if (preferred != null) finite(preferred); Objects.requireNonNull(loss); }
+    public record Bound(double value, Loss loss) implements Parameters {
+        public Bound { finite(value); Objects.requireNonNull(loss); }
     }
-    public record Pressure(Double min, Double max, Double preferred, Loss loss, boolean altitude) implements Parameters {
-        public Pressure(Double min, Double max, Double preferred, Loss loss) {
-            this(min,max,preferred,loss,false);
-        }
+    public record Pressure(Double min, Double max, Loss loss) implements Parameters {
         public Pressure {
             new Range(min, max, loss);
-            if (preferred != null && (min != null && preferred < min || max != null && preferred > max))
-                throw new IllegalArgumentException("Preferred pressure outside the safety range");
-            if (!altitude && (min != null && min < 0 || max != null && max < 0)) throw new IllegalArgumentException("Negative pressure");
-            if (preferred != null) finite(preferred);
         }
     }
     public record Fragile(double maximumVelocityChange, int damageAmount) implements Parameters {
@@ -135,8 +128,7 @@ public final class TransportTypes {
         else if(p instanceof Integral i) args.add(Integer.toString(i.value()));
         Loss loss=p instanceof MaterialLoss r?r.loss():p instanceof Bound b?b.loss():p instanceof Pressure r?r.loss():p instanceof ExposureLoss exposure?exposure.loss():null;
         if(loss!=null) { args.add(Long.toString(loss.graceTicks())); args.add(Long.toString(loss.intervalTicks())); args.add(Integer.toString(loss.amount())); args.add(nativeUnit); }
-        return new TransportPresentation.Line(p instanceof Pressure r && !r.altitude()
-            ? e.type().descriptionKey().replace(".description",".legacy.description") : e.type().descriptionKey(),args);
+        return new TransportPresentation.Line(e.type().descriptionKey(), args);
     }
     public record Conditions(List<Entry> entries) {
         public Conditions { entries = canonical(entries, Side.CONDITION); }

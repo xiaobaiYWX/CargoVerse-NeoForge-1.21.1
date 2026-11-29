@@ -44,10 +44,12 @@ class StarterRegistrationTest {
         UUID player = UUID.randomUUID();
         var data = new PlayerShippingProfileSavedData();
         assertTrue(data.register(player, "Driver", 100L, "Port", MANUFACTURER, definition("first")).newlyRegistered());
+        data.setLicenseExperience(player, 250);
         assertEquals(0.0D,
             data.manufacturerReputation(player, MANUFACTURER));
         var restored = PlayerShippingProfileSavedData.load(data.save(new CompoundTag(), null), null);
         assertFalse(restored.register(player, "Driver", 200L, "Other", MANUFACTURER, definition("second")).newlyRegistered());
+        assertEquals(250, restored.licenseExperience(player));
         assertEquals(0.0D,
             restored.manufacturerReputation(player, MANUFACTURER));
         assertEquals("Contract Agent", restored.view(player, "Driver", "S", 0.0D,
@@ -79,6 +81,7 @@ class StarterRegistrationTest {
         UUID player = UUID.randomUUID();
         var data = new PlayerShippingProfileSavedData();
         data.register(player, "Driver", 100L, "Port", MANUFACTURER, definition("first"));
+        data.setLicenseExperience(player, 250);
         ResourceLocation otherManufacturer =
             ResourceLocation.parse("test:other_manufacturer");
         assertTrue(data.discoverManufacturer(player, otherManufacturer));
@@ -87,6 +90,7 @@ class StarterRegistrationTest {
 
         assertTrue(data.unregister(player));
         assertFalse(data.isRegistered(player));
+        assertEquals(0, data.licenseExperience(player));
         assertNull(data.licenseManufacturer(player));
         assertEquals(java.util.List.of(MANUFACTURER, otherManufacturer),
             data.discoveredManufacturers(player));
@@ -98,6 +102,7 @@ class StarterRegistrationTest {
         var restored = PlayerShippingProfileSavedData.load(
             data.save(new CompoundTag(), null), null);
         assertFalse(restored.isRegistered(player));
+        assertEquals(0, restored.licenseExperience(player));
         assertEquals(java.util.List.of(MANUFACTURER, otherManufacturer),
             restored.discoveredManufacturers(player));
         assertEquals(0.0D,

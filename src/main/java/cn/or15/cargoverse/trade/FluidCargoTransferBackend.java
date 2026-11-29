@@ -6,6 +6,7 @@ import cn.or15.cargoverse.cargo.content.*;
 import cn.or15.cargoverse.cargo.data.CargoDataReloadListener;
 import cn.or15.cargoverse.currency.CurrencyService;
 import cn.or15.cargoverse.network.CargoTransferOrderPacket;
+import cn.or15.cargoverse.player.PlayerShippingProfileSavedData;
 import net.minecraft.server.level.*;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
@@ -43,7 +44,7 @@ final class FluidCargoTransferBackend implements CargoTransferBackend {
         var acquisition = point == null ? null : point.acquisition(p.key()).orElse(null);
         boolean finiteQuota = acquisition != null && acquisition.dailyLimitEnabled();
         var award=unloading && p.allowed() && !playerPoint?NaturalTransportExperienceService.quote(level,draft.tradePointId(),p.asset().load(),p.amount(),acquisition):NaturalTransportExperienceService.Award.NONE;
-        int xp=CargoShippingLicenseSavedData.get(level).getExperience(player.getUUID());
+        int xp=PlayerShippingProfileSavedData.get(level).licenseExperience(player.getUUID());
         var progress=CargoShippingLicense.progress(xp);
         int next=progress.nextLevel().isBlank()?0:CargoNumbers.saturatedAdd(xp,progress.remainingScore());
         double third = point == null ? p.stock() : finiteQuota

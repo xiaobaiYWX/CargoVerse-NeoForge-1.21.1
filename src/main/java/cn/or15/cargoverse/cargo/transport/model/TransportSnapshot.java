@@ -24,7 +24,7 @@ public record TransportSnapshot(int semanticsVersion, TransportProperties proper
             && thermalControl.targetMin() == other.thermalControl.targetMin() && thermalControl.targetMax() == other.thermalControl.targetMax();
     }
     public void validate(TransportCapabilities.Settings settings) {
-        if (capabilities.declarations() != null) return; // Only OFF matters for lighting and orientation.
+        if (capabilities.declarations() != null && !capabilities.declarations().entries().isEmpty()) return;
         if (thermalControl != null) thermalControl.validate(settings);
         else if (settings.mode() != TransportCapabilities.Mode.OFF)
             throw new IllegalArgumentException("No active environment control");

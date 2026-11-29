@@ -1,5 +1,6 @@
 package cn.or15.cargoverse.player;
 
+import cn.or15.cargoverse.maintenance.AuthoritativeSavedData;
 import cn.or15.cargoverse.maintenance.SavedDataLimits;
 import cn.or15.cargoverse.navigation.PlayerNavigationWaypoint;
 import cn.or15.cargoverse.registration.RegistrationPointDefinition;
@@ -23,22 +24,27 @@ import java.util.Objects;
 import java.util.UUID;
 import java.util.concurrent.ThreadLocalRandom;
 
-/** Persists shipping licenses, personal manufacturer history and map destinations. */
+/** Persists shipping licenses and experience, manufacturer history, and map destinations. */
 public final class PlayerShippingProfileSavedData extends SavedData {
     private static final String DATA_NAME = "cargoverse_player_shipping_profiles";
+    private static final int DATA_VERSION = 2;
+    private static final SavedData.Factory<PlayerShippingProfileSavedData> FACTORY =
+        new SavedData.Factory<>(PlayerShippingProfileSavedData::new, PlayerShippingProfileSavedData::load);
     private final Map<UUID, Entry> entries = new LinkedHashMap<>();
+    private final Map<UUID, Integer> licenseExperience = new LinkedHashMap<>();
     private final Map<UUID, ManufacturerHistory> manufacturerHistories =
         new LinkedHashMap<>();
     private final Map<UUID, PlayerNavigationWaypoint> navigationWaypoints = new LinkedHashMap<>();
 
     public static PlayerShippingProfileSavedData get(ServerLevel level) {
-        return level.getServer().overworld().getDataStorage().computeIfAbsent(
-            new SavedData.Factory<>(PlayerShippingProfileSavedData::new,
-                PlayerShippingProfileSavedData::load), DATA_NAME);
+        return AuthoritativeSavedData.get(level, FACTORY, DATA_NAME);
     }
 
     public static PlayerShippingProfileSavedData load(CompoundTag tag,
                                                        HolderLookup.Provider registries) {
+        if (tag.getInt("DataVersion") != DATA_VERSION) {
+            throw new IllegalArgumentException("Unsupported player shipping profile version: " + tag.getInt("DataVersion"));
+        }
         PlayerShippingProfileSavedData data = new PlayerShippingProfileSavedData();
         ListTag list = tag.getList("Profiles", Tag.TAG_COMPOUND);
         for (int i = 0; i < Math.min(list.size(), SavedDataLimits.MAX_ENTRIES); i++) {
@@ -48,6 +54,14 @@ public final class PlayerShippingProfileSavedData extends SavedData {
             }
             UUID playerId = profileTag.getUUID("PlayerId");
             data.entries.put(playerId, Entry.fromTag(profileTag));
+        }
+        ListTag experienceRows = tag.getList("LicenseExperience", Tag.TAG_COMPOUND);
+        for (int i = 0; i < Math.min(experienceRows.size(), SavedDataLimits.MAX_ENTRIES); i++) {
+            CompoundTag row = experienceRows.getCompound(i);
+            int experience = row.getInt("Experience");
+            if (row.hasUUID("PlayerId") && experience > 0) {
+                data.licenseExperience.put(row.getUUID("PlayerId"), experience);
+            }
         }
         ListTag manufacturerProfiles = tag.getList("ManufacturerProfiles",
             Tag.TAG_COMPOUND);
@@ -112,6 +126,29 @@ public final class PlayerShippingProfileSavedData extends SavedData {
 
     public boolean isRegistered(UUID playerId) {
         return playerId != null && entries.containsKey(playerId);
+    }
+
+    public int licenseExperience(UUID playerId) {
+        return licenseExperience.getOrDefault(playerId, 0);
+    }
+
+    public void addLicenseExperience(UUID playerId, int amount) {
+        if (amount > 0) setLicenseExperience(playerId,
+            (int) Math.min(Integer.MAX_VALUE, (long) licenseExperience(playerId) + amount));
+    }
+
+    public void setLicenseExperience(UUID playerId, int experience) {
+        if (playerId == null) return;
+        int value = Math.max(0, experience);
+        if (value == licenseExperience(playerId)) return;
+        if (value == 0) licenseExperience.remove(playerId);
+        else licenseExperience.put(playerId, value);
+        setDirty();
+    }
+
+    public Runnable licenseExperienceCompensation(UUID playerId) {
+        int previous = licenseExperience(playerId);
+        return () -> setLicenseExperience(playerId, previous);
     }
 
     public ResourceLocation licenseManufacturer(UUID playerId) {
@@ -197,6 +234,7 @@ public final class PlayerShippingProfileSavedData extends SavedData {
         if (playerId == null) return false;
         Entry removed = entries.remove(playerId);
         if (removed == null) return false;
+        licenseExperience.remove(playerId);
         ResourceLocation canceledManufacturer = ResourceLocation.tryParse(
             removed.licenseManufacturer());
         if (canceledManufacturer != null) {
@@ -240,7 +278,7 @@ public final class PlayerShippingProfileSavedData extends SavedData {
 
     @Override
     public CompoundTag save(CompoundTag tag, HolderLookup.Provider registries) {
-        tag.putInt("DataVersion", SavedDataLimits.FORMAT_VERSION);
+        tag.putInt("DataVersion", DATA_VERSION);
         ListTag list = new ListTag();
         for (Map.Entry<UUID, Entry> mapEntry : entries.entrySet()) {
             if (list.size() >= SavedDataLimits.MAX_ENTRIES) break;
@@ -249,6 +287,15 @@ public final class PlayerShippingProfileSavedData extends SavedData {
             list.add(profileTag);
         }
         tag.put("Profiles", list);
+        ListTag experienceRows = new ListTag();
+        for (var entry : licenseExperience.entrySet()) {
+            if (experienceRows.size() >= SavedDataLimits.MAX_ENTRIES) break;
+            CompoundTag row = new CompoundTag();
+            row.putUUID("PlayerId", entry.getKey());
+            row.putInt("Experience", entry.getValue());
+            experienceRows.add(row);
+        }
+        tag.put("LicenseExperience", experienceRows);
         ListTag manufacturerProfiles = new ListTag();
         for (Map.Entry<UUID, ManufacturerHistory> mapEntry
             : manufacturerHistories.entrySet()) {

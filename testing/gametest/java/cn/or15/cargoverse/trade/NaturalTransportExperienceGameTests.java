@@ -110,7 +110,7 @@ public final class NaturalTransportExperienceGameTests {
         repository.save(empty);
         helper.assertTrue(CargoLoadingService.tryLoadAtTradePoint(player, origin, id, good.id().toString(), 5).success(),
             "Natural-origin purchase failed");
-        helper.assertTrue(CargoShippingLicenseSavedData.get(level).getExperience(player.getUUID()) == 0
+        helper.assertTrue(PlayerShippingProfileSavedData.get(level).licenseExperience(player.getUUID()) == 0
             && TradePointDayProcessor.recoveredState(level, origin).prosperityExperience() == originBefore.prosperityExperience(),
             "Departure awarded transport experience before delivery");
         helper.assertTrue(CargoLoadingService.addCargoAsAdmin(level, id, good.id().toString(), 3).success(),
@@ -123,8 +123,8 @@ public final class NaturalTransportExperienceGameTests {
         var catalog = new cn.or15.cargoverse.trade.resource.TradePointResourceCatalog(List.of(), List.of(offer));
         pointData.put(TradePointState.initial(destination, level.getGameTime(), config, catalog));
         var before = TradePointDayProcessor.recoveredState(level, destination);
-        var licenses = CargoShippingLicenseSavedData.get(level);
-        int oldLicense = licenses.getExperience(player.getUUID());
+        var licenses = PlayerShippingProfileSavedData.get(level);
+        int oldLicense = licenses.licenseExperience(player.getUUID());
         var award = NaturalTransportExperienceService.quote(level, destination, mixed.load(), 8*64, offer);
         helper.assertTrue(award.eligibleUnits() == 8 && award.licenseExperience() == 16,
             "Natural destination did not award all delivered items");
@@ -138,18 +138,18 @@ public final class NaturalTransportExperienceGameTests {
                     "Injected unload failure succeeded");
             }
             helper.assertTrue(repository.findById(id).load().equals(mixed.load()), "Rollback lost exact cargo");
-            helper.assertTrue(licenses.getExperience(player.getUUID()) == oldLicense
+            helper.assertTrue(licenses.licenseExperience(player.getUUID()) == oldLicense
                 && TradePointDayProcessor.recoveredState(level, destination).equals(before), "Rollback retained experience");
             helper.assertTrue(CurrencyService.availableValue(player, CurrencyService.DEFAULT_CURRENCY_ID) == departureWallet,
                 "Rollback retained payout");
         }
         helper.assertTrue(CargoUnloaderTransactionService.tryUnload(player, destination, id, 3).success(), "Natural unload failed");
-        helper.assertTrue(licenses.getExperience(player.getUUID()) == oldLicense + 6, "License XP differs from eligible delivery");
+        helper.assertTrue(licenses.licenseExperience(player.getUUID()) == oldLicense + 6, "License XP differs from eligible delivery");
         var after = TradePointDayProcessor.recoveredState(level, destination);
         helper.assertTrue(after.prosperityLevel() == before.prosperityLevel() && after.supply().equals(before.supply()),
             "Regular acquisition changed the station supply stage");
         helper.assertTrue(CargoUnloaderTransactionService.tryUnload(player, destination, id, 5).success(), "Second unload failed");
-        helper.assertTrue(licenses.getExperience(player.getUUID()) == oldLicense + 16,
+        helper.assertTrue(licenses.licenseExperience(player.getUUID()) == oldLicense + 16,
             "Appended items did not receive destination experience");
         helper.assertTrue(!repository.findById(id).hasCargo(), "Cargo remained after complete delivery");
         helper.assertTrue(!CargoUnloaderTransactionService.tryUnload(player, destination, id, 1).success(),
@@ -176,8 +176,8 @@ public final class NaturalTransportExperienceGameTests {
                 "Test", "cargo", "S");
             PlayerShippingProfileSavedData.get(level).register(player.getUUID(), "WarehouseCourier", 0, destination,
                 ResourceLocation.parse("cargoverse:skyport"), registration);
-            var licenses = CargoShippingLicenseSavedData.get(level);
-            int previous = licenses.getExperience(player.getUUID());
+            var licenses = PlayerShippingProfileSavedData.get(level);
+            int previous = licenses.licenseExperience(player.getUUID());
             var data = CargoDataReloadListener.INSTANCE.get();
             var good = data.good(ResourceLocation.parse("minecraft:iron_ingot")).orElseThrow();
             var definition = data.containers().stream().filter(value -> value.supports(good.cargoClass())).findFirst().orElseThrow();
@@ -195,7 +195,7 @@ public final class NaturalTransportExperienceGameTests {
             var incoming = new PlayerTradeTransactionService.Preview(natural, good.id().toString(), 5, 100, 0, 1, 0, true, "");
             helper.assertTrue(PlayerTradeTransactionService.unload(player, level, core, cn.or15.cargoverse.playertrade.PlayerTradeLogisticsTestFixture.inventory(core), incoming, 5).success(),
                 "Natural-to-player delivery failed");
-            helper.assertTrue(licenses.getExperience(player.getUUID()) == previous && !repository.findById(id).hasCargo(),
+            helper.assertTrue(licenses.licenseExperience(player.getUUID()) == previous && !repository.findById(id).hasCargo(),
                 "Natural-to-player delivery awarded experience or retained source cargo");
             helper.assertTrue(inventory.getStackInSlot(0).getCount() == 5, "Player vault did not receive exact items");
             var outgoing = new PlayerTradeTransactionService.Preview(repository.findById(id), good.id().toString(),
@@ -211,7 +211,7 @@ public final class NaturalTransportExperienceGameTests {
             var secondDelivery = new PlayerTradeTransactionService.Preview(reloaded, good.id().toString(), 5, 100, 0, 1, 0, true, "");
             helper.assertTrue(PlayerTradeTransactionService.unload(player, level, core, cn.or15.cargoverse.playertrade.PlayerTradeLogisticsTestFixture.inventory(core), secondDelivery, 5).success(),
                 "Player-to-player delivery failed");
-            helper.assertTrue(licenses.getExperience(player.getUUID()) == previous, "Player route changed license experience");
+            helper.assertTrue(licenses.licenseExperience(player.getUUID()) == previous, "Player route changed license experience");
             var finalOutgoing = new PlayerTradeTransactionService.Preview(repository.findById(id), good.id().toString(),
                 0, 100, 5, 1, 0, true, "");
             helper.assertTrue(PlayerTradeTransactionService.load(player, level, core, cn.or15.cargoverse.playertrade.PlayerTradeLogisticsTestFixture.inventory(core), finalOutgoing, 5).success(),
@@ -223,7 +223,7 @@ public final class NaturalTransportExperienceGameTests {
             var before = TradePointDayProcessor.recoveredState(level, destination);
             var delivery = CargoUnloaderTransactionService.tryUnload(player, destination, id, 5);
             helper.assertTrue(delivery.success(), "Player-to-natural delivery failed: " + delivery.message().getString());
-            helper.assertTrue(licenses.getExperience(player.getUUID()) == previous + 50,
+            helper.assertTrue(licenses.licenseExperience(player.getUUID()) == previous + 50,
                 "Player-to-natural delivery did not award license experience");
             var after = TradePointDayProcessor.recoveredState(level, destination);
             helper.assertTrue(after.prosperityLevel() == before.prosperityLevel() && after.supply().equals(before.supply()),

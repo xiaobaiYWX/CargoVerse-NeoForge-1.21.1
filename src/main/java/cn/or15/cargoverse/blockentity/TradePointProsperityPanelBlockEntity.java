@@ -9,14 +9,11 @@ import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.state.BlockState;
 
 public final class TradePointProsperityPanelBlockEntity extends TradePointDisplayPanelBlockEntity {
     private static final Display UNBOUND = new Display("", null, 0, 0, false, false, false);
     private Display display = UNBOUND;
-    // The aliased chart table block entity could contain a player's filled map.
-    private ItemStack legacyMap = ItemStack.EMPTY;
 
     public TradePointProsperityPanelBlockEntity(BlockPos pos, BlockState state) {
         super(ModBlockEntities.TRADE_POINT_PROSPERITY_PANEL.get(), pos, state);
@@ -24,11 +21,6 @@ public final class TradePointProsperityPanelBlockEntity extends TradePointDispla
 
     public Display display() { return display; }
 
-    public ItemStack takeLegacyMap() {
-        ItemStack stack = legacyMap;
-        legacyMap = ItemStack.EMPTY;
-        return stack;
-    }
 
     @Override protected boolean refreshDisplay(ServerLevel level) {
         Display next = readDisplay(level);
@@ -50,14 +42,8 @@ public final class TradePointProsperityPanelBlockEntity extends TradePointDispla
             maxLevel, definition.supplyTable() != null, true);
     }
 
-    @Override protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
-        super.saveAdditional(tag, registries);
-        if (!legacyMap.isEmpty()) tag.put("Map", legacyMap.save(registries));
-    }
-
     @Override protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.loadAdditional(tag, registries);
-        legacyMap = ItemStack.parseOptional(registries, tag.getCompound("Map"));
         String manufacturer = tag.getString("Manufacturer");
         display = tag.getBoolean("Bound")
             ? new Display(tag.getString("Name"), manufacturer.isBlank() ? null : ResourceLocation.tryParse(manufacturer),

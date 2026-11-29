@@ -1,1 +1,0 @@
-{"ambientocclusion":false,"render_type":"minecraft:cutout","textures":{"particle":"#decal","decal":"cargoverse:block/decal/transport/fragments"},"elements":[{"from":[0.0,0.2857,15],"to":[16.0,15.7143,16],"faces":{"north":{"uv":[0,0,16,16],"texture":"#decal"}}}]}

@@ -19,7 +19,7 @@ public final class PlayerShippingProfileCargoDeleteService {
         }
         ServerLevel level = player.serverLevel();
         CargoInstanceRepository repository = CargoInstanceRepository.get(level);
-        CargoContainerInstance instance = repository.findOwnedById(
+        CargoContainerInstance instance = repository.peekOwnedById(
             player.getUUID(), containerId);
         boolean starterAsset = instance != null && instance.starterContainer();
         if (instance == null || "building".equals(instance.status()) || (!instance.isActive() && !starterAsset)) {

@@ -10,7 +10,8 @@ public record TransportCapabilities(int containmentLevel, int sealingLevel, int 
                                  int thermalControlLevel,int lightBlockingLevel) {
         this(containmentLevel,sealingLevel,cushioningLevel,insulationLevel,thermalControlLevel,lightBlockingLevel,null);
     }
-    public static final TransportCapabilities NONE = new TransportCapabilities(0, 0, 0, 0, 0, 0);
+    public static final TransportCapabilities NONE = new TransportCapabilities(0, 0, 0, 0, 0, 0,
+        new TransportTypes.Abilities(java.util.List.of()));
     public TransportCapabilities {
         TransportProperties.level(containmentLevel, 0, 2); TransportProperties.level(sealingLevel, 0, 2);
         for (int v : new int[]{cushioningLevel, insulationLevel, thermalControlLevel, lightBlockingLevel})

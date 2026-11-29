@@ -6,7 +6,6 @@ import cn.or15.cargoverse.playertrade.PlayerWarehouseType;
 import cn.or15.cargoverse.playertrade.PlayerWarehouseRow;
 import cn.or15.cargoverse.playertrade.PlayerTradeListing;
 import cn.or15.cargoverse.playertrade.PlayerTradeManager;
-import cn.or15.cargoverse.playertrade.PlayerTradePermissionService;
 import cn.or15.cargoverse.playertrade.PlayerTradePointBoundComponent;
 import cn.or15.cargoverse.playertrade.PlayerTradePointComponentType;
 import cn.or15.cargoverse.playertrade.PlayerTradePointReadiness;

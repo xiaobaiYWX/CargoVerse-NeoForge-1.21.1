@@ -58,11 +58,9 @@ class TransportPresentationTest {
         assertEquals(TransportReport.EMPTY,TransportJson.restoreSession(TransportJson.writeSession(session),"saved").value().report());
         assertEquals(session.rules(),session.paused().rules());
     }
-    @Test void capabilitiesHaveSixLegacyColumnsAndFormattingCannotLeakPrecisionTails() {
+    @Test void noAbilitiesAreListedForAnOrdinaryShellAndFormattingDoesNotLeakPrecisionTails() {
         var names=TransportPresentation.capabilities(TransportCapabilities.NONE);
-        assertEquals(6,names.size());
-        assertEquals(List.of("0"),names.get(2).arguments());
-        assertTrue(names.stream().noneMatch(l->l.key().contains("defect")));
+        assertTrue(names.isEmpty());
         assertEquals("0.3",TransportPresentation.number(.1+.2));
         assertEquals("0",TransportPresentation.number(1.42e-14));
         assertThrows(IllegalArgumentException.class,()->TransportPresentation.number(Double.NaN));

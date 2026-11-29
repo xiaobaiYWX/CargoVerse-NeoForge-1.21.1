@@ -207,7 +207,6 @@ public final class AutomaticCargoMachineBlockEntity extends SmartBlockEntity {
     @Override protected void read(CompoundTag tag, HolderLookup.Provider registries, boolean clientPacket) {
         super.read(tag, registries, clientPacket);
         // Older worlds wrote the custom slider's value separately.
-        if (!tag.contains("ScrollValue")) range.value = tag.contains("Range") ? Math.clamp(tag.getInt("Range"), 1, MAX_RANGE) : MAX_RANGE;
         if (tag.contains("Amount")) amount = Math.clamp(tag.getInt("Amount"), 1, MAX_AMOUNT);
         if (tag.contains("ExistingOnly")) existingOnly = tag.getBoolean("ExistingOnly");
         fixedAmount = tag.getBoolean("FixedAmount");

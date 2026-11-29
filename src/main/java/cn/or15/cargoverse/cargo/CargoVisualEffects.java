@@ -22,23 +22,13 @@ public final class CargoVisualEffects {
     }
 
     public static void tick(MinecraftServer server) {
-        if (server == null) {
-            return;
-        }
-        for (ServerLevel level : server.getAllLevels()) {
-            long gameTime = level.getGameTime();
-            if (Math.floorMod(gameTime, SMOKE_INTERVAL_TICKS) == 0L) {
-                emitInvalidCargoSmoke(level);
-            }
-        }
-    }
-
-    private static void emitInvalidCargoSmoke(ServerLevel level) {
-        for (CargoContainerInstance instance : CargoInstanceRepository.get(level).invalid()) {
+        if (server == null) return;
+        ServerLevel overworld = server.overworld();
+        if (Math.floorMod(overworld.getGameTime(), SMOKE_INTERVAL_TICKS) != 0L) return;
+        for (CargoContainerInstance instance : CargoInstanceRepository.get(overworld).invalid()) {
             CargoPhysicalState cargoBox = instance.physical();
-            if (cargoBox == null) {
-                continue;
-            }
+            ServerLevel level = CargoRemovalHelper.targetLevel(server, cargoBox);
+            if (level == null) continue;
             CargoPhysicsAdapter.CargoPhysicsState state = CargoPhysicsSnapshotCache
                 .get(level, instance.containerId(), cargoBox)
                 .orElse(null);

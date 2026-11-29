@@ -21,8 +21,8 @@ public final class ItemCargoLoadCodec {
         tag.put("Payload", ItemCargoPayloadCodec.encode(load.payload()));
         JsonObject rules = new JsonObject();
         rules.addProperty("schema_version", load.transport().schemaVersion());
-        if (load.transport().schemaVersion() >= 2) rules.addProperty("admission_policy", load.transport().admissionPolicy().id());
-        if (load.transport().schemaVersion() >= 3) rules.addProperty("decal", load.transport().decal().toString());
+        rules.addProperty("admission_policy", load.transport().admissionPolicy().id());
+        rules.addProperty("decal", load.transport().decal().toString());
         rules.addProperty("cargo_class", load.transport().cargoClass().id());
         rules.addProperty("unit_mass", load.transport().unitMass());
         rules.add("transport_requirements", load.transport().requirements());

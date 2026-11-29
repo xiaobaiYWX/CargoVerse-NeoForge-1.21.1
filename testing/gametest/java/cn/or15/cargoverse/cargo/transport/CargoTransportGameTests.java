@@ -29,7 +29,9 @@ public final class CargoTransportGameTests {
         return new CargoContainerDefinition(id("test:numeric_box"),3,id("test:box"),id("test:maker"),"Box","",
             CargoContainerDefinition.SizeClass.S,id("cargoverse:void_byte"),1,100,5,
             Set.of(liquid?CargoClass.LIQUID:CargoClass.SOLID),Map.of(),Set.of(),List.of(),Set.of(),
-            new TransportCapabilities(0,liquid?1:0,0,0,0,0),null);
+            liquid ? TransportConfiguration.abilities(JsonParser.parseString(
+                "{\"cargoverse:sealing\":{\"level\":1}}"), "test:liquid").compile().capabilities()
+                : TransportCapabilities.NONE,null);
     }
     private static CargoContainerInstance empty(GameTestHelper helper,boolean liquid,BlockPos origin) {
         var d=definition(liquid);

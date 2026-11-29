@@ -84,8 +84,7 @@ public record CargoUnloaderDisplaySnapshot(
             tag.getInt("MaximumUnits"), tag.getDouble("FillRatio"),
             tag.getDouble("PriceModifier"), tag.getInt("TotalPrice"),
             tag.getString("CurrencyName"), tag.getInt("RequestedUnits"),
-            tag.getBoolean("Sellable"), tag.contains("Medium") ? CargoKind.require(tag.getString("Medium"))
-                : CargoSelectors.kind(tag.getString("ItemCargoKey")),Math.max(1,tag.getInt("OperationStep")));
+            tag.getBoolean("Sellable"), CargoKind.require(tag.getString("Medium")),Math.max(1,tag.getInt("OperationStep")));
     }
 
     private static double finite(double value) {

@@ -60,7 +60,7 @@ public final class CargoBuilderBlock extends BaseEntityBlock implements WorldUiP
         Direction facing = context.getHorizontalDirection().getOpposite();
         for (Part part : Part.values()) {
             BlockPos at = part.position(context.getClickedPos(), facing);
-            if (!context.getLevel().hasChunkAt(at)
+            if (!context.getLevel().hasChunk(SectionPos.blockToSectionCoord(at.getX()), SectionPos.blockToSectionCoord(at.getZ()))
                     || context.getLevel().isOutsideBuildHeight(at)
                     || !context.getLevel().getWorldBorder().isWithinBounds(at)
                     || !context.getLevel().getBlockState(at).canBeReplaced(context)) return null;
@@ -81,7 +81,7 @@ public final class CargoBuilderBlock extends BaseEntityBlock implements WorldUiP
                 || main.getValue(PART) != Part.CONTROLLER) return false;
         for (Part part : Part.values()) {
             BlockPos at = part.position(pos, facing);
-            if (!level.hasChunkAt(at)
+            if (!level.hasChunk(SectionPos.blockToSectionCoord(at.getX()), SectionPos.blockToSectionCoord(at.getZ()))
                     || level.isOutsideBuildHeight(at)
                     || !level.getWorldBorder().isWithinBounds(at)) return false;
             BlockState current = level.getBlockState(at);

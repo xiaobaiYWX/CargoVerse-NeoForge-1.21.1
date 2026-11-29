@@ -4,7 +4,6 @@ import cn.or15.cargoverse.network.TradeMapStructureMarkersPacket;
 import cn.or15.cargoverse.network.TradeMapTradePointMarkersPacket;
 import cn.or15.cargoverse.network.TradeMapWorldIdentityPacket;
 import cn.or15.cargoverse.trademap.TradeMapWorldIdentity;
-import cn.or15.cargoverse.trademap.TradeMapWorldIdentitySavedData;
 import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
@@ -25,13 +24,10 @@ public final class TradeMapSharedMarkerSync {
     }
 
     public static void syncAllTo(ServerPlayer player) {
-        TradeMapWorldIdentitySavedData worldIdentity =
-            TradeMapWorldIdentitySavedData.get(player.getServer());
+        TradeMapSharedMarkerSavedData data = TradeMapSharedMarkerSavedData.get(player.getServer());
         PacketDistributor.sendToPlayer(player, new TradeMapWorldIdentityPacket(
-            TradeMapWorldIdentity.fromWorld(worldIdentity.worldId(),
+            TradeMapWorldIdentity.fromWorld(data.worldId(),
                 player.getServer().overworld().getSeed())));
-        TradeMapSharedMarkerSavedData data =
-            TradeMapSharedMarkerSavedData.get(player.getServer());
         List<TradeMapTradePointMarkersPacket.Entry> playerTradePoints =
             data.playerTradePoints().stream()
                 .filter(marker -> player.serverLevel().dimension().location()

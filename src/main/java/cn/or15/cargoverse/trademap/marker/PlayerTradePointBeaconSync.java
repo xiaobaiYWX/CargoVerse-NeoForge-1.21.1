@@ -5,7 +5,6 @@ import cn.or15.cargoverse.blockentity.PlayerTradePointAuxiliaryBlockEntity;
 import cn.or15.cargoverse.network.TradeMapTradePointMarkersPacket;
 import cn.or15.cargoverse.playertrade.PlayerTradeListing;
 import cn.or15.cargoverse.trademap.TradeMapDiscoveryInfo;
-import cn.or15.cargoverse.playertrade.PlayerTradeFacilityAccess;
 import java.util.List;
 import java.util.UUID;
 import net.minecraft.core.BlockPos;

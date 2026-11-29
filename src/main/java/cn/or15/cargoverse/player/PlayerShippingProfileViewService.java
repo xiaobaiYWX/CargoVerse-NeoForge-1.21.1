@@ -6,7 +6,6 @@ import cn.or15.cargoverse.cargo.data.CargoDataReloadListener;
 import cn.or15.cargoverse.cargo.data.CargoDataSet;
 import cn.or15.cargoverse.menu.CargoStructurePreviewSnapshot;
 import cn.or15.cargoverse.trade.CargoShippingLicense;
-import cn.or15.cargoverse.trade.CargoShippingLicenseSavedData;
 import cn.or15.cargoverse.trade.PlayerShippingStyleSavedData;
 import cn.or15.cargoverse.trade.TradePointDefinitionReloadListener;
 import cn.or15.cargoverse.trade.TradePointEconomySavedData;
@@ -41,8 +40,7 @@ public final class PlayerShippingProfileViewService {
                 .withCareerStatistics(careerStatistics);
         }
 
-        int experience = CargoShippingLicenseSavedData.get(level)
-            .getExperience(player.getUUID());
+        int experience = profiles.licenseExperience(player.getUUID());
         CargoShippingLicense.Progress progress =
             CargoShippingLicense.progress(experience);
         int remainingDispatchPoints = CargoInstanceRepository.get(level)

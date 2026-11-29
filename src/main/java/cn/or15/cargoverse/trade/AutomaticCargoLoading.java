@@ -188,9 +188,8 @@ public final class AutomaticCargoLoading {
                             ? new LivingCargoLoad(living, added, properties.spaceUnits(), properties.transport(), chamber,
                                 TransportSession.draft(properties.transport().properties()))
                             : existing.append(added, properties, equipment);
-                        var equipped = CargoEquipmentUpgrade.forLoading(asset);
-                        var content = CargoTransportService.prepare(level, equipped, load, definition);
-                        return equipped.withLoad(new CargoLoad(content, asset.hasCargo() ? asset.load().affixState() : new CompoundTag(),
+                        var content = CargoTransportService.prepare(level, asset, load, definition);
+                        return asset.withLoad(new CargoLoad(content, asset.hasCargo() ? asset.load().affixState() : new CompoundTag(),
                             asset.load().acquisitionCost(), "active", "", 0));
                     });
             }

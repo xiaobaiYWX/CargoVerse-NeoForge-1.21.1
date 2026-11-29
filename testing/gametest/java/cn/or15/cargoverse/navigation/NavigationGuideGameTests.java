@@ -434,7 +434,7 @@ public final class NavigationGuideGameTests {
         helper.assertTrue(death.equals(restored.destination()), "Unified target did not survive NBT restore");
         serialized.put("Destination", mapTarget.toTag());
         restored.loadWithComponents(serialized, level.registryAccess());
-        helper.assertTrue(mapTarget.globalPos().equals(restored.destination()), "Legacy named target did not restore");
+        helper.assertTrue(restored.destination() == null, "Retired named target was converted");
         PlayerNavigationService.select(player, null);
         helper.succeed();
     }

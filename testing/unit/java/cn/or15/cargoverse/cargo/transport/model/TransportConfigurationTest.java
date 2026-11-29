@@ -31,7 +31,7 @@ class TransportConfigurationTest {
     }
     @Test void removedPressureStrengthIsRejectedInsteadOfSilentlyReinstated() {
         assertThrows(IllegalArgumentException.class,()->abilities("{\"cargoverse:pressure_resistance\":{\"max_difference\":1}}"));
-        assertThrows(IllegalArgumentException.class,()->TransportJson.capabilities(json("{\"pressure_resistance_level\":1}"),"retired"));
+        assertThrows(IllegalArgumentException.class,()->TransportConfiguration.abilities(json("{\"pressure_resistance_level\":1}"),"retired"));
     }
     @Test void materialConditionsHaveFixedProtectionThresholdsAndShareTheEvaluator() {
         for(String name:List.of("powder","volatile")) {
@@ -111,36 +111,18 @@ class TransportConfigurationTest {
         var both=TransportEvaluator.observe(rules,OFF,baseline.state(),at(1020),98);
         assertEquals(Map.of(TransportState.Factor.FROZEN_EXPOSURE,2,TransportState.Factor.WARM_EXPOSURE,3),both.losses());
     }
-    @Test void previousSharedClockPreservesItsProgressWhenMigratedToSeparateCounters() {
-        var p=conditions("""
-            {"cargoverse:frozen_transport":{"loss":{"grace_ticks":20,"interval_ticks":20,"amount":2}},
-             "cargoverse:warm_transport":{"loss":{"grace_ticks":20,"interval_ticks":20,"amount":2}}}
-            """).compile();
-        var old=json("""
-            {"format_version":4,"effective_age_ticks":30,"impact_sequence":0,"impact_settled":false,
-             "exposure_ticks":{"aging":{"grace_remaining":0,"remainder_ticks":10}}}
+    @Test void oldThermalBudgetsAndSharedClockAreRejected() {
+        var oldConditions = json("""
+            {"cargoverse:frozen_transport":{"budget_ticks":20,"loss":{"interval_ticks":20,"amount":2}}}
             """);
-        var state=TransportJson.state(old,snapshot(p),"legacy");
-        assertEquals(0,state.effectiveAgeTicks());
-        assertEquals(state.violationTimers().get(TransportState.Factor.FROZEN_EXPOSURE),state.violationTimers().get(TransportState.Factor.WARM_EXPOSURE));
-        assertEquals(10,state.violationTimers().get(TransportState.Factor.WARM_EXPOSURE).remainderTicks());
-    }
-    @Test void legacyThermalBudgetsRestoreIndependentExposureProgress() {
-        var legacyConditions = json("""
-            {"cargoverse:frozen_transport":{"budget_ticks":20,"loss":{"interval_ticks":20,"amount":2}},
-             "cargoverse:warm_transport":{"budget_ticks":40,"loss":{"interval_ticks":20,"amount":3}}}
+        var saved = TransportJson.writeSnapshot(snapshot(TransportProperties.NONE));
+        saved.getAsJsonObject("transport").add("registered_conditions", oldConditions);
+        assertTrue(TransportJson.restoreSnapshot(saved, "old.conditions").quarantined());
+        var old = json("""
+            {"format_version":4,"effective_age_ticks":30,"impact_sequence":0,
+             "impact_settled":false,"exposure_ticks":{}}
             """);
-        assertThrows(IllegalArgumentException.class, () -> TransportConfiguration.conditions(legacyConditions, "authored"));
-        var properties = TransportConfiguration.frozenConditions(legacyConditions, "saved").compile();
-        var state = TransportJson.state(json("""
-            {"format_version":5,"effective_age_ticks":25,"impact_sequence":0,"impact_settled":false,
-             "exposure_ticks":{"aging":{"grace_remaining":0,"remainder_ticks":5},
-                               "warm_aging":{"grace_remaining":15,"remainder_ticks":0}}}
-            """), snapshot(properties), "saved");
-        assertEquals(20, properties.frozenExposure().graceTicks());
-        assertEquals(40, properties.warmExposure().graceTicks());
-        assertEquals(new TransportState.ViolationTimer(0, 5), state.violationTimers().get(TransportState.Factor.FROZEN_EXPOSURE));
-        assertEquals(new TransportState.ViolationTimer(15, 0), state.violationTimers().get(TransportState.Factor.WARM_EXPOSURE));
+        assertThrows(IllegalArgumentException.class, () -> TransportJson.state(old, snapshot(TransportProperties.NONE), "old.state"));
     }
     @Test void conflictingClimateAndLightBoundsAccrueAllFourLosses() {
         var properties=conditions("""

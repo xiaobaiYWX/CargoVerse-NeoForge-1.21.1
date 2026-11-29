@@ -14,7 +14,6 @@ final class CargoLoadAssembler {
         ItemCargoOption option, int count, String currency, int cost, long gameTime) {
         String reason = CargoLoadingRules.loadingReason(asset, option.id().toString());
         if (reason != null) throw new IllegalArgumentException(reason);
-        asset=cn.or15.cargoverse.cargo.CargoEquipmentUpgrade.forLoading(asset);
         var payload = new ItemCargoPayload(option.identity(), count);
         var transport = option.transport();
         ItemCargoLoad items = asset.hasCargo()

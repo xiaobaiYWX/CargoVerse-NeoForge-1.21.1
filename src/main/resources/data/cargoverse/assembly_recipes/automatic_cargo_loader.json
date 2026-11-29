@@ -1,0 +1,9 @@
+{
+  "template": "cargoverse:assembly/automatic_cargo_loader",
+  "results": [
+    {
+      "id": "cargoverse:automatic_cargo_loader",
+      "count": 1
+    }
+  ]
+}

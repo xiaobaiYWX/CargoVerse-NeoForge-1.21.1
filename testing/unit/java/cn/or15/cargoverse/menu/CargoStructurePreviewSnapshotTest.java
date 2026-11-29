@@ -78,13 +78,13 @@ class CargoStructurePreviewSnapshotTest {
     }
 
     @Test
-    void legacyNbtRemainsReadableAndOversizeOrMalformedInputsAreRejectedInsteadOfTruncated() {
+    void oldPreviewAndMalformedOrOversizedInputsAreRejected() {
         var legacy = new CompoundTag();
         legacy.putInt("SizeX", 1); legacy.putInt("SizeY", 1); legacy.putInt("SizeZ", 1);
         var list = new net.minecraft.nbt.ListTag();
         var block = new CompoundTag(); block.putInt("State", 17); list.add(block);
         legacy.put("Blocks", list);
-        assertEquals(1, CargoStructurePreviewSnapshot.readFromTag(legacy).blocks().size());
+        assertThrows(IllegalArgumentException.class, () -> CargoStructurePreviewSnapshot.readFromTag(legacy));
         var malformed = legacy.copy();
         malformed.putInt("PreviewFormat", 1);
         malformed.putIntArray("Palette", new int[]{17});

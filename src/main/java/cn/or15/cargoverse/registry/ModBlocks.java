@@ -61,6 +61,8 @@ public final class ModBlocks {
             IndustrialLiquidBlock.ContactEffect.SEALANT));
 
     public static final DeferredHolder<Block,Block> CARGO_BLUEPRINT_PRINTER=BLOCKS.register("cargo_blueprint_printer",cn.or15.cargoverse.block.CargoBlueprintPrinterBlock::new);
+    public static final DeferredHolder<Block, Block> ASSEMBLY_CORE =
+        BLOCKS.register("assembly_core", cn.or15.cargoverse.block.AssemblyCoreBlock::new);
     public static final DeferredHolder<Block,Block> CARGO_BUILDER=BLOCKS.register("cargo_builder",cn.or15.cargoverse.block.CargoBuilderBlock::new);
 
     public static final DeferredHolder<Block, Block> NAVIGATION_GUIDE =
@@ -260,7 +262,6 @@ public final class ModBlocks {
     public static final List<String> WARNING_DECAL_TYPES =
         cn.or15.cargoverse.cargo.transport.model.TransportTypes.CONDITIONS.stream()
             .map(type -> "warning_" + type.name()).toList();
-    private static final List<String> RETIRED_WARNING_DECALS = List.of("warning_fragments", "warning_perishable");
     public static final Map<String, DeferredHolder<Block, Block>> DECALS = registerDecals();
     public static final DeferredHolder<Block, Block> CARGO_CLASS_DECAL_MARKER = BLOCKS.register("cargo_type_decal_marker", CargoClassDecalMarkerBlock::new);
     public static final DeferredHolder<Block, Block> AFFIX_DECAL_MARKER = BLOCKS.register("affix_decal_marker", AffixDecalMarkerBlock::new);
@@ -298,7 +299,6 @@ public final class ModBlocks {
         for (String type : MANUFACTURER_DECAL_TYPES) decals.put(type, BLOCKS.register("decal_" + type, StaticDecalBlock::new));
         for (String type : MANUFACTURER_LETTER_DECAL_TYPES) decals.put(type, BLOCKS.register("decal_" + type, WideStaticDecalBlock::new));
         for (String type : WARNING_DECAL_TYPES) decals.put(type, BLOCKS.register("decal_" + type, StaticDecalBlock::new));
-        for (String type : RETIRED_WARNING_DECALS) decals.put(type, BLOCKS.register("decal_" + type, StaticDecalBlock::new));
         return Map.copyOf(decals);
     }
 

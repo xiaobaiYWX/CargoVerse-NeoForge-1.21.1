@@ -3,7 +3,6 @@ package cn.or15.cargoverse.blockentity;
 import cn.or15.cargoverse.navigation.NavigationGuideHeading;
 import cn.or15.cargoverse.navigation.NavigationGuideKinetics;
 import cn.or15.cargoverse.navigation.NavigationGuideOutputSpeed;
-import cn.or15.cargoverse.navigation.NavigationTarget;
 import cn.or15.cargoverse.navigation.NavigationPidSettings;
 import cn.or15.cargoverse.navigation.NavigationPidController;
 import cn.or15.cargoverse.registry.ModBlockEntities;
@@ -127,7 +126,8 @@ public final class NavigationGuideBlockEntity extends KineticBlockEntity {
         pidSettings = NavigationPidSettings.fromTag(tag.getCompound("PidSettings"));
         if (!clientPacket) controller.reset();
         destination = tag.contains("Destination", Tag.TAG_COMPOUND)
-            ? readDestination(tag.getCompound("Destination")) : null;
+            ? GlobalPos.CODEC.parse(NbtOps.INSTANCE, tag.getCompound("Destination")).result().orElse(null)
+            : null;
         if (clientPacket) {
             heading = tag.getFloat("Heading");
             outputModifier = tag.getFloat("OutputModifier");
@@ -135,10 +135,4 @@ public final class NavigationGuideBlockEntity extends KineticBlockEntity {
         }
     }
 
-    private static GlobalPos readDestination(CompoundTag tag) {
-        return GlobalPos.CODEC.parse(NbtOps.INSTANCE, tag).result().orElseGet(() -> {
-            var previous = NavigationTarget.fromTag(tag);
-            return previous == null ? null : previous.globalPos();
-        });
-    }
 }

@@ -6,9 +6,7 @@ import cn.or15.cargoverse.cargo.data.CargoContainerDefinition;
 import cn.or15.cargoverse.cargo.data.CargoDataReloadListener;
 import cn.or15.cargoverse.cargo.data.CargoDataSet;
 import cn.or15.cargoverse.cargo.data.ManufacturerDefinition;
-import cn.or15.cargoverse.menu.CargoStructurePreviewSnapshot;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.server.level.ServerLevel;
 
 import java.util.Comparator;
 import java.util.List;

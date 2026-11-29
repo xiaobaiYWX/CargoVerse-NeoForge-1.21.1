@@ -1,0 +1,9 @@
+{
+  "template": "cargoverse:assembly/player_warehouse_information_cabinet",
+  "results": [
+    {
+      "id": "cargoverse:player_warehouse_information_cabinet",
+      "count": 1
+    }
+  ]
+}

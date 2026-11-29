@@ -25,9 +25,11 @@ class TransportArchitectureTest {
         var custom = new TransportCalibration("test_scale", List.of(0.0,2.0,4.0,6.0),
             List.of(600.0, 1200.0, 2400.0, 4800.0), List.of(0.0, .2, .4, .8),
             List.of(0, 3, 6, 12), defaults.environment(), defaults.motion());
-        var rules = new TransportSnapshot(1, TransportProperties.NONE,
-            new TransportCapabilities(1, 2, 3, 2, 0, 2), null, custom);
+        var abilities = TransportConfiguration.abilities(com.google.gson.JsonParser.parseString(
+            "{\"cargoverse:cushioning\":{\"level\":3,\"velocity_change_bonus\":6}}"), "current").compile();
+        var rules = new TransportSnapshot(1, TransportProperties.NONE, abilities.capabilities(), null, custom);
         var restored = TransportJson.snapshot(TransportJson.writeSnapshot(rules), "test");
+        assertEquals(custom, restored.calibration());
         assertEquals(6,TransportAbilityResponse.velocityToleranceBonus(restored.capabilities(),restored.calibration()));
     }
 

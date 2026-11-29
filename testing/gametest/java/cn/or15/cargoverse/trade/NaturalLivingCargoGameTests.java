@@ -196,7 +196,7 @@ public final class NaturalLivingCargoGameTests {
                 && statistics.preferredTradePoint().amount() == 13,
             "The first purchase and sale did not contribute the correct station turnover");
         helper.assertTrue(
-                CargoShippingLicenseSavedData.get(level).getExperience(owner.getUUID()) == 2
+                PlayerShippingProfileSavedData.get(level).licenseExperience(owner.getUUID()) == 2
                         && CurrencyService.availableValue(
                                         owner, CurrencyService.DEFAULT_CURRENCY_ID)
                                 == 993

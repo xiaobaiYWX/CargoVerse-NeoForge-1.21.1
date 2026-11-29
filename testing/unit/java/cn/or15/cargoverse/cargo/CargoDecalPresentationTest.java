@@ -56,9 +56,7 @@ class CargoDecalPresentationTest {
         assertThrows(IllegalArgumentException.class,()->new CargoPhysicalLayout(true,List.of(slot),List.of(slot.position())));
         var legacy = layout.save();
         legacy.getList("Displays", Tag.TAG_COMPOUND).getCompound(0).putInt("Slot", 15);
-        var recovered = CargoPhysicalLayout.load(legacy);
-        var defaultSlot = new CargoPhysicalLayout.DisplaySlot(slot.position(), true, slot.facing(), slot.size(), 0);
-        assertEquals(new CargoPhysicalLayout(true, List.of(defaultSlot), layout.massAnchors()), recovered);
+        assertThrows(IllegalArgumentException.class, () -> CargoPhysicalLayout.load(legacy));
         var physical=new CargoPhysicalState("minecraft:overworld","","",0,"test:template",BlockPos.ZERO,4,4,4,2,layout);
         assertEquals(layout,physical.withPhysics("sable","body",5).layout());
     }

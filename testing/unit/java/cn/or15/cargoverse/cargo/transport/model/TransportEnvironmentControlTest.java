@@ -87,7 +87,7 @@ class TransportEnvironmentControlTest {
         }
     }
 
-    @Test void legacyFrozenRouteMigratesTheExistingExposureClock() {
+    @Test void oldFrozenRouteIsQuarantinedWithoutChangingItsOriginalPayload() {
         var snapshot = TransportJson.writeSnapshot(TransportModelFixtures.snapshot(TransportProperties.NONE));
         snapshot.getAsJsonObject("transport").add("registered_conditions", JsonParser.parseString("""
             {"cargoverse:frozen_transport":{
@@ -95,15 +95,8 @@ class TransportEnvironmentControlTest {
                 "loss":{"grace_ticks":60,"interval_ticks":20,"amount":3}
             }}
             """));
-        var rules = TransportJson.snapshot(snapshot, "legacy.snapshot");
-        var state = TransportJson.state(JsonParser.parseString("""
-            {"format_version":3,"internal_temperature":20,
-             "effective_age_ticks":0,"impact_sequence":0,"impact_settled":false,
-             "exposure_ticks":{"temperature_upper":{"grace_remaining":0,"remainder_ticks":10}}}
-            """).getAsJsonObject(), rules, "legacy.state");
-        assertEquals(0, state.effectiveAgeTicks());
-        assertEquals(10, state.violationTimers().get(FROZEN_EXPOSURE).remainderTicks());
-        assertFalse(TransportJson.writeState(state).has("internal_temperature"));
-        assertEquals(state, TransportJson.state(TransportJson.writeState(state), rules, "current.state"));
+        var result = TransportJson.restoreSnapshot(snapshot, "old.snapshot");
+        assertTrue(result.quarantined());
+        assertEquals(snapshot, result.raw());
     }
 }

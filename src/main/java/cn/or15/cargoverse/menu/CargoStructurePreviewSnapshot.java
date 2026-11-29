@@ -259,29 +259,16 @@ public record CargoStructurePreviewSnapshot(int sizeX, int sizeY, int sizeZ, dou
         int sizeY = Math.max(1, tag.getInt("SizeY"));
         int sizeZ = Math.max(1, tag.getInt("SizeZ"));
         double mass = Math.max(0.0D, tag.getDouble("Mass"));
-        if (tag.contains("PreviewFormat")) {
-            if (tag.getInt("PreviewFormat") != 1) throw new IllegalArgumentException("Unknown preview format");
-            int[] palette = tag.getIntArray("Palette"), data = tag.getIntArray("BlockData");
-            validateCount(palette.length);
-            if (data.length % 4 != 0) throw new IllegalArgumentException("Invalid packed preview length");
-            validateCount(data.length / 4);
-            List<PreviewBlock> decoded = new ArrayList<>(data.length / 4);
-            for (int i = 0; i < data.length; i += 4) decoded.add(new PreviewBlock(data[i], data[i + 1], data[i + 2], paletteState(palette, data[i + 3])));
-            return new CargoStructurePreviewSnapshot(sizeX, sizeY, sizeZ, mass, decoded);
+        if (tag.getInt("PreviewFormat") != 1) throw new IllegalArgumentException("Unknown preview format");
+        int[] palette = tag.getIntArray("Palette"), data = tag.getIntArray("BlockData");
+        validateCount(palette.length);
+        if (data.length % 4 != 0) throw new IllegalArgumentException("Invalid packed preview length");
+        validateCount(data.length / 4);
+        List<PreviewBlock> decoded = new ArrayList<>(data.length / 4);
+        for (int i = 0; i < data.length; i += 4) {
+            decoded.add(new PreviewBlock(data[i], data[i + 1], data[i + 2], paletteState(palette, data[i + 3])));
         }
-        // Existing saved block entities keep working; only new writes use the compact format.
-        ListTag blockTags = tag.getList("Blocks", Tag.TAG_COMPOUND);
-        int count = blockTags.size();
-        validateCount(count);
-        List<PreviewBlock> blocks = new ArrayList<>(count);
-        for (int index = 0; index < count; index++) {
-            CompoundTag blockTag = blockTags.getCompound(index);
-            blocks.add(new PreviewBlock(blockTag.getInt("X"),
-                blockTag.getInt("Y"), blockTag.getInt("Z"),
-                blockTag.getInt("State")));
-        }
-        return new CargoStructurePreviewSnapshot(sizeX, sizeY, sizeZ,
-            mass, List.copyOf(blocks));
+        return new CargoStructurePreviewSnapshot(sizeX, sizeY, sizeZ, mass, decoded);
     }
 
     public boolean isEmpty() {

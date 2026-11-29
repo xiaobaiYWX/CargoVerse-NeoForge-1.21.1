@@ -6,6 +6,7 @@ import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 final class TradePointStructureInstanceSavedDataTest {
     @Test
@@ -41,5 +42,15 @@ final class TradePointStructureInstanceSavedDataTest {
             TradePointStructureInstanceSavedData.load(tag, null);
         assertEquals("instance-b", restored.find("other:station", "other:sky",
             origin).instanceId());
+    }
+
+    @Test
+    void rejectsUnknownVersionsAndIncompleteSnapshotsInsteadOfReturningAnEmptyLedger() {
+        CompoundTag saved = new TradePointStructureInstanceSavedData().save(new CompoundTag(), null);
+        CompoundTag incomplete = saved.copy();
+        incomplete.remove("Instances");
+        assertThrows(IllegalArgumentException.class, () -> TradePointStructureInstanceSavedData.load(incomplete, null));
+        saved.putInt("DataVersion", 999);
+        assertThrows(IllegalArgumentException.class, () -> TradePointStructureInstanceSavedData.load(saved, null));
     }
 }
