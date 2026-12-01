@@ -42,9 +42,7 @@ public final class PlayerTradeFluidInventory {
         } catch(RuntimeException failure) { offers.clear(); invalidOffers=saved.copy(); }
     }
     public int insertable(ServerLevel level, net.minecraft.core.BlockPos core, cn.or15.cargoverse.cargo.fluid.FluidCargoIdentity id, int amount) {
-        int accepted=0; var sample=id.restore(level.registryAccess());
-        for(var handler: resolve(level,core)) {accepted+=handler.fill(sample.copyWithAmount(amount-accepted),IFluidHandler.FluidAction.SIMULATE); if(accepted==amount) break;}
-        return accepted;
+        return TankFluidTransfer.insertable(resolve(level, core), id.restore(level.registryAccess()), amount);
     }
     public TankFluidTransfer.Receipt transfer(ServerLevel level,net.minecraft.core.BlockPos core,cn.or15.cargoverse.cargo.fluid.FluidCargoIdentity id,int amount,boolean insert) {
         if(invalidOffers!=null) throw new IllegalStateException("Invalid fluid configuration");

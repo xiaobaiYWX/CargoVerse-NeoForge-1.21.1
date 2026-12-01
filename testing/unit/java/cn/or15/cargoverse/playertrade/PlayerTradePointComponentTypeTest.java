@@ -13,15 +13,14 @@ class PlayerTradePointComponentTypeTest {
             assertTrue(status.present(status.bit()));
             assertFalse(status.present(0));
         }
-        assertEquals(0x373, combined);
+        assertEquals(0x353, combined);
         assertEquals(1 << 9, PlayerTradePointReadiness.ENCLOSURE_CORE.bit());
         assertEquals(1 << 4, PlayerTradePointComponentType.BEACON.readiness().bit());
         assertEquals(1 << 8, PlayerTradePointReadiness.SETTLEMENT_UNIT.bit());
     }
 
     @Test void areasAreDerivedFactsNotBindableComponents() {
-        assertEquals(java.util.Set.of("loader", "unloader", "beacon", "information_cabinet",
-            "enclosure_core"),
+        assertEquals(java.util.Set.of("loader", "unloader", "beacon", "enclosure_core"),
             java.util.Arrays.stream(PlayerTradePointComponentType.values()).map(PlayerTradePointComponentType::serializedName)
                 .collect(java.util.stream.Collectors.toSet()));
         var endpoints = EnumSet.noneOf(PlayerTradePointReadiness.class);

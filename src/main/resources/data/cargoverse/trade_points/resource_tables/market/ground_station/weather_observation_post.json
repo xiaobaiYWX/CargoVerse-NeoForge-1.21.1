@@ -126,6 +126,15 @@
       "license_experience_per_item": 1,
       "daily_limit": 64,
       "min_prosperity_level": 0
+    },
+    {
+      "rule_id": "buy_living_phantom",
+      "type": "living",
+      "entity": "minecraft:phantom",
+      "unit_price": 224,
+      "daily_limit": 2,
+      "license_experience_per_item": 4,
+      "min_prosperity_level": 3
     }
   ]
 }

@@ -1,5 +1,6 @@
 package cn.or15.cargoverse.trade;
 
+import cn.or15.cargoverse.block.AutomaticCargoMachineBlock;
 import cn.or15.cargoverse.block.LogisticsTunnelEntranceBlock;
 import cn.or15.cargoverse.blockentity.*;
 import cn.or15.cargoverse.cargo.*;
@@ -13,6 +14,7 @@ import cn.or15.cargoverse.playertrade.*;
 import cn.or15.cargoverse.registration.RegistrationPointDefinition;
 import cn.or15.cargoverse.registry.*;
 import cn.or15.cargoverse.trade.resource.*;
+import cn.or15.cargoverse.trade.visual.CargoDroneFlight;
 
 import com.mojang.authlib.GameProfile;
 import com.simibubi.create.AllBlocks;
@@ -26,6 +28,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.*;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.material.Fluids;
 import net.neoforged.neoforge.common.util.FakePlayerFactory;
 import net.neoforged.neoforge.fluids.FluidStack;
@@ -124,6 +127,72 @@ public final class NativeFluidTransportGameTests {
             var load = CargoInstanceRepository.get(level).peekById(asset.containerId()).load();
             helper.assertTrue(identity.equals(load.identity()) && load.units() == 2300,
                 "Loader did not preserve the exact fluid and mB amount");
+            helper.succeed();
+        });
+    }
+
+    @GameTest(template = "rail_empty", timeoutTicks = CargoDroneFlight.DURATION + 30, batch = "fluid_automatic_unloading")
+    public static void automaticUnloaderFillsReachableNativeTank(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var root = helper.absolutePos(new BlockPos(10, 1, 9));
+        var block = ModBlocks.AUTOMATIC_CARGO_UNLOADER.get();
+        var state = block.defaultBlockState().setValue(AutomaticCargoMachineBlock.FACING, Direction.NORTH);
+        level.setBlock(root, state, Block.UPDATE_ALL);
+        block.setPlacedBy(level, root, state, null, ItemStack.EMPTY);
+        var machine = (AutomaticCargoMachineBlockEntity) level.getBlockEntity(root);
+        var tankPos = root.north(6);
+        level.setBlock(tankPos, AllBlocks.FLUID_TANK.getDefaultState(), Block.UPDATE_ALL);
+        var storage = (FluidTankBlockEntity) level.getBlockEntity(tankPos);
+
+        var sample = new FluidStack(Fluids.WATER, 2300);
+        sample.set(DataComponents.CUSTOM_NAME, Component.literal("Fluid variant"));
+        var identity = FluidCargoIdentity.capture(sample, level.registryAccess());
+        var repository = CargoInstanceRepository.get(level);
+        var container = FluidCargoService.append(level, asset(level, UUID.randomUUID()), identity, 2300, 0);
+        long id = container.containerId();
+        var point = root.south(5);
+        level.setBlock(point, Blocks.IRON_BLOCK.defaultBlockState(), Block.UPDATE_ALL);
+        var physical = new CargoPhysicalState(level.dimension().location().toString(), "", "", -1, "", point, 1, 1, 1, 1);
+        repository.save(container.withPhysical(physical));
+
+        helper.runAtTickTime(5, () -> {
+            var tank = storage.getTankInventory();
+            machine.configure(false, true, 1);
+            helper.assertTrue(PlayerTradeLogisticsTestFixture.address(machine, storage) != null
+                && !AutomaticCargoUnloading.canUnload(level, machine, id), "Unloader accepted an unreachable tank");
+            helper.assertTrue(PlayerTradeLogisticsTestFixture.link(machine, storage), "Could not wire fluid storage");
+            machine.configure(true, true, 1);
+            helper.assertTrue(!AutomaticCargoUnloading.canUnload(level, machine, id), "Existing-only accepted an empty tank");
+            tank.setFluid(new FluidStack(Fluids.WATER, 1000));
+            helper.assertTrue(!AutomaticCargoUnloading.canUnload(level, machine, id), "Existing-only ignored fluid components");
+            machine.configure(false, true, 1);
+            helper.assertTrue(!AutomaticCargoUnloading.canUnload(level, machine, id), "Unloader would mix incompatible fluid");
+
+            tank.setFluid(FluidStack.EMPTY);
+            var power = root.east();
+            level.setBlock(power, Blocks.REDSTONE_BLOCK.defaultBlockState(), Block.UPDATE_ALL);
+            helper.assertTrue(machine.flight().active(level.getGameTime()) && tank.getFluidAmount() == 0
+                && repository.peekById(id).load().units() == 2300, "Fluid moved before the drone landed");
+            level.removeBlock(power, false);
+        });
+        helper.runAtTickTime(CargoDroneFlight.DURATION + 12, () -> {
+            var tank = storage.getTankInventory();
+            helper.assertTrue(tank.getFluidAmount() == 1000 && FluidStack.isSameFluidSameComponents(sample, tank.getFluid())
+                && repository.peekById(id).load().units() == 1300, "One cycle must move exactly 1000 mB with its components");
+
+            tank.setFluid(sample.copyWithAmount(tank.getCapacity() - 500));
+            machine.configure(true, true, 1);
+            helper.assertTrue(!AutomaticCargoUnloading.unload(level, machine, id)
+                && tank.getFluidAmount() == tank.getCapacity() - 500
+                && repository.peekById(id).load().units() == 1300, "Fixed cycle partially transferred into a nearly full tank");
+            machine.configure(true, false, 1);
+            helper.assertTrue(AutomaticCargoUnloading.unload(level, machine, id)
+                && tank.getFluidAmount() == tank.getCapacity()
+                && repository.peekById(id).load().units() == 800, "Unload-all did not use the remaining tank space");
+            tank.setFluid(FluidStack.EMPTY);
+            machine.configure(false, true, 1);
+            helper.assertTrue(AutomaticCargoUnloading.unload(level, machine, id) && tank.getFluidAmount() == 800
+                && !repository.peekById(id).hasCargo(), "Fixed cycle left a sub-bucket remainder");
             helper.succeed();
         });
     }

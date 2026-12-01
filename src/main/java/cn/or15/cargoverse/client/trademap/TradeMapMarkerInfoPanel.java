@@ -1,6 +1,7 @@
 package cn.or15.cargoverse.client.trademap;
 
 import cn.or15.cargoverse.client.gui.GuiButtonFeedback;
+import cn.or15.cargoverse.client.gui.GuiTextLayout;
 import cn.or15.cargoverse.client.gui.ItemCargoIcon;
 import cn.or15.cargoverse.client.screen.UiSkin;
 import cn.or15.cargoverse.trademap.TradeMapDiscoveryInfo;
@@ -14,6 +15,8 @@ import java.time.Instant;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
+
+import static cn.or15.cargoverse.client.gui.GuiTextLayout.Alignment.*;
 
 /** Fixed-size transient details panel anchored to one map marker. */
 final class TradeMapMarkerInfoPanel {
@@ -73,7 +76,7 @@ final class TradeMapMarkerInfoPanel {
         drawFittedText(graphics, font, Component.translatable(
             "screen.cargoverse.trade_map.info.coordinates",
             position.getX(), position.getY(), position.getZ()),
-            left + PADDING, top + PADDING + 22, 1.0F);
+            left + PADDING, top + PADDING + 22, 14, 1.0F);
     }
 
     static void render(GuiGraphics graphics, Font font,
@@ -140,17 +143,19 @@ final class TradeMapMarkerInfoPanel {
         graphics.blit(COMPASS_ICON, Action.NAVIGATION.x + 2, BUTTON_Y + 2,
             0.0F, 0.0F, 16, 16, 16, 16);
         graphics.blitSprite(CENTER_ICON, Action.CENTER.x + 2, BUTTON_Y + 2, 16, 16);
-        graphics.drawCenteredString(font, "×", Action.CLOSE.x + BUTTON_SIZE / 2,
-                BUTTON_Y + (BUTTON_SIZE - font.lineHeight) / 2, 0xFFFFFFFF);
+        GuiTextLayout.drawFitted(graphics, font, Component.literal("×"), Action.CLOSE.x, BUTTON_Y,
+            BUTTON_SIZE, BUTTON_SIZE, 1.0F, 1.0F, CENTER, 0xFFFFFFFF);
         if (hovered != null) {
             GuiButtonFeedback.draw(graphics, hovered.x, BUTTON_Y, BUTTON_SIZE, BUTTON_SIZE, true);
             Component tooltip = Component.translatable(hovered.tooltipKey);
-            int textWidth = font.width(tooltip);
+            var text = GuiTextLayout.fit(font.getSplitter(), font.lineHeight, tooltip, WIDTH - 8, 24, 1.0F, 0.8F);
+            int textWidth = text.width(font.getSplitter());
+            int textHeight = text.height(font.lineHeight);
             int x = Math.max(2, Math.min(hovered.x, WIDTH - textWidth - 2));
-            int y = BUTTON_Y - font.lineHeight - 5;
+            int y = BUTTON_Y - textHeight - 5;
             graphics.fill(x - 2, y - 2, x + textWidth + 2,
-                y + font.lineHeight + 2, 0xEE1B1611);
-            graphics.drawString(font, tooltip, x, y, 0xFFFFFFFF, false);
+                y + textHeight + 2, 0xEE1B1611);
+            text.draw(graphics, font, x, y, textWidth, textHeight, TOP_LEFT, 0xFFFFFFFF);
         }
     }
 
@@ -188,13 +193,12 @@ final class TradeMapMarkerInfoPanel {
                                           Component label, List<String> cargoGoods,
                                           int left, int y) {
         int x = left + PADDING;
-        drawText(graphics, font, label, x, y);
         if (cargoGoods.isEmpty()) {
-            graphics.drawString(font,
-                Component.translatable("screen.cargoverse.trade_map.info.none"),
-                x + font.width(label) + 4, y, INK, false);
+            drawText(graphics, font, label.copy().append(" ")
+                .append(Component.translatable("screen.cargoverse.trade_map.info.none")), x, y);
             return y + LINE_STEP;
         }
+        drawText(graphics, font, label, x, y);
 
         int contentWidth = WIDTH - PADDING * 2;
         int perRow = Math.max(1, (contentWidth + ICON_GAP)
@@ -216,25 +220,18 @@ final class TradeMapMarkerInfoPanel {
 
     private static void drawText(GuiGraphics graphics, Font font,
                                  Component text, int x, int y) {
-        String clipped = font.plainSubstrByWidth(text.getString(),
-            WIDTH - PADDING * 2);
-        graphics.drawString(font, clipped, x, y, INK, false);
+        drawFittedText(graphics, font, text, x, y, 10, 1.0F);
     }
 
     private static void renderTitle(GuiGraphics graphics, Font font,
                                     Component name, int left, int top) {
-        drawFittedText(graphics, font, name, left + PADDING, top + PADDING, 1.35F);
+        drawFittedText(graphics, font, name, left + PADDING, top + PADDING, 21, 1.35F);
     }
 
     private static void drawFittedText(GuiGraphics graphics, Font font,
-                                      Component text, int x, int y, float maximumScale) {
-        float scale = Math.min(maximumScale,
-            (WIDTH - PADDING * 2) / (float) Math.max(1, font.width(text)));
-        graphics.pose().pushPose();
-        graphics.pose().translate(x, y, 0.0F);
-        graphics.pose().scale(scale, scale, 1.0F);
-        graphics.drawString(font, text, 0, 0, INK, false);
-        graphics.pose().popPose();
+                                      Component text, int x, int y, int height, float maximumScale) {
+        GuiTextLayout.drawFitted(graphics, font, text, x, y, WIDTH - PADDING * 2,
+            height, maximumScale, 0.7F, CENTER_LEFT, INK);
     }
 
     private static String formatDate(long epochMillis) {

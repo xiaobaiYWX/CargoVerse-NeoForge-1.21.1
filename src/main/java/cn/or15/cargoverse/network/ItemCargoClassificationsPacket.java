@@ -2,6 +2,8 @@ package cn.or15.cargoverse.network;
 
 import cn.or15.cargoverse.CargoVerseMod;
 import cn.or15.cargoverse.cargo.data.ItemCargoClassifications;
+import cn.or15.cargoverse.cargo.transport.ItemAdmissionPolicy;
+import cn.or15.cargoverse.cargo.transport.ItemTransportMassTier;
 import cn.or15.cargoverse.trade.CargoClass;
 import java.util.LinkedHashMap;
 import net.minecraft.network.FriendlyByteBuf;
@@ -38,6 +40,7 @@ public record ItemCargoClassificationsPacket(ItemCargoClassifications classifica
             if (detail != null) {
                 buf.writeUtf(detail.admission().id(), 32);
                 buf.writeVarInt(detail.traits());
+                buf.writeByte(detail.massTier().ordinal());
             }
         });
     }
@@ -53,8 +56,8 @@ public record ItemCargoClassificationsPacket(ItemCargoClassifications classifica
             var item = ResourceLocation.parse(buf.readUtf(ItemCargoClassifications.MAX_ID_LENGTH));
             if (entries.put(item, readClass(buf)) != null) throw new IllegalArgumentException("Duplicate classification item");
             if (buf.readBoolean()) details.put(item, new ItemCargoClassifications.Detail(
-                cn.or15.cargoverse.cargo.transport.ItemAdmissionPolicy.require(buf.readUtf(32)),
-                buf.readVarInt()));
+                ItemAdmissionPolicy.require(buf.readUtf(32)), buf.readVarInt(),
+                ItemTransportMassTier.byNetworkId(buf.readUnsignedByte())));
         }
         return new ItemCargoClassificationsPacket(new ItemCargoClassifications(fallback, entries, details), first, last);
     }

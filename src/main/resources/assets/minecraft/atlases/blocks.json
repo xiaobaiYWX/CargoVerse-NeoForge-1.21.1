@@ -1,0 +1,8 @@
+{
+  "sources": [
+    {
+      "type": "minecraft:single",
+      "resource": "cargoverse:gui/instruments/holographic_projection/holographic_projection"
+    }
+  ]
+}

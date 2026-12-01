@@ -39,7 +39,7 @@ final class TradePointRegistrationStore {
                 TradePointModuleBinding existing = previous.modules().get(moduleId);
                 merged.put(moduleId, existing == null ? selected
                     : new TradePointModuleBinding(selected.minProsperityLevel(),
-                        existing.definition(), existing.selectedOffers()));
+                        existing.definition()));
             });
             modules = merged;
         }

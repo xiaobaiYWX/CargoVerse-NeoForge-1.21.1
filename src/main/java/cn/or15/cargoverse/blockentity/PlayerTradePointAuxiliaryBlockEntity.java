@@ -1,6 +1,6 @@
 package cn.or15.cargoverse.blockentity;
 
-import cn.or15.cargoverse.block.PlayerWarehouseInformationCabinetBlock;
+import cn.or15.cargoverse.block.PlayerTradeBeaconBlock;
 import cn.or15.cargoverse.menu.PlayerTradeBeaconMenu;
 import cn.or15.cargoverse.playertrade.PlayerTradeFacilityAccess;
 import cn.or15.cargoverse.playertrade.PlayerTradePointComponentType;
@@ -15,13 +15,14 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.component.LodestoneTracker;
-import cn.or15.cargoverse.playertrade.PlayerWarehousePaging;
-import cn.or15.cargoverse.playertrade.PlayerWarehouseRow;
 import cn.or15.cargoverse.playertrade.PlayerTradePointBoundComponent;
 import cn.or15.cargoverse.registry.ModBlockEntities;
 import cn.or15.cargoverse.trademap.marker.PlayerTradePointBeaconSync;
-import java.util.ArrayList;
-import java.util.List;
+import cn.or15.cargoverse.worldui.WorldUiController;
+import cn.or15.cargoverse.worldui.WorldUiTargetCache;
+import cn.or15.cargoverse.worldui.WorldUiTargetSnapshot;
+import cn.or15.cargoverse.worldui.terminal.PlayerTradeBeaconSurfaces;
+import cn.or15.cargoverse.worldui.terminal.PlayerTradeBeaconWorldUi;
 import java.util.UUID;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
@@ -33,33 +34,25 @@ import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 
-/** Bound auxiliary terminal for one player-operated trade point. */
+/** Beacon for one player-operated trade point. */
 public final class PlayerTradePointAuxiliaryBlockEntity
-    extends PlayerTradePointAuxiliarySurfaceController
-    implements PlayerTradePointBoundComponent {
-    private static final int MAX_SYNCED_ROWS = 512;
+    extends BlockEntity implements PlayerTradePointBoundComponent, WorldUiController {
     private static final float BEACON_ROTATION_DEGREES_PER_TICK = 1.5F;
     private UUID tradePointId;
     private UUID ownerId;
     private UUID placedBy;
     private String ownerName = "";
     private long uiRevision;
-    private int page;
-    private boolean saleMode;
     private String beaconBroadcastName = "";
     private BlockPos publishedBeaconPosition;
-    private List<PlayerWarehouseRow> warehouseRows = List.of();
     public PlayerTradePointAuxiliaryBlockEntity(BlockPos pos, BlockState state) {
         super(ModBlockEntities.PLAYER_TRADE_POINT_AUXILIARY.get(), pos, state);
     }
 
     @Override public PlayerTradePointComponentType componentType() {
-        if (getBlockState().getBlock()
-            instanceof PlayerWarehouseInformationCabinetBlock) {
-            return PlayerTradePointComponentType.INFORMATION_CABINET;
-        }
         return PlayerTradePointComponentType.BEACON;
     }
 
@@ -100,15 +93,11 @@ public final class PlayerTradePointAuxiliaryBlockEntity
         tradePointId = next.tradePointId();
         ownerId = next.ownerId();
         ownerName = next.ownerDisplayName();
-        if (componentType() == PlayerTradePointComponentType.BEACON
-            && beaconBroadcastName.isBlank()) {
+        if (beaconBroadcastName.isBlank()) {
             beaconBroadcastName = defaultBeaconName(next);
         }
-        refreshWarehouse();
         markUpdated();
-        if (componentType() == PlayerTradePointComponentType.BEACON) {
-            PlayerTradePointBeaconSync.update(serverLevel, this);
-        }
+        PlayerTradePointBeaconSync.update(serverLevel, this);
         return true;
     }
 
@@ -120,8 +109,6 @@ public final class PlayerTradePointAuxiliaryBlockEntity
         tradePointId = null;
         ownerId = null;
         ownerName = "";
-        warehouseRows = List.of();
-        page = 0;
         uiRevision++;
         markUpdated();
         refreshBeaconMarker();
@@ -132,16 +119,13 @@ public final class PlayerTradePointAuxiliaryBlockEntity
         tradePointId = null;
         ownerId = null;
         ownerName = "";
-        warehouseRows = List.of();
-        page = 0;
         uiRevision++;
         markUpdated();
         refreshBeaconMarker();
     }
 
     private void refreshBeaconMarker() {
-        if (level instanceof ServerLevel serverLevel
-            && componentType() == PlayerTradePointComponentType.BEACON) {
+        if (level instanceof ServerLevel serverLevel) {
             PlayerTradePointBeaconSync.update(serverLevel, this);
         }
     }
@@ -227,9 +211,7 @@ public final class PlayerTradePointAuxiliaryBlockEntity
         super.onLoad();
         if (!(level instanceof ServerLevel serverLevel)) return;
         if (!PlayerTradeFacilityAccess.isStatic(level, worldPosition)) {
-            if (componentType() == PlayerTradePointComponentType.BEACON) {
-                PlayerTradePointBeaconSync.suspend(serverLevel, this);
-            }
+            PlayerTradePointBeaconSync.suspend(serverLevel, this);
             return;
         }
         if (tradePointId != null && !PlayerTradePointSavedData.get(serverLevel).contains(tradePointId)) {
@@ -241,72 +223,46 @@ public final class PlayerTradePointAuxiliaryBlockEntity
             ownerId = PlayerTradePointSavedData.get(serverLevel).ownerOf(
                 tradePointId);
         }
-        if (componentType() == PlayerTradePointComponentType.BEACON) {
-            PlayerTradePointBeaconSync.update(serverLevel, this);
-        }
-        if (componentType() == PlayerTradePointComponentType.INFORMATION_CABINET) refreshWarehouse();
+        PlayerTradePointBeaconSync.update(serverLevel, this);
     }
 
     public static void serverTick(net.minecraft.world.level.Level level,
                                   BlockPos pos, BlockState state,
                                   PlayerTradePointAuxiliaryBlockEntity terminal) {
-        if (!PlayerTradeFacilityAccess.isStatic(level, pos)) return;
         if (level instanceof ServerLevel serverLevel
-            && terminal.componentType() == PlayerTradePointComponentType.BEACON
             && terminal.beaconBroadcasting()
             && (level.getGameTime() + pos.asLong()) % 20L == 0L) {
             PlayerTradePointBeaconSync.update(serverLevel, terminal);
-            return;
         }
-        if (!(level instanceof ServerLevel)
-            || terminal.componentType() != PlayerTradePointComponentType.INFORMATION_CABINET
-            || (level.getGameTime() + pos.asLong()) % 20L != 0L) return;
-        terminal.refreshWarehouse();
     }
 
     public long uiRevision() { return uiRevision; }
-    public int page() { return PlayerWarehousePaging.clampPage(page,
-        visibleWarehouseRows().size()); }
-    public boolean saleMode() { return saleMode; }
-    public List<PlayerWarehouseRow> warehouseRows() { return warehouseRows; }
-    public boolean changePage(int delta) {
-        int count = PlayerWarehousePaging.pageCount(
-            visibleWarehouseRows().size());
-        if (delta == 0 || count <= 1) return false;
-        page = Math.floorMod(page() + Integer.signum(delta), count);
-        uiRevision++;
-        markUpdated();
-        return true;
+
+    @Override public boolean isWorldUiInteractionAllowed(ServerPlayer player) {
+        return PlayerTradeFacilityAccess.requireStatic(player, worldPosition);
     }
 
-    public boolean selectSaleMode(boolean sale) {
-        if (saleMode == sale) return false;
-        saleMode = sale;
-        page = 0;
-        uiRevision++;
-        markUpdated();
-        return true;
+    @Override public boolean isWorldUiStructureValid() {
+        BlockState state = getBlockState();
+        return level != null && state.getBlock() instanceof PlayerTradeBeaconBlock
+            && PlayerTradeBeaconBlock.isComplete(level, worldPosition, state);
     }
 
-    private List<PlayerWarehouseRow> visibleWarehouseRows() {
-        return warehouseRows.stream().filter(row -> saleMode
-            ? row.salesEnabled() : row.purchasesEnabled()).toList();
+    @Override public WorldUiTargetSnapshot worldUiTargetSnapshot() {
+        var facing = getBlockState().getValue(PlayerTradeBeaconBlock.FACING);
+        return WorldUiTargetCache.snapshot(this,
+            PlayerTradeBeaconWorldUi.DEFINITION_ID, uiRevision(), 0,
+            () -> PlayerTradeBeaconSurfaces.create(worldPosition, facing));
     }
 
     @Override protected void saveAdditional(CompoundTag tag,
                                              HolderLookup.Provider registries) {
         super.saveAdditional(tag, registries);
-        saveTerminalState(tag);
-    }
-
-    private void saveTerminalState(CompoundTag tag) {
         if (tradePointId != null) tag.putUUID("TradePointId", tradePointId);
         if (ownerId != null) tag.putUUID("OwnerId", ownerId);
         if (placedBy != null) tag.putUUID("PlacedBy", placedBy);
         tag.putString("OwnerName", ownerName);
         tag.putLong("UiRevision", uiRevision);
-        tag.putInt("Page", page());
-        tag.putBoolean("SaleMode", saleMode);
         tag.putString("BeaconBroadcastName", beaconBroadcastName);
         if (publishedBeaconPosition != null) tag.putLong("PublishedBeaconPosition", publishedBeaconPosition.asLong());
     }
@@ -320,54 +276,21 @@ public final class PlayerTradePointAuxiliaryBlockEntity
         placedBy = tag.hasUUID("PlacedBy") ? tag.getUUID("PlacedBy") : null;
         ownerName = tag.getString("OwnerName");
         uiRevision = Math.max(0L, tag.getLong("UiRevision"));
-        page = Math.max(0, tag.getInt("Page"));
-        saleMode = tag.getBoolean("SaleMode");
         beaconBroadcastName = cn.or15.cargoverse.trademap.TradeMapMarkerNames
             .normalizeName(tag.getString("BeaconBroadcastName"));
         publishedBeaconPosition = tag.contains("PublishedBeaconPosition", Tag.TAG_LONG)
             ? BlockPos.of(tag.getLong("PublishedBeaconPosition")) : null;
-        if (tag.contains("WarehouseRows", Tag.TAG_LIST)) {
-            warehouseRows = PlayerWarehouseRow.readRows(tag.getList("WarehouseRows",
-                Tag.TAG_COMPOUND));
-        }
     }
 
     @Override public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
         CompoundTag tag = new CompoundTag();
-        super.saveAdditional(tag, registries);
-        saveTerminalState(tag);
-        tag.put("WarehouseRows", PlayerWarehouseRow.writeRows(warehouseRows));
+        saveAdditional(tag, registries);
         return tag;
     }
 
     @Override public Packet<ClientGamePacketListener> getUpdatePacket() {
         return ClientboundBlockEntityDataPacket.create(this);
     }
-
-    private void refreshWarehouse() {
-        if (!(level instanceof ServerLevel)
-            || !PlayerTradeFacilityAccess.isStatic(level, worldPosition)) return;
-        PlayerTradePointBlockEntity bound = core();
-        List<PlayerWarehouseRow> next = new ArrayList<>();
-        if (bound != null) {
-            for(var listing:bound.listingSnapshot()) {
-                next.add(PlayerWarehouseRow.fromListing(listing));
-                if(next.size()>=MAX_SYNCED_ROWS) break;
-            }
-            for (var row : bound.fluidWarehouseRows()) {
-                if (next.size() >= MAX_SYNCED_ROWS) break;
-                next.add(row);
-            }
-        }
-        List<PlayerWarehouseRow> immutable = List.copyOf(next);
-        if (immutable.equals(warehouseRows)) return;
-        warehouseRows = immutable;
-        page = PlayerWarehousePaging.clampPage(page,
-            visibleWarehouseRows().size());
-        uiRevision++;
-        markUpdated();
-    }
-
 
     private void markUpdated() {
         setChanged();

@@ -108,9 +108,9 @@ module.exports=(helpers,station)=>{
   b.box(11,1,1,19,1,11,p.floor);return b;
  }
  function demo(){
-  const a=init('demo_service_pavilion','演示营业与功能亭',21,19,'功能演示附属模块；木石农舍风格，主信息、仓库、注册、商店及制造台分别预留，保留宽调试通道。');
+  const a=init('demo_service_pavilion','演示营业与功能亭',21,19,'功能演示附属模块；木石农舍风格，主信息、仓库、注册及制造台分别预留，保留宽调试通道。');
   room(a,2,4,18,16,4);gable(a,1,19,3,17,5,'spruce');entrance(a,10,4);
-  a.reserve('主信息柜',4,6,5,7);a.reserve('仓库信息柜',15,6,16,7);a.reserve('注册终端',4,11,5,12);a.reserve('物品商店',14,11,16,12);a.reserve('制造台',8,12,11,14);
+  a.reserve('主信息柜',4,6,5,7);a.reserve('仓库信息柜',15,6,16,7);a.reserve('注册终端',4,11,5,12);a.reserve('制造台',8,12,11,14);
   const b=init('demo_goods_shed','默认商品陈列棚',19,19,'少量原矿、原木与鲜果代用陈列；用于默认测试点，不扩展为正式生产节点。');
   flat(b,1,2,17,17,5);for(const x of [2,16])for(const z of [3,16])b.post(x,z,4,p.frame);
   for(const [x,z,item] of [[3,6,'iron_ore'],[12,6,'oak_log[axis=y]'],[3,12,'melon']]){b.box(x,1,z,x+2,2,z+2,item);barrel(b,x+1,1,z+3);}

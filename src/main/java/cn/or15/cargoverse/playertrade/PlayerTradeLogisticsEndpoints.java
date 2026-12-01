@@ -6,7 +6,6 @@ import cn.or15.cargoverse.block.EnclosureCoreBlock;
 import cn.or15.cargoverse.block.PlayerTradeBeaconBlock;
 import cn.or15.cargoverse.block.PlayerTradePointBlock;
 import cn.or15.cargoverse.block.LogisticsTunnelEntranceBlock;
-import cn.or15.cargoverse.block.PlayerWarehouseInformationCabinetBlock;
 import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -19,7 +18,6 @@ public final class PlayerTradeLogisticsEndpoints {
     public static boolean accepts(BlockState state) {
         var block = state.getBlock();
         return block instanceof EnclosureCoreBlock || block instanceof PlayerTradePointBlock || block instanceof PlayerCargoTerminalBlock
-            || block instanceof PlayerWarehouseInformationCabinetBlock
             || block instanceof PlayerTradeBeaconBlock || block instanceof LogisticsTunnelEntranceBlock;
     }
     public static boolean connects(BlockState state,Direction outward) {
@@ -51,8 +49,6 @@ public final class PlayerTradeLogisticsEndpoints {
         if (block instanceof PlayerTradePointBlock) return coreMembers(root, state);
         if (block instanceof PlayerCargoTerminalBlock terminal) return terminal.parts().stream()
             .map(part -> part.position(root, state.getValue(PlayerCargoTerminalBlock.FACING))).toList();
-        if (block instanceof PlayerWarehouseInformationCabinetBlock) return java.util.Arrays.stream(PlayerWarehouseInformationCabinetBlock.Part.values())
-            .map(part -> part.position(root, state.getValue(PlayerWarehouseInformationCabinetBlock.FACING))).toList();
         if (block instanceof PlayerTradeBeaconBlock) return java.util.Arrays.stream(PlayerTradeBeaconBlock.Part.values())
             .map(part -> part.position(root, state.getValue(PlayerTradeBeaconBlock.FACING))).toList();
         return List.of(root);
@@ -62,7 +58,6 @@ public final class PlayerTradeLogisticsEndpoints {
         if (block instanceof EnclosureCoreBlock) return EnclosureCoreBlock.controllerPosition(pos,state);
         if (block instanceof PlayerTradePointBlock) return PlayerTradePointBlock.controllerPosition(pos, state);
         if (block instanceof PlayerCargoTerminalBlock) return PlayerCargoTerminalBlock.controllerPosition(pos, state);
-        if (block instanceof PlayerWarehouseInformationCabinetBlock) return PlayerWarehouseInformationCabinetBlock.controllerPosition(pos, state);
         if (block instanceof PlayerTradeBeaconBlock) return PlayerTradeBeaconBlock.controllerPosition(pos, state);
         return pos;
     }

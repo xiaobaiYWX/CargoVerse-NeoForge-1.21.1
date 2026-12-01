@@ -71,7 +71,7 @@ public class NaturalCargoAcquisitionGameTests {
         h.assertTrue(terminal.scanContainer(), "Acquisition scan was rejected");
         h.assertTrue(terminal.display().hasCargo() && terminal.display().cargoGood().equals(good.id().toString())
             && terminal.display().currentUnits()==65 && !terminal.display().sellable(),"Unquoted actual cargo was hidden");
-        h.assertTrue(terminal.requestedMass()==6.5,"Acquisition instruments did not use piece mass");
+        h.assertTrue(terminal.requestedMass()==0.7,"Acquisition instruments did not use rounded per-item mass");
         h.assertTrue(!terminal.unloadSelectedCargo(player) && CargoTransferTestAccess.pendingToken(player)==null,
             "Unquoted cargo passed the acquisition lever");
         h.assertTrue(!terminal.transferFlight().active(level.getGameTime()),"Rejected transfer launched a drone");
@@ -133,7 +133,7 @@ public class NaturalCargoAcquisitionGameTests {
             asset.physical().origin().east(),1,1,1,1)));
         h.assertTrue(sales.loadSelectedCargo(player),"Active delivery animation blocked another confirmation");
         token=CargoTransferTestAccess.pendingToken(player);CargoTransferOrderService.confirm(player,salesPos,token);
-        h.assertTrue(repository.peekById(id).load().units()==70 && repository.peekById(id).load().cargoMass()==7
+        h.assertTrue(repository.peekById(id).load().units()==70 && repository.peekById(id).load().cargoMass()==0.7
                 && sales.transferFlight()==delivery,
             "Loading the final six items did not fill the container or preserve the active animation");
         h.assertTrue(!sales.saveWithoutMetadata(level.registryAccess()).contains("TransferFlight"),"Sales flight became persistent cargo data");

@@ -70,7 +70,8 @@ public final class ContainerLoaderRenderer
         }
 
         if(loader.getLevel()!=null)TradeCargoDroneRenderer.render(loader.getBlockPos(),state.getValue(ContainerLoaderBlock.FACING),false,false,loader.boxManufacturer(),
-            loader.transferFlight(),loader.getLevel().getGameTime()+partialTick,state,poseStack,buffers,packedLight);
+            loader.transferFlight(), DroneRenderTime.atFrame(loader.getLevel().getGameTime(), partialTick),
+            state, poseStack, buffers, packedLight);
 
         WorldUiWorldRenderer.render(target,
             new ContainerLoaderViewState(loader.uiRevision(),

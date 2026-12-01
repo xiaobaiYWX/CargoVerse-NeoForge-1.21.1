@@ -4,7 +4,6 @@ import cn.or15.cargoverse.maintenance.SavedDataLimits;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
-import net.minecraft.nbt.StringTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.resources.ResourceLocation;
 
@@ -15,7 +14,7 @@ import java.util.Map;
 
 /** Owns the current NBT representation of all trade-point persistence stores. */
 final class TradePointStateCodec {
-    private static final int DATA_VERSION = 17;
+    private static final int DATA_VERSION = 18;
 
     private TradePointStateCodec() {
     }
@@ -49,10 +48,6 @@ final class TradePointStateCodec {
                 module.putString("ModuleId", moduleId);
                 module.putInt("MinProsperityLevel", binding.minProsperityLevel());
                 module.putString("Definition", binding.definition().toString());
-                ListTag selectedOffers = new ListTag();
-                binding.selectedOffers().stream().map(StringTag::valueOf)
-                    .forEach(selectedOffers::add);
-                module.put("SelectedOffers", selectedOffers);
                 modules.add(module);
             });
             row.put("Modules", modules);
@@ -97,9 +92,6 @@ final class TradePointStateCodec {
         if (tag.contains("CurrentDayAcquisitionUnits")) {
             requireList(tag, "CurrentDayAcquisitionUnits");
         }
-        if (tag.contains("CurrentDayShopSales")) {
-            requireList(tag, "CurrentDayShopSales");
-        }
         if (!tag.contains("LastSettledDay", Tag.TAG_LONG)) throw new IllegalArgumentException("Missing trade day state");
         Map<String, ItemMarketEconomyState> economy = new LinkedHashMap<>();
         if (tag.getList("CargoGoodEconomy",Tag.TAG_COMPOUND).size() > 512)
@@ -120,10 +112,7 @@ final class TradePointStateCodec {
                 ? decodeDailyAcquisitionUnits(tag.getList(
                     "CurrentDayAcquisitionUnits", Tag.TAG_COMPOUND))
                 : Map.of(),
-            tag.contains("CurrentDayShopSales", Tag.TAG_LIST)
-                ? decodeDailyShopSales(tag.getList(
-                    "CurrentDayShopSales", Tag.TAG_COMPOUND))
-                : Map.of(), economy, TradePointSupplyProgress.load(tag.getCompound("Supply")));
+            economy, TradePointSupplyProgress.load(tag.getCompound("Supply")));
     }
 
     private static CompoundTag encodeState(TradePointState state) {
@@ -141,8 +130,6 @@ final class TradePointStateCodec {
         tag.put("OutputCargoUnits", encodeCargoUnits(state.outputCargoUnits()));
         tag.put("CurrentDayAcquisitionUnits", encodeDailyAcquisitionUnits(
             state.currentDayAcquisitionUnits()));
-        tag.put("CurrentDayShopSales", encodeDailyShopSales(
-            state.currentDayShopSales()));
         ListTag economyRows = new ListTag();
         state.cargoGoodEconomy().values().stream().map(TradePointStateCodec::encodeCargoEconomy)
             .forEach(economyRows::add);
@@ -196,24 +183,14 @@ final class TradePointStateCodec {
             String moduleId = TradePointStateSupport.safe(row.getString("ModuleId"));
             ResourceLocation definition = ResourceLocation.tryParse(row.getString("Definition"));
             int minLevel = row.getInt("MinProsperityLevel");
-            if (!moduleId.matches("[a-z0-9_.-]+") || definition == null || minLevel < 0
+            if (!TradePointDefinition.isSupportedModule(moduleId)) {
+                throw new IllegalArgumentException("Unsupported saved module " + moduleId);
+            }
+            if (definition == null || minLevel < 0
                 || !row.contains("MinProsperityLevel", Tag.TAG_INT) || result.containsKey(moduleId)) {
                 throw new IllegalArgumentException("Invalid or duplicate saved trade point module at row " + index);
             }
-            if (!(row.get("SelectedOffers") instanceof ListTag offers)
-                || (!offers.isEmpty() && offers.getElementType() != Tag.TAG_STRING) || offers.size() > 256) {
-                throw new IllegalArgumentException("Invalid saved offer list for trade point module " + moduleId);
-            }
-            List<String> selectedOffers = new java.util.ArrayList<>();
-            for (int offerIndex = 0; offerIndex < offers.size(); offerIndex++) {
-                String offer = offers.getString(offerIndex);
-                if (!offer.matches("[a-z0-9_.-]+")) {
-                    throw new IllegalArgumentException("Invalid saved offer key for trade point module " + moduleId);
-                }
-                selectedOffers.add(offer);
-            }
-            result.put(moduleId, new TradePointModuleBinding(minLevel,
-                definition, selectedOffers));
+            result.put(moduleId, new TradePointModuleBinding(minLevel, definition));
         }
         return result;
     }
@@ -254,25 +231,6 @@ final class TradePointStateCodec {
         return result;
     }
 
-    static Map<String, Integer> decodeDailyShopSales(ListTag rows) {
-        if (rows.size() > 256) {
-            throw new IllegalArgumentException("Too many saved daily shop sales");
-        }
-        Map<String, Integer> result = new LinkedHashMap<>();
-        for (Tag value : rows) {
-            if (!(value instanceof CompoundTag row)) continue;
-            String offer = row.getString("Offer");
-            int units = row.getInt("Units");
-            if (!offer.matches("[a-z0-9_.-]+")
-                || !row.contains("Units", Tag.TAG_INT) || units <= 0
-                || result.putIfAbsent(offer, units) != null) {
-                throw new IllegalArgumentException(
-                    "Invalid or duplicate daily shop sale");
-            }
-        }
-        return result;
-    }
-
     static void requireList(CompoundTag row,String name) {
         if (!(row.get(name) instanceof ListTag list)
             || (!list.isEmpty() && list.getElementType() != Tag.TAG_COMPOUND))
@@ -297,18 +255,6 @@ final class TradePointStateCodec {
             .forEach(entry -> {
                 CompoundTag row = new CompoundTag();
                 row.putString("ItemCargoKey", ItemCargoKey.normalize(entry.getKey()));
-                row.putInt("Units", Math.max(0, entry.getValue()));
-                rows.add(row);
-            });
-        return rows;
-    }
-
-    private static ListTag encodeDailyShopSales(Map<String, Integer> values) {
-        ListTag rows = new ListTag();
-        values.entrySet().stream().sorted(Map.Entry.comparingByKey())
-            .forEach(entry -> {
-                CompoundTag row = new CompoundTag();
-                row.putString("Offer", entry.getKey());
                 row.putInt("Units", Math.max(0, entry.getValue()));
                 rows.add(row);
             });

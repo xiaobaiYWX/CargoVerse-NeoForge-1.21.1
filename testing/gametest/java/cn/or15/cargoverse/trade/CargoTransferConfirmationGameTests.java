@@ -32,8 +32,7 @@ public final class CargoTransferConfirmationGameTests {
         var core = setup.core();
         var loader = (PlayerCargoTerminalBlockEntity) place(helper, ModBlocks.PLAYER_CONTAINER_LOADER.get(), new BlockPos(7, 1, 0));
         var unloader = (PlayerCargoTerminalBlockEntity) place(helper, ModBlocks.PLAYER_CARGO_UNLOADER.get(), new BlockPos(7, 1, 8));
-        var cabinet = (PlayerTradePointAuxiliaryBlockEntity) place(helper, ModBlocks.PLAYER_WAREHOUSE_INFORMATION_CABINET.get(), new BlockPos(1, 1, 18));
-        helper.assertTrue(cn.or15.cargoverse.playertrade.PlayerTradeLogisticsTestFixture.connect(loader, core) && cn.or15.cargoverse.playertrade.PlayerTradeLogisticsTestFixture.connect(unloader, core) && cn.or15.cargoverse.playertrade.PlayerTradeLogisticsTestFixture.connect(cabinet, core), "Terminal binding failed");
+        helper.assertTrue(cn.or15.cargoverse.playertrade.PlayerTradeLogisticsTestFixture.connect(loader, core) && cn.or15.cargoverse.playertrade.PlayerTradeLogisticsTestFixture.connect(unloader, core), "Terminal binding failed");
         bindArea(helper, core, false, new BlockPos(8, 1, 1));
         bindArea(helper, core, true, new BlockPos(8, 1, 9));
         helper.runAfterDelay(4, () -> {

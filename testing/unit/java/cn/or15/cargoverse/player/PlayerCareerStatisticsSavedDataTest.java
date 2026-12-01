@@ -31,14 +31,14 @@ final class PlayerCareerStatisticsSavedDataTest {
         data.recordTrade(player, first, 1, 60, TradeKind.CARGO_PURCHASE);
         data.recordTrade(player, second, 2, 90, TradeKind.CARGO_SALE);
         data.recordTrade(player, refreshedFirst, 3, 50, TradeKind.CARGO_SALE);
-        data.recordTrade(player, trade("c", 50L), 0, 20, TradeKind.VENDING_PURCHASE);
+        data.recordTrade(player, trade("c", 50L), 0, 20, TradeKind.CARGO_PURCHASE);
 
         var restored = PlayerCareerStatisticsSavedData.load(data.save(new CompoundTag(), null), null)
             .statistics(player);
         assertEquals(21.4, restored.totalTransportMass(), 0.001);
         assertEquals(64L, restored.totalCarriedItems());
         assertEquals(2L, restored.completedLegs());
-        assertEquals(60L, restored.totalCargoPurchaseSpend());
+        assertEquals(80L, restored.totalCargoPurchaseSpend());
         assertEquals(140L, restored.totalRevenue());
         assertEquals(3, restored.visitedTradePointCount());
         assertEquals(List.of(trade("c", 50L), refreshedFirst, second), restored.recentVisits());

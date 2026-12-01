@@ -1,0 +1,20 @@
+{
+  "itemGroup.cargoverse.dev_fixtures": "CargoVerse Development Fixtures",
+  "item.cargoverse.transport_test_cargo": "Transport Condition Test Cargo",
+  "block.cargoverse.instrument_test_block": "Instrument Test Block",
+  "block.cargoverse.vehicle_instrument_test_block": "Vehicle Instrument Test Block",
+  "instrument.cargoverse.info.test_counter.title": "Test Counter",
+  "instrument.cargoverse.info.test_code.title": "Test Code Display",
+  "instrument.cargoverse.info.test_centered.title": "Test Centered Flap Display",
+  "instrument.cargoverse.info.test_percentage.title": "Test Vertical Percentage",
+  "instrument.cargoverse.info.test_delta.title": "Test Delta Indicator",
+  "instrument.cargoverse.info.test_dial.title": "Test Dial Meter",
+  "instrument.cargoverse.info.test_compass.title": "Test Compass",
+  "instrument.cargoverse.info.test_attitude.title": "Test Attitude Indicator",
+  "instrument.cargoverse.info.test_vertical_speed.title": "Test Vertical Speed Indicator",
+  "instrument.cargoverse.info.test_compact_percentage.title": "Test Compact Percentage",
+  "instrument.cargoverse.info.test_icon.title": "Test Icon Monitor",
+  "instrument.cargoverse.info.test_status.title": "Test Status Light",
+  "instrument.cargoverse.info.test_microfiche.title": "Test Microfiche Reader",
+  "instrument.cargoverse.info.test_hologram.title": "Test Holographic Model"
+}

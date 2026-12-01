@@ -7,13 +7,13 @@ import java.util.List;
 import static cn.or15.cargoverse.client.handbook.HandbookTextLayout.Line;
 
 /** Page-local, immutable drawing commands. All body coordinates include BODY_TOP. */
-public record HandbookLayout(List<Page> pages, List<Line> title, List<String> diagnostics) {
+public record HandbookLayout(List<Page> pages, List<String> diagnostics) {
     public static final int WIDTH = 130;
     public static final int BODY_TOP = 28;
     public static final int BODY_HEIGHT = 158;
     public static final int MAX_PAGES = 256;
     public HandbookLayout {
-        pages = List.copyOf(pages); title = List.copyOf(title); diagnostics = List.copyOf(diagnostics);
+        pages = List.copyOf(pages); diagnostics = List.copyOf(diagnostics);
     }
 
     public record Anchor(int line, int fragment, String contentKey) {
@@ -30,19 +30,22 @@ public record HandbookLayout(List<Page> pages, List<Line> title, List<String> di
                 if (x < element.x() || x >= element.x() + element.width()
                     || y < element.y() || y >= element.y() + element.height()) continue;
                 ResourceLocation link = null;
+                boolean ponder = false;
                 if (element instanceof Text text) {
                     int left = text.x();
                     for (var run : text.line().runs()) {
-                        if (x >= left && x < left + run.width()) { link = run.span().link(); break; }
+                        if (x >= left && x < left + run.width()) {
+                            link = run.span().link(); ponder = run.span().ponder(); break;
+                        }
                         left += run.width();
                     }
                 }
-                result = new Hit(element, link);
+                result = new Hit(element, link, ponder);
             }
             return result;
         }
     }
-    public record Hit(Element element, ResourceLocation link) { }
+    public record Hit(Element element, ResourceLocation link, boolean ponder) { }
     public sealed interface Element permits Text, Picture, Box {
         int x(); int y(); int width(); int height(); Anchor anchor();
     }

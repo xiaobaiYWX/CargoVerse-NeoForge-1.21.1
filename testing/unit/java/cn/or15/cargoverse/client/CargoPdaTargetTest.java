@@ -75,6 +75,6 @@ class CargoPdaTargetTest {
 
     private static CargoInspectionView view(long id, String quantity) {
         return new CargoInspectionView(id, "Container", "Stone", "minecraft:stone", quantity,
-            "Player", "", "", 0, false, List.of(), List.of());
+            "Player", null, "", 0, false, List.of(), List.of());
     }
 }

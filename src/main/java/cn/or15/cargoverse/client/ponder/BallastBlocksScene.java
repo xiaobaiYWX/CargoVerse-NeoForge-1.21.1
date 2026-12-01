@@ -62,7 +62,7 @@ final class BallastBlocksScene {
         });
 
         scene.overlay().showText(95)
-            .text("A ballast block adjusts a vehicle's mass with redstone. Its mass in Kpg matches the strength of the signal.")
+            .text("Ballast blocks adjust a vehicle's mass with redstone. By default mass matches signal strength. Right-click the block to edit the mapping.")
             .independent().attachKeyFrame();
         scene.idle(105);
 
@@ -109,7 +109,7 @@ final class BallastBlocksScene {
             signal += step;
             int power = signal;
             scene.world().modifyBlockEntityNBT(selection, AnalogLeverBlockEntity.class, tag -> tag.putInt("State", power));
-            scene.world().modifyBlock(block, state -> state.setValue(MassTrimBlock.POWER, power), false);
+            scene.world().modifyBlock(block, state -> state.setValue(MassTrimBlock.MASS, power), false);
             scene.idle(TICKS_PER_STEP);
         }
     }

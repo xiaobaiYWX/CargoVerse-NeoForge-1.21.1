@@ -1,6 +1,8 @@
 package cn.or15.cargoverse.client.worldui;
 
+import cn.or15.cargoverse.client.gui.GuiTextLayout;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.WeakHashMap;
 import java.util.function.ToIntFunction;
@@ -18,12 +20,13 @@ public final class WorldUiTextCache {
     private static final Map<Font, WorldUiTextCache> FONTS = new WeakHashMap<>();
     private static Language language;
     private final Map<Object, Layout> layouts = bounded(MAX_LAYOUTS);
+    private final Map<TextBlockKey, TextBlock> textBlocks = bounded(256);
     // A rotating set of long labels must not evict the tiny working set of split-flap characters.
     private final Map<Object, Layout> glyphs = bounded(MAX_GLYPHS);
 
-    private static Map<Object, Layout> bounded(int capacity) {
+    private static <K, V> Map<K, V> bounded(int capacity) {
         return new LinkedHashMap<>(64, 0.75F, true) {
-            @Override protected boolean removeEldestEntry(Map.Entry<Object, Layout> entry) {
+            @Override protected boolean removeEldestEntry(Map.Entry<K, V> entry) {
                 return size() > capacity;
             }
         };
@@ -43,6 +46,26 @@ public final class WorldUiTextCache {
 
     public static Layout fitLiteral(Font font, String value, double available) {
         return of(font).fitted(value, (int) Math.max(0, Math.floor(available)), font::width);
+    }
+
+    public static TextBlock fitWrapped(Font font, String value, Style style, int width, int height,
+                                       float preferredScale, float minimumScale) {
+        var key = new TextBlockKey(value, style, width, height, preferredScale, minimumScale);
+        return of(font).textBlock(font, key);
+    }
+
+    private synchronized TextBlock textBlock(Font font, TextBlockKey key) {
+        return textBlocks.computeIfAbsent(key, entry -> {
+            var fitted = GuiTextLayout.fitWrapped(font.getSplitter(), font.lineHeight,
+                Component.literal(entry.text()).withStyle(entry.style()),
+                entry.width(), entry.height(), entry.preferredScale(), entry.minimumScale());
+            List<Layout> lines = fitted.lines().stream().map(line -> {
+                var sequence = Language.getInstance().getVisualOrder(line);
+                return new Layout(sequence, font.width(sequence));
+            }).toList();
+            return new TextBlock(lines, fitted.scale(), font.lineHeight * fitted.scale(),
+                fitted.lineAdvance(font.lineHeight), fitted.textHeight(font.lineHeight));
+        });
     }
 
     private static synchronized WorldUiTextCache of(Font font) {
@@ -89,6 +112,8 @@ public final class WorldUiTextCache {
     public static synchronized void clear() { FONTS.clear(); language = null; }
 
     public record Layout(FormattedCharSequence sequence, int width) {}
+    public record TextBlock(List<Layout> lines, float scale, float lineHeight, float lineAdvance, float height) {}
     private record StyledLiteral(String value, Style style) {}
     private record FittedLiteral(String value, int available) {}
+    private record TextBlockKey(String text, Style style, int width, int height, float preferredScale, float minimumScale) {}
 }

@@ -1,7 +1,7 @@
 {
   "schema_version": 3,
   "form": "solid",
-  "mass_per_item": 0.5,
+  "mass_per_item": 0.1,
   "decal": "cargoverse:decal_food",
   "admission_policy": "standard",
   "transport_conditions": {

@@ -1,7 +1,11 @@
 package cn.or15.cargoverse.cargo;
 
+import cn.or15.cargoverse.cargo.content.CargoKind;
+import cn.or15.cargoverse.cargo.entity.LivingCargoLoad;
 import cn.or15.cargoverse.cargo.transport.model.*;
 import cn.or15.cargoverse.cargo.data.CargoDataReloadListener;
+import cn.or15.cargoverse.trade.CargoClass;
+import cn.or15.cargoverse.trade.CargoLoadingRules;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -14,7 +18,7 @@ public final class CargoInspectionProjection {
     private CargoInspectionProjection() { }
     static CargoInspectionView summary(ServerLevel level,CargoContainerInstance asset) {
         return new CargoInspectionView(asset.containerId(),asset.displayName(),cargoName(asset.load()),asset.load().goodId(),quantity(asset.load()),
-            CargoOwnerNameResolver.resolve(level,asset.ownerId().toString()),"","",0,false,List.of(),List.of());
+            CargoOwnerNameResolver.resolve(level,asset.ownerId().toString()),null,"",0,false,List.of(),List.of());
     }
     public static CargoInspectionView create(ServerLevel level, ServerPlayer viewer, CargoContainerInstance asset) {
         var load=asset.load(); var rows=new ArrayList<CargoInspectionView.Entry>();
@@ -38,9 +42,9 @@ public final class CargoInspectionProjection {
             }
         }
         CargoInspectionView.LivingSummary livingSummary=null;
-        if(load.content() instanceof cn.or15.cargoverse.cargo.entity.LivingCargoLoad living) {
+        if(load.content() instanceof LivingCargoLoad living) {
             livingSummary=new CargoInspectionView.LivingSummary(living.amount(),living.usedSpace(),
-                asset.container().capacityForForm(cn.or15.cargoverse.trade.CargoClass.LIVING),living.weakest().health());
+                asset.container().capacityForForm(CargoClass.LIVING),living.weakest().health());
         }
         if(load.content()!=null) {
             var s=load.content().session();
@@ -63,8 +67,26 @@ public final class CargoInspectionProjection {
         }
         return new CargoInspectionView(asset.containerId(),asset.displayName(),cargoName(load),
             load.goodId(),quantity(load),CargoOwnerNameResolver.resolve(level,asset.ownerId().toString()),
-            String.format(java.util.Locale.ROOT,"%,d VB",load.acquisitionCost()),CargoMassFormatter.format(asset.totalMass()),
+            remainingSpace(asset),CargoMassFormatter.format(asset.totalMass()),
             asset.transportLoss(),CargoInfoAccess.canClear(viewer.getUUID(),asset),abilities,rows,livingSummary);
+    }
+    static CargoInspectionView.RemainingSpace remainingSpace(CargoContainerInstance asset) {
+        var load = asset.load();
+        if (load.isQuarantined()) return null;
+
+        var container = asset.container();
+        var content = load.content();
+        CargoKind kind;
+        if (content != null) {
+            kind = content.kind();
+        } else {
+            var allowed = container.allowedCargoClasses();
+            if (allowed.size() != 1 || !CargoClass.from(allowed.getFirst()).current()) return null;
+            kind = CargoKind.require(allowed.getFirst());
+        }
+        int used = content instanceof LivingCargoLoad living ? living.usedSpace() : load.units();
+        int remaining = CargoLoadingRules.remainingCapacity(container.capacityForForm(kind.form()), used);
+        return new CargoInspectionView.RemainingSpace(kind, remaining);
     }
     private static String readingLabel(TransportProperties properties,Factor factor) {
         String property=switch(factor) {

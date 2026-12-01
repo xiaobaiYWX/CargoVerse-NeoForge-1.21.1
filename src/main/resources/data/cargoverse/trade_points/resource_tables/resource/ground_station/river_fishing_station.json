@@ -42,6 +42,30 @@
         "daily_restock": 64
       },
       "min_prosperity_level": 2
+    },
+    {
+      "rule_id": "sell_living_cod",
+      "type": "living",
+      "entity": "minecraft:cod",
+      "unit_price": 12,
+      "stock": {
+        "initial": 6,
+        "capacity": 16,
+        "daily_restock": 4
+      },
+      "min_prosperity_level": 0
+    },
+    {
+      "rule_id": "sell_living_salmon",
+      "type": "living",
+      "entity": "minecraft:salmon",
+      "unit_price": 16,
+      "stock": {
+        "initial": 4,
+        "capacity": 12,
+        "daily_restock": 3
+      },
+      "min_prosperity_level": 1
     }
   ],
   "acquisitions": [

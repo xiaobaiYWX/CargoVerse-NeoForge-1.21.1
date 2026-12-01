@@ -33,7 +33,6 @@ const CLASSES = {
   cargo_manufacturing_platform: 'CargoManufacturingPlatformBlock',
   container_loader: 'ContainerLoaderBlock', cargo_unloader: 'CargoUnloaderBlock',
   license_registration_terminal_placeholder: 'LicenseRegistrationTerminalPlaceholderBlock',
-  item_vending_machine: 'ItemVendingMachineBlock',
 };
 function audit(root, project, date = new Date().toISOString().slice(0, 10), services = {}) {
   const palette = root.palette; assert(palette, 'Expected a single palette');

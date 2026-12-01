@@ -2,13 +2,15 @@ package cn.or15.cargoverse.trade;
 
 import cn.or15.cargoverse.blockentity.AutomaticCargoMachineBlockEntity;
 import cn.or15.cargoverse.cargo.CargoInstanceRepository;
-import cn.or15.cargoverse.cargo.item.ItemCargoLoad;
 import cn.or15.cargoverse.cargo.entity.LivingCargoEntity;
 import cn.or15.cargoverse.cargo.entity.LivingCargoLoad;
+import cn.or15.cargoverse.cargo.fluid.FluidCargoLoad;
+import cn.or15.cargoverse.cargo.item.ItemCargoLoad;
 import cn.or15.cargoverse.playertrade.PlayerTradeStorageAccess;
 import java.util.List;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.item.ItemStack;
+import net.neoforged.neoforge.fluids.FluidStack;
 
 public final class AutomaticCargoUnloading {
     public static boolean canUnload(ServerLevel level, AutomaticCargoMachineBlockEntity machine, long cargoId) {
@@ -34,6 +36,17 @@ public final class AutomaticCargoUnloading {
                 });
                 var destination = PhysicalStorageDestinations.items(
                     () -> PlayerTradeStorageAccess.itemStorageForTransfer(level, machine.getBlockPos()));
+                yield transfer(level, source, destination, request, commit);
+            }
+            case FluidCargoLoad ignored -> {
+                var source = new CargoContainerTransferSource<FluidStack>(level, cargoId, current -> {
+                    if (!(current instanceof FluidCargoLoad fluid)) return null;
+                    var sample = fluid.identity().restore(level.registryAccess());
+                    return sample.isEmpty() ? null : new PhysicalTransfer.Stock<>(
+                        fluid.identity(), fluid.measure(), fluid.amount(), sample);
+                });
+                var destination = PhysicalStorageDestinations.fluids(
+                    () -> PlayerTradeStorageAccess.fluids(level, machine.getBlockPos(), true));
                 yield transfer(level, source, destination, request, commit);
             }
             case LivingCargoLoad ignored -> {

@@ -1,6 +1,7 @@
 package cn.or15.cargoverse.blockentity;
 
 import cn.or15.cargoverse.block.MassTrimBlock;
+import cn.or15.cargoverse.physics.MassTrimSettings;
 import cn.or15.cargoverse.registry.ModBlocks;
 import dev.ryanhcode.sable.physics.config.block_properties.PhysicsBlockPropertyHelper;
 import net.minecraft.core.BlockPos;
@@ -26,9 +27,8 @@ public final class MassTrimGameTests {
     public static void allFacingsHaveTheirExactSableMassAtEveryPower(GameTestHelper helper) {
         var block = ModBlocks.MASS_TRIM_BLOCK.get();
         var state = block.defaultBlockState();
-        helper.assertTrue(block.getStateDefinition().getPossibleStates().size() == 4 * 16, "Unexpected trim block state count");
         helper.assertTrue(state.getValue(MassTrimBlock.FACING) == Direction.NORTH, "Default model orientation changed");
-        helper.assertTrue(state.getValue(MassTrimBlock.POWER) == 0, "Default state is not massless");
+        helper.assertTrue(state.getValue(MassTrimBlock.MASS) == 0, "Default state is not massless");
         for (Direction looking : Direction.Plane.HORIZONTAL) {
             var context = new DirectionalPlaceContext(helper.getLevel(), helper.absolutePos(TRIM),
                 looking, new ItemStack(block), Direction.UP);
@@ -38,11 +38,10 @@ public final class MassTrimGameTests {
         }
         helper.setBlock(TRIM, state);
         for (var powered : block.getStateDefinition().getPossibleStates()) {
-            int power = powered.getValue(MassTrimBlock.POWER);
+            int expectedMass = powered.getValue(MassTrimBlock.MASS);
             Direction facing = powered.getValue(MassTrimBlock.FACING);
             double mass = PhysicsBlockPropertyHelper.getMass(helper.getLevel(), helper.absolutePos(TRIM), powered);
-            helper.assertTrue(mass == power, "Power " + power + " facing " + facing + " has incorrect Sable mass: " + mass);
-            helper.assertTrue(!powered.hasBlockEntity(), "Trim block unnecessarily owns a block entity");
+            helper.assertTrue(mass == expectedMass, "Facing " + facing + " has incorrect Sable mass: " + mass);
             helper.assertTrue(Block.isShapeFullBlock(
                 powered.getCollisionShape(helper.getLevel(), helper.absolutePos(TRIM))),
                 "Trim block must keep its full-cube collision at every signal");
@@ -67,7 +66,7 @@ public final class MassTrimGameTests {
         level.setBlock(source, Blocks.REDSTONE_WIRE.defaultBlockState(), Block.UPDATE_ALL);
         for (int power = 0; power <= 15; power++) {
             wire(helper, source, power);
-            helper.assertTrue(level.getBlockState(target).getValue(MassTrimBlock.POWER) == power,
+            helper.assertTrue(level.getBlockState(target).getValue(MassTrimBlock.MASS) == power,
                 "Analog input did not update trim power to " + power);
         }
         wire(helper, source, 4);
@@ -76,13 +75,20 @@ public final class MassTrimGameTests {
         level.setBlock(other, Blocks.REDSTONE_WIRE.defaultBlockState(), Block.UPDATE_ALL);
         wire(helper, source, 4);
         wire(helper, other, 11);
-        helper.assertTrue(level.getBlockState(target).getValue(MassTrimBlock.POWER) == 11, "Inputs are not combined by maximum");
+        helper.assertTrue(level.getBlockState(target).getValue(MassTrimBlock.MASS) == 11, "Inputs are not combined by maximum");
         wire(helper, other, 0);
-        helper.assertTrue(level.getBlockState(target).getValue(MassTrimBlock.POWER) == 4, "Lower remaining input was lost");
+        helper.assertTrue(level.getBlockState(target).getValue(MassTrimBlock.MASS) == 4, "Lower remaining input was lost");
         wire(helper, source, 0);
-        helper.assertTrue(level.getBlockState(target).getValue(MassTrimBlock.POWER) == 0, "Trim power latched after losing input");
+        helper.assertTrue(level.getBlockState(target).getValue(MassTrimBlock.MASS) == 0, "Trim mass latched after losing input");
         helper.assertTrue(level.getBlockState(target).getValue(MassTrimBlock.FACING) == Direction.EAST,
             "Changing power changed the trim block facing");
+        var trim = (MassTrimBlockEntity) level.getBlockEntity(target);
+        trim.setSettings(new MassTrimSettings(0, 10, 50, 150));
+        helper.assertTrue(level.getBlockState(target).getValue(MassTrimBlock.MASS) == 50, "Editing didn't apply the new minimum");
+        wire(helper, source, 3);
+        helper.assertTrue(level.getBlockState(target).getValue(MassTrimBlock.MASS) == 80, "Signal 3 didn't map to 80 Kpg");
+        wire(helper, source, 15);
+        helper.assertTrue(level.getBlockState(target).getValue(MassTrimBlock.MASS) == 150, "Mapping didn't saturate at the configured maximum");
         helper.succeed();
     }
 
@@ -94,10 +100,10 @@ public final class MassTrimGameTests {
         for (Direction direction : Direction.values()) {
             level.setBlock(pos.relative(direction), Blocks.REDSTONE_BLOCK.defaultBlockState(), Block.UPDATE_ALL);
             level.setBlock(pos, state, Block.UPDATE_ALL);
-            helper.assertTrue(level.getBlockState(pos).getValue(MassTrimBlock.POWER) == 15,
+            helper.assertTrue(level.getBlockState(pos).getValue(MassTrimBlock.MASS) == 15,
                 "Placement missed powered neighbor on " + direction);
             level.removeBlock(pos.relative(direction), false);
-            helper.assertTrue(level.getBlockState(pos).getValue(MassTrimBlock.POWER) == 0,
+            helper.assertTrue(level.getBlockState(pos).getValue(MassTrimBlock.MASS) == 0,
                 "Disconnecting neighbor did not restore zero on " + direction);
             level.removeBlock(pos, false);
         }

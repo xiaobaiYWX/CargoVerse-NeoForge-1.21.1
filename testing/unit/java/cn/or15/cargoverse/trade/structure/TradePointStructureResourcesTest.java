@@ -141,7 +141,6 @@ class TradePointStructureResourcesTest {
             assertEquals(registrationByManufacturer.get(point.manufacturer()),
                 registration.definitionsPool().getFirst().definition());
             registrationStations++;
-            assertFalse(point.modules().containsKey("shop"), "Do not invent item-shop catalogues");
         }
         assertEquals(54, recipes);
         assertEquals(50, models.size());
@@ -414,6 +413,9 @@ class TradePointStructureResourcesTest {
         for (var file : templateFiles.values()) {
             CompoundTag template = nbt(file);
             var palette = template.getList("palette", Tag.TAG_COMPOUND);
+            for (int index = 0; index < palette.size(); index++) {
+                assertNotEquals("cargoverse:item_vending_machine", palette.getCompound(index).getString("Name"), file.toString());
+            }
             Map<String, Integer> controllers = new HashMap<>(), locators = new HashMap<>();
             int prosperityScreens = 0;
             for (Tag value : template.getList("blocks", Tag.TAG_COMPOUND)) {

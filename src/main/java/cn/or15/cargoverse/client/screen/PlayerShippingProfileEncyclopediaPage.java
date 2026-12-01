@@ -51,8 +51,8 @@ final class PlayerShippingProfileEncyclopediaPage {
 
     void renderLeft(PlayerShippingProfileContent.PageCanvas canvas,
                     PlayerShippingProfileViewData profile) {
-        canvas.drawScaledCenteredAt(Component.translatable(LANG + "title"),
-            66, 10, 1.0F, INK);
+        canvas.drawFittedAtCenter(Component.translatable(LANG + "title"),
+            66, 13, 42, 12, 1.0F, 0.5F, INK);
         for (HandbookCategory category : CATEGORIES) {
             int x = buttonX(category);
             int y = buttonY(category);
@@ -63,31 +63,32 @@ final class PlayerShippingProfileEncyclopediaPage {
             }
             canvas.buttonFeedback(x, y, ICON_WIDTH, category.iconHeight());
             Component label = Component.translatable(category.titleKey());
-            drawFitted(canvas, label, x + ICON_WIDTH / 2, y + 43, 42, 0.65F);
+            canvas.drawFittedAtCenter(label, x + ICON_WIDTH / 2, y + 48, 42, 15, 0.65F, 0.45F, INK);
         }
     }
 
     void renderRight(PlayerShippingProfileContent.PageCanvas canvas,
                      PlayerShippingProfileViewData profile) {
         if (selected == null) {
-            canvas.drawScaledCenteredAt(Component.translatable(LANG + "choose_category"),
-                64, 112, 0.65F, MUTED);
+            canvas.drawFittedAtCenter(Component.translatable(LANG + "choose_category"),
+                66, 115, 106, 16, 0.65F, 0.45F, MUTED);
             return;
         }
         clampScroll();
         List<HandbookDocument> articles = entries();
         drawIcon(canvas, selected, 4, 8);
-        canvas.drawScaledWrapped(Component.translatable(selected.titleKey()),
-            48, 11, 78, 16, 0.75F, INK);
-        canvas.drawScaledWrapped(Component.translatable(selected.summaryKey()),
-            48, 30, 78, 23, 0.6F, INK);
-        canvas.drawScaledCenteredAt(Component.translatable(LANG + "topics"),
-            66, 62, 0.75F, INK);
+        canvas.drawFittedParagraph(Component.translatable(selected.titleKey()),
+            48, 11, 78, 16, 0.75F, 0.5F, INK);
+        canvas.drawFittedParagraph(Component.translatable(selected.summaryKey()),
+            48, 30, 78, 23, 0.6F, 0.45F, INK);
+        canvas.drawFittedAtCenter(Component.translatable(LANG + "topics"),
+            66, 65, 42, 12, 0.75F, 0.5F, INK);
         canvas.graphics().enableScissor(canvas.screenX(LIST_LEFT), canvas.screenY(LIST_TOP),
             canvas.screenX(LIST_RIGHT), canvas.screenY(LIST_BOTTOM));
         try {
             if (articles.isEmpty()) {
-                canvas.drawScaledCenteredAt(Component.translatable(LANG + "empty_category"), 64, 104, 0.7F, MUTED);
+                canvas.drawFittedAtCenter(Component.translatable(LANG + "empty_category"),
+                    66, 115, 106, 16, 0.7F, 0.47F, MUTED);
             }
             for (int index = 0; index < articles.size(); index++) {
                 int y = LIST_TOP + index * ROW_HEIGHT - scroll;
@@ -104,8 +105,8 @@ final class PlayerShippingProfileEncyclopediaPage {
                 canvas.graphics().renderItem(new net.minecraft.world.item.ItemStack(item), 0, 0);
                 canvas.graphics().pose().popPose();
                 // Reserve space for the enlarged item on the left and the texture's arrow on the right.
-                canvas.drawScaled(fitted(canvas.font(), name, LIST_RIGHT - LIST_LEFT - 24, 0.7F),
-                    LIST_LEFT + 14, y + 3, 0.7F, INK);
+                canvas.drawFitted(name, LIST_LEFT + 14, y + 1, LIST_RIGHT - LIST_LEFT - 24,
+                    ENTRY_HEIGHT - 2, 0.7F, 0.5F, INK);
                 if (canvas.isMouseOver(LIST_LEFT, LIST_TOP, LIST_RIGHT - LIST_LEFT, LIST_BOTTOM - LIST_TOP))
                     canvas.buttonFeedback(LIST_LEFT, y, LIST_RIGHT - LIST_LEFT, ENTRY_HEIGHT);
             }
@@ -220,18 +221,6 @@ final class PlayerShippingProfileEncyclopediaPage {
         canvas.graphics().blit(category.icon(), canvas.screenX(x), canvas.screenY(y),
             ICON_WIDTH, category.iconHeight(), 0.0F, 0.0F,
             ICON_WIDTH, category.iconHeight(), ICON_WIDTH, category.iconHeight());
-    }
-
-    private static void drawFitted(PlayerShippingProfileContent.PageCanvas canvas,
-                                   Component text, int centerX, int y, int width, float scale) {
-        canvas.drawScaledCenteredAt(fitted(canvas.font(), text, width, scale), centerX, y, scale, INK);
-    }
-
-    private static Component fitted(Font font, Component text, int width, float scale) {
-        int available = (int) Math.floor(width / scale);
-        if (font.width(text) <= available) return text;
-        return Component.literal(font.plainSubstrByWidth(text.getString(),
-            Math.max(0, available - font.width("…"))) + "…");
     }
 
     record Position(String categoryId, int scroll, HandbookReadingState.Position reader) {

@@ -1,6 +1,6 @@
 package cn.or15.cargoverse.worldui.button;
 
-import cn.or15.cargoverse.registry.ModBlocks;
+import cn.or15.cargoverse.dev.DevFixtures;
 import cn.or15.cargoverse.worldui.WorldUiDefinitionRegistry;
 import cn.or15.cargoverse.worldui.action.WorldUiActionRegistry;
 import cn.or15.cargoverse.worldui.action.WorldUiActionResult;
@@ -23,7 +23,7 @@ public final class WorldUiPullLeverGameTests {
     @GameTest(template = "rail_empty", timeoutTicks = 40)
     public static void returningLeverBlocksEveryPlayerUntilItReachesRest(GameTestHelper helper) {
         var pos = helper.absolutePos(new BlockPos(4, 3, 4));
-        helper.getLevel().setBlock(pos, ModBlocks.INSTRUMENT_TEST_BLOCK.get().defaultBlockState(), Block.UPDATE_ALL);
+        helper.getLevel().setBlock(pos, DevFixtures.INSTRUMENT_TEST_BLOCK.get().defaultBlockState(), Block.UPDATE_ALL);
         var actions = new WorldUiActionRegistry();
         var count = new java.util.concurrent.atomic.AtomicInteger();
         actions.register(ResourceLocation.parse("cargoverse:instrument_test/pull_lever"), ctx -> {
@@ -61,7 +61,7 @@ public final class WorldUiPullLeverGameTests {
     @GameTest(template = "rail_empty", timeoutTicks = 30)
     public static void delayedPressCannotActAfterLeavingOrReplacingTheController(GameTestHelper helper) {
         var pos = helper.absolutePos(new BlockPos(4, 3, 4));
-        var state = ModBlocks.INSTRUMENT_TEST_BLOCK.get().defaultBlockState();
+        var state = DevFixtures.INSTRUMENT_TEST_BLOCK.get().defaultBlockState();
         helper.getLevel().setBlock(pos, state, Block.UPDATE_ALL);
         var actions = new WorldUiActionRegistry();
         var count = new java.util.concurrent.atomic.AtomicInteger();

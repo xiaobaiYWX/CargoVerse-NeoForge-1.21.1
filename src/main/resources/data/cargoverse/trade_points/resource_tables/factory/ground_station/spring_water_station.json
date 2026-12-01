@@ -138,6 +138,24 @@
       "license_experience_per_item": 3,
       "daily_limit": 256,
       "min_prosperity_level": 2
+    },
+    {
+      "rule_id": "buy_living_frog",
+      "type": "living",
+      "entity": "minecraft:frog",
+      "unit_price": 64,
+      "daily_limit": 2,
+      "license_experience_per_item": 2,
+      "min_prosperity_level": 1
+    },
+    {
+      "rule_id": "buy_living_axolotl",
+      "type": "living",
+      "entity": "minecraft:axolotl",
+      "unit_price": 176,
+      "daily_limit": 1,
+      "license_experience_per_item": 3,
+      "min_prosperity_level": 3
     }
   ]
 }

@@ -42,12 +42,12 @@ abstract class TestClasspathJarTask extends DefaultTask {
 
 sourceSets {
     test {
-        java.setSrcDirs(['testing/unit/java'])
+        java.setSrcDirs(['testing/unit/java', 'testing/dev/java'])
         resources.setSrcDirs(['testing/unit/resources'])
     }
     gametest {
-        java.setSrcDirs(['testing/gametest/java'])
-        resources.setSrcDirs(['testing/gametest/resources'])
+        java.setSrcDirs(['testing/gametest/java', 'testing/dev/java'])
+        resources.setSrcDirs(['testing/gametest/resources', 'testing/dev/resources'])
         compileClasspath += sourceSets.main.output + sourceSets.main.compileClasspath
         runtimeClasspath += sourceSets.main.output + sourceSets.main.runtimeClasspath
     }
@@ -98,6 +98,12 @@ def gameTestDirectory = layout.buildDirectory.dir('testing/run-gametest')
 def testRuntime = neoForge.mods.create('cargoverse_test_runtime') {
     sourceSet(sourceSets.main)
     sourceSet(sourceSets.gametest)
+}
+neoForge.runs.create('devClient') {
+    type = 'client'
+    gameDirectory.set(layout.buildDirectory.dir('testing/run-dev-client'))
+    loadedMods.set([testRuntime])
+    systemProperty 'neoforge.enableGameTest', 'false'
 }
 neoForge.runs.create('gameTestServer') {
     type = 'gameTestServer'

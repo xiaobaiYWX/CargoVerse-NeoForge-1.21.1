@@ -20,7 +20,7 @@ public final class AutomaticCargoMachineRenderer implements BlockEntityRenderer<
         if (level == null) return;
         var playback = AutomaticCargoPonderPlayback.get(level);
         var flight = playback == null ? machine.flight() : playback.flight();
-        double time = playback == null ? level.getGameTime() + partial : playback.time(partial);
+        double time = playback == null ? DroneRenderTime.atFrame(level.getGameTime(), partial) : playback.time(partial);
         TradeCargoDroneRenderer.renderAutomatic(machine.getBlockPos(), machine.facing(), machine.isLoading(), flight,
             time, machine.getBlockState(), pose, buffers, light);
 

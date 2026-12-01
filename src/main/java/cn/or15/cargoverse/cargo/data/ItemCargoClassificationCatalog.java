@@ -50,7 +50,7 @@ public final class ItemCargoClassificationCatalog {
     }
 
     public @Nullable ItemCargoClassifications.Detail detail(ResourceLocation itemId) {
-        return current == null ? null : current.details().get(itemId);
+        return current == null ? null : current.details().getOrDefault(itemId, ItemCargoClassifications.Detail.DEFAULT);
     }
 
     private void resetPending() {

@@ -6,15 +6,12 @@ import cn.or15.cargoverse.blockentity.CargoDockingPortBlockEntity;
 import cn.or15.cargoverse.blockentity.CargoMassPlaceholderBlockEntity;
 import cn.or15.cargoverse.blockentity.TradePointCommodityPanelBlockEntity;
 import cn.or15.cargoverse.blockentity.TradePointProsperityPanelBlockEntity;
-import cn.or15.cargoverse.blockentity.InstrumentTestBlockEntity;
-import cn.or15.cargoverse.blockentity.VehicleInstrumentTestBlockEntity;
 import cn.or15.cargoverse.blockentity.VehicleInstrumentBlockEntity;
 import cn.or15.cargoverse.blockentity.TradePointInformationCabinetBlockEntity;
 import cn.or15.cargoverse.blockentity.WarehouseInformationCabinetBlockEntity;
 import cn.or15.cargoverse.blockentity.ContainerLoaderBlockEntity;
 import cn.or15.cargoverse.blockentity.CargoUnloaderBlockEntity;
 import cn.or15.cargoverse.blockentity.CargoManufacturingPlatformBlockEntity;
-import cn.or15.cargoverse.blockentity.ItemVendingMachineBlockEntity;
 import cn.or15.cargoverse.blockentity.CargoLocatorBlockEntity;
 import cn.or15.cargoverse.blockentity.PlayerTradePointBlockEntity;
 import cn.or15.cargoverse.blockentity.PlayerCargoTerminalBlockEntity;
@@ -41,6 +38,10 @@ public final class ModBlockEntities {
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<cn.or15.cargoverse.blockentity.EnclosureCoreBlockEntity>> ENCLOSURE_CORE = BLOCK_ENTITY_TYPES.register(
         "enclosure_core", () -> BlockEntityType.Builder.of(cn.or15.cargoverse.blockentity.EnclosureCoreBlockEntity::new, ModBlocks.ENCLOSURE_CORE.get()).build(null));
 
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<cn.or15.cargoverse.blockentity.MassTrimBlockEntity>> MASS_TRIM =
+        BLOCK_ENTITY_TYPES.register("mass_trim_block", () -> BlockEntityType.Builder.of(
+            cn.or15.cargoverse.blockentity.MassTrimBlockEntity::new, ModBlocks.MASS_TRIM_BLOCK.get()).build(null));
+
     public static final DeferredHolder<BlockEntityType<?>,
         BlockEntityType<cn.or15.cargoverse.blockentity.NavigationGuideBlockEntity>> NAVIGATION_GUIDE =
         BLOCK_ENTITY_TYPES.register("navigation_guide", () -> BlockEntityType.Builder.of(
@@ -66,19 +67,6 @@ public final class ModBlockEntities {
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<TradePointCommodityPanelBlockEntity>> TRADE_POINT_COMMODITY_PANEL =
         BLOCK_ENTITY_TYPES.register("trade_point_commodity_panel", () -> BlockEntityType.Builder.of(
             TradePointCommodityPanelBlockEntity::new, ModBlocks.TRADE_POINT_COMMODITY_PANEL.get()).build(null));
-
-    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<InstrumentTestBlockEntity>> INSTRUMENT_TEST =
-        BLOCK_ENTITY_TYPES.register(
-            "instrument_test",
-            () -> BlockEntityType.Builder.of(
-                InstrumentTestBlockEntity::new,
-                ModBlocks.INSTRUMENT_TEST_BLOCK.get()
-            ).build(null)
-        );
-
-    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<VehicleInstrumentTestBlockEntity>> VEHICLE_INSTRUMENT_TEST =
-        BLOCK_ENTITY_TYPES.register("vehicle_instrument_test", () -> BlockEntityType.Builder.of(
-            VehicleInstrumentTestBlockEntity::new, ModBlocks.VEHICLE_INSTRUMENT_TEST_BLOCK.get()).build(null));
 
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<VehicleInstrumentBlockEntity>> VEHICLE_INSTRUMENT =
         BLOCK_ENTITY_TYPES.register("vehicle_instrument", () -> BlockEntityType.Builder.of(VehicleInstrumentBlockEntity::new,
@@ -173,19 +161,8 @@ public final class ModBlockEntities {
             "player_trade_point_auxiliary", () ->
                 BlockEntityType.Builder.of(
                     PlayerTradePointAuxiliaryBlockEntity::new,
-                    ModBlocks.PLAYER_TRADE_BEACON.get(),
-                    ModBlocks.PLAYER_WAREHOUSE_INFORMATION_CABINET.get())
+                    ModBlocks.PLAYER_TRADE_BEACON.get())
                     .build(null));
-
-    public static final DeferredHolder<BlockEntityType<?>,
-        BlockEntityType<ItemVendingMachineBlockEntity>> ITEM_VENDING_MACHINE =
-        BLOCK_ENTITY_TYPES.register(
-            "item_vending_machine",
-            () -> BlockEntityType.Builder.of(
-                ItemVendingMachineBlockEntity::new,
-                ModBlocks.ITEM_VENDING_MACHINE.get()
-            ).build(null)
-        );
 
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<CargoDockingPortBlockEntity>> CARGO_DOCKING_PORT =
         BLOCK_ENTITY_TYPES.register(

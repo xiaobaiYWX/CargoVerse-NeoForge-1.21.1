@@ -136,6 +136,42 @@
       "license_experience_per_item": 1,
       "daily_limit": 64,
       "min_prosperity_level": 0
+    },
+    {
+      "rule_id": "buy_living_cow",
+      "type": "living",
+      "entity": "minecraft:cow",
+      "unit_price": 120,
+      "daily_limit": 2,
+      "license_experience_per_item": 2,
+      "min_prosperity_level": 1
+    },
+    {
+      "rule_id": "buy_living_chicken",
+      "type": "living",
+      "entity": "minecraft:chicken",
+      "unit_price": 26,
+      "daily_limit": 6,
+      "license_experience_per_item": 1,
+      "min_prosperity_level": 0
+    },
+    {
+      "rule_id": "buy_living_rabbit",
+      "type": "living",
+      "entity": "minecraft:rabbit",
+      "unit_price": 40,
+      "daily_limit": 3,
+      "license_experience_per_item": 1,
+      "min_prosperity_level": 0
+    },
+    {
+      "rule_id": "buy_living_goat",
+      "type": "living",
+      "entity": "minecraft:goat",
+      "unit_price": 120,
+      "daily_limit": 2,
+      "license_experience_per_item": 2,
+      "min_prosperity_level": 2
     }
   ]
 }

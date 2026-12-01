@@ -87,7 +87,6 @@ public enum CreativeTabSections {
         output.accept(ModItems.CONTAINER_UNLOADING_POINT.get());
         output.accept(ModItems.MATERIAL_SUPPLY_TERMINAL.get());
         output.accept(ModItems.CARGO_MANUFACTURING_PLATFORM.get());
-        output.accept(ModItems.ITEM_VENDING_MACHINE.get());
         output.accept(ModItems.TRADE_POINT_PROSPERITY_PANEL.get());
         output.accept(ModItems.TRADE_POINT_COMMODITY_PANEL.get());
         output.accept(ModItems.WAREHOUSE_INPUT_INFORMATION_CABINET.get());
@@ -98,7 +97,6 @@ public enum CreativeTabSections {
         output.accept(ModItems.PLAYER_TRADE_POINT.get());
         output.accept(ModItems.PLAYER_CONTAINER_LOADER.get());
         output.accept(ModItems.PLAYER_CARGO_UNLOADER.get());
-        output.accept(ModItems.PLAYER_WAREHOUSE_INFORMATION_CABINET.get());
         output.accept(ModItems.PLAYER_TRADE_BEACON.get());
         output.accept(ModItems.PLAYER_TRADE_LOGISTICS_TUNNEL.get());
         output.accept(ModItems.LOGISTICS_TUNNEL_ENTRANCE.get());

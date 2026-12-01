@@ -113,6 +113,33 @@
       "license_experience_per_item": 1,
       "daily_limit": 64,
       "min_prosperity_level": 0
+    },
+    {
+      "rule_id": "buy_living_bat",
+      "type": "living",
+      "entity": "minecraft:bat",
+      "unit_price": 72,
+      "daily_limit": 2,
+      "license_experience_per_item": 2,
+      "min_prosperity_level": 0
+    },
+    {
+      "rule_id": "buy_living_spider",
+      "type": "living",
+      "entity": "minecraft:spider",
+      "unit_price": 88,
+      "daily_limit": 2,
+      "license_experience_per_item": 2,
+      "min_prosperity_level": 1
+    },
+    {
+      "rule_id": "buy_living_slime",
+      "type": "living",
+      "entity": "minecraft:slime",
+      "unit_price": 104,
+      "daily_limit": 2,
+      "license_experience_per_item": 2,
+      "min_prosperity_level": 2
     }
   ]
 }

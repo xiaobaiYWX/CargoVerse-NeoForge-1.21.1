@@ -1,13 +1,7 @@
 package cn.or15.cargoverse.trade;
 
-import cn.or15.cargoverse.cargo.data.CargoDataReloadListener;
-import cn.or15.cargoverse.shop.ItemShopCatalogSelector;
-import cn.or15.cargoverse.shop.ItemShopDefinition;
-import cn.or15.cargoverse.shop.ItemShopRuntimeCatalog;
-import net.minecraft.resources.ResourceLocation;
 
 import java.nio.charset.StandardCharsets;
-import java.util.List;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Random;
@@ -17,29 +11,12 @@ final class TradePointModuleSelector {
     private TradePointModuleSelector() {}
 
     static Map<String, TradePointModuleBinding> select(String tradePointId, TradePointDefinition definition) {
-        var data = CargoDataReloadListener.INSTANCE.snapshot();
         Map<String, TradePointModuleBinding> selected = new LinkedHashMap<>();
         definition.modules().forEach((moduleId, module) -> {
             var candidate = selectCandidate(tradePointId, definition, moduleId, module);
-            List<String> selectedOffers = ItemShopRuntimeCatalog.MODULE_ID
-                .equals(moduleId)
-                ? selectItemShopOffers(tradePointId, candidate.definition(),
-                    data.shopDefinitions().get(candidate.definition()))
-                : List.of();
-            selected.put(moduleId, new TradePointModuleBinding(
-                module.minProsperityLevel(), candidate.definition(),
-                selectedOffers));
+            selected.put(moduleId, new TradePointModuleBinding(module.minProsperityLevel(), candidate.definition()));
         });
         return Map.copyOf(selected);
-    }
-
-    private static List<String> selectItemShopOffers(String tradePointId,
-                                                      ResourceLocation id,
-                                                      ItemShopDefinition shop) {
-        if (shop == null) {
-            throw new IllegalStateException("Missing selected item shop " + id);
-        }
-        return ItemShopCatalogSelector.select(tradePointId, id, shop);
     }
 
     private static TradePointDefinition.DefinitionCandidate selectCandidate(String tradePointId,

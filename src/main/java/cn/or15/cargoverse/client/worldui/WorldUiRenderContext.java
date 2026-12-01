@@ -11,6 +11,7 @@ import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.Style;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
@@ -301,6 +302,12 @@ public final class WorldUiRenderContext {
 
     public WorldUiTextCache.Layout fitLiteralText(String value, double available) {
         return WorldUiTextCache.fitLiteral(this.font, value, available);
+    }
+
+    public WorldUiTextCache.TextBlock fitWrappedText(String value, Style style, SurfaceRect bounds,
+                                                     float preferredScale, float minimumScale) {
+        return WorldUiTextCache.fitWrapped(this.font, value, style, (int) bounds.width(), (int) bounds.height(),
+            preferredScale, minimumScale);
     }
 
     public void drawText(WorldUiTextCache.Layout text, double canvasX, double canvasY,

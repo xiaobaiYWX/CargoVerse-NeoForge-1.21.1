@@ -67,23 +67,13 @@ public final class HandbookPaginator {
             for (Line line : error.stream().limit(BODY_HEIGHT / step).toList()) place(0, line, anchor(1, 0));
             pages.add(new Page(elements));
         }
-        List<Line> title = wrap(List.of(Span.plain(document.title())), (int) (WIDTH / 1.25F), metrics);
-        if (title.size() > 2) {
-            diagnostics.add("Title exceeds two lines; full title is available on hover");
-            Line last = title.get(1);
-            String value = last.plain();
-            while (!value.isEmpty() && metrics.width(value + "…", false, false) > WIDTH / 1.25F) {
-                value = value.substring(0, value.offsetByCodePoints(value.length(), -1));
-            }
-            title = List.of(title.getFirst(), wrap(List.of(Span.plain(value + "…")), (int) (WIDTH / 1.25F), metrics).getFirst());
-        }
-        return new HandbookLayout(pages, title, diagnostics);
+        return new HandbookLayout(pages, diagnostics);
     }
 
     private void text(HandbookDocument.Text text) {
         boolean heading = text.kind() == Kind.HEADING;
         List<Span> spans = heading ? text.spans().stream()
-            .map(span -> new Span(span.text(), true, span.code(), span.link())).toList() : text.spans();
+            .map(span -> new Span(span.text(), true, span.code(), span.link(), span.ponder())).toList() : text.spans();
         boolean note = text.kind() == Kind.NOTE || text.kind() == Kind.WARNING;
         if (note) { note(text); return; }
         int indent = text.kind() == Kind.LIST_ITEM ? metrics.width(text.widestPrefix(), false, false) + 4 : 0;
@@ -160,7 +150,7 @@ public final class HandbookPaginator {
         for (int next = index; next < blocks.size(); next++) {
             Block block = blocks.get(next);
             if (block instanceof HandbookDocument.Text text && text.kind() == Kind.HEADING) {
-                List<Span> bold = text.spans().stream().map(span -> new Span(span.text(), true, span.code(), span.link())).toList();
+                List<Span> bold = text.spans().stream().map(span -> new Span(span.text(), true, span.code(), span.link(), span.ponder())).toList();
                 needed += wrap(bold, WIDTH, metrics).size() * step + (next == index ? 6 : 4);
             } else {
                 if (block instanceof Image image) {

@@ -28,15 +28,13 @@ public final class TerminalLifecycleGameTests {
         BlockPos origin = helper.absolutePos(new BlockPos(4, 1, 4));
         List<Block> terminals = List.of(ModBlocks.CONTAINER_LOADER.get(),
             ModBlocks.CARGO_UNLOADER.get(), ModBlocks.CARGO_MANUFACTURING_PLATFORM.get(),
-            ModBlocks.ITEM_VENDING_MACHINE.get(),
             ModBlocks.LICENSE_REGISTRATION_TERMINAL_PLACEHOLDER.get(),
             ModBlocks.TRADE_POINT_INFORMATION_CABINET.get(),
             ModBlocks.WAREHOUSE_INPUT_INFORMATION_CABINET.get(),
             ModBlocks.WAREHOUSE_OUTPUT_INFORMATION_CABINET.get(),
             ModBlocks.PLAYER_CONTAINER_LOADER.get(), ModBlocks.PLAYER_CARGO_UNLOADER.get(),
             ModBlocks.PLAYER_TRADE_POINT.get(),
-            ModBlocks.PLAYER_TRADE_BEACON.get(),
-            ModBlocks.PLAYER_WAREHOUSE_INFORMATION_CABINET.get());
+            ModBlocks.PLAYER_TRADE_BEACON.get());
         for (Block block : terminals) {
             place(level, origin, block);
             var controller = (WorldUiController) level.getBlockEntity(origin);

@@ -1,11 +1,13 @@
 package cn.or15.cargoverse.client.gui.instrument;
 
 import cn.or15.cargoverse.client.worldui.WorldUiRenderContext;
+import cn.or15.cargoverse.client.worldui.WorldUiTextCache;
 import cn.or15.cargoverse.worldui.SurfaceRect;
 import com.mojang.blaze3d.systems.RenderSystem;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.Style;
 import net.minecraft.resources.ResourceLocation;
 
 import java.util.ArrayList;
@@ -14,7 +16,7 @@ import java.util.Objects;
 
 /**
  * Stretchable microfiche-reader filter composed from pixel-art frame tiles and
- * a projected reading surface. It owns fixed text rows, preserves simple-icon
+ * a projected reading surface. It fits text to the viewport, preserves simple-icon
  * colors, flickers the projected surface and slides vertically between pages.
  */
 public final class MicroficheReader {
@@ -29,12 +31,15 @@ public final class MicroficheReader {
     public static final int EDGE_HEIGHT = MicroficheFrameRenderer.EDGE_HEIGHT;
     public static final int MIN_WIDTH = MicroficheFrameRenderer.MIN_WIDTH;
     public static final int MIN_HEIGHT = MicroficheFrameRenderer.MIN_HEIGHT;
-    public static final double TEXT_LEFT = 2.0D;
-    public static final double TEXT_TOP = 2.0D;
-    public static final double TEXT_SCALE = 0.65D;
-    public static final double LINE_ADVANCE = 8.0D;
+    public static final float TEXT_SCALE = 0.65F;
+    private static final float MIN_TEXT_SCALE = 0.32F;
+    private static final double TEXT_INSET_X = 5.0D;
+    private static final double TEXT_INSET_Y = 4.0D;
+    private static final Style BOLD = Style.EMPTY.withBold(true);
     static final long SLIDE_DURATION_NANOS = 350_000_000L;
 
+    // Keep the whole reader clear of the terminal model along the surface normal.
+    private static final double WORLD_SURFACE_OFFSET = 0.05D;
     private static final double FRAME_LAYER_OFFSET = 0.0001D;
     private static final double CONTENT_LAYER_OFFSET = 0.00005D;
     private static final double BACKGROUND_LAYER_STEP = 0.000001D;
@@ -151,15 +156,16 @@ public final class MicroficheReader {
         MicroficheFrameRenderer.FrameLayout layout =
             MicroficheFrameRenderer.layout(bounds);
         SurfaceRect viewport = layout.contentBounds();
-        drawWorldBackground(context, viewport, outward, nowNanos);
+        double surfaceOutward = outward + WORLD_SURFACE_OFFSET;
+        drawWorldBackground(context, viewport, surfaceOutward, nowNanos);
         for (PageLayer<T> layer : state.frame(page, nowNanos)
             .layers(viewport.height())) {
             renderer.render(context, layer.page(), viewport, layer.offsetY(),
-                outward + CONTENT_LAYER_OFFSET);
+                surfaceOutward + CONTENT_LAYER_OFFSET);
         }
         MicroficheFrameRenderer.drawWorld(context, layout,
-            outward + FRAME_LAYER_OFFSET);
-        InstrumentHoverFeedback.render(context, bounds, this.info);
+            surfaceOutward + FRAME_LAYER_OFFSET);
+        InstrumentHoverFeedback.render(context, bounds, this.info, surfaceOutward);
     }
 
     void renderAnimatedAtTime(WorldUiRenderContext context, Content content,
@@ -177,12 +183,13 @@ public final class MicroficheReader {
         Objects.requireNonNull(context, "context");
         MicroficheFrameRenderer.FrameLayout layout =
             MicroficheFrameRenderer.layout(bounds);
-        drawWorldBackground(context, layout.contentBounds(), outward, nowNanos);
+        double surfaceOutward = outward + WORLD_SURFACE_OFFSET;
+        drawWorldBackground(context, layout.contentBounds(), surfaceOutward, nowNanos);
         drawWorldContent(context, frame, layout.contentBounds(),
-            outward + CONTENT_LAYER_OFFSET);
+            surfaceOutward + CONTENT_LAYER_OFFSET);
         MicroficheFrameRenderer.drawWorld(context, layout,
-            outward + FRAME_LAYER_OFFSET);
-        InstrumentHoverFeedback.render(context, bounds, this.info);
+            surfaceOutward + FRAME_LAYER_OFFSET);
+        InstrumentHoverFeedback.render(context, bounds, this.info, surfaceOutward);
     }
 
     /** Returns the area reserved for future text and diagram content. */
@@ -207,20 +214,18 @@ public final class MicroficheReader {
     private static void drawGuiContentLayer(GuiGraphics graphics, Font font,
                                             SlideLayer layer,
                                             SurfaceRect viewport) {
-        List<TextLine> lines = layer.content().textLines();
-        for (int index = 0; index < lines.size(); index++) {
-            TextLine line = lines.get(index);
-            double available = viewport.width() - TEXT_LEFT;
-            if (available <= 0.0D) continue;
-            String text = font.plainSubstrByWidth(line.plainText(),
-                Math.max(0, (int) Math.floor(available / TEXT_SCALE)));
-            if (text.isEmpty()) continue;
+        if (!layer.content().textLines().isEmpty()) {
+            SurfaceRect bounds = textBounds(viewport);
+            var text = WorldUiTextCache.fitWrapped(font, layer.content().plainText(), Style.EMPTY,
+                (int) bounds.width(), (int) bounds.height(), TEXT_SCALE, MIN_TEXT_SCALE);
             graphics.pose().pushPose();
-            graphics.pose().translate(viewport.x() + TEXT_LEFT,
-                viewport.y() + textLineY(index) + layer.offsetY(), 0.0D);
-            graphics.pose().scale((float) TEXT_SCALE,
-                (float) TEXT_SCALE, 1.0F);
-            graphics.drawString(font, text, 0, 0, CONTENT_COLOR, false);
+            graphics.pose().translate(bounds.x(), bounds.y() + layer.offsetY(), 0.0D);
+            graphics.pose().scale(text.scale(), text.scale(), 1.0F);
+            int y = 0;
+            for (var line : text.lines()) {
+                graphics.drawString(font, line.sequence(), 0, y, CONTENT_COLOR, false);
+                y += font.lineHeight + 1;
+            }
             graphics.pose().popPose();
         }
         for (SimpleIcon icon : layer.content().icons()) {
@@ -245,20 +250,9 @@ public final class MicroficheReader {
                                               SlideLayer layer,
                                               SurfaceRect viewport,
                                               double outward) {
-        List<TextLine> lines = layer.content().textLines();
-        for (int index = 0; index < lines.size(); index++) {
-            TextLine line = lines.get(index);
-            double x = viewport.x() + TEXT_LEFT;
-            double y = viewport.y() + textLineY(index) + layer.offsetY();
-            double available = viewport.right() - x;
-            double textHeight = context.textHeight(TEXT_SCALE);
-            if (available <= 0.0D || y < viewport.y()
-                || y + textHeight > viewport.bottom()) continue;
-            var text = context.fitLiteralText(line.plainText(), available / TEXT_SCALE);
-            if (text.width() > 0) {
-                context.drawText(text, x, y,
-                    TEXT_SCALE, TEXT_SCALE, outward, CONTENT_COLOR);
-            }
+        if (!layer.content().textLines().isEmpty()) {
+            drawTextPage(context, viewport, layer.content().plainText(),
+                TEXT_SCALE, false, false, layer.offsetY(), outward);
         }
         for (SimpleIcon icon : layer.content().icons()) {
             SurfaceRect box = positioned(viewport, icon.bounds());
@@ -269,11 +263,56 @@ public final class MicroficheReader {
         }
     }
 
-    static double textLineY(int index) {
-        if (index < 0) {
-            throw new IllegalArgumentException("line index must be non-negative");
+    /** Draws plain text supplied by the caller through the reader's padded viewport. */
+    public static void drawTextPage(WorldUiRenderContext context, SurfaceRect viewport, String value,
+                                    float preferredScale, boolean centered, boolean bold, double offsetY, double outward) {
+        if (value.isBlank()) return;
+        SurfaceRect bounds = textBounds(viewport);
+        var text = context.fitWrappedText(value, bold ? BOLD : Style.EMPTY, bounds, preferredScale, MIN_TEXT_SCALE);
+        drawTextBlock(context, bounds, bounds, text, centered, centered, offsetY, outward);
+    }
+
+    /** Separates the first authored line as a heading and fits the remaining paragraphs below it. */
+    public static void drawDocumentPage(WorldUiRenderContext context, SurfaceRect viewport, String value,
+                                        float titleScale, float bodyScale, double offsetY, double outward) {
+        SurfaceRect bounds = textBounds(viewport);
+        int separator = value.indexOf('\n');
+        String heading = separator >= 0 ? value.substring(0, separator) : value;
+        String body = separator >= 0 ? value.substring(separator + 1) : "";
+        SurfaceRect titleBounds = new SurfaceRect(bounds.x(), bounds.y(), bounds.width(),
+            body.isBlank() ? bounds.height() : bounds.height() / 3.0D);
+        var title = context.fitWrappedText(heading, BOLD, titleBounds, titleScale, MIN_TEXT_SCALE);
+        drawTextBlock(context, bounds, titleBounds, title, true, false, offsetY, outward);
+        if (!body.isBlank()) {
+            double titleSpace = title.height() + 2.0D;
+            SurfaceRect bodyBounds = new SurfaceRect(bounds.x(), bounds.y() + titleSpace,
+                bounds.width(), bounds.height() - titleSpace);
+            var text = context.fitWrappedText(body, Style.EMPTY, bodyBounds, bodyScale, MIN_TEXT_SCALE);
+            drawTextBlock(context, bounds, bodyBounds, text, false, false, offsetY, outward);
         }
-        return TEXT_TOP + index * LINE_ADVANCE;
+    }
+
+    private static void drawTextBlock(WorldUiRenderContext context, SurfaceRect viewport, SurfaceRect bounds,
+                                      WorldUiTextCache.TextBlock text, boolean centerX, boolean centerY,
+                                      double offsetY, double outward) {
+        double y = bounds.y() + offsetY;
+        if (centerY) y += (bounds.height() - text.height()) / 2.0D;
+        for (var line : text.lines()) {
+            if (y + text.lineHeight() > viewport.bottom() + 0.0001D) break;
+            if (line.width() > 0 && y >= viewport.y()) {
+                double x = bounds.x();
+                if (centerX) x += (bounds.width() - line.width() * text.scale()) / 2.0D;
+                context.drawText(line, x, y, text.scale(), text.scale(), outward, CONTENT_COLOR);
+            }
+            y += text.lineAdvance();
+        }
+    }
+
+    static SurfaceRect textBounds(SurfaceRect viewport) {
+        // The corner tiles extend farther into the viewport than the straight edges.
+        double insetX = Math.min(TEXT_INSET_X, viewport.width() / 4.0D);
+        return new SurfaceRect(viewport.x() + insetX, viewport.y() + TEXT_INSET_Y,
+            viewport.width() - insetX * 2, viewport.height() - TEXT_INSET_Y * 2);
     }
 
     static List<BackgroundBand> backgroundBands(SurfaceRect viewport) {
@@ -364,17 +403,24 @@ public final class MicroficheReader {
         public static Content empty() {
             return EMPTY;
         }
+
+        String plainText() {
+            return String.join("\n", textLines.stream().map(TextLine::plainText).toList());
+        }
     }
 
     /** Splits both decoded line breaks and user-entered \n escape sequences. */
     public static List<String> manualLines(String text) {
-        String normalized = Objects.requireNonNull(text, "text")
+        return List.of(normalizeLineBreaks(text).split("\n", -1));
+    }
+
+    public static String normalizeLineBreaks(String text) {
+        return text
             .replace("\\r\\n", "\n")
             .replace("\\n", "\n")
             .replace("\\r", "\n")
             .replace("\r\n", "\n")
             .replace('\r', '\n');
-        return List.of(normalized.split("\n", -1));
     }
 
     public record TextLine(Component text) {

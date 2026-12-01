@@ -56,6 +56,10 @@ public final class ClientPacketDispatcher {
         handler.openNavigationGuideSettings(packet);
     }
 
+    public static void openMassTrimSettings(OpenMassTrimSettingsPacket packet) {
+        handler.openMassTrimSettings(packet);
+    }
+
 
 
     public static void openSupplyCatalog(SupplyCatalogPacket packet) {
@@ -108,6 +112,7 @@ public final class ClientPacketDispatcher {
         }
         default void openNavigationGuideSettings(OpenNavigationGuideSettingsPacket packet) {
         }
+        default void openMassTrimSettings(OpenMassTrimSettingsPacket packet) {}
         default void syncCargoGoodCatalog(ItemCargoCatalogPacket packet) {
         }
         default void syncItemCargoClassifications(ItemCargoClassificationsPacket packet) {

@@ -182,9 +182,9 @@ public final class HandbookMarkdown {
             || line.startsWith("~~~") || line.startsWith("|") || line.startsWith("<") || line.equals("---");
     }
 
-    private List<Span> inline(String text, int line) { return inline(text, line, null); }
+    private List<Span> inline(String text, int line) { return inline(text, line, null, false); }
 
-    private List<Span> inline(String text, int line, ResourceLocation inheritedLink) {
+    private List<Span> inline(String text, int line, ResourceLocation inheritedLink, boolean inheritedPonder) {
         var result = new ArrayList<Span>();
         var buffer = new StringBuilder();
         boolean bold = false;
@@ -195,14 +195,14 @@ public final class HandbookMarkdown {
                 buffer.append(text.charAt(index + 1)); index += 2; continue;
             }
             if (text.startsWith("**", index)) {
-                flush(result, buffer, bold, false, inheritedLink);
+                flush(result, buffer, bold, false, inheritedLink, inheritedPonder);
                 bold = !bold; index += 2; continue;
             }
             if (ch == '`') {
                 int end = text.indexOf('`', index + 1);
                 if (end >= 0) {
-                    flush(result, buffer, bold, false, inheritedLink);
-                    result.add(new Span(text.substring(index + 1, end), bold, true, inheritedLink));
+                    flush(result, buffer, bold, false, inheritedLink, inheritedPonder);
+                    result.add(new Span(text.substring(index + 1, end), bold, true, inheritedLink, inheritedPonder));
                     index = end + 1; continue;
                 }
             }
@@ -216,14 +216,15 @@ public final class HandbookMarkdown {
                     if (end >= 0) {
                         String target = text.substring(close + 2, end);
                         try {
-                            if (!target.startsWith("entry:")) throw new IllegalArgumentException();
-                            ResourceLocation link = resource(target.substring(6));
-                            flush(result, buffer, bold, false, inheritedLink);
-                            for (Span span : inline(text.substring(index + 1, close), line, link)) {
-                                result.add(new Span(span.text(), bold || span.bold(), span.code(), link));
+                            boolean ponder = target.startsWith("ponder:");
+                            if (!ponder && !target.startsWith("entry:")) throw new IllegalArgumentException();
+                            ResourceLocation link = resource(target.substring(ponder ? 7 : 6));
+                            flush(result, buffer, bold, false, inheritedLink, inheritedPonder);
+                            for (Span span : inline(text.substring(index + 1, close), line, link, ponder)) {
+                                result.add(new Span(span.text(), bold || span.bold(), span.code(), link, ponder));
                             }
                         } catch (IllegalArgumentException exception) {
-                            problem(line, "Links must name entry:namespace:category/article");
+                            problem(line, "Links must name entry:namespace:category/article or ponder:namespace:item");
                             buffer.append(text, index, end + 1);
                         }
                         index = end + 1; continue;
@@ -235,7 +236,7 @@ public final class HandbookMarkdown {
             }
             buffer.append(ch); index++;
         }
-        flush(result, buffer, bold, false, inheritedLink);
+        flush(result, buffer, bold, false, inheritedLink, inheritedPonder);
         if (bold) diagnostic(line, false, "Unclosed ** emphasis");
         return List.copyOf(result);
     }
@@ -248,8 +249,8 @@ public final class HandbookMarkdown {
         return -1;
     }
 
-    private static void flush(List<Span> result, StringBuilder text, boolean bold, boolean code, ResourceLocation link) {
-        if (!text.isEmpty()) { result.add(new Span(text.toString(), bold, code, link)); text.setLength(0); }
+    private static void flush(List<Span> result, StringBuilder text, boolean bold, boolean code, ResourceLocation link, boolean ponder) {
+        if (!text.isEmpty()) { result.add(new Span(text.toString(), bold, code, link, ponder)); text.setLength(0); }
     }
 
     public static ResourceLocation resource(String value) {

@@ -34,8 +34,8 @@ final class PlayerShippingProfileCargoDirectoryPage {
     static void render(
         PlayerShippingProfileContent.PageCanvas canvas,
         PlayerShippingProfileViewData profile) {
-        canvas.drawCentered(Component.translatable(LANG + "index"), 8,
-            HEADING_COLOR);
+        canvas.drawFittedAtCenter(Component.translatable(LANG + "index"), 65, 11, 44, 12,
+            1.0F, 0.52F, HEADING_COLOR);
         int scrollOffset = Math.min(canvas.scrollOffset(),
             maximumScroll(profile));
         canvas.graphics().enableScissor(canvas.screenX(8),
@@ -44,9 +44,8 @@ final class PlayerShippingProfileCargoDirectoryPage {
         try {
             for (DirectoryGroup group : groups(profile)) {
                 int headingY = group.headingY() - scrollOffset;
-                canvas.drawScaled(Component.translatable(LANG + "size_group",
-                        group.sizeClass()), ENTRY_X, headingY,
-                    GROUP_SCALE, HEADING_COLOR);
+                canvas.drawFitted(Component.translatable(LANG + "size_group", group.sizeClass()),
+                    ENTRY_X, headingY, ENTRY_RIGHT - ENTRY_X, 7, GROUP_SCALE, 0.4F, HEADING_COLOR);
                 for (DirectoryEntry entry : group.entries()) {
                     renderEntry(canvas, profile, entry,
                         entry.y() - scrollOffset);
@@ -112,18 +111,14 @@ final class PlayerShippingProfileCargoDirectoryPage {
             profile.cargoContainers().get(entry.containerIndex());
         String pageNumber = String.format(Locale.ROOT, "%02d",
             entry.containerIndex() + 3);
-        int pageWidth = Math.round(canvas.font().width(pageNumber)
-            * ENTRY_SCALE);
+        int pageWidth = (int) Math.ceil(canvas.font().getSplitter().stringWidth(pageNumber) * ENTRY_SCALE);
         int pageX = ENTRY_RIGHT - pageWidth;
-        String displayName = fitName(canvas, container.displayName(),
-            pageX - ENTRY_X - 5);
-        canvas.drawScaled(Component.literal(displayName), ENTRY_X,
-            renderedY, ENTRY_SCALE, HEADING_COLOR);
-        canvas.drawScaled(Component.literal(pageNumber), pageX, renderedY,
-            ENTRY_SCALE, HEADING_COLOR);
+        var name = canvas.drawFitted(Component.literal(container.displayName()), ENTRY_X, renderedY,
+            pageX - ENTRY_X - 5, ROW_HEIGHT, ENTRY_SCALE, 0.38F, HEADING_COLOR);
+        canvas.drawFitted(Component.literal(pageNumber), pageX, renderedY,
+            pageWidth, ROW_HEIGHT, ENTRY_SCALE, 0.38F, HEADING_COLOR);
 
-        int nameWidth = Math.round(canvas.font().width(displayName)
-            * ENTRY_SCALE);
+        int nameWidth = name.width(canvas.font().getSplitter());
         int leaderStart = ENTRY_X + nameWidth + 2;
         int leaderEnd = pageX - 2;
         int leaderY = renderedY + 3;
@@ -154,19 +149,6 @@ final class PlayerShippingProfileCargoDirectoryPage {
         canvas.graphics().fill(canvas.screenX(125), canvas.screenY(thumbY),
             canvas.screenX(128), canvas.screenY(thumbY + thumbHeight),
             SCROLL_THUMB_COLOR);
-    }
-
-    private static String fitName(
-        PlayerShippingProfileContent.PageCanvas canvas, String value,
-        int availableWidth) {
-        String safe = value == null ? "" : value;
-        int nativeWidth = Math.max(1, (int) Math.floor(availableWidth
-            / ENTRY_SCALE));
-        if (canvas.font().width(safe) <= nativeWidth) return safe;
-        String suffix = "…";
-        int contentWidth = Math.max(1, nativeWidth
-            - canvas.font().width(suffix));
-        return canvas.font().plainSubstrByWidth(safe, contentWidth) + suffix;
     }
 
     private static List<DirectoryGroup> groups(

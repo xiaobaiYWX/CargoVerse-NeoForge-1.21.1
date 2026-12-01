@@ -1,5 +1,6 @@
 package cn.or15.cargoverse.client.preview;
 
+import cn.or15.cargoverse.client.gui.GuiTextLayout;
 import cn.or15.cargoverse.menu.CargoStructurePreviewSnapshot;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -9,6 +10,7 @@ import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.network.chat.FormattedText;
 
 public final class CargoStructurePreview {
     private CargoStructurePreview() {
@@ -85,8 +87,7 @@ public final class CargoStructurePreview {
 
     private static void drawUnavailable(GuiGraphics graphics, Font font, int x, int y, int width, int height, int color, String text) {
         String safeText = text == null || text.isBlank() ? "-" : text;
-        int textX = x + Math.max(0, (width - font.width(safeText)) / 2);
-        int textY = y + Math.max(0, (height - 8) / 2);
-        graphics.drawString(font, safeText, textX, textY, color, false);
+        GuiTextLayout.drawFitted(graphics, font, FormattedText.of(safeText),
+            x + 2, y, width - 4, height, 1.0F, 0.7F, GuiTextLayout.Alignment.CENTER, color);
     }
 }

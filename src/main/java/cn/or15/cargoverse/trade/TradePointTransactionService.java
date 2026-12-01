@@ -24,23 +24,6 @@ public final class TradePointTransactionService {
         recordTrade(level, id, good, value, units, true);
     }
 
-    /** Records a direct-VB item-shop purchase without ItemCargoKey throughput. */
-    public static void recordShopSale(ServerLevel level, String id,
-                                      long paymentValue) {
-        if (!TradePointRegistrationService.isActive(level, id)) return;
-        var data = TradePointEconomySavedData.get(level);
-        if (data == null) return;
-        var state = TradePointDayProcessor.recoveredState(level, id);
-        data.put(new TradePointState(state.tradePointId(),
-            state.prosperityLevel(), state.prosperityExperience(),
-            add(state.totalTradeValue(), paymentValue), state.totalCargoBought(),
-            state.totalCargoSold(), level.getGameTime(),
-            add(state.currentDayTradeValue(), paymentValue), state.lastSettledDay(),
-            state.resourceCatalog(), state.outputCargoUnits(),
-            state.currentDayAcquisitionUnits(), state.currentDayShopSales(),
-            state.cargoGoodEconomy(), state.supply()));
-    }
-
     private static void recordTrade(ServerLevel level, String id, String good,
                                     int value, int units,
                                     boolean input) {
@@ -98,7 +81,7 @@ public final class TradePointTransactionService {
             add(state.currentDayTradeValue(), value),
             state.lastSettledDay(), state.resourceCatalog(),
             state.outputCargoUnits(), dailyAcquisitions,
-            state.currentDayShopSales(), economy, state.supply());
+            economy, state.supply());
     }
 
     private static long add(long left, long right) {

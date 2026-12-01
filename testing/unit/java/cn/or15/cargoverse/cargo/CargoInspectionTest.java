@@ -1,5 +1,6 @@
 package cn.or15.cargoverse.cargo;
 
+import cn.or15.cargoverse.cargo.content.CargoKind;
 import org.junit.jupiter.api.Test;
 import java.util.List;
 import java.util.UUID;
@@ -49,7 +50,8 @@ class CargoInspectionTest {
         assertFalse(CargoInfoAccess.canClear(asset.ownerId(),asset.withStatus("invalid","test")));
     }
     @Test void inspectionSnapshotRoundTripsWithoutNativeCargoOrTransportRules() {
-        var view=new CargoInspectionView(42,"Box","Stone","minecraft:stone","12","Owner","100 VB","45 Kpg",5,true,
+        var view=new CargoInspectionView(42,"Box","Stone","minecraft:stone","12","Owner",
+            new CargoInspectionView.RemainingSpace(CargoKind.SOLID,16),"45 Kpg",5,true,
             List.of(CargoInspectionView.Entry.ability("cargoverse:sealing","description.test",List.of("2","param"),"icon.test")),
             List.of(new CargoInspectionView.Entry("transport.cargoverse.property.heat_sensitive","20 TU","transport.cargoverse.risk.safe",
                 new CargoInspectionGauge(CargoInspectionGauge.Kind.TEMPERATURE,-20,60,5.0,30.0,20.0,"TU")),
@@ -62,25 +64,38 @@ class CargoInspectionTest {
     @Test void malformedRowCountsAreRejectedRatherThanTruncated() {
         var b=new FriendlyByteBuf(Unpooled.buffer());
         try {
-            b.writeVarLong(42);for(int i=0;i<8;i++)b.writeUtf("");
+            b.writeVarLong(42);for(int i=0;i<5;i++)b.writeUtf("");
+            b.writeBoolean(false);b.writeUtf("");
             b.writeVarLong(0);b.writeBoolean(false);b.writeVarInt(33);
             assertThrows(IllegalArgumentException.class,()->CargoInspectionView.read(b));
         } finally{b.release();}
     }
     @Test void capabilityArgumentsAreBoundedAndStatusReadingsRoundTrip() {
         assertThrows(IllegalArgumentException.class,()->CargoInspectionView.Entry.ability("type","key",java.util.Collections.nCopies(17,"x"),"icon"));
-        var view=new CargoInspectionView(1,"","","","","","","",0,false,List.of(),
+        var view=new CargoInspectionView(1,"","","","","",null,"",0,false,List.of(),
             List.of(new CargoInspectionView.Entry("reading","value","state",null)));
         var encoded=new FriendlyByteBuf(Unpooled.buffer());
         try { view.write(encoded); assertEquals(view,CargoInspectionView.read(encoded)); }
         finally { encoded.release(); }
         var b=new FriendlyByteBuf(Unpooled.buffer());
         try {
-            b.writeVarLong(1);for(int i=0;i<8;i++)b.writeUtf("");
+            b.writeVarLong(1);for(int i=0;i<5;i++)b.writeUtf("");
+            b.writeBoolean(false);b.writeUtf("");
             b.writeVarLong(0);b.writeBoolean(false);b.writeVarInt(1);
             b.writeUtf("type");b.writeUtf("key");b.writeUtf("icon");b.writeBoolean(false);b.writeVarInt(17);
             assertThrows(IllegalArgumentException.class,()->CargoInspectionView.read(b));
         } finally{b.release();}
+    }
+    @Test void remainingItemSpaceUsesSnapshotCapacityAndClampsToZero() {
+        var asset = CargoContainerSavedDataTest.loaded(42);
+        assertEquals(new CargoInspectionView.RemainingSpace(CargoKind.SOLID, 16),
+            CargoInspectionProjection.remainingSpace(asset));
+        assertEquals(new CargoInspectionView.RemainingSpace(CargoKind.SOLID, 28),
+            CargoInspectionProjection.remainingSpace(asset.withLoad(CargoLoad.EMPTY)));
+        for (int count : List.of(28, 30)) {
+            assertEquals(new CargoInspectionView.RemainingSpace(CargoKind.SOLID, 0),
+                CargoInspectionProjection.remainingSpace(asset.withLoad(CargoTestFixtures.load(count, 0))));
+        }
     }
     @Test void transportLossSurvivesUnloadCopiesAndPersistenceButLoadingResetsIt() {
         var asset=CargoContainerSavedDataTest.loaded(42).withTransportLoss(12);
@@ -115,7 +130,8 @@ class CargoInspectionTest {
     }
     @Test void livingHeaderRoundTripsAndLeavesConditionRowsIndependent() {
         var header=new CargoInspectionView.LivingSummary(300,900,1024,1);
-        var view=new CargoInspectionView(42,"Box","Sheep","cargoverse:living/minecraft/sheep","300 mob","Owner","0 VB","30 Kpg",0,true,List.of(),List.of(),header);
+        var view=new CargoInspectionView(42,"Box","Sheep","cargoverse:living/minecraft/sheep","300 mob","Owner",
+            new CargoInspectionView.RemainingSpace(CargoKind.LIVING,124),"30 Kpg",0,true,List.of(),List.of(),header);
         assertEquals("Sheepx300",view.cargoLabel());assertEquals("900/1024",header.slots());assertEquals("0.5",header.hearts());
         assertEquals("1",new CargoInspectionView.LivingSummary(1,3,32,2).hearts());
         var b=new FriendlyByteBuf(Unpooled.buffer());

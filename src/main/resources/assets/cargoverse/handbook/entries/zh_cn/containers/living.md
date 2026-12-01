@@ -28,4 +28,6 @@ PDA 显示最低生命、数量与已用舱位。运输伤害作用于个体，�
 
 玩家围场装载成功后，原地生物消失、柜内数量增加；卸载后核对世界里的生物和柜内余量。
 
-建设方法见[围场与生物交接](entry:cargoverse:player_trade_points/enclosure)，私人搬运见[工厂与货柜装卸](entry:cargoverse:player_trade_points/factory_transfer)。
+[Ponder：围场与生物交接设施](ponder:cargoverse:enclosure_core)
+
+容量规则见[围场与生物交接](entry:cargoverse:player_trade_points/enclosure)，私人搬运见[工厂与货柜装卸](entry:cargoverse:player_trade_points/factory_transfer)。

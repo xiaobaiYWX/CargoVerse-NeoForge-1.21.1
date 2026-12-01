@@ -5,7 +5,6 @@ public enum PlayerTradePointComponentType {
     LOADER(PlayerTradePointReadiness.LOADER),
     UNLOADER(PlayerTradePointReadiness.UNLOADER),
     BEACON(PlayerTradePointReadiness.BEACON),
-    INFORMATION_CABINET(PlayerTradePointReadiness.INFORMATION_CABINET),
     ENCLOSURE_CORE(PlayerTradePointReadiness.ENCLOSURE_CORE);
 
     private final PlayerTradePointReadiness readiness;

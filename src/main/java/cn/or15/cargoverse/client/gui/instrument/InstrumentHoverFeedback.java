@@ -14,6 +14,11 @@ import java.util.Optional;
 final class InstrumentHoverFeedback {
     static void render(WorldUiRenderContext context, SurfaceRect bounds,
                        InstrumentInfo info) {
+        render(context, bounds, info, 0.0D);
+    }
+
+    static void render(WorldUiRenderContext context, SurfaceRect bounds,
+                       InstrumentInfo info, double surfaceOutward) {
         if (!context.interactionsVisible() || !WorldUiHoverResolver.canHover()) return;
         double reach = Math.sqrt(WorldUiInteractionService.DEFAULT_MAX_REACH_SQUARED)
             + WorldUiInteractionService.DEFAULT_PLANE_TOLERANCE;
@@ -21,7 +26,7 @@ final class InstrumentHoverFeedback {
         if (hit.isEmpty() || !bounds.contains(
             hit.get().canvasX(), hit.get().canvasY())) return;
 
-        drawOutline(context, bounds);
+        drawOutline(context, bounds, surfaceOutward + WorldUiRenderLayers.INTERACTION);
         InstrumentHoverHud.offer(info, WorldUiHoverResolver.distanceSquared(hit.get()));
     }
 
@@ -32,22 +37,22 @@ final class InstrumentHoverFeedback {
     }
 
     private static void drawOutline(WorldUiRenderContext context,
-                                    SurfaceRect bounds) {
+                                    SurfaceRect bounds, double outward) {
         double thickness = outlineThickness(bounds);
         double innerHeight = bounds.height() - thickness * 2.0D;
         context.fillColor(new SurfaceRect(bounds.x(), bounds.y(),
                 bounds.width(), thickness),
-            WorldUiRenderLayers.INTERACTION, CargoUiPalette.ACCENT);
+            outward, CargoUiPalette.ACCENT);
         context.fillColor(new SurfaceRect(bounds.x(), bounds.bottom() - thickness,
                 bounds.width(), thickness),
-            WorldUiRenderLayers.INTERACTION, CargoUiPalette.ACCENT);
+            outward, CargoUiPalette.ACCENT);
         if (innerHeight <= 0.0D) return;
         context.fillColor(new SurfaceRect(bounds.x(), bounds.y() + thickness,
                 thickness, innerHeight),
-            WorldUiRenderLayers.INTERACTION, CargoUiPalette.ACCENT);
+            outward, CargoUiPalette.ACCENT);
         context.fillColor(new SurfaceRect(bounds.right() - thickness,
                 bounds.y() + thickness, thickness, innerHeight),
-            WorldUiRenderLayers.INTERACTION, CargoUiPalette.ACCENT);
+            outward, CargoUiPalette.ACCENT);
     }
 
     private InstrumentHoverFeedback() {

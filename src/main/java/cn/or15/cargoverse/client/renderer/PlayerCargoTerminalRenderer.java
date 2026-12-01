@@ -69,7 +69,8 @@ public final class PlayerCargoTerminalRenderer
         boolean loading = terminal.terminalType() == PlayerCargoTerminalType.LOADER;
         if (level != null) {
             var flight = playback == null ? terminal.transferFlight() : playback.flight(terminal.getBlockPos());
-            double time = playback == null ? level.getGameTime() + partialTick : playback.time(partialTick);
+            double time = playback == null
+                ? DroneRenderTime.atFrame(level.getGameTime(), partialTick) : playback.time(partialTick);
             TradeCargoDroneRenderer.render(terminal.getBlockPos(), state.getValue(PlayerCargoTerminalBlock.FACING),
                 !loading, true, "", flight, time, state, poseStack, buffers, packedLight);
         }

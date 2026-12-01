@@ -39,7 +39,8 @@ class BuiltinItemTransportDataTest {
         assertEquals(ItemPropertyDefinition.fallback(),c.rules.resolve(id("addon:unconfigured")));
     }
     @Test void transportTestCargoDeclaresEveryCurrentCondition() throws Exception {
-        var path=DATA.resolve("cargoverse/cargoverse_item_properties/solid/transport_test_cargo.json");
+        var path=CargoVerseTestKit.projectRoot()
+            .resolve("testing/dev/resources/data/cargoverse/cargoverse_item_properties/solid/transport_test_cargo.json");
         var json=JsonParser.parseString(Files.readString(path)).getAsJsonObject();
         var cargo=ItemPropertyDefinition.fromJson(id("cargoverse:solid/transport_test_cargo"),json).snapshot();
         var names=TransportTypes.CONDITIONS.stream().map(TransportTypes.Type::name).sorted().toList();
@@ -57,10 +58,9 @@ class BuiltinItemTransportDataTest {
     }
     @Test void reviewedMassTiersPreserveMaterialFamiliesAndAdmission() throws Exception {
         var c=catalog();
-        var tiers=Set.of(0.0,0.1,0.2,0.5,1.0,1.5,2.0,3.0,5.0);
+        var tiers=Set.of(0.0, 0.01, 0.05, 0.1, 0.2);
         for(var p:c.properties) {
             assertTrue(tiers.contains(p.massPerItem()),p.item().toString());
-            assertEquals(Math.rint(p.massPerItem()*10),p.massPerItem()*10);
             assertTrue(p.requirements().isEmpty(),"Legacy affix metadata survived migration");
             if(p.admission()==ItemAdmissionPolicy.BLOCKED) assertEquals(0,p.massPerItem());
             if(p.item().getPath().startsWith("decal_")) {
@@ -71,12 +71,15 @@ class BuiltinItemTransportDataTest {
         }
         var r=c.rules;
         for(String item:List.of("stone","stone_bricks","end_stone","end_stone_bricks"))
-            assertEquals(0.1,r.resolve(id("minecraft:"+item)).unitMass());
+            assertEquals(0.01,r.resolve(id("minecraft:"+item)).unitMass());
         for(String item:List.of("oak_log","oak_planks","oak_stairs"))
-            assertEquals(0.1,r.resolve(id("minecraft:"+item)).unitMass());
-        assertEquals(0.1,r.resolve(id("minecraft:raw_iron")).unitMass());
-        assertEquals(0.1,r.resolve(id("create:crushed_raw_iron")).unitMass());
-        assertEquals(0.1,r.resolve(id("create:crushing_wheel")).unitMass());
+            assertEquals(0.01,r.resolve(id("minecraft:"+item)).unitMass());
+        assertEquals(0.01,r.resolve(id("minecraft:raw_iron")).unitMass());
+        assertEquals(0.01,r.resolve(id("create:crushed_raw_iron")).unitMass());
+        assertEquals(0.05,r.resolve(id("create:crushing_wheel")).unitMass());
+        assertEquals(0.05,r.resolve(id("minecraft:iron_block")).unitMass());
+        assertEquals(0.1,r.resolve(id("minecraft:anvil")).unitMass());
+        assertEquals(0.2,r.resolve(id("cargoverse:void_settlement_unit")).unitMass());
         assertFalse(r.resolve(id("cargoverse:enclosure_core")).defaultSource());
     }
     @Test void declarationsChooseDifferentDecalsForTheSameSolidForm() throws Exception {
@@ -93,13 +96,13 @@ class BuiltinItemTransportDataTest {
         assertEquals(1,glass.properties().impact().damageAmount());
         assertEquals(cn.or15.cargoverse.cargo.transport.model.TransportPresentation.Trait.FRAGILE.bit(),
             r.classifications().details().get(id("minecraft:glass")).traits());
-        assertEquals(320,r.resolve(id("minecraft:stone")).withStackSize(64).massFor(3200));
-        assertEquals(80,r.resolve(id("minecraft:egg")).withStackSize(16).massFor(800));
-        assertEquals(25,r.resolve(id("minecraft:iron_pickaxe")).withStackSize(1).massFor(50));
-        assertEquals(6.5,r.resolve(id("minecraft:stone")).withStackSize(64).massFor(65));
+        assertEquals(32,r.resolve(id("minecraft:stone")).withStackSize(64).massFor(3200));
+        assertEquals(8,r.resolve(id("minecraft:egg")).withStackSize(16).massFor(800));
+        assertEquals(5,r.resolve(id("minecraft:iron_pickaxe")).withStackSize(1).massFor(50));
+        assertEquals(0.7,r.resolve(id("minecraft:stone")).withStackSize(64).massFor(65));
         assertEquals(0,r.resolve(id("minecraft:feather")).withStackSize(64).massFor(3200));
         var frozen=glass.withStackSize(16);
-        assertEquals(1.6,frozen.massFor(16));
+        assertEquals(0.2,frozen.massFor(16));
         assertEquals(frozen.massFor(16),glass.withStackSize(64).massFor(16));
         assertEquals(16,frozen.stackSize());
         assertEquals(64,glass.withStackSize(64).stackSize());

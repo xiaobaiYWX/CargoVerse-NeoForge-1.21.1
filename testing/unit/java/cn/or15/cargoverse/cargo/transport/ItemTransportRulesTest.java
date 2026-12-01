@@ -43,7 +43,7 @@ class ItemTransportRulesTest {
     @Test void oneFileControlsOnlyItsItemAndFallbackIsCodeOwned() {
         var cake=property(CAKE.toString(),json());var rules=compile(List.of(cake));
         assertEquals(cake.snapshot(),rules.resolve(CAKE));assertEquals(1,rules.classifiedItemCount());
-        var fallback=rules.resolve(POTATO);assertTrue(fallback.defaultSource());assertEquals(0.1,fallback.unitMass());
+        var fallback=rules.resolve(POTATO);assertTrue(fallback.defaultSource());assertEquals(0.01,fallback.unitMass());
         assertEquals(CargoClass.SOLID,fallback.cargoClass());assertEquals(ItemPropertyDefinition.DEFAULT_DECAL,fallback.decal());
         assertEquals(0,compile(List.of()).classifiedItemCount());
     }
@@ -102,9 +102,15 @@ class ItemTransportRulesTest {
         }
     }
     @Test void totalMassUsesOneUpwardTenthEvenWithHighPrecisionRules() {
-        assertEquals(0.3,property(CAKE.toString(),json()).snapshot().massFor(3));var value=json();value.addProperty("mass_per_item",0.3);
-        assertEquals(0.9,property(CAKE.toString(),value).snapshot().massFor(3));value.addProperty("mass_per_item",1_000_000);
-        assertEquals(1_000_000D*Integer.MAX_VALUE,property(CAKE.toString(),value).snapshot().massFor(Integer.MAX_VALUE));
+        assertEquals(0.3, property(CAKE.toString(), json()).snapshot().massFor(3));
+        var value = json();
+        value.addProperty("mass_per_item", 0.01);
+        var light = property(CAKE.toString(), value).snapshot();
+        assertEquals(0.1, light.massFor(1));
+        assertEquals(0.2, light.massFor(17));
+        assertEquals(1310.8, light.massFor(131072));
+        value.addProperty("mass_per_item", 0.05);
+        assertEquals(0.2, property(CAKE.toString(), value).snapshot().massFor(3));
         var frozen = JsonParser.parseString("""
             {"schema_version":3,"cargo_class":"solid","unit_mass":0.055556,"admission_policy":"standard",
              "decal":"cargoverse:decal_none","transport":{},"transport_requirements":[]}
@@ -112,11 +118,13 @@ class ItemTransportRulesTest {
         assertEquals(4.6, ItemTransportProfile.fromSnapshot(id("saved:powder"), frozen).snapshot().massFor(81));
     }
 
-    @Test void authoredMassAllowsZeroAndRejectsValuesBetweenTenths() {
+    @Test void authoredMassAcceptsOnlyTheFiveTiers() {
         var value = json();
-        value.addProperty("mass_per_item", 0);
-        assertEquals(0, property(CAKE.toString(), value).massPerItem());
-        for (double invalid : new double[]{0.05, 0.15}) {
+        for (double allowed : new double[]{0, 0.01, 0.05, 0.1, 0.2}) {
+            value.addProperty("mass_per_item", allowed);
+            assertEquals(allowed, property(CAKE.toString(), value).massPerItem());
+        }
+        for (double invalid : new double[]{-0.01, 0.001, 0.02, 0.15, 0.3, 1_000_000}) {
             value.addProperty("mass_per_item", invalid);
             assertThrows(IllegalArgumentException.class, () -> property(CAKE.toString(), value));
         }

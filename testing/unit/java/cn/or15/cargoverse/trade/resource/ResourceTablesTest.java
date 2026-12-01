@@ -4,34 +4,65 @@ import org.junit.jupiter.api.Test;
 import java.util.Map;
 import static org.junit.jupiter.api.Assertions.*;
 class ResourceTablesTest {
-    @Test void formalLivingRoutesHaveFiniteSupplyDemandAndSupportedLandSpecies() throws Exception {
+    @Test void formalLivingMarketsHaveFiniteBudgetsAndSupportedSpecies() throws Exception {
         var tables = ResourceTables.fromJson(TradePointTestData.bundled(ResourceTableDefinition.DIRECTORY));
-        var sources = new java.util.HashSet<net.minecraft.resources.ResourceLocation>();
-        var destination = tables.all().stream().filter(t -> t.id().getPath().equals("market/sky_station/skycity_market"))
-            .findFirst().orElseThrow();
-        var demand = destination.acquisitions().stream()
-            .filter(r -> r.identity().kind() == cn.or15.cargoverse.cargo.content.CargoKind.LIVING)
-            .collect(java.util.stream.Collectors.toMap(r -> r.identity().key(), r -> r));
+        var formal = tables.all().stream().filter(t -> !t.id().getPath().startsWith("market/test_station/")).toList();
+        var species = new java.util.HashSet<net.minecraft.resources.ResourceLocation>();
         for (var table : tables.all()) {
             if (table.id().getPath().startsWith("market/test_station/")) continue;
             for (var sale : table.sales()) {
                 if (!(sale.identity() instanceof cn.or15.cargoverse.cargo.entity.LivingCargoIdentity living)) continue;
-                assertTrue(sources.add(living.entityType()), "Duplicate formal supplier for first-batch species");
+                species.add(living.entityType());
                 assertTrue(sale.tracked() && sale.initial() > 0 && sale.capacity() >= sale.initial()
                     && sale.dailyRestock() > 0 && sale.dailyRestock() <= sale.capacity());
-                var buy = demand.get(living.key());
-                assertNotNull(buy, "Missing receiving station for " + living.entityType());
-                assertTrue(buy.dailyLimit() > 0 && buy.unitPrice() > sale.unitPrice());
-                var path = cn.or15.cargoverse.test.CargoVerseTestKit.projectRoot()
-                    .resolve("src/main/resources/data/" + living.entityType().getNamespace()
-                        + "/cargoverse_entity_properties/living/" + living.entityType().getPath() + ".json");
-                var definition = TradePointTestData.json(java.nio.file.Files.readString(path));
-                assertFalse(definition.has("environment"));
+                assertTrue(formal.stream().filter(other -> !other.id().equals(table.id()))
+                    .flatMap(other -> other.acquisitions().stream())
+                    .anyMatch(buy -> buy.identity().equals(living) && buy.unitPrice() > sale.unitPrice()),
+                    "No inter-station delivery option for " + table.id() + ": " + living);
+                assertFalse(table.acquisitions().stream().anyMatch(buy -> buy.identity().equals(living)),
+                    "Same-station living overlap: " + table.id());
+            }
+            for (var buy : table.acquisitions()) {
+                if (!(buy.identity() instanceof cn.or15.cargoverse.cargo.entity.LivingCargoIdentity living)) continue;
+                species.add(living.entityType());
+                assertTrue(buy.dailyLimit() > 0, "Unlimited living farm payout: " + table.id());
+                assertTrue(buy.unitPrice() > 0 && buy.licenseExperiencePerItem() >= 0);
             }
         }
-        assertEquals(java.util.Set.of(TradePointTestData.id("minecraft:cow"), TradePointTestData.id("minecraft:pig"),
-            TradePointTestData.id("minecraft:sheep"), TradePointTestData.id("minecraft:chicken")), sources);
-        assertEquals(sources.size(), demand.size());
+        assertFalse(species.contains(TradePointTestData.id("minecraft:wither")));
+        assertFalse(species.contains(TradePointTestData.id("minecraft:ender_dragon")));
+        for (var entity : species) {
+            var fileId = net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(entity.getNamespace(), "living/" + entity.getPath());
+            var path = cn.or15.cargoverse.test.CargoVerseTestKit.projectRoot()
+                .resolve("src/main/resources/data/" + entity.getNamespace() + "/cargoverse_entity_properties/" + fileId.getPath() + ".json");
+            var definition = cn.or15.cargoverse.cargo.entity.EntityPropertyDefinition.fromJson(fileId,
+                TradePointTestData.json(java.nio.file.Files.readString(path)));
+            assertEquals(entity, definition.entity());
+            assertTrue(definition.spaceUnits() > 0);
+        }
+    }
+    @Test void manufacturerLivingRolesIncludeBreedingResearchAndDefense() throws Exception {
+        var tables = ResourceTables.fromJson(TradePointTestData.bundled(ResourceTableDefinition.DIRECTORY));
+        var vbs = tables.all().stream().filter(t -> t.id().getPath().equals("factory/sky_station/biosystems_station")).findFirst().orElseThrow();
+        var hri = tables.all().stream().filter(t -> t.id().getPath().equals("factory/sky_station/precision_center")).findFirst().orElseThrow();
+        var bds = tables.all().stream().filter(t -> t.id().getPath().equals("factory/sky_station/defense_arsenal")).findFirst().orElseThrow();
+        for (String name : java.util.List.of("cow", "pig", "sheep")) {
+            var identity = new cn.or15.cargoverse.cargo.entity.LivingCargoIdentity(TradePointTestData.id("minecraft:" + name));
+            assertTrue(vbs.sales().stream().anyMatch(r -> r.identity().equals(identity) && r.minProsperityLevel() <= 1));
+        }
+        for (String name : java.util.List.of("chicken", "rabbit", "bee", "cod", "salmon")) {
+            var identity = new cn.or15.cargoverse.cargo.entity.LivingCargoIdentity(TradePointTestData.id("minecraft:" + name));
+            assertTrue(vbs.acquisitions().stream().anyMatch(r -> r.identity().equals(identity)));
+        }
+        for (String name : java.util.List.of("zombie", "creeper", "guardian", "shulker")) {
+            var identity = new cn.or15.cargoverse.cargo.entity.LivingCargoIdentity(TradePointTestData.id("minecraft:" + name));
+            assertTrue(hri.acquisitions().stream().anyMatch(r -> r.identity().equals(identity)));
+            assertFalse(tables.all().stream().filter(t -> !t.id().getPath().startsWith("market/test_station/"))
+                .flatMap(t -> t.sales().stream()).anyMatch(r -> r.identity().equals(identity)));
+        }
+        var golem = new cn.or15.cargoverse.cargo.entity.LivingCargoIdentity(TradePointTestData.id("minecraft:iron_golem"));
+        assertTrue(bds.sales().stream().anyMatch(r -> r.identity().equals(golem) && r.minProsperityLevel() >= 3
+            && r.dailyRestock() == 1 && r.capacity() <= 2));
     }
     @Test void nativeQuoteDiscriminatorIsExplicitAndUnsupportedKindsNeverResolveAsItems() {
         var id = TradePointTestData.id("test:typed");

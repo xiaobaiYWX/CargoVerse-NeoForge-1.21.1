@@ -67,7 +67,7 @@ public final class HandbookTextLayout {
                 Glyph glyph = glyphs.get(index);
                 if (style != null && !sameStyle(style, glyph.style())) {
                     int actual = metrics.width(text.toString(), style.bold(), style.code());
-                    runs.add(new Run(new Span(text.toString(), style.bold(), style.code(), style.link()), actual));
+                    runs.add(new Run(new Span(text.toString(), style.bold(), style.code(), style.link(), style.ponder()), actual));
                     lineWidth += actual;
                     text.setLength(0);
                 }
@@ -75,7 +75,7 @@ public final class HandbookTextLayout {
             }
             if (!text.isEmpty()) {
                 int actual = metrics.width(text.toString(), style.bold(), style.code());
-                runs.add(new Run(new Span(text.toString(), style.bold(), style.code(), style.link()), actual));
+                runs.add(new Run(new Span(text.toString(), style.bold(), style.code(), style.link(), style.ponder()), actual));
                 lineWidth += actual;
             }
             if (lineWidth > width) throw new IllegalArgumentException("Font measurement exceeds available line width");
@@ -87,7 +87,7 @@ public final class HandbookTextLayout {
 
     private static boolean sameStyle(Span first, Span second) {
         return first.bold() == second.bold() && first.code() == second.code()
-            && java.util.Objects.equals(first.link(), second.link());
+            && java.util.Objects.equals(first.link(), second.link()) && first.ponder() == second.ponder();
     }
 
     private static boolean cjk(String value) {

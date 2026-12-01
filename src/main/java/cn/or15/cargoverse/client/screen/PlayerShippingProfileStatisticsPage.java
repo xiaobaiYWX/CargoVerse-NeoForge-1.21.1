@@ -21,15 +21,18 @@ final class PlayerShippingProfileStatisticsPage {
         .withZone(ZoneId.systemDefault());
     private static final int TOTAL_TEXT_CENTER_X = 84;
     private static final int[] TOTAL_ROW_TOPS = {21, 52, 82, 113, 143, 173};
-    private static final int FIRST_VISIT_ROW = 88;
+    private static final int VISIT_HEADER_CENTER_Y = 82;
     private static final int VISIT_ROW_HEIGHT = 12;
+    private static final int VISIT_DATE_CENTER_X = 22;
+    private static final int VISIT_STATION_CENTER_X = 66;
+    private static final int VISIT_TIME_CENTER_X = 110;
 
     private PlayerShippingProfileStatisticsPage() {
     }
 
     static void renderLeft(PlayerShippingProfileContent.PageCanvas canvas,
                            PlayerShippingProfileViewData profile) {
-        drawText(canvas, text("title"), 64, 6, 43, 0.85F);
+        canvas.drawFittedAtCenter(text("title"), 64, 9, 42, 12, 0.85F, 0.43F, INK);
         var totals = profile.careerStatistics().totals();
         drawTotal(canvas, 0, "total_transport_mass", Component.literal(
             TradePointDisplayValues.tradeValue(totals.totalTransportMass()) + " Kpg"));
@@ -45,9 +48,9 @@ final class PlayerShippingProfileStatisticsPage {
                             PlayerShippingProfileViewData profile) {
         var statistics = profile.careerStatistics();
         var preferred = statistics.preferredTradePoint();
-        drawText(canvas, text("preferred_trade_point"), 92, 15, 67, 0.68F);
+        drawText(canvas, text("preferred_trade_point"), 92, 19, 67, 0.68F);
         if (preferred == null) {
-            drawText(canvas, text("no_trades"), 92, 34, 65, 0.72F);
+            drawText(canvas, text("no_trades"), 92, 38, 65, 0.72F);
         } else {
             var icon = ProsperityArtwork.level(preferred.prosperityLevel());
             double scale = 46.0 / Math.max(icon.width(), icon.height());
@@ -56,52 +59,47 @@ final class PlayerShippingProfileStatisticsPage {
             canvas.graphics().blit(ProsperityArtwork.ATLAS, canvas.screenX(32 - width / 2),
                 canvas.screenY(34 - height / 2), width, height, icon.u(), icon.v(),
                 icon.width(), icon.height(), ProsperityArtwork.ATLAS_SIZE, ProsperityArtwork.ATLAS_SIZE);
-            drawStationName(canvas, preferred.name(), 92, 31, 67, 0.82F);
-            drawText(canvas, money(preferred.amount()), 92, 45, 67, 0.85F);
+            drawStationName(canvas, preferred.name(), 92, 36, 66, 0.82F);
+            drawText(canvas, money(preferred.amount()), 92, 49, 67, 0.85F);
         }
 
-        drawText(canvas, text("recent_visits"), 63, 63, 41, 0.73F);
-        drawText(canvas, text("visit_date"), 22, 79, 30, 0.58F);
-        drawText(canvas, text("visit_station"), 66, 79, 53, 0.58F);
-        drawText(canvas, text("visit_time"), 110, 79, 31, 0.58F);
+        canvas.drawFittedAtCenter(text("recent_visits"), 63, 64, 41, 12, 0.73F, 0.43F, INK);
+        drawText(canvas, text("visit_date"), VISIT_DATE_CENTER_X, VISIT_HEADER_CENTER_Y, 30, 0.58F);
+        drawText(canvas, text("visit_station"), VISIT_STATION_CENTER_X, VISIT_HEADER_CENTER_Y, 52, 0.58F);
+        drawText(canvas, text("visit_time"), VISIT_TIME_CENTER_X, VISIT_HEADER_CENTER_Y, 30, 0.58F);
         for (int index = 0; index < statistics.recentVisits().size(); index++) {
             var visit = statistics.recentVisits().get(index);
-            int y = FIRST_VISIT_ROW + index * VISIT_ROW_HEIGHT + 3;
+            int y = VISIT_HEADER_CENTER_Y + (index + 1) * VISIT_ROW_HEIGHT;
             Instant completed = Instant.ofEpochMilli(visit.completedAtEpochMillis());
             String date = visit.completedAtEpochMillis() > 0 ? DATE.format(completed) : "-";
             String time = visit.completedAtEpochMillis() > 0 ? TIME.format(completed) : "-";
-            drawText(canvas, Component.literal(date), 22, y, 30, 0.55F);
-            drawStationName(canvas, visit.stationName(), 66, y, 52, 0.68F);
-            drawText(canvas, Component.literal(time), 110, y, 31, 0.59F);
+            drawText(canvas, Component.literal(date), VISIT_DATE_CENTER_X, y, 30, 0.55F);
+            drawStationName(canvas, visit.stationName(), VISIT_STATION_CENTER_X, y, 52, 0.68F);
+            drawText(canvas, Component.literal(time), VISIT_TIME_CENTER_X, y, 30, 0.59F);
         }
     }
 
     private static void drawTotal(PlayerShippingProfileContent.PageCanvas canvas, int row,
                                   String label, Component value) {
         int top = TOTAL_ROW_TOPS[row];
-        drawText(canvas, text(label), TOTAL_TEXT_CENTER_X, top + 5, 78, 0.68F);
-        drawText(canvas, value, TOTAL_TEXT_CENTER_X, top + 14, 78, 0.92F);
+        drawText(canvas, text(label), TOTAL_TEXT_CENTER_X, top + 9, 78, 0.68F);
+        drawText(canvas, value, TOTAL_TEXT_CENTER_X, top + 18, 78, 0.92F);
     }
 
     private static void drawStationName(PlayerShippingProfileContent.PageCanvas canvas,
-                                        String name, int centerX, int y, int width, float scale) {
-        int sourceWidth = (int) (width / scale);
-        String visible = name;
-        if (canvas.font().width(name) > sourceWidth) {
-            String suffix = "...";
-            visible = canvas.font().plainSubstrByWidth(name, sourceWidth - canvas.font().width(suffix)) + suffix;
-            if (canvas.isMouseOver(centerX - width / 2, y - 1, width, 10)) {
-                var screen = Minecraft.getInstance().screen;
-                if (screen != null) screen.setTooltipForNextRenderPass(Component.literal(name));
-            }
+                                        String name, int centerX, int centerY, int width, float scale) {
+        Component title = Component.literal(name);
+        int height = 10;
+        var layout = canvas.drawFittedAtCenter(title, centerX, centerY, width, height, scale, 0.48F, INK);
+        if (layout.truncated() && canvas.isMouseOver(centerX - width / 2, centerY - height / 2, width, height)) {
+            var screen = Minecraft.getInstance().screen;
+            if (screen != null) screen.setTooltipForNextRenderPass(title);
         }
-        canvas.drawScaledCenteredAt(Component.literal(visible), centerX, y, scale, INK);
     }
 
     private static void drawText(PlayerShippingProfileContent.PageCanvas canvas, Component text,
-                                 int centerX, int y, int width, float scale) {
-        float fitted = Math.min(scale, width / (float) Math.max(1, canvas.font().width(text)));
-        canvas.drawScaledCenteredAt(text, centerX, y, fitted, INK);
+                                 int centerX, int centerY, int width, float scale) {
+        canvas.drawFittedAtCenter(text, centerX, centerY, width, 9, scale, 0.43F, INK);
     }
 
     private static Component text(String key) {

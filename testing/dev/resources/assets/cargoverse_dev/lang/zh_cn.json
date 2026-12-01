@@ -1,0 +1,20 @@
+{
+  "itemGroup.cargoverse.dev_fixtures": "CargoVerse 开发夹具",
+  "item.cargoverse.transport_test_cargo": "运输条件测试货物",
+  "block.cargoverse.instrument_test_block": "仪表测试方块",
+  "block.cargoverse.vehicle_instrument_test_block": "载具仪表测试方块",
+  "instrument.cargoverse.info.test_counter.title": "测试计数器",
+  "instrument.cargoverse.info.test_code.title": "测试代码显示",
+  "instrument.cargoverse.info.test_centered.title": "测试居中字符牌",
+  "instrument.cargoverse.info.test_percentage.title": "测试纵向百分比",
+  "instrument.cargoverse.info.test_delta.title": "测试增减指示",
+  "instrument.cargoverse.info.test_dial.title": "测试圆盘形仪表",
+  "instrument.cargoverse.info.test_compass.title": "测试指南针",
+  "instrument.cargoverse.info.test_attitude.title": "测试姿态仪",
+  "instrument.cargoverse.info.test_vertical_speed.title": "测试垂直速度表",
+  "instrument.cargoverse.info.test_compact_percentage.title": "测试紧凑百分比",
+  "instrument.cargoverse.info.test_icon.title": "测试图标监视器",
+  "instrument.cargoverse.info.test_status.title": "测试状态灯",
+  "instrument.cargoverse.info.test_microfiche.title": "测试缩微胶卷阅读机",
+  "instrument.cargoverse.info.test_hologram.title": "测试全息模型投影"
+}

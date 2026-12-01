@@ -12,12 +12,42 @@ public final class TankFluidTransfer {
         for(var list:List.of(a,b))for(var sample:list)if(!sample.isEmpty()&&amount(a,sample)!=amount(b,sample))return false;return true;
     }
     private static long amount(List<FluidStack> rows,FluidStack sample){long total=0;for(var f:rows)if(FluidStack.isSameFluidSameComponents(f,sample))total+=f.getAmount();return total;}
+
+    public static boolean hasMatchingStock(List<IFluidHandler> handlers, FluidStack sample) {
+        return handlers.stream().anyMatch(handler -> hasMatchingStock(handler, sample));
+    }
+
+    private static boolean hasMatchingStock(IFluidHandler handler, FluidStack sample) {
+        for (int tank = 0; tank < handler.getTanks(); tank++) {
+            var stored = handler.getFluidInTank(tank);
+            if (!stored.isEmpty() && FluidStack.isSameFluidSameComponents(stored, sample)) return true;
+        }
+        return false;
+    }
+
+    public static int insertable(List<IFluidHandler> handlers, FluidStack sample, int amount) {
+        if (sample.isEmpty() || amount <= 0) return 0;
+        int remaining = amount;
+        for (var handler : handlers) {
+            remaining -= simulate(handler, sample, remaining, true);
+            if (remaining == 0) break;
+        }
+        return amount - remaining;
+    }
+
+    private static int simulate(IFluidHandler handler, FluidStack sample, int amount, boolean insert) {
+        var requested = sample.copyWithAmount(amount);
+        int moved = insert ? handler.fill(requested, IFluidHandler.FluidAction.SIMULATE)
+            : handler.drain(requested, IFluidHandler.FluidAction.SIMULATE).getAmount();
+        if (moved < 0 || moved > amount) throw new IllegalStateException("Invalid fluid capability response");
+        return moved;
+    }
+
     public static Receipt execute(List<IFluidHandler> handlers,FluidStack sample,int amount,boolean insert){
         if(sample.isEmpty()||amount<=0)throw new IllegalArgumentException("Invalid fluid transfer");
         var plans=new ArrayList<Plan>();int left=amount;
-        var ordered=insert?handlers.stream().sorted(Comparator.comparingInt(h->amount(snapshot(h),sample)>0?0:1)).toList():handlers;
-        for(var handler:ordered){int moved=insert?handler.fill(sample.copyWithAmount(left),IFluidHandler.FluidAction.SIMULATE):handler.drain(sample.copyWithAmount(left),IFluidHandler.FluidAction.SIMULATE).getAmount();
-            if(moved<0||moved>left)throw new IllegalStateException("Invalid fluid capability response");
+        var ordered=insert?handlers.stream().sorted(Comparator.comparingInt(h->hasMatchingStock(h,sample)?0:1)).toList():handlers;
+        for(var handler:ordered){int moved=simulate(handler,sample,left,insert);
             if(moved>0){plans.add(new Plan(handler,moved,snapshot(handler)));left-=moved;}if(left==0)break;}
         if(left!=0)throw new IllegalStateException((insert?"Fluid storage full":"Insufficient exact fluid stock")+": handlers="+handlers.size()+", missing="+left);
         var receipt=new Receipt(sample.copyWithAmount(1));

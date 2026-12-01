@@ -188,6 +188,30 @@
         "capacity": 4,
         "daily_restock": 1
       }
+    },
+    {
+      "rule_id": "sell_living_snow_golem",
+      "type": "living",
+      "entity": "minecraft:snow_golem",
+      "unit_price": 48,
+      "stock": {
+        "initial": 2,
+        "capacity": 4,
+        "daily_restock": 1
+      },
+      "min_prosperity_level": 1
+    },
+    {
+      "rule_id": "sell_living_iron_golem",
+      "type": "living",
+      "entity": "minecraft:iron_golem",
+      "unit_price": 768,
+      "stock": {
+        "initial": 1,
+        "capacity": 2,
+        "daily_restock": 1
+      },
+      "min_prosperity_level": 3
     }
   ],
   "acquisitions": [
@@ -375,6 +399,15 @@
       "license_experience_per_item": 3,
       "daily_limit": 1024,
       "min_prosperity_level": 3
+    },
+    {
+      "rule_id": "buy_living_wolf",
+      "type": "living",
+      "entity": "minecraft:wolf",
+      "unit_price": 120,
+      "daily_limit": 2,
+      "license_experience_per_item": 3,
+      "min_prosperity_level": 2
     }
   ]
 }

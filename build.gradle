@@ -99,6 +99,23 @@ abstract class VerifyReleaseJarTask extends DefaultTask {
             }
         }
         new ZipFile(archiveFile.get().asFile).withCloseable { zip ->
+            def rootFiles = ['META-INF/MANIFEST.MF', 'META-INF/neoforge.mods.toml', 'cargoverse.mixins.json', 'pack.mcmeta'] as Set
+            def forbidden = zip.entries().findAll { entry ->
+                if (entry.directory) return false
+                String name = entry.name
+                if (name.contains('/cargoverse_dev/') ||
+                    (name =~ /(?i)(^|\/)(?:vehicle_)?instrument_test(?:_block)?[.\/]/).find() ||
+                    name.contains('/transport_test_cargo.') ||
+                    (name =~ /(?:^|\/)(?:InstrumentTest|VehicleInstrumentTest|DevFixtures)[^\/]*\.class$/).find()) return true
+                if (name.startsWith('assets/') || name.startsWith('data/')) {
+                    if (name.endsWith('.md')) return !(name ==~ /assets\/cargoverse\/handbook\/entries\/[^\/]+\/.+\.md/)
+                    return !(name ==~ /.+\.(?:json|mcmeta|nbt|png)/)
+                }
+                return !name.endsWith('.class') && !rootFiles.contains(name)
+            }
+            if (!forbidden.isEmpty()) {
+                throw new GradleException("Development files or unsupported resources in release JAR: ${forbidden*.name}")
+            }
             def metadata = zip.getEntry('META-INF/neoforge.mods.toml')
             def mixinConfig = zip.getEntry('cargoverse.mixins.json')
             if (metadata == null || mixinConfig == null) {
@@ -386,7 +403,7 @@ tasks.withType(JavaCompile).configureEach {
 
 def verifyReleaseJar = tasks.register('verifyReleaseJar', VerifyReleaseJarTask) {
     group = 'verification'
-    description = 'Checks that the release JAR contains no GameTest classes, fixtures or generated scenes.'
+    description = 'Checks release contents, resource provenance and required runtime metadata.'
     archiveFile.set(tasks.named('jar', Jar).flatMap { it.archiveFile })
     expectedModId.set(project.mod_id)
     expectedModVersion.set(project.mod_version)

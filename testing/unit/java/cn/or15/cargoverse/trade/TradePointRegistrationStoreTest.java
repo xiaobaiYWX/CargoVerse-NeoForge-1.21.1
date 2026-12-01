@@ -13,19 +13,19 @@ class TradePointRegistrationStoreTest {
     @Test
     void sameDefinitionPreservesExistingSelectionsAndOnlyAddsNewModules() {
         TradePointRegistrationStore store = new TradePointRegistrationStore();
-        var originalShop = binding(1, "test:shop/original");
+        var originalManufacturing = binding(1, "test:manufacturing/original");
         assertTrue(store.register("point", registration("point_definition", Map.of(
-            "item_shop", originalShop))).changed());
+            "cargo_manufacturing_platform", originalManufacturing))).changed());
 
-        var changedCandidate = binding(2, "test:shop/reloaded");
-        var manufacturing = binding(3, "test:manufacturing/default");
+        var changedCandidate = binding(2, "test:manufacturing/reloaded");
+        var registrationModule = binding(3, "test:registration/default");
         assertTrue(store.register("point", registration("point_definition", Map.of(
-            "item_shop", changedCandidate,
-            "cargo_manufacturing_platform", manufacturing))).changed());
+            "cargo_manufacturing_platform", changedCandidate,
+            "registration_point", registrationModule))).changed());
 
-        assertEquals(originalShop.definition(), store.get("point").modules().get("item_shop").definition());
-        assertEquals(2, store.get("point").modules().get("item_shop").minProsperityLevel());
-        assertEquals(manufacturing, store.get("point").modules().get("cargo_manufacturing_platform"));
+        assertEquals(originalManufacturing.definition(), store.get("point").modules().get("cargo_manufacturing_platform").definition());
+        assertEquals(2, store.get("point").modules().get("cargo_manufacturing_platform").minProsperityLevel());
+        assertEquals(registrationModule, store.get("point").modules().get("registration_point"));
     }
 
     @Test
@@ -33,7 +33,7 @@ class TradePointRegistrationStoreTest {
         TradePointRegistrationStore store = new TradePointRegistrationStore();
         store.register("point", registration("point_definition", Map.of(
             "registration_point", binding(0, "test:registration/default"),
-            "item_shop", binding(0, "test:shop/default"))));
+            "cargo_manufacturing_platform", binding(0, "test:manufacturing/default"))));
 
         assertTrue(store.register("point", registration("point_definition",
             Map.of("registration_point", binding(0,
@@ -48,12 +48,12 @@ class TradePointRegistrationStoreTest {
     @Test
     void changingTradePointDefinitionReplacesModuleSelections() {
         TradePointRegistrationStore store = new TradePointRegistrationStore();
-        store.register("point", registration("first", Map.of("item_shop", binding(1, "test:shop/first"))));
-        var replacement = binding(0, "test:shop/second");
-        var change = store.register("point", registration("second", Map.of("item_shop", replacement)));
+        store.register("point", registration("first", Map.of("cargo_manufacturing_platform", binding(1, "test:manufacturing/first"))));
+        var replacement = binding(0, "test:manufacturing/second");
+        var change = store.register("point", registration("second", Map.of("cargo_manufacturing_platform", replacement)));
 
         assertTrue(change.definitionChanged());
-        assertEquals(replacement, store.get("point").modules().get("item_shop"));
+        assertEquals(replacement, store.get("point").modules().get("cargo_manufacturing_platform"));
     }
 
     @Test

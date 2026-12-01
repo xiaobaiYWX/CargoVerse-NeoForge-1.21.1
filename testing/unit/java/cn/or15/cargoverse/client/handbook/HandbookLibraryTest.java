@@ -59,7 +59,7 @@ class HandbookLibraryTest {
             for (var block : article.blocks()) {
                 if (block instanceof HandbookDocument.Text text) {
                     for (var span : text.spans()) {
-                        if (span.link() != null) assertNotNull(translated.get(span.link()), source + ": " + span.link());
+                        if (span.link() != null && !span.ponder()) assertNotNull(translated.get(span.link()), source + ": " + span.link());
                     }
                 } else if (block instanceof HandbookDocument.Image image && !images.containsKey(image.texture())) {
                     Path path = assets.getParent().resolve(image.texture().getNamespace()).resolve(image.texture().getPath());

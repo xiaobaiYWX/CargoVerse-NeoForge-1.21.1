@@ -91,7 +91,7 @@ final class CargoBuilderDrones {
         if (!(be.getLevel() instanceof ClientLevel level)) return;
         var camera = Minecraft.getInstance().gameRenderer.getMainCamera().getPosition();
         if (camera.distanceToSqr(be.getBlockPos().getCenter()) > 64 * 64) return;
-        double now = level.getGameTime() + partial;
+        double now = DroneRenderTime.atFrame(level.getGameTime(), partial);
         var f = flights.computeIfAbsent(be, ignored -> new Flight());
         double delta = Double.isFinite(f.frame) ? Math.clamp(now - f.frame, 0, 2) : 0;
         f.frame = now;

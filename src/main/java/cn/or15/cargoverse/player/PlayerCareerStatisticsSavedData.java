@@ -100,8 +100,7 @@ public final class PlayerCareerStatisticsSavedData extends SavedData {
 
     public enum TradeKind {
         CARGO_PURCHASE,
-        CARGO_SALE,
-        VENDING_PURCHASE
+        CARGO_SALE
     }
 
     /** A negative amount marks a visit imported without per-station turnover. */

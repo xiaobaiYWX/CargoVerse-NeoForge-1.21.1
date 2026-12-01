@@ -34,15 +34,15 @@
     },
     {
       "rule_id": "sell_living_chicken",
-      "min_prosperity_level": 3,
       "type": "living",
       "entity": "minecraft:chicken",
       "unit_price": 20,
       "stock": {
-        "initial": 2,
-        "capacity": 4,
-        "daily_restock": 1
-      }
+        "initial": 4,
+        "capacity": 12,
+        "daily_restock": 3
+      },
+      "min_prosperity_level": 0
     },
     {
       "rule_id": "sell_cargoverse_processed_produce",
@@ -54,6 +54,18 @@
         "daily_restock": 64
       },
       "min_prosperity_level": 0
+    },
+    {
+      "rule_id": "sell_living_rabbit",
+      "type": "living",
+      "entity": "minecraft:rabbit",
+      "unit_price": 28,
+      "stock": {
+        "initial": 2,
+        "capacity": 6,
+        "daily_restock": 1
+      },
+      "min_prosperity_level": 1
     }
   ],
   "acquisitions": [
@@ -142,6 +154,42 @@
       "license_experience_per_item": 3,
       "min_prosperity_level": 2,
       "daily_limit": 256
+    },
+    {
+      "rule_id": "buy_living_cow",
+      "type": "living",
+      "entity": "minecraft:cow",
+      "unit_price": 120,
+      "daily_limit": 2,
+      "license_experience_per_item": 2,
+      "min_prosperity_level": 1
+    },
+    {
+      "rule_id": "buy_living_pig",
+      "type": "living",
+      "entity": "minecraft:pig",
+      "unit_price": 80,
+      "daily_limit": 3,
+      "license_experience_per_item": 2,
+      "min_prosperity_level": 0
+    },
+    {
+      "rule_id": "buy_living_sheep",
+      "type": "living",
+      "entity": "minecraft:sheep",
+      "unit_price": 90,
+      "daily_limit": 2,
+      "license_experience_per_item": 2,
+      "min_prosperity_level": 1
+    },
+    {
+      "rule_id": "buy_living_bee",
+      "type": "living",
+      "entity": "minecraft:bee",
+      "unit_price": 144,
+      "daily_limit": 2,
+      "license_experience_per_item": 3,
+      "min_prosperity_level": 2
     }
   ]
 }

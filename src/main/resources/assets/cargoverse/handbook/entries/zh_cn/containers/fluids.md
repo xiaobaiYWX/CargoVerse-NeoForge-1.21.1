@@ -14,7 +14,7 @@ icon: cargoverse:player_shipping_profile
 
 选择液体介质货柜，核对密封及其他运输保护。自然站在出售目录选流体；玩家设施先把流体存入原生储罐，再通过同频且实际连通的物流入口接入终端或货物装载机。
 
-将液罐送入交易装载区，SCAN 后选择数量，拉杆检查实际 mB、价格和容量再确认。装载成功后罐内数量增加；从玩家仓储装货时，源储罐的液位也会减少。
+成交前核对实际 mB、价格与容量。装载后液罐数量增加；来自玩家仓储的货物还应对应源储罐液位下降。
 
 ## 数量与混装
 
@@ -28,5 +28,7 @@ icon: cargoverse:player_shipping_profile
 
 > [!NOTE]
 > 货物装载机可以从储罐装液体，但目前蓝色货柜卸载机不处理流体。安排卸货端时使用支持流体的交易终端，先确认整条路线两头都能工作。
+
+[Ponder：装载机与仓储交接](ponder:cargoverse:automatic_cargo_loader)
 
 管线布置看[仓储与物流接入](entry:cargoverse:player_trade_points/warehouse)，防护检查见[运输条件与选柜](entry:cargoverse:containers/protection)。

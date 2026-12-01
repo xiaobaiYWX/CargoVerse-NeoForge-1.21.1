@@ -5,6 +5,7 @@ const path = require('node:path');
 const assert = require('node:assert/strict');
 const crypto = require('node:crypto');
 const {decode, audit} = require('./trade-point-nbt.cjs');
+const {removeRetiredEquipment} = require('./sync-trade-point-runtime.cjs');
 const project = path.resolve(__dirname, '../..'), workspace = path.dirname(project);
 assert(process.argv[2], 'Provide the exported structures root');
 const sourceRoot = path.resolve(process.argv[2]);
@@ -15,7 +16,7 @@ const date = new Intl.DateTimeFormat('en-CA', {timeZone: 'Asia/Shanghai', year: 
 const pending = [];
 for (const site of manifest.structures.filter(s => s.definition.includes('/sky_station/'))) {
   const source = fs.readFileSync(path.join(sourceRoot, site.source_relative));
-  const root = decode(source), result = audit(root, project, date);
+  const root = decode(removeRetiredEquipment(source)), result = audit(root, project, date);
   assert(result.equipment_audit.pass, `${site.code}: ${result.equipment_audit.issues.join('; ')}`);
   assert(!result.has_jigsaws, `${site.code}: Unexpected jigsaw connector`);
   for (const type of ['input', 'output']) assert.equal(result.controllers.filter(c =>
@@ -28,8 +29,7 @@ for (const site of manifest.structures.filter(s => s.definition.includes('/sky_s
 }
 const names = {trade_point_information_cabinet: '贸易点信息柜', cargo_manufacturing_platform: '货柜制造台',
   container_loader: '装载机', cargo_unloader: '卸载机', warehouse_input_information_cabinet: '收货信息柜',
-  warehouse_output_information_cabinet: '发货信息柜', license_registration_terminal_placeholder: '注册终端占位设备',
-  item_vending_machine: '物品售卖机'};
+  warehouse_output_information_cabinet: '发货信息柜', license_registration_terminal_placeholder: '注册终端占位设备'};
 const facing = {north: '北', east: '东', south: '南', west: '西'};
 const vector = a => '(' + a.join(', ') + ')', q = '`';
 for (const {site, source, next} of pending) {
@@ -72,7 +72,7 @@ ${date} 同步玩家重新布置并导出的整站模板。仓库显示已拆为
 | --- | ---: | --- |
 ${deviceRows}
 
-收货信息柜对应 acquisitions，发货信息柜对应 sales。预留设备不自动增加出售、收购、注册或商店业务。
+收货信息柜对应 acquisitions，发货信息柜对应 sales。预留设备不自动增加出售、收购或注册业务。
 
 ### 装卸定位点与检测范围
 
@@ -84,7 +84,7 @@ ${ranges}
 
 ### 发布与验收
 
-资产归档逐字节保留新导出。发布副本清除编辑时实例与定位点绑定字段；自然生成及 ${q}/place structure cargoverse:trade_point/${site.definition.substring(11)}${q} 通过结构生成桥重新绑定信息柜、收发终端和定位点。尺寸与生成高度沿用本站规则；两种信息柜显示、装卸与制造需在新生成实例中验收。
+资产归档逐字节保留新导出。发布副本清理已移除设备、编辑时实例与定位点绑定字段。自然生成及 ${q}/place structure cargoverse:trade_point/${site.definition.substring(11)}${q} 通过结构生成桥重新绑定信息柜、收发终端和定位点。尺寸与生成高度沿用本站规则。两种信息柜显示、装卸与制造需在新生成实例中验收。
 
 `;
   fs.writeFileSync(file, head + old.substring(old.indexOf(marker)));

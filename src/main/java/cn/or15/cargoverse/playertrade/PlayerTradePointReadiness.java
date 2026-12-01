@@ -5,7 +5,6 @@ public enum PlayerTradePointReadiness {
     LOADER("loader", 0),
     UNLOADER("unloader", 1),
     BEACON("beacon", 4),
-    INFORMATION_CABINET("information_cabinet", 5),
     STORAGE("storage", 6),
     SETTLEMENT_UNIT("settlement_unit", 8),
     ENCLOSURE_CORE("enclosure_core", 9);

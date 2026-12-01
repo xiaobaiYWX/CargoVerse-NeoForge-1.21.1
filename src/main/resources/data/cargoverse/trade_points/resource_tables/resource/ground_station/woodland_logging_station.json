@@ -31,6 +31,18 @@
         "capacity": 2,
         "daily_restock": 1
       }
+    },
+    {
+      "rule_id": "sell_living_bee",
+      "type": "living",
+      "entity": "minecraft:bee",
+      "unit_price": 104,
+      "stock": {
+        "initial": 2,
+        "capacity": 4,
+        "daily_restock": 1
+      },
+      "min_prosperity_level": 2
     }
   ],
   "acquisitions": [

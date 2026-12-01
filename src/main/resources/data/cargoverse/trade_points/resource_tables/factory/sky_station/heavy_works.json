@@ -384,6 +384,24 @@
       "unit_price": 44,
       "license_experience_per_item": 3,
       "min_prosperity_level": 1
+    },
+    {
+      "rule_id": "buy_living_donkey",
+      "type": "living",
+      "entity": "minecraft:donkey",
+      "unit_price": 140,
+      "daily_limit": 2,
+      "license_experience_per_item": 3,
+      "min_prosperity_level": 2
+    },
+    {
+      "rule_id": "buy_living_iron_golem",
+      "type": "living",
+      "entity": "minecraft:iron_golem",
+      "unit_price": 880,
+      "daily_limit": 1,
+      "license_experience_per_item": 5,
+      "min_prosperity_level": 3
     }
   ]
 }

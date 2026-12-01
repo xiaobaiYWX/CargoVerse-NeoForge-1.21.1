@@ -30,32 +30,29 @@ final class PlayerShippingProfileDestinationPage {
 
     static void render(PlayerShippingProfileContent.PageCanvas canvas,
                        PlayerShippingProfileViewData profile) {
-        centered(canvas, Component.translatable(LANG + "title"), 65, 122, 48, 0.75F);
+        canvas.drawFittedAtCenter(Component.translatable(LANG + "title"),
+            65, 124, 42, 12, 0.75F, 0.5F, INK);
         var destination = TradeMapClient.navigationDestination();
         drawButton(canvas, HandbookArtwork.DELETE, CLEAR_X, CLEAR_WIDTH, CLEAR_HEIGHT, destination != null);
         drawButton(canvas, HandbookArtwork.SHOW_ON_MAP, SHOW_X, SHOW_WIDTH, SHOW_HEIGHT, destination != null);
         if (destination == null) {
-            centered(canvas, Component.translatable(LANG + "none"), 65, 165, 114, 0.6F);
+            canvas.drawFitted(Component.translatable(LANG + "none"),
+                DETAILS_X, 149, DETAILS_WIDTH, 16, 0.6F, 0.45F, INK);
             return;
         }
         TradeMapClient.renderNavigationDestinationIcon(canvas.graphics(), destination,
             canvas.screenX(10), canvas.screenY(143), 38);
-        canvas.drawScaledWrapped(destination.name(), DETAILS_X, 140, DETAILS_WIDTH, 16, 0.8F, INK);
-        int coordinatesY = 140 + textHeight(canvas, destination.name(), DETAILS_WIDTH, 16, 0.8F) + 4;
-        canvas.drawScaled(Component.translatable(LANG + "coordinates"), DETAILS_X, coordinatesY, 0.55F, INK);
+        canvas.drawFitted(destination.name(), DETAILS_X, 139, DETAILS_WIDTH, 14, 0.8F, 0.48F, INK);
+        canvas.drawFitted(Component.translatable(LANG + "coordinates"), DETAILS_X, 154,
+            DETAILS_WIDTH, 7, 0.55F, 0.42F, INK);
         var position = destination.position();
         Component coordinates = Component.literal(String.format(Locale.ROOT,
             "x%d y%d z%d", position.getX(), position.getY(), position.getZ()));
-        int coordinatesValueY = coordinatesY + 7;
-        canvas.drawScaledWrapped(coordinates, DETAILS_X, coordinatesValueY, DETAILS_WIDTH, 10, 0.5F, INK);
-        int distanceY = coordinatesValueY + textHeight(canvas, coordinates, DETAILS_WIDTH, 10, 0.5F) + 3;
-        canvas.drawScaled(Component.translatable(LANG + "distance"), DETAILS_X, distanceY, 0.55F, INK);
+        canvas.drawFitted(coordinates, DETAILS_X, 161, DETAILS_WIDTH, 8, 0.5F, 0.42F, INK);
+        canvas.drawFitted(Component.translatable(LANG + "distance"), DETAILS_X, 170,
+            DETAILS_WIDTH, 7, 0.55F, 0.42F, INK);
         Component distance = Component.literal(TradeMapClient.navigationDistanceText(destination));
-        // Long names/coordinates can push this row into the footer: reserve the action buttons.
-        int distanceWidth = distanceY + 14 > BUTTON_Y ? CLEAR_X - DETAILS_X - 4 : DETAILS_WIDTH;
-        canvas.drawScaled(distance, DETAILS_X, distanceY + 7,
-            Math.min(0.75F, distanceWidth
-                / (float) Math.max(1, canvas.font().width(distance))), INK);
+        canvas.drawFitted(distance, DETAILS_X, 177, DETAILS_WIDTH, 8, 0.75F, 0.42F, INK);
     }
 
     static Action actionAt(double mouseX, double mouseY, int bookLeft, int bookTop) {
@@ -92,21 +89,5 @@ final class PlayerShippingProfileDestinationPage {
             RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
         }
         if (enabled) canvas.buttonFeedback(x, buttonTop(height), width, height);
-    }
-
-    private static int textHeight(PlayerShippingProfileContent.PageCanvas canvas,
-                                   Component text, int width, int height, float scale) {
-        int sourceWidth = Math.max(1, (int) Math.floor(width / scale));
-        float lineStep = (canvas.font().lineHeight + 1) * scale;
-        int maximumLines = Math.max(1, (int) Math.floor(height / lineStep));
-        int lines = Math.min(canvas.font().split(text, sourceWidth).size(), maximumLines);
-        return (int) Math.ceil(lines * lineStep);
-    }
-
-    private static void centered(PlayerShippingProfileContent.PageCanvas canvas,
-                                  Component text, int centerX, int y,
-                                  int width, float scale) {
-        canvas.drawScaledCenteredAt(text, centerX, y,
-            Math.min(scale, width / (float) Math.max(1, canvas.font().width(text))), INK);
     }
 }

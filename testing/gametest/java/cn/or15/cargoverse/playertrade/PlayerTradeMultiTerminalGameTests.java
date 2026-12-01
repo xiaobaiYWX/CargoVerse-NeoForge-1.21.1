@@ -29,20 +29,18 @@ public final class PlayerTradeMultiTerminalGameTests {
         var level = helper.getLevel();
         var core = (PlayerTradePointBlockEntity)place(helper, ModBlocks.PLAYER_TRADE_POINT.get(), new BlockPos(2, 1, 2));
         core.setOwner(UUID.randomUUID(), "MultiTerminalOwner");
-        var types = List.of(ModBlocks.PLAYER_CONTAINER_LOADER.get(), ModBlocks.PLAYER_CARGO_UNLOADER.get(),
-            ModBlocks.PLAYER_WAREHOUSE_INFORMATION_CABINET.get());
+        var types = List.of(ModBlocks.PLAYER_CONTAINER_LOADER.get(), ModBlocks.PLAYER_CARGO_UNLOADER.get());
         var endpoints = new java.util.ArrayList<BlockEntity>();
         for (int row = 0; row < types.size(); row++) for (int column = 0; column < 2; column++) {
-            var pos = row == 2 ? new BlockPos(2, 1, 8 + column * 6) : new BlockPos(8 + column * 6, 1, 2 + row * 6);
+            var pos = new BlockPos(8 + column * 6, 1, 2 + row * 6);
             endpoints.add(place(helper, types.get(row), pos));
         }
         for (var endpoint : endpoints) helper.assertTrue(PlayerTradeLogisticsTestFixture.connect(endpoint, core), "Same-type endpoint rejected: " + endpoint.getBlockPos());
-        for (var type : List.of(PlayerTradePointComponentType.LOADER, PlayerTradePointComponentType.UNLOADER,
-            PlayerTradePointComponentType.INFORMATION_CABINET)) {
+        for (var type : List.of(PlayerTradePointComponentType.LOADER, PlayerTradePointComponentType.UNLOADER)) {
             helper.assertTrue(core.componentPositions(type).size() == 2 && core.componentPosition(type) == null
                 && type.readiness().present(core.readinessMask()), "Core retained singleton routing: " + type);
         }
-        helper.assertTrue(core.connectionTargets().size() == 6 && core.hasOwner(), "Missing local areas invalidated core ownership");
+        helper.assertTrue(core.connectionTargets().size() == 4 && core.hasOwner(), "Missing local areas invalidated core ownership");
         var saved = core.saveWithoutMetadata(level.registryAccess());
         helper.assertTrue(saved.getCompound("Components").getLongArray("loader").length == 2
             && !core.getUpdateTag(level.registryAccess()).contains("Components"), "Endpoint sets not persisted or leaked into live summaries");

@@ -4,7 +4,6 @@ import cn.or15.cargoverse.cargo.data.CargoAffixSpec;
 import cn.or15.cargoverse.cargo.data.CargoDataJson;
 import cn.or15.cargoverse.trade.CargoClass;
 import com.google.gson.JsonObject;
-import java.math.BigDecimal;
 import java.util.List;
 import java.util.Set;
 import net.minecraft.resources.ResourceLocation;
@@ -32,8 +31,7 @@ public record ItemPropertyDefinition(ResourceLocation id, ResourceLocation item,
         requirements = List.copyOf(requirements);
         // Reuse the same validation as frozen rules, including integer loss quantities and unique risks.
         new ItemTransportProfile(id, form, massPerItem, requirements, 3, admission, decal);
-        if (massPerItem != 0 && (massPerItem < 0.1 || BigDecimal.valueOf(massPerItem).stripTrailingZeros().scale() > 1))
-            throw new IllegalArgumentException("mass_per_item must be zero or a positive multiple of 0.1 Kpg in " + id);
+        ItemTransportMassTier.fromMass(massPerItem);
     }
 
     public static ItemPropertyDefinition fromJson(ResourceLocation fileId, JsonObject json) {
@@ -50,7 +48,7 @@ public record ItemPropertyDefinition(ResourceLocation id, ResourceLocation item,
             fileId.getPath().substring(prefix.length()));
         if (item.toString().equals("minecraft:air")) throw new IllegalArgumentException("Air is not cargo");
         return new ItemPropertyDefinition(fileId, item, form,
-            CargoDataJson.requiredDouble(json, "mass_per_item", 0, 1_000_000, context),
+            CargoDataJson.requiredDouble(json, "mass_per_item", 0, ItemTransportMassTier.VERY_HEAVY.massPerItem(), context),
             CargoDataJson.requiredResourceLocation(json, "decal", context),
             ItemAdmissionPolicy.require(CargoDataJson.requiredString(json, "admission_policy", context)),
             List.of(),
@@ -64,6 +62,6 @@ public record ItemPropertyDefinition(ResourceLocation id, ResourceLocation item,
     /** Intentionally code-owned: absence of an addon definition does not require a fallback datapack file. */
     public static ItemTransportSnapshot fallback() {
         return new ItemTransportProfile(ResourceLocation.parse("cargoverse:default"), CargoClass.SOLID,
-            0.1, List.of(), 3, ItemAdmissionPolicy.STANDARD, DEFAULT_DECAL).snapshot();
+            ItemTransportMassTier.LIGHT.massPerItem(), List.of(), 3, ItemAdmissionPolicy.STANDARD, DEFAULT_DECAL).snapshot();
     }
 }

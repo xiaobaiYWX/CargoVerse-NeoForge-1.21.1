@@ -1,6 +1,7 @@
 package cn.or15.cargoverse.client.handbook;
 
 import cn.or15.cargoverse.client.gui.GuiButtonFeedback;
+import cn.or15.cargoverse.client.gui.GuiTextLayout;
 import cn.or15.cargoverse.client.screen.PlayerShippingProfileLayout;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
@@ -9,6 +10,7 @@ import net.minecraft.network.chat.Style;
 import net.minecraft.resources.ResourceLocation;
 
 import static cn.or15.cargoverse.client.handbook.HandbookLayout.*;
+import static cn.or15.cargoverse.client.gui.GuiTextLayout.Alignment.*;
 
 /** Article-only drawing/interaction. The host still owns book animation, tabs and closing. */
 public final class HandbookArticleReader {
@@ -23,6 +25,7 @@ public final class HandbookArticleReader {
     static final int FOOTER_Y = 190;
     private final HandbookReadingState reading = new HandbookReadingState();
     private HandbookLayout layout;
+    private GuiTextLayout titleLayout;
     private HandbookDocument document;
     private long revision = -1;
     private Font measuredFont;
@@ -35,7 +38,7 @@ public final class HandbookArticleReader {
         reading.restore(position); layout = null; document = null; enlarged = null;
     }
     public void copySessionFrom(HandbookArticleReader other) {
-        reading.restore(other.position()); layout = other.layout; document = other.document;
+        reading.restore(other.position()); layout = other.layout; titleLayout = other.titleLayout; document = other.document;
         revision = other.revision; measuredFont = other.measuredFont; enlarged = other.enlarged; debug = other.debug;
     }
     public void open(ResourceLocation id, Font font) {
@@ -56,6 +59,8 @@ public final class HandbookArticleReader {
         document = client.view().get(reading.current().id());
         if (document == null) { home(); return; }
         layout = client.layout(document.id(), font);
+        titleLayout = GuiTextLayout.fit(font.getSplitter(), font.lineHeight, Component.literal(document.title()),
+            WIDTH, BODY_TOP - 2, 1.25F, 0.9F);
         int page = layout.pageFor(reading.current().anchor(), reading.current().page()) & ~1;
         reading.update(page, layout.pages().get(page).anchor());
         if (revision != currentRevision) enlarged = null;
@@ -84,9 +89,10 @@ public final class HandbookArticleReader {
             var region = side == 0 ? PlayerShippingProfileLayout.LEFT_PAGE : PlayerShippingProfileLayout.RIGHT_PAGE;
             int x = region.screenX(bookLeft, 0), y = region.screenY(bookTop, 0);
             drawPage(graphics, font, layout.pages().get(index), x, y, mouseX, mouseY);
-            Component page = pageLabel(index);
-            int pageWidth = font.width(page);
-            graphics.drawString(font, page, x + pageNumberX(side, pageWidth), y + FOOTER_Y, MUTED, false);
+            var page = pageLabel(font, index);
+            int pageWidth = page.width(font.getSplitter());
+            page.draw(graphics, font, x + pageNumberX(side, pageWidth), y + FOOTER_Y,
+                pageWidth, BACK_SIZE, CENTER_LEFT, MUTED);
             drawBack(graphics, x + backX(side, pageWidth), y + FOOTER_Y, mouseX, mouseY);
             if (debug) {
                 graphics.renderOutline(x, y + BODY_TOP, WIDTH, BODY_HEIGHT, 0xFF00AA88);
@@ -98,13 +104,7 @@ public final class HandbookArticleReader {
     }
 
     private void drawPage(GuiGraphics graphics, Font font, Page page, int x, int y, int mouseX, int mouseY) {
-        graphics.pose().pushPose();
-        graphics.pose().translate(x, y, 0);
-        graphics.pose().scale(1.25F, 1.25F, 1);
-        for (int index = 0; index < layout.title().size(); index++) {
-            drawLine(graphics, font, layout.title().get(index), 0, index * (font.lineHeight + 1));
-        }
-        graphics.pose().popPose();
+        titleLayout.draw(graphics, font, x, y, WIDTH, BODY_TOP - 2, TOP_LEFT, INK);
         for (Element element : page.elements()) {
             if (element instanceof Box box) {
                 graphics.fill(x + box.x(), y + box.y(), x + box.x() + box.width(), y + box.y() + box.height(),
@@ -126,7 +126,8 @@ public final class HandbookArticleReader {
     private static void drawLine(GuiGraphics graphics, Font font, HandbookTextLayout.Line line, int x, int y) {
         for (var run : line.runs()) {
             var span = run.span();
-            boolean valid = span.link() == null || HandbookClient.INSTANCE.view().get(span.link()) != null;
+            boolean valid = span.link() == null || (span.ponder() ? HandbookPonderLinks.available(span.link())
+                : HandbookClient.INSTANCE.view().get(span.link()) != null);
             int color = span.link() != null ? valid ? 0xFF2F625D : 0xFFAA4433 : span.code() ? MUTED : INK;
             var component = Component.literal(span.text()).withStyle(Style.EMPTY.withBold(span.bold()).withUnderlined(span.link() != null));
             if (span.code()) graphics.fill(x, y - 1, x + run.width(), y + font.lineHeight, 0x1870451F);
@@ -157,7 +158,12 @@ public final class HandbookArticleReader {
         } else if (element instanceof Picture image) {
             graphics.renderTooltip(font, Component.translatable(LANG + (image.info().missing() ? "missing_image" : "enlarge_image")), mouseX, mouseY);
         } else {
-            ResourceLocation link = linkAt(mouseX, mouseY, bookLeft, bookTop);
+            Hit hit = hitAt(mouseX, mouseY, bookLeft, bookTop);
+            ResourceLocation link = hit == null ? null : hit.link();
+            if (link != null && hit.ponder()) {
+                graphics.renderTooltip(font, HandbookPonderLinks.tooltip(link), mouseX, mouseY);
+                return;
+            }
             if (link != null) {
                 var target = HandbookClient.INSTANCE.view().get(link);
                 graphics.renderTooltip(font, target == null ? Component.translatable(LANG + "missing_link", link.toString())
@@ -176,7 +182,11 @@ public final class HandbookArticleReader {
     public Navigation click(double mouseX, double mouseY, int bookLeft, int bookTop, Font font) {
         if (!isOpen() || enlarged != null) return Navigation.NONE;
         if (backAt(mouseX, mouseY, bookLeft, bookTop, font)) { home(); return Navigation.BACK; }
-        ResourceLocation link = linkAt(mouseX, mouseY, bookLeft, bookTop);
+        Hit hit = hitAt(mouseX, mouseY, bookLeft, bookTop);
+        ResourceLocation link = hit == null ? null : hit.link();
+        if (link != null && hit.ponder()) {
+            HandbookPonderLinks.open(link); return Navigation.NONE;
+        }
         if (link != null && HandbookClient.INSTANCE.view().get(link) != null) {
             if (reading.current().id().equals(link)) return Navigation.NONE;
             open(link, font); return Navigation.FORWARD;
@@ -184,11 +194,6 @@ public final class HandbookArticleReader {
         Element element = elementAt(mouseX, mouseY, bookLeft, bookTop);
         if (element instanceof Picture picture && !picture.info().missing()) enlarged = picture;
         return Navigation.NONE;
-    }
-
-    private ResourceLocation linkAt(double mouseX, double mouseY, int bookLeft, int bookTop) {
-        Hit hit = hitAt(mouseX, mouseY, bookLeft, bookTop);
-        return hit == null ? null : hit.link();
     }
 
     private Element elementAt(double mouseX, double mouseY, int bookLeft, int bookTop) {
@@ -216,12 +221,11 @@ public final class HandbookArticleReader {
         int pictureWidth = Math.max(1, (int) Math.floor(enlarged.info().width() * scale));
         int pictureHeight = Math.max(1, (int) Math.floor(enlarged.info().height() * scale));
         drawPicture(graphics, enlarged, (width - pictureWidth) / 2, (height - 20 - pictureHeight) / 2, pictureWidth, pictureHeight);
-        var caption = font.split(Component.literal(enlarged.caption()), Math.max(1, width - 40));
-        for (int index = 0; index < Math.min(2, caption.size()); index++) {
-            graphics.drawString(font, caption.get(index), 20, height - 28 + index * (font.lineHeight + 1), 0xFFE9D4A3, false);
-        }
+        GuiTextLayout.drawFitted(graphics, font, Component.literal(enlarged.caption()),
+            20, height - 28, width - 40, 22, 1.0F, 0.8F, TOP_LEFT, 0xFFE9D4A3);
         graphics.fill(width - 24, 6, width - 6, 24, 0xFF604326);
-        graphics.drawString(font, "×", width - 19, 11, 0xFFFFFFFF, false);
+        GuiTextLayout.drawFitted(graphics, font, Component.literal("×"),
+            width - 24, 6, 18, 18, 1.0F, 1.0F, CENTER, 0xFFFFFFFF);
         GuiButtonFeedback.draw(graphics, width - 24, 6, 18, 18, inside(mouseX, mouseY, width - 24, 6, 18, 18));
     }
 
@@ -234,8 +238,10 @@ public final class HandbookArticleReader {
         GuiButtonFeedback.draw(graphics, x, y, BACK_SIZE, BACK_SIZE, inside(mouseX, mouseY, x, y, BACK_SIZE, BACK_SIZE));
     }
 
-    private Component pageLabel(int index) {
-        return Component.literal((index + 1) + " / " + layout.pages().size());
+    private GuiTextLayout pageLabel(Font font, int index) {
+        var text = Component.literal((index + 1) + " / " + layout.pages().size());
+        return GuiTextLayout.fit(font.getSplitter(), font.lineHeight, text,
+            WIDTH - BACK_SIZE - BACK_GAP, BACK_SIZE, 1.0F, 0.75F);
     }
 
     private boolean backAt(double mouseX, double mouseY, int bookLeft, int bookTop, Font font) {
@@ -244,7 +250,7 @@ public final class HandbookArticleReader {
             int index = reading.current().page() + side;
             if (index >= layout.pages().size()) continue;
             var region = side == 0 ? PlayerShippingProfileLayout.LEFT_PAGE : PlayerShippingProfileLayout.RIGHT_PAGE;
-            if (isBackAt(side, font.width(pageLabel(index)), mouseX - region.screenX(bookLeft, 0),
+            if (isBackAt(side, pageLabel(font, index).width(font.getSplitter()), mouseX - region.screenX(bookLeft, 0),
                 mouseY - region.screenY(bookTop, 0))) return true;
         }
         return false;

@@ -1,5 +1,6 @@
 package cn.or15.cargoverse.client.trademap;
 
+import cn.or15.cargoverse.client.gui.GuiTextLayout;
 import cn.or15.cargoverse.trademap.TradeMapWorldPosition;
 import cn.or15.cargoverse.trademap.TradeMapFillRegion;
 import net.minecraft.client.Minecraft;
@@ -75,10 +76,10 @@ public final class TradeMapView {
             TradeMapFillMaterials.snapshot().representativeArgb(
                 TradeMapFillRegion.UNEXPLORED));
         if (store == null) {
-            graphics.drawCenteredString(this.font,
+            GuiTextLayout.drawFitted(graphics, font,
                 Component.translatable("screen.cargoverse.trade_map.no_world"),
-                (viewport.left() + viewport.right()) / 2,
-                (viewport.top() + viewport.bottom()) / 2, 0xFFFFFFFF);
+                viewport.left() + 6, viewport.top(), viewport.right() - viewport.left() - 12,
+                viewport.bottom() - viewport.top(), 1.0F, 0.75F, GuiTextLayout.Alignment.CENTER, 0xFFFFFFFF);
             return;
         }
 

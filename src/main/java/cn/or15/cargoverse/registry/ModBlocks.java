@@ -15,15 +15,12 @@ import cn.or15.cargoverse.block.CargoRailBlock;
 import cn.or15.cargoverse.block.CargoRailStopBlock;
 import cn.or15.cargoverse.block.CargoRailInterfaceBlock;
 import cn.or15.cargoverse.block.TradePointDisplayPanelBlock;
-import cn.or15.cargoverse.block.InstrumentTestBlock;
-import cn.or15.cargoverse.block.VehicleInstrumentTestBlock;
 import cn.or15.cargoverse.block.VehicleInstrumentBaseBlock;
 import cn.or15.cargoverse.block.TradePointInformationCabinetBlock;
 import cn.or15.cargoverse.block.WarehouseInformationCabinetBlock;
 import cn.or15.cargoverse.block.ContainerLoaderBlock;
 import cn.or15.cargoverse.block.CargoUnloaderBlock;
 import cn.or15.cargoverse.block.CargoManufacturingPlatformBlock;
-import cn.or15.cargoverse.block.ItemVendingMachineBlock;
 import cn.or15.cargoverse.block.IndustrialLiquidBlock;
 import cn.or15.cargoverse.block.LicenseRegistrationTerminalPlaceholderBlock;
 import cn.or15.cargoverse.block.CargoLocatorBlock;
@@ -32,7 +29,6 @@ import cn.or15.cargoverse.block.FoundationFillBlock;
 import cn.or15.cargoverse.block.PlayerTradePointBlock;
 import cn.or15.cargoverse.block.PlayerCargoTerminalBlock;
 import cn.or15.cargoverse.block.PlayerTradeBeaconBlock;
-import cn.or15.cargoverse.block.PlayerWarehouseInformationCabinetBlock;
 import cn.or15.cargoverse.locator.CargoLocatorType;
 import cn.or15.cargoverse.playertrade.PlayerCargoTerminalType;
 import net.minecraft.core.registries.Registries;
@@ -92,12 +88,6 @@ public final class ModBlocks {
 
     public static final DeferredHolder<Block, Block> MASS_TRIM_BLOCK =
         BLOCKS.register("mass_trim_block", MassTrimBlock::new);
-
-    public static final DeferredHolder<Block, Block> INSTRUMENT_TEST_BLOCK =
-        BLOCKS.register("instrument_test_block", InstrumentTestBlock::new);
-
-    public static final DeferredHolder<Block, Block> VEHICLE_INSTRUMENT_TEST_BLOCK =
-        BLOCKS.register("vehicle_instrument_test_block", VehicleInstrumentTestBlock::new);
 
     // Old single-dial IDs remain loadable solely for conversion into the modular base.
     public static final DeferredHolder<Block, Block> VEHICLE_INSTRUMENT_BASE =
@@ -160,13 +150,6 @@ public final class ModBlocks {
     public static final DeferredHolder<Block, Block> PLAYER_TRADE_BEACON =
         BLOCKS.register("player_trade_beacon", PlayerTradeBeaconBlock::new);
 
-    public static final DeferredHolder<Block, Block>
-        PLAYER_WAREHOUSE_INFORMATION_CABINET = BLOCKS.register(
-            "player_warehouse_information_cabinet",
-            PlayerWarehouseInformationCabinetBlock::new);
-
-
-
     public static final DeferredHolder<Block, Block> TUNNEL_LINKER = BLOCKS.register("tunnel_linker",
         cn.or15.cargoverse.block.TunnelLinkerBlock::new);
     public static final DeferredHolder<Block, Block> LOGISTICS_TUNNEL_ENTRANCE = BLOCKS.register(
@@ -178,9 +161,6 @@ public final class ModBlocks {
         "enclosure_core", cn.or15.cargoverse.block.EnclosureCoreBlock::new);
     public static final DeferredHolder<Block, Block> ENCLOSURE_FENCE = BLOCKS.register(
         "enclosure_fence", cn.or15.cargoverse.block.EnclosureFenceBlock::new);
-    public static final DeferredHolder<Block, Block> ITEM_VENDING_MACHINE =
-        BLOCKS.register("item_vending_machine", ItemVendingMachineBlock::new);
-
     public static final DeferredHolder<Block, Block> FOUNDATION_EXTENSION_MARKER =
         BLOCKS.register("foundation_extension_marker", FoundationExtensionBlock::new);
 

@@ -4,7 +4,6 @@ import cn.or15.cargoverse.block.CargoLocatorBlock;
 import cn.or15.cargoverse.block.CargoManufacturingPlatformBlock;
 import cn.or15.cargoverse.block.CargoUnloaderBlock;
 import cn.or15.cargoverse.block.ContainerLoaderBlock;
-import cn.or15.cargoverse.block.ItemVendingMachineBlock;
 import cn.or15.cargoverse.block.LicenseRegistrationTerminalPlaceholderBlock;
 import cn.or15.cargoverse.block.TradePointDisplayPanelBlock;
 import cn.or15.cargoverse.block.WarehouseInformationCabinetBlock;
@@ -36,7 +35,6 @@ public final class TradePointTerminalBindingService {
             || state.getBlock() instanceof CargoUnloaderBlock
             || state.getBlock() instanceof CargoLocatorBlock
             || state.getBlock() instanceof WarehouseInformationCabinetBlock
-            || state.getBlock() instanceof ItemVendingMachineBlock
             || state.getBlock() instanceof CargoManufacturingPlatformBlock
             || state.getBlock()
                 instanceof LicenseRegistrationTerminalPlaceholderBlock;
@@ -186,8 +184,6 @@ public final class TradePointTerminalBindingService {
                 CargoUnloaderBlock.controllerPosition(pos, state);
             case WarehouseInformationCabinetBlock ignored ->
                 WarehouseInformationCabinetBlock.controllerPosition(pos, state);
-            case ItemVendingMachineBlock ignored ->
-                ItemVendingMachineBlock.controllerPosition(pos, state);
             case CargoManufacturingPlatformBlock ignored ->
                 CargoManufacturingPlatformBlock.controllerPosition(pos, state);
             case LicenseRegistrationTerminalPlaceholderBlock ignored ->

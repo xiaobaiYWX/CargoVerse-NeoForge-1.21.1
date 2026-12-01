@@ -28,6 +28,6 @@ class CargoDataSetTest {
     @Test void absentItemPropertiesUseCodeOwnedDefaults() {
         var data=CargoDataSet.fromJson(Map.of(),Map.of());
         assertDoesNotThrow(()->data.setItemProperties(Map.of()));
-        assertEquals(0.1,cn.or15.cargoverse.cargo.transport.ItemPropertyDefinition.fallback().unitMass());
+        assertEquals(0.01,cn.or15.cargoverse.cargo.transport.ItemPropertyDefinition.fallback().unitMass());
     }
 }

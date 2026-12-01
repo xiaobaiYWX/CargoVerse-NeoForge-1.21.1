@@ -6,17 +6,21 @@ import net.minecraft.resources.ResourceLocation;
 import java.util.Locale;
 import java.util.Map;
 
-/** Fixed client assets used by the built-in manufacturer profile pages. */
+/** Regions in the shared manufacturer logo atlas. */
 final class PlayerShippingProfileManufacturerVisuals {
+    static final ResourceLocation ATLAS = ResourceLocation.fromNamespaceAndPath(
+        CargoVerseMod.MOD_ID, "textures/gui/shared/manufacturer_logos.png");
+    static final int ATLAS_SIZE = 1024;
+
     private static final Map<String, Visual> BY_CODE = Map.of(
-        "AUI", visual("aui", "Aether Union Industries", 290, 247, 280, 95),
-        "BDS", visual("bds", "Bastion Defense Systems", 248, 262, 282, 94),
-        "DMC", visual("dmc", "Deepcore Mining Corporation", 282, 264, 280, 94),
-        "HEC", visual("hec", "Helios Energy Corporation", 270, 271, 286, 95),
-        "HRI", visual("hri", "Horizon Research Institute", 250, 274, 280, 95),
-        "REX", visual("rex", "Remnant Exchange", 289, 227, 300, 100),
-        "SPL", visual("spl", "Skyport Logistics", 275, 224, 280, 95),
-        "VBS", visual("vbs", "Verdant BioSystems", 285, 184, 278, 93)
+        "AUI", visual("Aether Union Industries", 768, 528, 0, 0),
+        "BDS", visual("Bastion Defense Systems", 256, 528, 0, 182),
+        "DMC", visual("Deepcore Mining Corporation", 768, 272, 0, 91),
+        "HEC", visual("Helios Energy Corporation", 256, 272, 271, 91),
+        "HRI", visual("Horizon Research Institute", 512, 272, 542, 91),
+        "REX", visual("Remnant Exchange", 0, 528, 271, 182),
+        "SPL", visual("Skyport Logistics", 512, 528, 271, 0),
+        "VBS", visual("Verdant BioSystems", 0, 272, 542, 0)
     );
 
     private PlayerShippingProfileManufacturerVisuals() {
@@ -27,23 +31,15 @@ final class PlayerShippingProfileManufacturerVisuals {
         return BY_CODE.get(code.toUpperCase(Locale.ROOT));
     }
 
-    private static Visual visual(String path, String englishName,
-                                 int logoWidth, int logoHeight,
-                                 int wordmarkWidth, int wordmarkHeight) {
-        String prefix = "textures/gui/player_shipping_profile/manufacturers/"
-            + path + "/";
-        return new Visual(texture(prefix + "logo.png"),
-            texture(prefix + "wordmark.png"), englishName, logoWidth,
-            logoHeight, wordmarkWidth, wordmarkHeight);
+    private static Visual visual(String englishName, int logoU, int logoV,
+                                 int wordmarkU, int wordmarkV) {
+        return new Visual(new Region(logoU, logoV, 256, 256),
+            new Region(wordmarkU, wordmarkV, 270, 90), englishName);
     }
 
-    private static ResourceLocation texture(String path) {
-        return ResourceLocation.fromNamespaceAndPath(CargoVerseMod.MOD_ID,
-            path);
+    record Region(int u, int v, int width, int height) {
     }
 
-    record Visual(ResourceLocation logo, ResourceLocation wordmark,
-                  String englishName, int logoWidth, int logoHeight,
-                  int wordmarkWidth, int wordmarkHeight) {
+    record Visual(Region logo, Region wordmark, String englishName) {
     }
 }

@@ -42,6 +42,18 @@
         "capacity": 2,
         "daily_restock": 1
       }
+    },
+    {
+      "rule_id": "sell_living_donkey",
+      "type": "living",
+      "entity": "minecraft:donkey",
+      "unit_price": 112,
+      "stock": {
+        "initial": 1,
+        "capacity": 3,
+        "daily_restock": 1
+      },
+      "min_prosperity_level": 2
     }
   ],
   "acquisitions": [
@@ -136,6 +148,24 @@
       "license_experience_per_item": 1,
       "daily_limit": 64,
       "min_prosperity_level": 0
+    },
+    {
+      "rule_id": "buy_living_chicken",
+      "type": "living",
+      "entity": "minecraft:chicken",
+      "unit_price": 26,
+      "daily_limit": 4,
+      "license_experience_per_item": 1,
+      "min_prosperity_level": 0
+    },
+    {
+      "rule_id": "buy_living_rabbit",
+      "type": "living",
+      "entity": "minecraft:rabbit",
+      "unit_price": 40,
+      "daily_limit": 2,
+      "license_experience_per_item": 1,
+      "min_prosperity_level": 1
     }
   ]
 }

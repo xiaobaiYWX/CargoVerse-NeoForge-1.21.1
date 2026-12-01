@@ -14,13 +14,11 @@ import cn.or15.cargoverse.registry.ModMenus;
 import cn.or15.cargoverse.registry.ModBlockEntities;
 import cn.or15.cargoverse.client.renderer.CargoDockingConnectorRenderer;
 import cn.or15.cargoverse.client.renderer.CargoBuilderRenderer;
-import cn.or15.cargoverse.client.renderer.InstrumentTestRenderer;
 import cn.or15.cargoverse.client.renderer.TradePointInformationCabinetRenderer;
 import cn.or15.cargoverse.client.renderer.WarehouseInformationCabinetRenderer;
 import cn.or15.cargoverse.client.renderer.ContainerLoaderRenderer;
 import cn.or15.cargoverse.client.renderer.CargoUnloaderRenderer;
 import cn.or15.cargoverse.client.renderer.CargoManufacturingPlatformRenderer;
-import cn.or15.cargoverse.client.renderer.ItemVendingMachineRenderer;
 import cn.or15.cargoverse.client.renderer.LicenseRegistrationTerminalRenderer;
 import cn.or15.cargoverse.client.renderer.PlayerCargoTerminalRenderer;
 import cn.or15.cargoverse.client.renderer.TradeCargoDroneRenderer;
@@ -118,15 +116,10 @@ public final class CargoVerseClient {
         standaloneBlockModel("material_supply_terminal/complete");
     public static final ModelResourceLocation CARGO_MANUFACTURING_PLATFORM_BODY =
         standaloneBlockModel("cargo_manufacturing_platform/body");
-    public static final ModelResourceLocation ITEM_VENDING_MACHINE_BODY =
-        standaloneBlockModel("item_vending_machine/body");
     public static final ModelResourceLocation PLAYER_TRADE_BEACON_BODY =
         standaloneBlockModel("player_trade_beacon/body");
     public static final ModelResourceLocation PLAYER_TRADE_BEACON_ROTOR =
         standaloneBlockModel("player_trade_beacon/rotor");
-    public static final ModelResourceLocation
-        PLAYER_WAREHOUSE_INFORMATION_CABINET_BODY = standaloneBlockModel(
-            "player_warehouse_information_cabinet/body");
     public static final ModelResourceLocation WAREHOUSE_INFORMATION_CABINET_BODY =
         standaloneBlockModel("warehouse_information_cabinet/body");
     public static final ModelResourceLocation CARGO_DOCKING_CONNECTOR_LOCK = standaloneBlockModel(
@@ -143,11 +136,9 @@ public final class CargoVerseClient {
         event.register(CARGO_UNLOADER);
         event.register(MATERIAL_SUPPLY_TERMINAL);
         event.register(CARGO_MANUFACTURING_PLATFORM_BODY);
-        event.register(ITEM_VENDING_MACHINE_BODY);
         event.register(PLAYER_TRADE_BEACON_BODY);
         event.register(standaloneBlockModel("enclosure_core/body"));
         event.register(PLAYER_TRADE_BEACON_ROTOR);
-        event.register(PLAYER_WAREHOUSE_INFORMATION_CABINET_BODY);
         for (var model : WorldUiControlComponents.modelLocations()) {
             event.register(ModelResourceLocation.standalone(model));
         }
@@ -242,10 +233,6 @@ public final class CargoVerseClient {
         event.registerBlockEntityRenderer(ModBlockEntities.ENCLOSURE_CORE.get(),cn.or15.cargoverse.client.renderer.EnclosureCoreRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.NAVIGATION_GUIDE.get(),
             cn.or15.cargoverse.client.renderer.NavigationGuideRenderer::new);
-        event.registerBlockEntityRenderer(ModBlockEntities.INSTRUMENT_TEST.get(),
-            InstrumentTestRenderer::new);
-        event.registerBlockEntityRenderer(ModBlockEntities.VEHICLE_INSTRUMENT_TEST.get(),
-            cn.or15.cargoverse.client.renderer.VehicleInstrumentTestRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.VEHICLE_INSTRUMENT.get(),
             cn.or15.cargoverse.client.renderer.VehicleInstrumentRenderer::new);
         event.registerBlockEntityRenderer(
@@ -271,8 +258,6 @@ public final class CargoVerseClient {
         event.registerBlockEntityRenderer(
             ModBlockEntities.CARGO_MANUFACTURING_PLATFORM.get(),
             CargoManufacturingPlatformRenderer::new);
-        event.registerBlockEntityRenderer(ModBlockEntities.ITEM_VENDING_MACHINE.get(),
-            ItemVendingMachineRenderer::new);
         event.registerBlockEntityRenderer(
             ModBlockEntities.LICENSE_REGISTRATION_TERMINAL.get(),
             LicenseRegistrationTerminalRenderer::new);

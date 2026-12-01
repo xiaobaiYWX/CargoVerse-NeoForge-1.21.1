@@ -44,9 +44,9 @@ final class PlayerShippingProfileCargoArchivePage {
         if (profile.starterContainer() != null) {
             renderContainer(canvas, profile.starterContainer(), "starter_information");
         } else {
-            canvas.drawCentered(Component.translatable(LANG + "starter_information"), 111, COLOR);
-            canvas.drawScaledCenteredAt(Component.translatable(LANG + (profile.registered()
-                ? "starter_claim_hint" : "starter_register_hint")), 65, 132, 0.5F, COLOR);
+            heading(canvas, "starter_information");
+            canvas.drawFittedAtCenter(Component.translatable(LANG + (profile.registered()
+                ? "starter_claim_hint" : "starter_register_hint")), 65, 144, 112, 24, 0.5F, 0.4F, COLOR);
         }
     }
 
@@ -54,8 +54,7 @@ final class PlayerShippingProfileCargoArchivePage {
         PlayerShippingProfileCargoContainerData container, String titleKey) {
         renderPreview(canvas, container);
         renderDeleteButton(canvas);
-        canvas.drawCentered(Component.translatable(LANG + titleKey),
-            111, COLOR);
+        heading(canvas, titleKey);
         field(canvas, "gps", location(container), 123);
         field(canvas, "dispatch_points",
             Component.literal(Integer.toString(container.dispatchPoints())),
@@ -71,7 +70,7 @@ final class PlayerShippingProfileCargoArchivePage {
             164 + TRAITS_OFFSET_Y);
         labelRow(canvas, "cargo_properties", container.cargoProperties(),
             172 + TRAITS_OFFSET_Y);
-        label(canvas, "allowed_cargo", 10, 195 + TRAITS_OFFSET_Y);
+        label(canvas, "allowed_cargo", 10, 193 + TRAITS_OFFSET_Y);
         CargoClassIcon.renderGrid(canvas.graphics(),
             container.allowedCargoClasses(), canvas.screenX(VALUE_X),
             canvas.screenY(191 + TRAITS_OFFSET_Y),
@@ -121,15 +120,13 @@ final class PlayerShippingProfileCargoArchivePage {
                 LANG + "preview_unavailable").getString(), PREVIEW_SCALE,
             previewX, previewY, 94, 74);
         Component name = Component.literal(container.displayName());
-        float scale = Math.min(NAME_SCALE,
-            114.0F / Math.max(1, canvas.font().width(name)));
-        canvas.drawScaledCenteredAt(name, 62, 86, scale, COLOR);
+        canvas.drawFittedAtCenter(name, 65, 88, 84, 14, NAME_SCALE, 0.4F, COLOR);
     }
 
     private static void field(PlayerShippingProfileContent.PageCanvas canvas,
                               String key, Component value, int y) {
         label(canvas, key, 10, y);
-        canvas.drawScaled(value, VALUE_X, y, FIELD_SCALE, COLOR);
+        canvas.drawFitted(value, VALUE_X, y, 73, 5, FIELD_SCALE, 0.35F, COLOR);
     }
 
     private static void labelRow(
@@ -137,8 +134,8 @@ final class PlayerShippingProfileCargoArchivePage {
         List<String> affixIds, int y) {
         label(canvas, key, 10, y);
         if (affixIds.isEmpty()) {
-            canvas.drawScaled(Component.translatable(LANG + "none"),
-                VALUE_X, y, FIELD_SCALE, COLOR);
+            canvas.drawFitted(Component.translatable(LANG + "none"),
+                VALUE_X, y, 73, 5, FIELD_SCALE, 0.35F, COLOR);
             return;
         }
         cn.or15.cargoverse.client.gui.TransportLabelIcon.renderGrid(canvas.graphics(), affixIds,
@@ -148,8 +145,13 @@ final class PlayerShippingProfileCargoArchivePage {
 
     private static void label(PlayerShippingProfileContent.PageCanvas canvas,
                               String key, int x, int y) {
-        canvas.drawScaled(Component.translatable(LANG + key), x, y,
-            FIELD_SCALE, COLOR);
+        canvas.drawFitted(Component.translatable(LANG + key), x, y, VALUE_X - x - 2,
+            5, FIELD_SCALE, 0.35F, COLOR);
+    }
+
+    private static void heading(PlayerShippingProfileContent.PageCanvas canvas, String key) {
+        canvas.drawFittedAtCenter(Component.translatable(LANG + key), 65, 113, 44, 12,
+            1.0F, 0.52F, COLOR);
     }
 
     private static Component location(

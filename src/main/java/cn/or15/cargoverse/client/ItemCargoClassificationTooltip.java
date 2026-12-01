@@ -5,6 +5,7 @@ import cn.or15.cargoverse.cargo.data.ItemCargoClassifications;
 import cn.or15.cargoverse.cargo.transport.ItemAdmissionPolicy;
 import cn.or15.cargoverse.cargo.transport.model.TransportPresentation;
 import com.simibubi.create.content.equipment.goggles.GogglesItem;
+import java.math.BigDecimal;
 import java.util.List;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -32,14 +33,9 @@ public final class ItemCargoClassificationTooltip {
 
     static void appendTo(List<Component> tooltip, ItemCargoClassifications.Detail detail) {
         if (detail == null) return;
-        // Inventory items do not need a form label; show only admission and transport requirements.
         if (detail.admission() == ItemAdmissionPolicy.BLOCKED) {
             tooltip.add(Component.translatable("tooltip.cargoverse.transport_blocked").withStyle(ChatFormatting.RED));
             return;
-        }
-        if (detail.admission() == ItemAdmissionPolicy.EMPTY_STORAGE) {
-            tooltip.add(Component.translatable("tooltip.cargoverse.transport_empty_storage")
-                .withStyle(ChatFormatting.YELLOW));
         }
         var traits = TransportPresentation.traitKeys(detail.traits());
         if (!traits.isEmpty()) {
@@ -48,6 +44,11 @@ public final class ItemCargoClassificationTooltip {
             tooltip.add(Component.translatable("tooltip.cargoverse.transport_protection", names)
                 .withStyle(ChatFormatting.GRAY));
         }
+        var tier = detail.massTier();
+        tooltip.add(Component.translatable("tooltip.cargoverse.transport_mass",
+            Component.translatable(tier.translationKey()),
+            BigDecimal.valueOf(tier.massPerItem()).stripTrailingZeros().toPlainString())
+            .withStyle(ChatFormatting.GRAY));
     }
 
 }

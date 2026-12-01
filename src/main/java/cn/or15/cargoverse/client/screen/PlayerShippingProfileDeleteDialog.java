@@ -1,12 +1,11 @@
 package cn.or15.cargoverse.client.screen;
 
 import cn.or15.cargoverse.client.gui.GuiButtonFeedback;
+import cn.or15.cargoverse.client.gui.GuiTextLayout;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
-import net.minecraft.util.FormattedCharSequence;
-
-import java.util.List;
+import static cn.or15.cargoverse.client.gui.GuiTextLayout.Alignment.CENTER;
 
 /** In-book modal used to confirm irreversible cargo-container deletion. */
 final class PlayerShippingProfileDeleteDialog {
@@ -40,20 +39,14 @@ final class PlayerShippingProfileDeleteDialog {
         graphics.fill(bounds.x() + 3, bounds.y() + 3, bounds.right() - 3,
             bounds.bottom() - 3, BACKGROUND);
 
-        graphics.drawCenteredString(font, Component.translatable(
+        GuiTextLayout.drawFitted(graphics, font, Component.translatable(
                 "screen.cargoverse.player_shipping_profile.cargo_delete.title"),
-            bounds.centerX(), bounds.y() + 9, TEXT);
+            bounds.x() + 10, bounds.y() + 6, WIDTH - 20, 17, 1.0F, 0.65F, CENTER, TEXT);
         Component message = Component.translatable(
             "screen.cargoverse.player_shipping_profile.cargo_delete.message",
             containerName);
-        List<FormattedCharSequence> lines = font.split(message, WIDTH - 20);
-        int lineY = bounds.y() + 25;
-        for (int index = 0; index < Math.min(4, lines.size()); index++) {
-            FormattedCharSequence line = lines.get(index);
-            graphics.drawString(font, line,
-                bounds.centerX() - font.width(line) / 2, lineY + index * 9,
-                TEXT, false);
-        }
+        GuiTextLayout.drawFitted(graphics, font, message, bounds.x() + 10, bounds.y() + 25,
+            WIDTH - 20, confirmBounds(bounds).y() - bounds.y() - 29, 1.0F, 0.8F, CENTER, TEXT);
 
         drawButton(graphics, font, confirmBounds(bounds), mouseX, mouseY,
             Component.translatable(
@@ -84,8 +77,8 @@ final class PlayerShippingProfileDeleteDialog {
             fill);
         graphics.renderOutline(bounds.x(), bounds.y(), bounds.width(),
             bounds.height(), BORDER);
-        graphics.drawCenteredString(font, label, bounds.centerX(),
-            bounds.y() + 4, TEXT);
+        GuiTextLayout.drawFitted(graphics, font, label, bounds.x() + 3, bounds.y() + 1,
+            bounds.width() - 6, bounds.height() - 2, 1.0F, 0.7F, CENTER, TEXT);
         GuiButtonFeedback.draw(graphics, bounds.x(), bounds.y(), bounds.width(), bounds.height(), hovered);
     }
 

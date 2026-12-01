@@ -57,7 +57,7 @@ public final class HandbookLibrary {
                 for (var block : document.blocks()) {
                     if (!(block instanceof HandbookDocument.Text text)) continue;
                     for (var span : text.spans()) {
-                        if (span.link() != null && !immutable.containsKey(span.link())) {
+                        if (span.link() != null && !span.ponder() && !immutable.containsKey(span.link())) {
                             diagnostics.add(document.source() + ":" + block.line() + ": Missing entry " + span.link());
                         }
                     }

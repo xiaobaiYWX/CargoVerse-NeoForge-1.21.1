@@ -18,6 +18,8 @@ final class PlayerShippingProfileRecentTradesPage {
     private static final int INK = 0xFF70451F;
     private static final String LANG = "screen.cargoverse.player_shipping_profile.recent_trades.";
     private static final int ROW_STEP = 66;
+    private static final int DATE_COLUMN_CENTER = 28;
+    private static final int DATE_COLUMN_WIDTH = 44;
     private static final int SHOW_BUTTON_X = 114;
     private static final int SHOW_BUTTON_Y = 15;
     private static final int SHOW_BUTTON_WIDTH = 12;
@@ -33,21 +35,24 @@ final class PlayerShippingProfileRecentTradesPage {
     static void render(PlayerShippingProfileContent.PageCanvas canvas,
                        PlayerShippingProfileViewData profile) {
         var trades = profile.careerStatistics().recentNaturalTrades();
-        canvas.drawScaledCenteredAt(Component.translatable(LANG + "title"), 65, 5, 0.7F, INK);
+        canvas.drawFittedAtCenter(Component.translatable(LANG + "title"), 65, 9, 46, 12, 0.7F, 0.5F, INK);
         if (trades.isEmpty()) {
-            canvas.drawScaledCenteredAt(Component.translatable(LANG + "empty"), 65, 32, 0.75F, INK);
+            canvas.drawFittedAtCenter(Component.translatable(LANG + "empty"),
+                DATE_COLUMN_CENTER, 33, DATE_COLUMN_WIDTH, 14, 0.75F, 0.5F, INK);
             return;
         }
         for (int index = 0; index < trades.size(); index++) {
             var trade = trades.get(index);
             int y = index * ROW_STEP;
             Instant completed = Instant.ofEpochMilli(trade.completedAtEpochMillis());
-            canvas.drawScaledCenteredAt(Component.literal(DATE.format(completed)), 27, y + 28, 0.7F, INK);
-            canvas.drawScaledCenteredAt(Component.literal(TIME.format(completed)), 27, y + 40, 0.7F, INK);
-            drawStationName(canvas, trade.stationName(), y + 29);
+            canvas.drawFittedAtCenter(Component.literal(DATE.format(completed)),
+                DATE_COLUMN_CENTER, y + 32, DATE_COLUMN_WIDTH, 9, 0.7F, 0.48F, INK);
+            canvas.drawFittedAtCenter(Component.literal(TIME.format(completed)),
+                DATE_COLUMN_CENTER, y + 44, DATE_COLUMN_WIDTH, 9, 0.7F, 0.48F, INK);
+            canvas.drawFitted(Component.literal(trade.stationName()), 59, y + 28, 66, 13, 0.73F, 0.5F, INK);
             var pos = trade.position();
-            canvas.drawScaled(Component.literal(pos.getX() + ", " + pos.getY() + ", " + pos.getZ()),
-                59, y + 44, 0.55F, INK);
+            canvas.drawFitted(Component.literal(pos.getX() + ", " + pos.getY() + ", " + pos.getZ()),
+                59, y + 44, 66, 10, 0.55F, 0.42F, INK);
             drawShowButton(canvas, y, isCurrentDimension(trade));
         }
     }
@@ -93,15 +98,5 @@ final class PlayerShippingProfileRecentTradesPage {
             RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
         }
         if (enabled) canvas.buttonFeedback(SHOW_BUTTON_X, y + SHOW_BUTTON_Y, SHOW_BUTTON_WIDTH, SHOW_BUTTON_HEIGHT);
-    }
-
-    private static void drawStationName(PlayerShippingProfileContent.PageCanvas canvas,
-                                        String name, int y) {
-        float scale = 0.73F;
-        int width = (int) (66 / scale);
-        String suffix = "...";
-        String visible = canvas.font().width(name) <= width ? name
-            : canvas.font().plainSubstrByWidth(name, width - canvas.font().width(suffix)) + suffix;
-        canvas.drawScaled(Component.literal(visible), 59, y, scale, INK);
     }
 }

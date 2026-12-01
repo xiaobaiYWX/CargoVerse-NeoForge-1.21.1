@@ -2,6 +2,7 @@ package cn.or15.cargoverse.mixin.minecraft;
 
 import cn.or15.cargoverse.registry.CreativeTabSections;
 import cn.or15.cargoverse.registry.ModCreativeTabs;
+import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen;
@@ -43,8 +44,19 @@ abstract class CreativeModeInventoryScreenMixin extends AbstractContainerScreen<
         super(menu, inventory, title);
     }
 
-    @ModifyArg(method = {"selectTab", "refreshCurrentTabContents"},
+    @ModifyExpressionValue(method = "selectTab", at = @At(value = "INVOKE",
+        target = "Lnet/minecraft/world/item/CreativeModeTab;getDisplayItems()Ljava/util/Collection;"))
+    private Collection<ItemStack> cargoverse$layoutSelectedTabItems(Collection<ItemStack> items) {
+        return cargoverse$addSectionRows(items);
+    }
+
+    @ModifyArg(method = "refreshCurrentTabContents",
         at = @At(value = "INVOKE", target = "Lnet/minecraft/core/NonNullList;addAll(Ljava/util/Collection;)Z"))
+    private Collection<ItemStack> cargoverse$layoutRefreshedTabItems(Collection<ItemStack> items) {
+        return cargoverse$addSectionRows(items);
+    }
+
+    @Unique
     private Collection<ItemStack> cargoverse$addSectionRows(Collection<ItemStack> items) {
         if (selectedTab != ModCreativeTabs.MAIN.get()) return items;
 

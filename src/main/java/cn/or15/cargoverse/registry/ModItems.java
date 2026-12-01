@@ -36,8 +36,6 @@ public final class ModItems {
         ITEMS.register("cargo_information_pda",
             () -> new cn.or15.cargoverse.item.CargoInformationPdaItem(new Item.Properties().stacksTo(1)));
 
-    public static final DeferredHolder<Item, Item> TRANSPORT_TEST_CARGO =
-        ITEMS.register("transport_test_cargo", () -> new Item(new Item.Properties()));
 
     public static final DeferredHolder<Item, BucketItem> INDUSTRIAL_SEALANT_BUCKET =
         ITEMS.register("industrial_sealant_bucket", () -> new BucketItem(ModFluids.INDUSTRIAL_SEALANT.get(),
@@ -81,12 +79,6 @@ public final class ModItems {
 
     public static final DeferredHolder<Item, Item> NAVIGATION_GUIDE =
         registerBlockItem("navigation_guide", ModBlocks.NAVIGATION_GUIDE);
-
-    public static final DeferredHolder<Item, Item> INSTRUMENT_TEST_BLOCK =
-        registerBlockItem("instrument_test_block", ModBlocks.INSTRUMENT_TEST_BLOCK);
-
-    public static final DeferredHolder<Item, Item> VEHICLE_INSTRUMENT_TEST_BLOCK =
-        registerBlockItem("vehicle_instrument_test_block", ModBlocks.VEHICLE_INSTRUMENT_TEST_BLOCK);
 
     public static final DeferredHolder<Item, Item> VEHICLE_COMPASS =
         registerInstrumentModule(VehicleInstrumentType.COMPASS);
@@ -161,20 +153,12 @@ public final class ModItems {
     public static final DeferredHolder<Item, Item> PLAYER_TRADE_BEACON =
         registerBlockItem("player_trade_beacon",
             ModBlocks.PLAYER_TRADE_BEACON);
-    public static final DeferredHolder<Item, Item>
-        PLAYER_WAREHOUSE_INFORMATION_CABINET = registerBlockItem(
-            "player_warehouse_information_cabinet",
-            ModBlocks.PLAYER_WAREHOUSE_INFORMATION_CABINET);
-
     public static final DeferredHolder<Item, Item> TUNNEL_LINKER = registerBlockItem("tunnel_linker",ModBlocks.TUNNEL_LINKER);
     public static final DeferredHolder<Item, Item> LOGISTICS_TUNNEL_ENTRANCE =
         ITEMS.register("logistics_tunnel_entrance",()->new cn.or15.cargoverse.item.LogisticsTunnelEntranceItem(ModBlocks.LOGISTICS_TUNNEL_ENTRANCE.get()));
 
     public static final DeferredHolder<Item, Item> ENCLOSURE_CORE = registerBlockItem("enclosure_core", ModBlocks.ENCLOSURE_CORE);
     public static final DeferredHolder<Item, Item> ENCLOSURE_FENCE = registerBlockItem("enclosure_fence", ModBlocks.ENCLOSURE_FENCE);
-    public static final DeferredHolder<Item, Item> ITEM_VENDING_MACHINE =
-        registerBlockItem("item_vending_machine", ModBlocks.ITEM_VENDING_MACHINE);
-
     public static final DeferredHolder<Item, Item> FOUNDATION_EXTENSION_MARKER =
         registerBlockItem("foundation_extension_marker", ModBlocks.FOUNDATION_EXTENSION_MARKER);
 

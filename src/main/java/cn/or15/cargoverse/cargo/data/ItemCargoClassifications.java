@@ -1,5 +1,7 @@
 package cn.or15.cargoverse.cargo.data;
 
+import cn.or15.cargoverse.cargo.transport.ItemAdmissionPolicy;
+import cn.or15.cargoverse.cargo.transport.ItemTransportMassTier;
 import cn.or15.cargoverse.trade.CargoClass;
 import java.util.Map;
 import java.util.Objects;
@@ -8,9 +10,12 @@ import net.minecraft.resources.ResourceLocation;
 /** Display-only item-ID classifications, independent of traded variants and frozen cargo loads. */
 public record ItemCargoClassifications(CargoClass defaultClass, Map<ResourceLocation, CargoClass> overrides,
                                       Map<ResourceLocation, Detail> details) {
-    public record Detail(cn.or15.cargoverse.cargo.transport.ItemAdmissionPolicy admission, int traits) {
+    public record Detail(ItemAdmissionPolicy admission, int traits, ItemTransportMassTier massTier) {
+        public static final Detail DEFAULT = new Detail(ItemAdmissionPolicy.STANDARD, 0, ItemTransportMassTier.LIGHT);
+
         public Detail {
             Objects.requireNonNull(admission);
+            Objects.requireNonNull(massTier);
             if (traits < 0 || (traits & ~cn.or15.cargoverse.cargo.transport.model.TransportPresentation.ALL_TRAITS) != 0)
                 throw new IllegalArgumentException("Invalid material trait flags");
         }

@@ -28,14 +28,9 @@ import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
-import net.minecraft.ChatFormatting;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
-
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Locale;
 
 /** Renders the terminal body, terminal name and microfiche menu. */
 public final class LicenseRegistrationTerminalRenderer
@@ -206,190 +201,19 @@ public final class LicenseRegistrationTerminalRenderer
             Component.translatable(key).getString(), pageIndex);
     }
 
-    private static String formatNumber(double value) {
-        if (!Double.isFinite(value)) return "0";
-        if (Math.abs(value - Math.rint(value)) < 0.000_001D) {
-            return Long.toString(Math.round(value));
-        }
-        return String.format(Locale.ROOT, "%.2f", value)
-            .replaceAll("0+$", "").replaceAll("\\.$", "");
-    }
-
     private static void renderMicroficheContent(
-        WorldUiRenderContext context,
-        MicrofichePage page,
-        SurfaceRect viewport,
-        double offsetY,
-        double outward) {
-        if (page.kind() == PageKind.CANCELLATION) {
-            renderDocumentPage(context, page, viewport, offsetY, outward,
-                page.pageIndex() == 0 ? 0.78D : 0.70D, 0.53D, 0.53D);
-            return;
+        WorldUiRenderContext context, MicrofichePage page, SurfaceRect viewport,
+        double offsetY, double outward) {
+        switch (page.kind()) {
+            case CANCELLATION -> MicroficheReader.drawDocumentPage(context, viewport, page.text(),
+                page.pageIndex() == 0 ? 0.78F : 0.70F, 0.53F, offsetY, outward);
+            case REGISTRATION -> MicroficheReader.drawDocumentPage(context, viewport, page.text(),
+                page.pageIndex() == 0 ? 0.72F : 0.66F, 0.48F, offsetY, outward);
+            case SUCCESS -> MicroficheReader.drawTextPage(context, viewport, page.text(),
+                0.62F, true, true, offsetY, outward);
+            case TOP_LEVEL -> MicroficheReader.drawTextPage(context, viewport, page.text(),
+                1.8F, true, false, offsetY, outward);
         }
-        if (page.kind() == PageKind.REGISTRATION) {
-            renderDocumentPage(context, page, viewport, offsetY, outward,
-                page.pageIndex() == 0 ? 0.72D : 0.66D, 0.48D, 0.28D);
-            return;
-        }
-        if (page.kind() == PageKind.SUCCESS) {
-            renderParagraphs(context, viewport, viewport, page.text(),
-                0.62D, true, true, offsetY, outward);
-            return;
-        }
-        Component title = Component.literal(page.text());
-        double maximumScale = 1.8D;
-        double availableWidth = Math.max(1.0D, viewport.width() - 10.0D);
-        double naturalWidth = Math.max(1.0D,
-            context.textWidth(title, maximumScale));
-        double scale = maximumScale * Math.min(1.0D,
-            availableWidth / naturalWidth);
-        double y = viewport.y() + offsetY
-            + (viewport.height() - context.textHeight(scale)) / 2.0D;
-        if (visibleLine(y, context.textHeight(scale), viewport)) {
-            context.drawCenteredText(title,
-                viewport.x() + viewport.width() / 2.0D,
-                y, scale, outward, MicroficheReader.CONTENT_COLOR);
-        }
-    }
-
-    private static void renderDocumentPage(
-        WorldUiRenderContext context,
-        MicrofichePage page,
-        SurfaceRect viewport,
-        double offsetY,
-        double outward,
-        double titleScale,
-        double maximumBodyScale,
-        double minimumBodyScale) {
-        String text = page.text();
-        String[] sections = text.split("\\n", -1);
-        if (sections.length == 0) return;
-        List<String> titleLines = wrap(context, sections[0],
-            viewport.width() - 8.0D, titleScale);
-        double y = viewport.y() + 4.0D + offsetY;
-        for (String line : titleLines) {
-            Component title = Component.literal(line)
-                .withStyle(ChatFormatting.BOLD);
-            if (visibleLine(y, context.textHeight(titleScale), viewport)) {
-                context.drawCenteredText(title,
-                    viewport.x() + viewport.width() / 2.0D, y,
-                    titleScale, outward, MicroficheReader.CONTENT_COLOR);
-            }
-            y += context.textHeight(titleScale) + 1.5D;
-        }
-        String body = String.join("\n",
-            java.util.Arrays.copyOfRange(sections, 1, sections.length));
-        SurfaceRect bodyBounds = new SurfaceRect(viewport.x() + 4.0D,
-                viewport.y() + 4.0D
-                    + titleLines.size()
-                    * (context.textHeight(titleScale) + 1.5D) + 1.0D,
-                viewport.width() - 8.0D,
-                viewport.height() - 8.0D
-                    - titleLines.size()
-                    * (context.textHeight(titleScale) + 1.5D));
-        double bodyScale = fittedParagraphScale(context, body, bodyBounds,
-            maximumBodyScale, minimumBodyScale);
-        renderParagraphs(context, bodyBounds, viewport, body, bodyScale,
-            false, false, offsetY, outward);
-    }
-
-    private static double fittedParagraphScale(WorldUiRenderContext context,
-                                                String text,
-                                                SurfaceRect bounds,
-                                                double maximum,
-                                                double minimum) {
-        for (double scale = maximum; scale >= minimum; scale -= 0.02D) {
-            List<String> lines = paragraphLines(context, text,
-                bounds.width(), scale);
-            double height = lines.isEmpty() ? 0.0D
-                : context.textHeight(scale) + (lines.size() - 1)
-                    * (context.textHeight(scale) + 1.4D);
-            if (height <= bounds.height()) return scale;
-        }
-        return minimum;
-    }
-
-    private static List<String> paragraphLines(WorldUiRenderContext context,
-                                               String text,
-                                               double width,
-                                               double scale) {
-        List<String> lines = new ArrayList<>();
-        for (String paragraph : text.split("\\n", -1)) {
-            if (paragraph.isEmpty()) lines.add("");
-            else lines.addAll(wrap(context, paragraph, width, scale));
-        }
-        return lines;
-    }
-
-    private static void renderParagraphs(WorldUiRenderContext context,
-                                         SurfaceRect content,
-                                         SurfaceRect viewport,
-                                         String text, double scale,
-                                         boolean centered,
-                                         boolean bold,
-                                         double offsetY,
-                                         double outward) {
-        List<String> lines = paragraphLines(context, text,
-            content.width(), scale);
-        double advance = context.textHeight(scale) + 1.4D;
-        double totalHeight = lines.isEmpty() ? 0.0D
-            : context.textHeight(scale) + (lines.size() - 1) * advance;
-        double y = centered
-            ? content.y() + Math.max(0.0D,
-                (content.height() - totalHeight) / 2.0D)
-            : content.y();
-        y += offsetY;
-        for (String line : lines) {
-            if (!line.isEmpty()
-                && visibleLine(y, context.textHeight(scale), viewport)) {
-                Component rendered = Component.literal(line);
-                if (bold) rendered = rendered.copy()
-                    .withStyle(ChatFormatting.BOLD);
-                if (centered) {
-                    context.drawCenteredText(rendered,
-                        content.x() + content.width() / 2.0D,
-                        y, scale, outward, MicroficheReader.CONTENT_COLOR);
-                } else {
-                    context.drawText(rendered, content.x(), y,
-                        scale, outward, MicroficheReader.CONTENT_COLOR);
-                }
-            }
-            y += advance;
-            if (y + context.textHeight(scale) > content.bottom() + 0.01D) {
-                break;
-            }
-        }
-    }
-
-    private static boolean visibleLine(double y, double height,
-                                       SurfaceRect viewport) {
-        return y >= viewport.y() && y + height <= viewport.bottom();
-    }
-
-    private static List<String> wrap(WorldUiRenderContext context,
-                                     String text, double width,
-                                     double scale) {
-        if (text.isEmpty()) return List.of("");
-        List<String> lines = new ArrayList<>();
-        StringBuilder line = new StringBuilder();
-        for (int offset = 0; offset < text.length();) {
-            int codePoint = text.codePointAt(offset);
-            offset += Character.charCount(codePoint);
-            String candidate = line.toString()
-                + new String(Character.toChars(codePoint));
-            if (line.length() > 0 && context.textWidth(
-                Component.literal(candidate), scale) > width) {
-                lines.add(line.toString().stripTrailing());
-                line.setLength(0);
-                if (!Character.isWhitespace(codePoint)) {
-                    line.appendCodePoint(codePoint);
-                }
-            } else {
-                line.appendCodePoint(codePoint);
-            }
-        }
-        if (line.length() > 0) lines.add(line.toString().stripTrailing());
-        return lines;
     }
 
     @Override public AABB getRenderBoundingBox(LicenseRegistrationTerminalBlockEntity terminal) {

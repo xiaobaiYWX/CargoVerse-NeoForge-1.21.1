@@ -64,7 +64,7 @@ Beta 仅支持当前存档格式。世界启动不扫描旧数据、不创建额
 
 ## 构建与开发边界
 
-`src/main` 提供运行时代码和资源。JUnit、离线测量、GameTest 夹具及批次钩子归 `testing/`。只有 `-PwithTests` 会配置测试。专用 GameTest 运行将 main 和 gametest 组合为一个开发模组，保留原包名以覆盖包内协作。普通客户端和服务器使用生产源码集，正式 JAR 也只取该源码集输出。`check` 执行 `verifyReleaseJar`，按生产源码核验类及资源的来源，无需编译测试。测试入口见[测试说明](testing/README.md)。
+`src/main` 提供运行时代码和资源。JUnit、离线测量、GameTest 夹具及批次钩子归 `testing/`。只有 `-PwithTests` 会配置测试。专用 GameTest 和开发客户端显式加载 `testing/dev` 的开发方块、测试货物和展示代码。生产注册、事件与客户端初始化不依赖它。普通客户端和服务器使用生产源码集，正式 JAR 也只取该源码集输出。`check` 执行 `verifyReleaseJar`，核验来源和产物内容，仅允许航运手册 Markdown 进入 `assets/cargoverse/handbook/entries/`。测试入口见[测试说明](testing/README.md)。
 
 专用 `runGameTestServer` 通过测试资源中的 `cargoverse.gametest.mixins.json` 将测试网格固定在 `(0,-59,0)`；原版随机网格可落到约 ±1500 万格，原生物理夹具在该处出现初始偏移，不能作为普通捕获功能的稳定基准。`gameTestOriginX/Z` Gradle 属性可显式复现超远坐标工况。该配置与 Mixin 仅属于 gametest，普通客户端／服务器启动及正式 JAR 不加载，不改生产世界或货轨捕获规则。
 
@@ -72,7 +72,7 @@ Beta 仅支持当前存档格式。世界启动不扫描旧数据、不创建额
 
 运输内禀属性从当前 `ItemCargoOption.transport()` 或 `CargoDataSet.fluidTransport(fluidId)` 读取，货柜能力在 `CargoTransportService` 中组合；不再传递无作用的货柜参数或先还原物品 ID 再查一次属性。候选筛选可直接接受已解析的 option，最终装载预检仍校验精确身份、组件、规则及货柜兼容性。
 
-`CargoInstanceRepository.peekById`／`peekAt` 只读已提交资产；物理锚点校验、派生质量／贴花刷新、既有运输调度使用这一入口，不顺带运行 `findById` 的运输结算。刷新忽略已删除资产的旧快照；资产最终删除同时释放运行时防抖期限。测试仪表方块保留注册和模型供指令开发使用，退出普通创造栏。阶段审查范围与证据见[项目收尾审查](docs/PROJECT_CLEANUP.md)。
+`CargoInstanceRepository.peekById`／`peekAt` 只读已提交资产；物理锚点校验、派生质量／贴花刷新、既有运输调度使用这一入口，不顺带运行 `findById` 的运输结算。刷新忽略已删除资产的旧快照；资产最终删除同时释放运行时防抖期限。阶段审查范围与证据见[项目收尾审查](docs/PROJECT_CLEANUP.md)。
 
 ## 新内容落位规则
 
@@ -166,7 +166,7 @@ GUI 与世界表面复用相同像素扇区，原生尺寸 `128×122`，独立�
 
 ## 两类仪表测试方块
 
-`instrument_test_block` 保留通用仪表、两种圆盘形仪表和顶部控件／全息投影预览，画布为 `592×192`，世界尺寸 `4.625×1.5` 格，不读取 Sable。`vehicle_instrument_test_block` 为新增蓝色测试方块，位于同一载具仪表创造栏，独立画布 `552×138`，世界尺寸 `4.3125×1.078125` 格，从左至右为指南针、姿态仪、垂直速度表、航迹偏差仪。两者均保持每格 128 逻辑像素。
+两种测试方块只在开发配置注册，位于独立的「CargoVerse 开发夹具」创造栏。`instrument_test_block` 预览通用仪表、两种圆盘形仪表和顶部控件／全息投影，画布为 `592×192`，不读取 Sable。`vehicle_instrument_test_block` 使用 `552×138` 画布展示指南针、姿态仪、垂直速度表、航迹偏差仪。两者均保持每格 128 逻辑像素。
 
 Sable 读取属于具体使用方，开发测试宿主与模块化基座宿主分别按需获取：客户端 renderer 读取所在结构的渲染姿态（不叠加第二次姿态平滑），服务端方块实体读取并同步世界 XYZ 线速度，每 4 tick 检查，向量变化至少 0.01 m/s、可用性改变或水平静止／运动状态切换时更新；垂直速度表使用 Y 分量，航迹偏差仪由宿主计算相对水平航迹角，不扫描附近其他结构。姿态、垂直速度在无结构或结构已移除时传入非有限值，组件按各自约定显示无数据；指南针仍可显示静态世界方位，航迹指针默认对齐船头。速度读数不写入持久存档，不增加统一仪表接入层或参数总线。
 

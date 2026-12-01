@@ -1,6 +1,8 @@
 package cn.or15.cargoverse.trade;
 
 import cn.or15.cargoverse.cargo.data.CargoDataJson;
+import cn.or15.cargoverse.manufacturing.CargoManufacturingOfferService;
+import cn.or15.cargoverse.registration.RegistrationPointDefinition;
 import cn.or15.cargoverse.trade.resource.ResourceTables;
 import cn.or15.cargoverse.trade.resource.TradePointSupplyTable;
 import com.google.gson.*;
@@ -19,6 +21,8 @@ public record TradePointDefinition(ResourceLocation id, ResourceLocation manufac
     }
     public static final String DIRECTORY = "trade_points/trade_points_definitions";
     public static final long DEFAULT_TICKS_PER_DAY = 24000;
+    private static final Set<String> MODULE_IDS =
+        Set.of(RegistrationPointDefinition.MODULE, CargoManufacturingOfferService.MODULE_ID);
     public TradePointDefinition {
         modules = Collections.unmodifiableMap(new LinkedHashMap<>(modules));
     }
@@ -29,7 +33,7 @@ public record TradePointDefinition(ResourceLocation id, ResourceLocation manufac
         if (path.length < 3 || !Set.of("resource", "factory", "market").contains(path[0])
             || Arrays.stream(path).anyMatch(String::isEmpty)) throw new IllegalArgumentException("Expected type/category/name trade point ID: " + id);
         for (String removed : List.of("sales", "acquisitions", "initial_level", "upgrade_experience", "dynamic_economy",
-            "output_resources", "consumed_resources", "cargo_sale", "shop_definitions", "upgrade_list_count",
+            "output_resources", "consumed_resources", "cargo_sale", "upgrade_list_count",
             "inventory_profile", "production_pools")) {
             if (json.has(removed)) throw new IllegalArgumentException("Removed trade point field " + removed + " in " + id);
         }
@@ -93,13 +97,16 @@ public record TradePointDefinition(ResourceLocation id, ResourceLocation manufac
         public ModuleDefinition { definitionsPool = List.copyOf(definitionsPool); }
     }
     public record DefinitionCandidate(int weight, ResourceLocation definition) {}
+    static boolean isSupportedModule(String id) {
+        return MODULE_IDS.contains(id);
+    }
+
     private static Map<String, ModuleDefinition> modules(JsonObject json, int maxLevel, String context) {
-        if (json.size() > 64) throw new IllegalArgumentException("Too many modules in " + context);
         Map<String, ModuleDefinition> result = new LinkedHashMap<>();
         for (Map.Entry<String, JsonElement> entry : json.entrySet()) {
             String moduleId = entry.getKey();
-            if (!moduleId.matches("[a-z0-9_.-]+")) {
-                throw new IllegalArgumentException("Invalid module ID " + moduleId + " in " + context);
+            if (!isSupportedModule(moduleId)) {
+                throw new IllegalArgumentException("Unsupported module " + moduleId + " in " + context);
             }
             if (!entry.getValue().isJsonObject()) {
                 throw new IllegalArgumentException("Module " + moduleId + " must be an object in " + context);

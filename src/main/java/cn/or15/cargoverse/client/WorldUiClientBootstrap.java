@@ -2,11 +2,9 @@ package cn.or15.cargoverse.client;
 
 import cn.or15.cargoverse.client.renderer.ContainerLoaderRenderer;
 import cn.or15.cargoverse.client.renderer.CargoUnloaderRenderer;
-import cn.or15.cargoverse.client.renderer.InstrumentTestRenderer;
 import cn.or15.cargoverse.client.renderer.TradePointInformationCabinetRenderer;
 import cn.or15.cargoverse.client.renderer.WarehouseInformationCabinetRenderer;
 import cn.or15.cargoverse.client.renderer.CargoManufacturingPlatformRenderer;
-import cn.or15.cargoverse.client.renderer.ItemVendingMachineRenderer;
 import cn.or15.cargoverse.client.renderer.LicenseRegistrationTerminalRenderer;
 import cn.or15.cargoverse.client.renderer.PlayerCargoTerminalRenderer;
 import cn.or15.cargoverse.client.renderer.PlayerTradePointRenderer;
@@ -29,9 +27,6 @@ public final class WorldUiClientBootstrap {
         PlayerTradePointAuxiliaryRenderer.registerWorldUiRenderer();
         CargoManufacturingPlatformRenderer.registerWorldUiRenderer();
         cn.or15.cargoverse.client.renderer.CargoBuilderRenderer.registerWorldUiRenderer();
-        ItemVendingMachineRenderer.registerWorldUiRenderer();
-        InstrumentTestRenderer.registerWorldUiRenderer();
-        cn.or15.cargoverse.client.renderer.VehicleInstrumentTestRenderer.registerWorldUiRenderer();
         cn.or15.cargoverse.client.renderer.VehicleInstrumentRenderer.registerWorldUiRenderer();
         LicenseRegistrationTerminalRenderer.registerWorldUiRenderer();
         registered = true;

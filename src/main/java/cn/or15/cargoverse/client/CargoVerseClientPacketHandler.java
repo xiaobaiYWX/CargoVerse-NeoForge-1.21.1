@@ -10,12 +10,14 @@ import cn.or15.cargoverse.client.trademap.TradeMapClient;
 import cn.or15.cargoverse.client.screen.CargoTransferOrderScreen;
 import cn.or15.cargoverse.client.screen.TradePointInformationCabinetAdminScreen;
 import cn.or15.cargoverse.client.screen.CargoLocatorAdminScreen;
+import cn.or15.cargoverse.client.screen.MassTrimSettingsScreen;
 import cn.or15.cargoverse.locator.CargoLocatorType;
 import cn.or15.cargoverse.client.worldui.button.WorldUiButtonAnimations;
 import cn.or15.cargoverse.client.worldui.slider.WorldUiSliderValueScreen;
 import cn.or15.cargoverse.network.WorldUiButtonPressPacket;
 import cn.or15.cargoverse.network.WorldUiSliderSessionPacket;
 import cn.or15.cargoverse.network.CargoTransferOrderPacket;
+import cn.or15.cargoverse.network.OpenMassTrimSettingsPacket;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
 
@@ -46,6 +48,12 @@ final class CargoVerseClientPacketHandler implements ClientPacketDispatcher.Hand
         var minecraft = Minecraft.getInstance();
         if (minecraft.level != null && minecraft.level.dimension().location().equals(packet.dimension())) {
             minecraft.setScreen(new cn.or15.cargoverse.client.screen.NavigationGuideSettingsScreen(packet));
+        }
+    }
+    @Override public void openMassTrimSettings(OpenMassTrimSettingsPacket packet) {
+        var minecraft = Minecraft.getInstance();
+        if (minecraft.level != null && minecraft.level.dimension().equals(packet.target().dimension())) {
+            minecraft.setScreen(new MassTrimSettingsScreen(packet));
         }
     }
     @Override

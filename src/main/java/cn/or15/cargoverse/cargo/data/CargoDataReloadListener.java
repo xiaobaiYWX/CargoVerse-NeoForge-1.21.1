@@ -2,7 +2,6 @@ package cn.or15.cargoverse.cargo.data;
 
 import cn.or15.cargoverse.CargoVerseMod;
 import cn.or15.cargoverse.manufacturing.CargoManufacturingPlatformDefinitionReloadListener;
-import cn.or15.cargoverse.shop.ItemShopDefinitionReloadListener;
 import cn.or15.cargoverse.trade.TradePointDefinitionReloadListener;
 import cn.or15.cargoverse.trade.TradePointStructureBindingReloadListener;
 import cn.or15.cargoverse.trade.resource.ResourceTableDefinition;
@@ -10,7 +9,6 @@ import cn.or15.cargoverse.trade.resource.ResourceTables;
 import cn.or15.cargoverse.trade.resource.TradePointSupplyTable;
 import cn.or15.cargoverse.registration.RegistrationPointDefinition;
 import com.google.gson.JsonElement;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.Resource;
 import net.minecraft.server.packs.resources.ResourceManager;
@@ -32,7 +30,7 @@ public final class CargoDataReloadListener extends SimplePreparableReloadListene
     private static final String MANUFACTURER_DIRECTORY = "manufacturers";
 
     private volatile Definitions definitions = new Definitions(CargoDataSet.EMPTY,
-        ResourceTables.EMPTY, Map.of(), Map.of(), Map.of(), Map.of(), Map.of());
+        ResourceTables.EMPTY, Map.of(), Map.of(), Map.of(), Map.of());
     private volatile long revision;
     private volatile Definitions pending;
 
@@ -67,12 +65,6 @@ public final class CargoDataReloadListener extends SimplePreparableReloadListene
             // Validate dependants during preparation, before publishing a replacement goods registry.
             ResourceTables resourceTables = ResourceTables.fromJson(
                 loadDirectory(resourceManager, ResourceTableDefinition.DIRECTORY), prepared);
-            var shops = ItemShopDefinitionReloadListener.parseDefinitions(
-                loadDirectory(resourceManager,
-                    ItemShopDefinitionReloadListener.DIRECTORY));
-            shops.values().forEach(definition ->
-                definition.displayName().toComponent());
-            validateShopResultItems(shops);
             var manufacturing = CargoManufacturingPlatformDefinitionReloadListener
                 .parseDefinitions(loadDirectory(resourceManager,
                     CargoManufacturingPlatformDefinitionReloadListener.DIRECTORY),
@@ -92,7 +84,6 @@ public final class CargoDataReloadListener extends SimplePreparableReloadListene
                         + definition.manufacturer() + " referenced by trade point "
                         + definition.id());
                 }
-                validateModuleDefinitions(definition, "item_shop", shops);
                 validateModuleDefinitions(definition,
                     "cargo_manufacturing_platform", manufacturing);
                 validateModuleDefinitions(definition, RegistrationPointDefinition.MODULE, registrations);
@@ -100,7 +91,7 @@ public final class CargoDataReloadListener extends SimplePreparableReloadListene
             var structureBindings = TradePointStructureBindingReloadListener.parseDefinitions(
                 loadDirectory(resourceManager, TradePointStructureBindingReloadListener.DIRECTORY),
                 tradePoints);
-            return new Definitions(prepared, resourceTables, tradePoints, shops,
+            return new Definitions(prepared, resourceTables, tradePoints,
                 manufacturing, structureBindings, registrations);
         } finally {
             profiler.pop();
@@ -129,14 +120,12 @@ public final class CargoDataReloadListener extends SimplePreparableReloadListene
 
     private void publish(Definitions prepared) {
         this.definitions = prepared;
-        ItemShopDefinitionReloadListener.INSTANCE.replace(
-            prepared.shopDefinitions());
         CargoManufacturingPlatformDefinitionReloadListener.INSTANCE.replace(
             prepared.manufacturingDefinitions());
         this.revision++;
-        CargoVerseMod.LOGGER.info("[CargoVerse] Loaded {} cargo containers, {} manufacturers, {} shop definitions, {} manufacturing definitions, {} resource tables, {} trade points and {} structure bindings",
+        CargoVerseMod.LOGGER.info("[CargoVerse] Loaded {} cargo containers, {} manufacturers, {} manufacturing definitions, {} resource tables, {} trade points and {} structure bindings",
             prepared.cargo().containers().size(), prepared.cargo().manufacturers().size(),
-            prepared.shopDefinitions().size(), prepared.manufacturingDefinitions().size(),
+            prepared.manufacturingDefinitions().size(),
             prepared.resourceTables().all().size(), prepared.tradePoints().size(),
             prepared.structureBindings().size());
     }
@@ -152,13 +141,11 @@ public final class CargoDataReloadListener extends SimplePreparableReloadListene
 
     public record Definitions(CargoDataSet cargo, ResourceTables resourceTables,
         Map<ResourceLocation, cn.or15.cargoverse.trade.TradePointDefinition> tradePoints,
-        Map<ResourceLocation, cn.or15.cargoverse.shop.ItemShopDefinition> shopDefinitions,
         Map<ResourceLocation, cn.or15.cargoverse.manufacturing.CargoManufacturingPlatformDefinition> manufacturingDefinitions,
         Map<ResourceLocation, TradePointStructureBindingReloadListener.Binding> structureBindings,
         Map<ResourceLocation, RegistrationPointDefinition> registrationPoints) {
         public Definitions {
             tradePoints = Map.copyOf(tradePoints);
-            shopDefinitions = Map.copyOf(shopDefinitions);
             manufacturingDefinitions = Map.copyOf(manufacturingDefinitions);
             structureBindings = Map.copyOf(structureBindings);
             registrationPoints = Map.copyOf(registrationPoints);
@@ -181,21 +168,6 @@ public final class CargoDataReloadListener extends SimplePreparableReloadListene
                 throw new IllegalArgumentException("Unknown " + moduleId
                     + " definition " + candidate.definition()
                     + " in trade point " + tradePoint.id());
-            }
-        }
-    }
-
-    private static void validateShopResultItems(
-        Map<ResourceLocation, cn.or15.cargoverse.shop.ItemShopDefinition> shops
-    ) {
-        for (var definition : shops.values()) {
-            for (var offer : definition.offers()) {
-                ResourceLocation item = offer.result().item();
-                if (!BuiltInRegistries.ITEM.containsKey(item)) {
-                    throw new IllegalArgumentException("Unknown result item "
-                        + item + " in item shop " + definition.id()
-                        + " offer " + offer.id());
-                }
             }
         }
     }

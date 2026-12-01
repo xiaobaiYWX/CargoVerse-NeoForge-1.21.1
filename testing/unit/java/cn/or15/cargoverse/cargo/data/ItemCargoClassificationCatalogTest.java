@@ -1,6 +1,8 @@
 package cn.or15.cargoverse.cargo.data;
 
 import static org.junit.jupiter.api.Assertions.*;
+import cn.or15.cargoverse.cargo.transport.ItemAdmissionPolicy;
+import cn.or15.cargoverse.cargo.transport.ItemTransportMassTier;
 import cn.or15.cargoverse.trade.CargoClass;
 import java.util.Map;
 import net.minecraft.resources.ResourceLocation;
@@ -32,6 +34,19 @@ class ItemCargoClassificationCatalogTest {
         catalog.receive(chunk(CargoClass.LIVING, Map.of(BREAD, CargoClass.LIQUID)), false, true);
         assertEquals(CargoClass.LIVING, catalog.resolve(WHEAT));
         assertEquals(CargoClass.LIQUID, catalog.resolve(BREAD));
+    }
+
+    @Test void replacedMassMetadataFallsBackOnlyAfterACompleteReload() {
+        var catalog = new ItemCargoClassificationCatalog();
+        var detail = new ItemCargoClassifications.Detail(ItemAdmissionPolicy.STANDARD, 0, ItemTransportMassTier.MEDIUM);
+        assertNull(catalog.detail(WHEAT));
+        catalog.receive(new ItemCargoClassifications(CargoClass.SOLID, Map.of(WHEAT, CargoClass.SOLID),
+            Map.of(WHEAT, detail)), true, true);
+        assertEquals(detail, catalog.detail(WHEAT));
+        catalog.receive(chunk(CargoClass.SOLID, Map.of()), true, false);
+        assertEquals(detail, catalog.detail(WHEAT));
+        catalog.receive(chunk(CargoClass.SOLID, Map.of()), false, true);
+        assertEquals(ItemCargoClassifications.Detail.DEFAULT, catalog.detail(WHEAT));
     }
 
     @Test void interruptedOrOutOfOrderSnapshotCannotLeakAcrossServers() {

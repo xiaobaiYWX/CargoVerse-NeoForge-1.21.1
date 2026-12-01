@@ -149,12 +149,9 @@ class MicroficheReaderTest {
     }
 
     @Test
-    void textRowsUseFixedCompactSpacingOwnedByTheReader() {
-        assertEquals(2.0D, MicroficheReader.textLineY(0));
-        assertEquals(10.0D, MicroficheReader.textLineY(1));
-        assertEquals(18.0D, MicroficheReader.textLineY(2));
-        assertThrows(IllegalArgumentException.class,
-            () -> MicroficheReader.textLineY(-1));
+    void textHasSymmetricMarginsInsideTheFrameCorners() {
+        SurfaceRect viewport = MicroficheReader.contentBounds(new SurfaceRect(0, 0, 176, 88));
+        assertEquals(new SurfaceRect(15, 10, 146, 68), MicroficheReader.textBounds(viewport));
     }
 
     @Test

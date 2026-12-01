@@ -1,8 +1,11 @@
 package cn.or15.cargoverse.blockentity;
 
 import cn.or15.cargoverse.block.MassTrimBlock;
+import cn.or15.cargoverse.physics.MassTrimSettings;
 import cn.or15.cargoverse.registry.ModBlocks;
+import dev.ryanhcode.sable.api.SubLevelAssemblyHelper;
 import dev.ryanhcode.sable.api.sublevel.SubLevelContainer;
+import dev.ryanhcode.sable.companion.math.BoundingBox3i;
 import dev.ryanhcode.sable.neoforge.gametest.SableTestHelper;
 import dev.ryanhcode.sable.sublevel.ServerSubLevel;
 import net.minecraft.core.BlockPos;
@@ -14,6 +17,7 @@ import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 import org.joml.Vector3d;
 
+import java.util.List;
 import java.util.concurrent.atomic.AtomicReference;
 
 /** Isolated coverage of Sable's native state-based mass, center and inertia updates. */
@@ -49,7 +53,7 @@ public final class MassTrimPhysicsGameTests {
             helper.assertTrue(helper.getLevel().getBlockState(trimPos).is(ModBlocks.MASS_TRIM_BLOCK.get()),
                 "Fixture mass-trim block is not at " + trimPos + "; bounds=" + body.getPlot().getBoundingBox());
             helper.getLevel().setBlock(trimPos,
-                ModBlocks.MASS_TRIM_BLOCK.get().defaultBlockState().setValue(MassTrimBlock.POWER, 15), Block.UPDATE_CLIENTS);
+                ModBlocks.MASS_TRIM_BLOCK.get().defaultBlockState().setValue(MassTrimBlock.MASS, 15), Block.UPDATE_CLIENTS);
         });
         helper.runAtTickTime(5, () -> {
             var tracker = body.getMassTracker();
@@ -65,7 +69,7 @@ public final class MassTrimPhysicsGameTests {
             helper.assertTrue(tracker.getCenterOfMass().distance(expected) < 0.001, "Live center of mass was not refreshed");
             helper.assertTrue(tracker.getInertiaTensor().m11() > baseline[1], "Live rotational inertia was not refreshed");
             helper.getLevel().setBlock(trimPos,
-                ModBlocks.MASS_TRIM_BLOCK.get().defaultBlockState().setValue(MassTrimBlock.POWER, 3), Block.UPDATE_CLIENTS);
+                ModBlocks.MASS_TRIM_BLOCK.get().defaultBlockState().setValue(MassTrimBlock.MASS, 3), Block.UPDATE_CLIENTS);
         });
         helper.runAtTickTime(7, () -> {
             helper.assertTrue(Math.abs(body.getMassTracker().getMass() - baseline[0] - 3) < 0.001,
@@ -79,10 +83,14 @@ public final class MassTrimPhysicsGameTests {
                 "Zero signal did not restore the original center");
             helper.assertTrue(Math.abs(tracker.getInertiaTensor().m11() - baseline[1]) < 0.001,
                 "Zero signal retained ballast inertia");
-            helper.getLevel().setBlock(trimPos,
-                ModBlocks.MASS_TRIM_BLOCK.get().defaultBlockState().setValue(MassTrimBlock.POWER, 15), Block.UPDATE_CLIENTS);
+            var trim = (MassTrimBlockEntity) helper.getLevel().getBlockEntity(trimPos);
+            trim.setSettings(new MassTrimSettings(0, 10, 50, 150));
         });
-        helper.runAtTickTime(11, () -> helper.getLevel().removeBlock(trimPos, false));
+        helper.runAtTickTime(11, () -> {
+            helper.assertTrue(Math.abs(body.getMassTracker().getMass() - baseline[0] - 50) < 0.001,
+                "Editing the mapping didn't publish the new mass to the moving body");
+            helper.getLevel().removeBlock(trimPos, false);
+        });
         helper.runAtTickTime(13, () -> {
             helper.assertTrue(Math.abs(body.getMassTracker().getMass() - baseline[0]) < 0.001,
                 "Removing powered ballast retained ghost mass");
@@ -90,4 +98,26 @@ public final class MassTrimPhysicsGameTests {
         });
     }
 
+    @GameTest(template = TEMPLATE, batch = "sable_mass_trim_assembly", setupTicks = 5, timeoutTicks = 40)
+    public static void assembledMassTrimKeepsItsMapping(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var trimPos = helper.absolutePos(new BlockPos(4, 2, 4));
+        var anchor = trimPos.east();
+        level.setBlockAndUpdate(anchor, Blocks.IRON_BLOCK.defaultBlockState());
+        level.setBlockAndUpdate(trimPos, ModBlocks.MASS_TRIM_BLOCK.get().defaultBlockState());
+        var mapping = new MassTrimSettings(0, 10, 50, 150);
+        ((MassTrimBlockEntity) level.getBlockEntity(trimPos)).setSettings(mapping);
+
+        var blocks = List.of(trimPos, anchor);
+        var body = SubLevelAssemblyHelper.assembleBlocks(level, trimPos, blocks, BoundingBox3i.from(blocks));
+        helper.assertTrue(body != null, "Ballast assembly failed");
+        helper.runAfterDelay(4, () -> {
+            var movedPos = body.getPlot().getCenterBlock();
+            helper.assertTrue(level.getBlockEntity(movedPos) instanceof MassTrimBlockEntity trim
+                && trim.settings().equals(mapping), "Assembly lost the configured mapping");
+            helper.assertTrue(level.getBlockState(movedPos).getValue(MassTrimBlock.MASS) == 50,
+                "Assembly lost the configured minimum mass");
+            helper.succeed();
+        });
+    }
 }

@@ -15,14 +15,15 @@ final class PlayerShippingProfileRadarRenderer {
     private static final int VALUE_POINT_COLOR = 0xFFD0AE7E;
     private static final int LABEL_COLOR = 0xFF70451F;
     private static final float LABEL_SCALE = 0.45F;
+    private static final int LABEL_WIDTH = 38;
     private static final String LABEL_KEY =
         "screen.cargoverse.player_shipping_profile.overview.radar.";
     private static final Label[] LABELS = {
-        new Label("load_scale", 65, 120),
-        new Label("cargo_value", 108, 147),
-        new Label("richness", 104, 193),
-        new Label("coverage", 25, 193),
-        new Label("reliability", 20, 147)
+        new Label("load_scale", 65, 123),
+        new Label("cargo_value", 108, 150),
+        new Label("richness", 104, 196),
+        new Label("coverage", 25, 196),
+        new Label("reliability", 20, 150)
     };
 
     private PlayerShippingProfileRadarRenderer() {
@@ -48,9 +49,9 @@ final class PlayerShippingProfileRadarRenderer {
     private static void drawLabels(
         PlayerShippingProfileContent.PageCanvas canvas) {
         for (Label label : LABELS) {
-            canvas.drawScaledCenteredAt(Component.translatable(
-                    LABEL_KEY + label.key()), label.centerX(), label.y(),
-                LABEL_SCALE, LABEL_COLOR);
+            canvas.drawFittedAtCenter(Component.translatable(LABEL_KEY + label.key()),
+                label.centerX(), label.centerY(), LABEL_WIDTH, 7,
+                LABEL_SCALE, 0.4F, LABEL_COLOR);
         }
     }
 
@@ -103,6 +104,6 @@ final class PlayerShippingProfileRadarRenderer {
     private record Point(int x, int y) {
     }
 
-    private record Label(String key, int centerX, int y) {
+    private record Label(String key, int centerX, int centerY) {
     }
 }

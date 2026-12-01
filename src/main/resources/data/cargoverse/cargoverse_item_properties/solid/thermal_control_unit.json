@@ -1,7 +1,7 @@
 {
   "schema_version": 3,
   "form": "solid",
-  "mass_per_item": 0.2,
+  "mass_per_item": 0.05,
   "decal": "cargoverse:decal_mechanical_parts",
   "admission_policy": "standard",
   "transport_conditions": {

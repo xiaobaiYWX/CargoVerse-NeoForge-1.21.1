@@ -40,13 +40,13 @@ public final class TradePointDayProcessor {
         return new TradePointState(state.tradePointId(),state.prosperityLevel(),state.prosperityExperience(),
             state.totalTradeValue(),state.totalCargoBought(),state.totalCargoSold(),state.lastTradeGameTime(),
             0,day,state.resourceCatalog(),
-            stocks,Map.of(),Map.of(),prices,state.supply());
+            stocks,Map.of(),prices,state.supply());
     }
     private static TradePointState withDay(TradePointState s,long day) {
         return new TradePointState(s.tradePointId(),s.prosperityLevel(),s.prosperityExperience(),s.totalTradeValue(),
             s.totalCargoBought(),s.totalCargoSold(),s.lastTradeGameTime(),s.currentDayTradeValue(),day,
             s.resourceCatalog(),s.outputCargoUnits(),
-            s.currentDayAcquisitionUnits(),s.currentDayShopSales(),
+            s.currentDayAcquisitionUnits(),
             s.cargoGoodEconomy(),s.supply());
     }
 }

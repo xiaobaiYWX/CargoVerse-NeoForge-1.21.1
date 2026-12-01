@@ -10,6 +10,39 @@ import static org.junit.jupiter.api.Assertions.*;
 import static cn.or15.cargoverse.client.handbook.HandbookDocument.*;
 
 class HandbookMarkdownTest {
+    @Test void ponderLinksRetainTheirKindThroughStylesWrappingAndHitTesting() {
+        var document = parse("# Guide\n## [**" + "设备演示与安装说明".repeat(4) + "**](ponder:test:containers/guide)\n"
+            + "[规则](entry:test:containers/guide) [演示](ponder:test:containers/guide)");
+        assertFalse(document.hasErrors(), document.diagnostics().toString());
+        var heading = (Text) document.blocks().getFirst();
+        assertTrue(heading.spans().stream().allMatch(span -> span.ponder() && span.bold()));
+        var layout = new HandbookPaginator(HandbookPaginatorTest.FONT,
+            ignored -> HandbookLayout.ImageInfo.MISSING).layout(document);
+        assertTrue(layout.diagnostics().isEmpty(), layout.diagnostics().toString());
+        HandbookPaginatorTest.assertWithinPage(layout);
+        boolean entryHit = false, ponderHit = false;
+        for (var page : layout.pages()) for (var element : page.elements()) {
+            if (!(element instanceof HandbookLayout.Text text)) continue;
+            int x = text.x();
+            for (var run : text.line().runs()) {
+                if (run.span().link() != null) {
+                    var hit = page.hit(x + 0.5, text.y() + 0.5);
+                    assertEquals(run.span().link(), hit.link());
+                    assertEquals(run.span().ponder(), hit.ponder());
+                    if (hit.ponder()) ponderHit = true; else entryHit = true;
+                }
+                x += run.width();
+            }
+        }
+        assertTrue(entryHit && ponderHit);
+        var library = HandbookLibrary.load(java.util.Map.of(
+            HandbookLibraryTest.source("zh_cn/containers/a"), "# A\n[演示](ponder:test:machine)"));
+        assertTrue(library.diagnostics().isEmpty(), library.diagnostics().toString());
+        for (String target : List.of("ponder:../machine", "ponder:https://site", "ponder:test:../machine", "command:give")) {
+            assertTrue(parse("# T\n[非法](" + target + ")").hasErrors(), target);
+        }
+    }
+
     static HandbookDocument parse(String text) {
         return HandbookMarkdown.parse(ResourceLocation.parse("test:containers/guide"),
             ResourceLocation.parse("test:handbook/entries/zh_cn/containers/guide.md"), HandbookCategory.CONTAINERS, text);

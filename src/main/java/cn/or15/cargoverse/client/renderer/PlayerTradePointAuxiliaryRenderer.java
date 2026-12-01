@@ -1,28 +1,21 @@
 package cn.or15.cargoverse.client.renderer;
 
 import cn.or15.cargoverse.block.PlayerTradeBeaconBlock;
-import cn.or15.cargoverse.block.PlayerWarehouseInformationCabinetBlock;
 import cn.or15.cargoverse.blockentity.PlayerTradePointAuxiliaryBlockEntity;
 import cn.or15.cargoverse.client.effect.animation.ModPartialModels;
 import cn.or15.cargoverse.client.gui.terminal.PlayerTradeBeaconDisplay;
-import cn.or15.cargoverse.client.gui.terminal.PlayerWarehouseInformationCabinetDisplay;
 import cn.or15.cargoverse.client.ponder.PlayerTradePonderPlayback;
 import cn.or15.cargoverse.client.worldui.WorldUiRenderContext;
 import cn.or15.cargoverse.client.worldui.WorldUiRendererRegistry;
 import cn.or15.cargoverse.client.worldui.WorldUiWorldRenderer;
-import cn.or15.cargoverse.client.worldui.button.WorldUiButtonComponentRenderer;
-import cn.or15.cargoverse.client.worldui.button.WorldUiLargeButtonComponentRenderer;
 import cn.or15.cargoverse.client.worldui.terminal.PlayerTradeBeaconViewState;
-import cn.or15.cargoverse.client.worldui.terminal.PlayerWarehouseInformationCabinetViewState;
 import cn.or15.cargoverse.worldui.terminal.PlayerTradeBeaconWorldUi;
-import cn.or15.cargoverse.worldui.terminal.PlayerWarehouseInformationCabinetWorldUi;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import dev.engine_room.flywheel.lib.model.baked.PartialModel;
 import net.createmod.catnip.render.CachedBuffers;
 import net.createmod.ponder.api.level.PonderLevel;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
@@ -32,23 +25,18 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
-/** Renders player trade-point information cabinet and beacon. */
+/** Renders the player trade-point beacon. */
 public final class PlayerTradePointAuxiliaryRenderer
     implements BlockEntityRenderer<PlayerTradePointAuxiliaryBlockEntity> {
     private static final PartialModel BEACON_BODY =
         ModPartialModels.block("player_trade_beacon/body");
     private static final PartialModel BEACON_ROTOR =
         ModPartialModels.block("player_trade_beacon/rotor");
-    private static final PartialModel INFORMATION_CABINET_BODY =
-        ModPartialModels.block("player_warehouse_information_cabinet/body");
     private static final double BEACON_ROTOR_PIVOT_X = -8.0D / 16.0D;
     private static final double BEACON_ROTOR_PIVOT_Y = 29.0D / 16.0D;
     private static final double BEACON_ROTOR_PIVOT_Z = 8.0D / 16.0D;
     private static final PlayerTradeBeaconDisplay BEACON_DISPLAY =
         new PlayerTradeBeaconDisplay();
-    private static final PlayerWarehouseInformationCabinetDisplay
-        INFORMATION_CABINET_DISPLAY =
-            new PlayerWarehouseInformationCabinetDisplay();
     private final Font font;
 
     public PlayerTradePointAuxiliaryRenderer(
@@ -60,22 +48,9 @@ public final class PlayerTradePointAuxiliaryRenderer
         float partialTick, PoseStack poseStack, MultiBufferSource buffers,
         int packedLight, int packedOverlay) {
         BlockState state = terminal.getBlockState();
-        if (state.getBlock() instanceof PlayerTradeBeaconBlock) {
-            if (state.getValue(PlayerTradeBeaconBlock.PART)
-                == PlayerTradeBeaconBlock.Part.CONTROLLER) {
-                renderBeacon(terminal, partialTick, state, poseStack, buffers,
-                    packedLight, packedOverlay);
-            }
-            return;
-        }
-        if (state.getBlock()
-            instanceof PlayerWarehouseInformationCabinetBlock) {
-            if (state.getValue(PlayerWarehouseInformationCabinetBlock.PART)
-                == PlayerWarehouseInformationCabinetBlock.Part.CONTROLLER) {
-                renderInformationCabinet(terminal, partialTick, state,
-                    poseStack, buffers, packedLight, packedOverlay);
-            }
-            return;
+        if (state.getBlock() instanceof PlayerTradeBeaconBlock
+            && state.getValue(PlayerTradeBeaconBlock.PART) == PlayerTradeBeaconBlock.Part.CONTROLLER) {
+            renderBeacon(terminal, partialTick, state, poseStack, buffers, packedLight, packedOverlay);
         }
     }
 
@@ -84,10 +59,6 @@ public final class PlayerTradePointAuxiliaryRenderer
             PlayerTradeBeaconWorldUi.DEFINITION_ID,
             PlayerTradeBeaconViewState.class,
             PlayerTradePointAuxiliaryRenderer::renderBeaconCanvas);
-        WorldUiRendererRegistry.GLOBAL.register(
-            PlayerWarehouseInformationCabinetWorldUi.DEFINITION_ID,
-            PlayerWarehouseInformationCabinetViewState.class,
-            PlayerTradePointAuxiliaryRenderer::renderInformationCabinetCanvas);
     }
 
     private static void renderBeaconCanvas(WorldUiRenderContext context,
@@ -95,38 +66,16 @@ public final class PlayerTradePointAuxiliaryRenderer
         BEACON_DISPLAY.render(context, state);
     }
 
-    private static void renderInformationCabinetCanvas(
-        WorldUiRenderContext context, PlayerWarehouseInformationCabinetViewState state) {
-        INFORMATION_CABINET_DISPLAY.render(context, state);
-    }
-
-
     @Override public AABB getRenderBoundingBox(
         PlayerTradePointAuxiliaryBlockEntity terminal) {
         BlockState state = terminal.getBlockState();
-        if (state.getBlock() instanceof PlayerTradeBeaconBlock) {
-            Direction facing = state.getValue(PlayerTradeBeaconBlock.FACING);
-            AABB bounds = new AABB(terminal.getBlockPos());
-            for (PlayerTradeBeaconBlock.Part part
-                : PlayerTradeBeaconBlock.Part.values()) {
-                bounds = bounds.minmax(new AABB(part.position(
-                    terminal.getBlockPos(), facing)));
-            }
-            return bounds.inflate(0.25D);
+        AABB bounds = new AABB(terminal.getBlockPos());
+        if (!(state.getBlock() instanceof PlayerTradeBeaconBlock)) return bounds;
+        Direction facing = state.getValue(PlayerTradeBeaconBlock.FACING);
+        for (PlayerTradeBeaconBlock.Part part : PlayerTradeBeaconBlock.Part.values()) {
+            bounds = bounds.minmax(new AABB(part.position(terminal.getBlockPos(), facing)));
         }
-        if (state.getBlock()
-            instanceof PlayerWarehouseInformationCabinetBlock) {
-            Direction facing = state.getValue(
-                PlayerWarehouseInformationCabinetBlock.FACING);
-            AABB bounds = new AABB(terminal.getBlockPos());
-            for (PlayerWarehouseInformationCabinetBlock.Part part
-                : PlayerWarehouseInformationCabinetBlock.Part.values()) {
-                bounds = bounds.minmax(new AABB(part.position(
-                    terminal.getBlockPos(), facing)));
-            }
-            return bounds.inflate(0.125D);
-        }
-        return new AABB(terminal.getBlockPos());
+        return bounds.inflate(0.25D);
     }
 
     private void renderBeacon(
@@ -172,49 +121,6 @@ public final class PlayerTradePointAuxiliaryRenderer
             partialTick, poseStack, buffers, font, origin, packedLight,
             packedOverlay);
     }
-
-    private void renderInformationCabinet(
-        PlayerTradePointAuxiliaryBlockEntity cabinet, float partialTick,
-        BlockState state, PoseStack poseStack, MultiBufferSource buffers,
-        int packedLight, int packedOverlay) {
-        Vec3 origin = Vec3.atLowerCornerOf(cabinet.getBlockPos());
-        poseStack.pushPose();
-        poseStack.translate(0.5D, 0.0D, 0.5D);
-        poseStack.mulPose(Axis.YP.rotationDegrees(rotationDegrees(
-            state.getValue(PlayerWarehouseInformationCabinetBlock.FACING))));
-        poseStack.translate(-0.5D, 0.0D, -0.5D);
-        CachedBuffers.partial(INFORMATION_CABINET_BODY, state)
-            .light(packedLight).renderInto(poseStack,
-                buffers.getBuffer(RenderType.cutout()));
-        poseStack.popPose();
-
-        var target = cabinet.worldUiTargetSnapshot();
-        if (cabinet.getLevel() instanceof ClientLevel level) {
-            for (var button
-                : PlayerWarehouseInformationCabinetWorldUi.NORMAL_BUTTONS) {
-                WorldUiButtonComponentRenderer.renderPlaced(button,
-                    target.requireSurface(button.buttonId()), origin, level,
-                    PlayerWarehouseInformationCabinetWorldUi.DEFINITION_ID,
-                    cabinet.getBlockPos(), state, poseStack, buffers,
-                    packedLight);
-            }
-            for (var button
-                : PlayerWarehouseInformationCabinetWorldUi.LARGE_BUTTONS) {
-                WorldUiLargeButtonComponentRenderer.renderPlaced(button,
-                    target.requireSurface(button.buttonId()), origin, level,
-                    PlayerWarehouseInformationCabinetWorldUi.DEFINITION_ID,
-                    cabinet.getBlockPos(), state, poseStack, buffers, font,
-                    packedLight);
-            }
-        }
-        WorldUiWorldRenderer.render(target,
-            new PlayerWarehouseInformationCabinetViewState(cabinet.uiRevision(),
-                cabinet.tradePointId() != null, cabinet.warehouseRows(),
-                cabinet.page(), cabinet.saleMode(),
-                cabinet.getBlockPos().asLong()), partialTick, poseStack,
-            buffers, font, origin, packedLight, packedOverlay);
-    }
-
 
     private static float rotationDegrees(Direction facing) {
         return switch (facing) {

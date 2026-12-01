@@ -4,6 +4,7 @@ import cn.or15.cargoverse.client.gui.GuiButtonFeedback;
 import cn.or15.cargoverse.cargo.CargoInfoAccess;
 import cn.or15.cargoverse.cargo.CargoInspectionHold;
 import cn.or15.cargoverse.cargo.CargoInspectionService;
+import cn.or15.cargoverse.cargo.CargoInspectionView;
 import cn.or15.cargoverse.client.CargoPdaTarget;
 import cn.or15.cargoverse.client.gui.ItemCargoIcon;
 import cn.or15.cargoverse.client.gui.cargo.CargoInspectionLayout;
@@ -117,7 +118,7 @@ public final class CargoInspectionScreen extends CargoScreen {
         MAIN.draw(g,x,y);
         var view=packet.view();
         text(g,Component.translatable(LANG+"title"),100,2,180,0.65F,INK,true);
-        text(g,Component.literal(view.name()),131,21,116,0.8F,INK,true);
+        text(g,Component.literal(view.name()),131,21,116,0.8F,0xFFFFFFFF,true);
         if(view.living()!=null)CargoInspectionRenderer.health(g,font,view.living(),x+35,y+19);
         ItemCargoIcon.render(g,view.good(),20+x,28+y,32);
         text(g,view.cargoName().isBlank()?Component.translatable(LANG+"empty"):Component.literal(view.cargoLabel()),36,63,53,0.6F,INK,true);
@@ -129,9 +130,9 @@ public final class CargoInspectionScreen extends CargoScreen {
         }
         tooltip(Component.literal(view.cargoLabel()).append(" · ").append(view.living()==null?view.quantity():view.living().slots()),4,18,60,82,mx,my);
         tooltip(Component.literal(view.name()),70,18,121,15,mx,my);
-        field(g,"price",view.price(),42,mx,my);
-        field(g,"mass",view.mass(),64,mx,my);
-        field(g,"owner_label",view.owner(),86,mx,my);
+        field(g,"remaining_space",remainingSpace(view.remainingSpace()),42,mx,my);
+        field(g,"mass",Component.literal(view.mass()),64,mx,my);
+        field(g,"owner_label",Component.literal(view.owner()),86,mx,my);
         text(g,Component.translatable(LANG+"loss",view.loss()),33,153,59,0.65F,INK,true);
         tooltip(Component.translatable(LANG+"loss_hint"),0,108,66,54,mx,my);
         for(int i=0;i<layout.visibleRows();i++) {
@@ -173,10 +174,19 @@ public final class CargoInspectionScreen extends CargoScreen {
         }
         if(pendingTooltip!=null)g.renderTooltip(font,font.split(pendingTooltip,240),mx,my);
     }
-    private void field(GuiGraphics g,String label,String value,int rowY,int mx,int my) {
-        text(g,Component.translatable(LANG+label),88,rowY+2,29,0.55F,INK,false);
-        int valueOffset=switch(label){case "price"->2;case "owner_label"->-1;default->0;};
-        text(g,Component.literal(value),147,rowY+3+valueOffset,83,0.7F,INK,true);
+    private static Component remainingSpace(CargoInspectionView.RemainingSpace space) {
+        if (space == null) return Component.literal("---");
+        return switch (space.kind()) {
+            case SOLID, LIQUID -> Component.literal(space.amount() + " " + space.kind().unit());
+            case LIVING -> Component.translatable(LANG + (space.amount() == 1 ? "one_slot" : "slot_count"), space.amount());
+        };
+    }
+    private void field(GuiGraphics g,String label,Component value,int rowY,int mx,int my) {
+        boolean remainingSpace=label.equals("remaining_space");
+        text(g,Component.translatable(LANG+label),remainingSpace?84:88,rowY+(remainingSpace?6:2),
+            remainingSpace?34:29,0.55F,INK,false);
+        int valueOffset=switch(label){case "remaining_space"->2;case "owner_label"->-1;default->0;};
+        text(g,value,147,rowY+3+valueOffset,83,0.7F,INK,true);
         tooltip(Component.translatable(LANG+label).append(": ").append(value),70,rowY,125,13,mx,my);
     }
     private void text(GuiGraphics g,Component text,int cx,int py,int max,float scale,int color,boolean shadow) {

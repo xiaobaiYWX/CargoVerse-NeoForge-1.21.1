@@ -18,7 +18,10 @@ public record HandbookDocument(ResourceLocation id, ResourceLocation source,
 
     public record Diagnostic(int line, boolean error, String message) { }
 
-    public record Span(String text, boolean bold, boolean code, ResourceLocation link) {
+    public record Span(String text, boolean bold, boolean code, ResourceLocation link, boolean ponder) {
+        public Span(String text, boolean bold, boolean code, ResourceLocation link) {
+            this(text, bold, code, link, false);
+        }
         public static Span plain(String text) { return new Span(text, false, false, null); }
     }
 

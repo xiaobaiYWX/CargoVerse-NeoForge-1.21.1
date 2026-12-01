@@ -28,11 +28,11 @@ public final class StackCargoGameTests {
         var rules=data.option(identity,data.rules().resolve(identity.itemId())).transport();
         var load=ItemCargoLoad.load(new ItemCargoPayload(identity,17),rules,box,0);
         helper.assertTrue(load.capacityIn(box)==17 && load.amount()==17 && load.measure().transferStep()==16
-            && load.cargoMass()==1.7,"Component-specific transfer step affected piece mass");
+            && load.cargoMass()==0.2,"Component-specific transfer step affected piece mass");
         var raw=ItemCargoLoadCodec.encode(load);
         var decoded=(ItemCargoLoadCodec.Resolved)ItemCargoLoadCodec.decode(raw,helper.getLevel().registryAccess());
         helper.assertTrue(decoded.load().transport().equals(load.transport()) && decoded.load().payload().equals(load.payload())
-            && decoded.load().measure().transferStep()==16 && decoded.load().cargoMass()==1.7,"Frozen step, identity or mass did not round-trip");
+            && decoded.load().measure().transferStep()==16 && decoded.load().cargoMass()==0.2,"Frozen step, identity or mass did not round-trip");
         helper.assertTrue(load.measure().priceFor(1,10)==1 && load.measure().priceFor(17,10)==11,"Tail quote did not round upward once");
         helper.succeed();
     }

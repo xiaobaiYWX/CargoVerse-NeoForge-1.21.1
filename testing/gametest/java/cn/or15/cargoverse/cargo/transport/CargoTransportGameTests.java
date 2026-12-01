@@ -296,9 +296,13 @@ public final class CargoTransportGameTests {
             """).getAsJsonObject()).snapshot());
         var identity=FluidCargoIdentity.capture(new FluidStack(Fluids.WATER,2300),level.registryAccess());
         var initial=load(helper,asset,FluidCargoLoad.load(identity,2300,rules,asset.container(),level.getGameTime()),true);
+        helper.assertTrue(new CargoInspectionView.RemainingSpace(CargoKind.LIQUID,100_000)
+            .equals(inspectionView(level,asset).remainingSpace()),"Empty liquid PDA did not show the capacity in mB");
         helper.runAfterDelay(5,()-> {
             var result=CargoTransportService.environment(level,initial);
             helper.assertTrue(result.load().units()==1800 && Math.abs(result.load().cargoMass()-1.8)<1e-9,"Fluid damage rounded to buckets or used pcs");
+            helper.assertTrue(new CargoInspectionView.RemainingSpace(CargoKind.LIQUID,98_200)
+                .equals(inspectionView(level,result).remainingSpace()),"Liquid PDA rounded the available volume");
             var content=(FluidCargoLoad)result.load().content();
             var incoming=content.append(1000,rules,asset.container(),level.getGameTime());
             helper.assertTrue(incoming.amount()==2800 && incoming.session().equals(content.session()),"Liquid replenishment reset state");

@@ -31,14 +31,6 @@ class TradePointStateCodecTest {
         assertEquals(state,
             TradePointStateCodec.decode(encoded).states().get("port"));
     }
-    @Test void dailyShopSalesRoundTrip() {
-        var state = TradePointState.initial("port", 0, definition(), catalog())
-            .withCurrentDayShopSales(Map.of("iron_pack", 7));
-        CompoundTag encoded = TradePointStateCodec.encode(new CompoundTag(),
-            Map.of("port", state), Map.of());
-        assertEquals(state,
-            TradePointStateCodec.decode(encoded).states().get("port"));
-    }
     @Test void stationQuotePricesAndBothExperienceRatesRoundTrip() {
         var quotes=new TradePointResourceCatalog(List.of(
             new TradePointResourceCatalog.SaleEntry("iron", id(ORE),true,10,100,1,1,7)),List.of(
@@ -53,7 +45,7 @@ class TradePointStateCodecTest {
     }
 
     @Test void allAbstractEconomyVersionsAreRejectedWithoutMigration() {
-        for(int version:new int[]{6,9,10,11,12,13,16,18}) {
+        for(int version:new int[]{6,9,10,11,12,13,16,17,19}) {
             var root=new CompoundTag(); root.putInt("DataVersion",version);
             assertThrows(IllegalArgumentException.class, () -> TradePointStateCodec.decode(root));
         }
@@ -66,13 +58,13 @@ class TradePointStateCodecTest {
         assertThrows(IllegalArgumentException.class, () -> TradePointEconomySavedData.load(tag, null));
     }
 
-    @Test void stationRegistrationRoundTripsAndRejectsMissingOffers() {
+    @Test void stationRegistrationRoundTripsAndRejectsUnsupportedModules() {
         var registration = new TradePointRegistration("cargoverse:port", "minecraft:overworld",
-            BlockPos.ZERO, Map.of("shop", new TradePointModuleBinding(1, id("cargoverse:shop"), List.of("iron"))));
+            BlockPos.ZERO, Map.of("registration_point", new TradePointModuleBinding(1, id("cargoverse:registration"))));
         var tag = TradePointStateCodec.encode(new CompoundTag(), Map.of(), Map.of("port", registration));
         assertEquals(registration, TradePointStateCodec.decode(tag).registrations().get("port"));
         var row = tag.getList("TradePointDefinitions", Tag.TAG_COMPOUND).getCompound(0);
-        row.getList("Modules", Tag.TAG_COMPOUND).getCompound(0).remove("SelectedOffers");
+        row.getList("Modules", Tag.TAG_COMPOUND).getCompound(0).putString("ModuleId", "unknown");
         assertThrows(IllegalArgumentException.class, () -> TradePointStateCodec.decode(tag));
     }
 

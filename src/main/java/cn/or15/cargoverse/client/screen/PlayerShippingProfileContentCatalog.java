@@ -14,6 +14,7 @@ import java.util.List;
  */
 final class PlayerShippingProfileContentCatalog {
     static final int TRADE_MAP_CHAPTER_INDEX = 5;
+    private static final String LANG = "screen.cargoverse.player_shipping_profile.";
     private static final PlayerShippingProfileContent.PageBackground
         ENCYCLOPEDIA_BACKGROUND = background(
             texture("pages/encyclopedia_home"), 27, 12, 295, 222);
@@ -52,11 +53,11 @@ final class PlayerShippingProfileContentCatalog {
             cargoContainerChapter(profile),
             manufacturerReputationChapter(profile),
             statisticsChapter(),
-            chapter("encyclopedia", List.of(
+            chapter("encyclopedia", LANG + "encyclopedia.title", List.of(
                 new PlayerShippingProfileContent.SubPage(
                     ENCYCLOPEDIA_BACKGROUND, encyclopedia::renderLeft,
                     encyclopedia::renderRight))),
-            chapter("trade_map", List.of(
+            chapter("trade_map", "screen.cargoverse.trade_map.title", List.of(
                 new PlayerShippingProfileContent.SubPage(
                     TRADE_MAP_BACKGROUND,
                     PlayerShippingProfileRecentTradesPage::render,
@@ -65,7 +66,7 @@ final class PlayerShippingProfileContentCatalog {
     }
 
     private static PlayerShippingProfileContent.Chapter overviewChapter() {
-        return chapter("chapter_1", List.of(
+        return chapter("chapter_1", LANG + "overview.profile", List.of(
             new PlayerShippingProfileContent.SubPage(
                 PROFILE_OVERVIEW_BACKGROUND,
                 PlayerShippingProfileOverviewPage::renderLeft,
@@ -84,7 +85,7 @@ final class PlayerShippingProfileContentCatalog {
              containerIndex += 2) {
             pages.add(cargoContainerArchiveSubPage(containerIndex));
         }
-        return chapter("chapter_2", pages);
+        return chapter("chapter_2", LANG + "cargo_containers.index", pages);
     }
 
     /** One spread can present two containers; append more as the owned list grows. */
@@ -115,11 +116,11 @@ final class PlayerShippingProfileContentCatalog {
                 (canvas, data) -> PlayerShippingProfileManufacturerPage.render(
                     canvas, data, firstManufacturer + 1)));
         }
-        return chapter("chapter_3", pages);
+        return chapter("chapter_3", LANG + "manufacturer.title", pages);
     }
 
     private static PlayerShippingProfileContent.Chapter statisticsChapter() {
-        return chapter("chapter_4", List.of(
+        return chapter("chapter_4", LANG + "statistics.title", List.of(
             new PlayerShippingProfileContent.SubPage(
                 STATISTICS_BACKGROUND,
                 PlayerShippingProfileStatisticsPage::renderLeft,
@@ -127,8 +128,8 @@ final class PlayerShippingProfileContentCatalog {
     }
 
     private static PlayerShippingProfileContent.Chapter chapter(
-        String id, List<PlayerShippingProfileContent.SubPage> subPages) {
-        return new PlayerShippingProfileContent.Chapter(id, subPages);
+        String id, String titleKey, List<PlayerShippingProfileContent.SubPage> subPages) {
+        return new PlayerShippingProfileContent.Chapter(id, titleKey, subPages);
     }
 
     private static PlayerShippingProfileContent.PageBackground background(

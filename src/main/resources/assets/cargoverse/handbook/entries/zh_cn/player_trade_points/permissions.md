@@ -12,9 +12,9 @@ icon: cargoverse:player_shipping_profile
 
 ## 分配管理工作
 
-所有者右键核心外壳，可修改站名、添加或移除管理员。输入本存档已有玩家记录的名称或 UUID 后添加，核对名单是否出现对方；名字找不到时先核实记录，别随便填一个相似名字。
+所有者管理站名与授权名单；授权对象需能匹配本存档已有的玩家记录，名字找不到时先核实记录。
 
-授权管理员可以管理已绑定终端等设施；核心的改名、授权名单和取出结算器仍由所有者掌握。终端管理页选中站点后出现绿勾，再次点击可解除绑定。
+授权管理员可以管理已绑定终端等设施；核心的改名、授权名单和取出结算器仍由所有者掌握。终端绑定可以单独解除，不必为停一台设备撤掉整座站。
 
 网络连接只是让设备访问仓储，不会把仓库或贸易点的所有权一起传过去。公共顾客只需按交易条件买卖，无需因此成为管理员。
 
@@ -27,4 +27,6 @@ icon: cargoverse:player_shipping_profile
 
 撤销授权后，对方不能继续用旧窗口管理本站。重新认领时，原有管线频率和本地报价也不等于新的站点绑定；逐台检查后再恢复营业。
 
-报价操作见[设置出售与收购](entry:cargoverse:player_trade_points/offers)，地图广播见[航标与已知地点](entry:cargoverse:map_and_navigation/beacons)。
+[Ponder：管理核心与终端绑定](ponder:cargoverse:player_trade_point)
+
+报价规则见[设置出售与收购](entry:cargoverse:player_trade_points/offers)，地图广播见[航标与已知地点](entry:cargoverse:map_and_navigation/beacons)。

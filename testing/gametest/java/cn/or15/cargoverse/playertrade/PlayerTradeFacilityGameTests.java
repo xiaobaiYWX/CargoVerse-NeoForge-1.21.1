@@ -56,8 +56,7 @@ public final class PlayerTradeFacilityGameTests {
         BlockPos pos = helper.absolutePos(new BlockPos(4, 1, 4));
         for (Block block : List.of(ModBlocks.PLAYER_TRADE_POINT.get(),
             ModBlocks.PLAYER_CONTAINER_LOADER.get(), ModBlocks.PLAYER_CARGO_UNLOADER.get(),
-            ModBlocks.PLAYER_TRADE_BEACON.get(),
-            ModBlocks.PLAYER_WAREHOUSE_INFORMATION_CABINET.get())) {
+            ModBlocks.PLAYER_TRADE_BEACON.get())) {
             for (Direction facing : Direction.Plane.HORIZONTAL) {
                 var state = block.defaultBlockState().setValue(
                     net.minecraft.world.level.block.state.properties.BlockStateProperties.HORIZONTAL_FACING, facing);

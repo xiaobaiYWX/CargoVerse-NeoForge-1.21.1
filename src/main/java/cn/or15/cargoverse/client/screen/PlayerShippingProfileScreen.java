@@ -122,18 +122,15 @@ public final class PlayerShippingProfileScreen extends CargoScreen {
                 bookMouseX, bookMouseY, cargoDirectoryScroll);
         }
 
+        boolean navigationReady = pendingDelete == null && !encyclopedia.reader().imageOpen()
+            && !pageTurn.isActive() && !mapFold.isAnimating();
         controls.render(graphics, bookLeft, bookTop,
-            pendingDelete == null && !encyclopedia.reader().imageOpen() && !pageTurn.isActive() && !mapFold.isAnimating()
-                ? mouseX : Integer.MIN_VALUE, mouseY,
+            navigationReady ? mouseX : Integer.MIN_VALUE, mouseY,
             navigation.chapterCount(), navigation.chapterIndex(),
-            pendingDelete == null && !pageTurn.isActive()
-                && !mapFold.isAnimating()
-                && !encyclopedia.reader().imageOpen()
+            navigationReady
                 && (isEncyclopediaChapter() && encyclopedia.reader().isOpen()
                     ? encyclopedia.reader().hasPrevious(font) : navigation.hasPreviousSubPage()),
-            pendingDelete == null && !pageTurn.isActive()
-                && !mapFold.isAnimating()
-                && !encyclopedia.reader().imageOpen()
+            navigationReady
                 && (isEncyclopediaChapter() && encyclopedia.reader().isOpen()
                     ? encyclopedia.reader().hasNext(font) : navigation.hasNextSubPage()));
         if (isMapChapter() && !pageTurn.isActive()) {
@@ -163,6 +160,13 @@ public final class PlayerShippingProfileScreen extends CargoScreen {
         }
         if (isEncyclopediaChapter() && !pageTurn.isActive()) {
             encyclopedia.reader().renderImage(graphics, font, width, height, mouseX, mouseY);
+        }
+        if (navigationReady) {
+            int hoveredChapter = controls.chapterAt(mouseX, mouseY, bookLeft, bookTop,
+                navigation.chapterCount(), navigation.chapterIndex());
+            if (hoveredChapter >= 0) {
+                graphics.renderTooltip(font, content.chapterTitle(hoveredChapter), mouseX, mouseY);
+            }
         }
         graphics.flush();
     }
@@ -480,8 +484,7 @@ public final class PlayerShippingProfileScreen extends CargoScreen {
             mapFold.fold(Util.getMillis());
             return;
         }
-        pageTurn.start(target.chapterIndex(), target.subPageIndex(),
-            navigation.isForward(target), Util.getMillis());
+        startPageTurn(target.chapterIndex(), target.subPageIndex(), navigation.isForward(target));
     }
 
     private boolean isMapChapter() {
@@ -495,7 +498,12 @@ public final class PlayerShippingProfileScreen extends CargoScreen {
     }
 
     private void turnEncyclopedia(boolean forward) {
-        pageTurn.start(PlayerShippingProfileEncyclopediaPage.CHAPTER_INDEX, 0, forward, Util.getMillis());
+        startPageTurn(PlayerShippingProfileEncyclopediaPage.CHAPTER_INDEX, 0, forward);
+    }
+
+    private void startPageTurn(int chapter, int subPage, boolean forward) {
+        pageTurn.start(chapter, subPage, forward, Util.getMillis());
+        minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.BOOK_PAGE_TURN, 1.0F));
     }
 
     public boolean isTradeMapExpanded() {

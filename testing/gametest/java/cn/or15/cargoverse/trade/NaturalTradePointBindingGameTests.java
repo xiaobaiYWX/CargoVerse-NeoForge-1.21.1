@@ -104,7 +104,7 @@ public class NaturalTradePointBindingGameTests {
         var demand = new cn.or15.cargoverse.trade.resource.TradePointSupplyTable.Demand(
             "old_demand", net.minecraft.resources.ResourceLocation.parse("minecraft:apple"), 64, 128, 0);
         var progress = new TradePointSupplyProgress(1, List.of(demand), java.util.Map.of("old_demand", 64));
-        data.put(state.withOutputInventory(oldStock).withSupply(1, progress).withCurrentDayShopSales(java.util.Map.of("old_offer", 1)));
+        data.put(state.withOutputInventory(oldStock).withSupply(1, progress));
 
         helper.assertTrue(!core.setTradePointDefinitionId("test:missing") && data.currentState(id).supply().equals(progress),
             "Invalid definition destroyed existing progress");

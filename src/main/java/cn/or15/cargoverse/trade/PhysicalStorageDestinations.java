@@ -3,11 +3,14 @@ package cn.or15.cargoverse.trade;
 import cn.or15.cargoverse.cargo.entity.LivingCargoEntity;
 import cn.or15.cargoverse.cargo.entity.LivingCargoIdentity;
 import cn.or15.cargoverse.playertrade.PlayerTradeStorageAccess.EnclosureStorage;
+import cn.or15.cargoverse.playertrade.TankFluidTransfer;
 import cn.or15.cargoverse.playertrade.VaultItemTransfer;
 import java.util.List;
 import java.util.function.Supplier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.item.ItemStack;
+import net.neoforged.neoforge.fluids.FluidStack;
+import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 import net.neoforged.neoforge.items.IItemHandler;
 
 import static cn.or15.cargoverse.trade.PhysicalTransfer.Admission.accept;
@@ -39,6 +42,22 @@ public final class PhysicalStorageDestinations {
             if (ItemStack.isSameItemSameComponents(storage.getStackInSlot(slot), sample)) return true;
         }
         return false;
+    }
+
+    public static PhysicalTransfer.Destination<FluidStack> fluids(Supplier<List<IFluidHandler>> storage) {
+        return (stock, requested, existingOnly) -> {
+            var handlers = storage.get();
+            if (handlers.isEmpty()) return reject(DESTINATION_UNAVAILABLE);
+            var sample = stock.payload();
+            if (existingOnly && !TankFluidTransfer.hasMatchingStock(handlers, sample)) return reject(STOCK_REQUIRED);
+            int accepted = TankFluidTransfer.insertable(handlers, sample, requested);
+            if (accepted == 0) return reject(NO_SPACE);
+            return accept(accepted, journal -> {
+                var receipt = TankFluidTransfer.execute(handlers, sample, accepted, true);
+                journal.addCompensation("physical.fluid_storage", receipt::rollback);
+                journal.afterCommit(receipt::complete);
+            });
+        };
     }
 
     /** The payload lists exactly which individuals may move, in withdrawal order. */

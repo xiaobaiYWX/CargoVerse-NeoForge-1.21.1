@@ -1,12 +1,12 @@
 package cn.or15.cargoverse.client.screen;
 
 import cn.or15.cargoverse.client.gui.GuiButtonFeedback;
+import cn.or15.cargoverse.client.gui.GuiTextLayout;
 import cn.or15.cargoverse.player.PlayerShippingProfileViewData;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.util.FormattedCharSequence;
 
 import java.util.HashSet;
 import java.util.List;
@@ -37,6 +37,10 @@ public final class PlayerShippingProfileContent {
 
     public int chapterCount() {
         return chapters.size();
+    }
+
+    Component chapterTitle(int chapterIndex) {
+        return Component.translatable(chapter(chapterIndex).titleKey());
     }
 
     public int subPageCount(int chapterIndex) {
@@ -82,9 +86,10 @@ public final class PlayerShippingProfileContent {
             Math.max(0, scrollOffset)), profile);
     }
 
-    public record Chapter(String id, List<SubPage> subPages) {
+    public record Chapter(String id, String titleKey, List<SubPage> subPages) {
         public Chapter {
             Objects.requireNonNull(id, "id");
+            Objects.requireNonNull(titleKey, "titleKey");
             if (id.isBlank()) {
                 throw new IllegalArgumentException(
                     "Chapter id must not be blank");
@@ -157,59 +162,25 @@ public final class PlayerShippingProfileContent {
             GuiButtonFeedback.draw(graphics, screenX(x), screenY(y), width, height, isMouseOver(x, y, width, height));
         }
 
-        public void drawCentered(Component text, int localY, int color) {
-            drawCentered(text, 0, localY, color);
+        /** Left-aligns text in a fixed artwork slot and centers the text vertically. */
+        public GuiTextLayout drawFitted(Component text, int x, int y, int areaWidth, int areaHeight,
+                                        float preferredScale, float minimumScale, int color) {
+            return GuiTextLayout.drawFitted(graphics, font, text, screenX(x), screenY(y), areaWidth, areaHeight,
+                preferredScale, minimumScale, GuiTextLayout.Alignment.CENTER_LEFT, color);
         }
 
-        public void drawCentered(Component text, int localXOffset,
-                                 int localY, int color) {
-            int localX = (width - font.width(text)) / 2 + localXOffset;
-            graphics.drawString(font, text, screenX(localX), screenY(localY),
-                color, false);
+        /** Centers the fitted text block on an artwork anchor in page coordinates. */
+        public GuiTextLayout drawFittedAtCenter(Component text, int centerX, int centerY, int areaWidth, int areaHeight,
+                                                float preferredScale, float minimumScale, int color) {
+            return GuiTextLayout.drawFitted(graphics, font, text,
+                screenX(centerX) - areaWidth / 2.0F, screenY(centerY) - areaHeight / 2.0F, areaWidth, areaHeight,
+                preferredScale, minimumScale, GuiTextLayout.Alignment.CENTER, color);
         }
 
-        public void drawScaled(Component text, int localX, int localY,
-                               float scale, int color) {
-            graphics.pose().pushPose();
-            try {
-                graphics.pose().translate(screenX(localX), screenY(localY),
-                    0.0F);
-                graphics.pose().scale(scale, scale, 1.0F);
-                graphics.drawString(font, text, 0, 0, color, false);
-            } finally {
-                graphics.pose().popPose();
-            }
-        }
-
-        public void drawScaledCenteredAt(Component text, int centerX,
-                                         int localY, float scale, int color) {
-            int scaledWidth = Math.round(font.width(text) * scale);
-            drawScaled(text, centerX - scaledWidth / 2, localY, scale, color);
-        }
-
-        public void drawScaledWrapped(Component text, int localX, int localY,
-                                      int areaWidth, int areaHeight,
-                                      float scale, int color) {
-            if (scale <= 0.0F || areaWidth <= 0 || areaHeight <= 0) return;
-            int sourceWidth = Math.max(1,
-                (int) Math.floor(areaWidth / scale));
-            List<FormattedCharSequence> lines = font.split(text, sourceWidth);
-            int lineStep = font.lineHeight + 1;
-            int maximumLines = Math.max(1,
-                (int) Math.floor(areaHeight / (lineStep * scale)));
-            graphics.pose().pushPose();
-            try {
-                graphics.pose().translate(screenX(localX), screenY(localY),
-                    0.0F);
-                graphics.pose().scale(scale, scale, 1.0F);
-                for (int index = 0;
-                     index < Math.min(lines.size(), maximumLines); index++) {
-                    graphics.drawString(font, lines.get(index), 0,
-                        index * lineStep, color, false);
-                }
-            } finally {
-                graphics.pose().popPose();
-            }
+        public GuiTextLayout drawFittedParagraph(Component text, int x, int y, int areaWidth, int areaHeight,
+                                                 float preferredScale, float minimumScale, int color) {
+            return GuiTextLayout.drawFitted(graphics, font, text, screenX(x), screenY(y), areaWidth, areaHeight,
+                preferredScale, minimumScale, GuiTextLayout.Alignment.TOP_LEFT, color);
         }
     }
 }

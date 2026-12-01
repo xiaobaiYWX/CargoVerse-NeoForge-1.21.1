@@ -4,6 +4,7 @@ import cn.or15.cargoverse.client.gui.instrument.*;
 import cn.or15.cargoverse.client.worldui.WorldUiRenderContext;
 import cn.or15.cargoverse.client.worldui.WorldUiRenderLayers;
 import cn.or15.cargoverse.client.worldui.terminal.CargoManufacturingPlatformViewState;
+import cn.or15.cargoverse.worldui.SurfaceRect;
 import cn.or15.cargoverse.worldui.terminal.CargoManufacturingPlatformDisplaySnapshot;
 import cn.or15.cargoverse.worldui.terminal.CargoManufacturingPlatformWorldUi;
 
@@ -46,8 +47,9 @@ public final class CargoManufacturingPlatformDisplay {
                     ? mediumName(snapshot.compatibleCargoClasses()) : "",
                 context.canvasBounds(), WorldUiRenderLayers.CONTENT, animation.cargoClass);
         } else if (CargoManufacturingPlatformWorldUi.DESCRIPTION.equals(id)) {
-            DESCRIPTION.renderAnimated(context, populated ? description(snapshot.description()) : MicroficheReader.Content.empty(),
-                context.canvasBounds(), WorldUiRenderLayers.CONTENT, animation.description);
+            DESCRIPTION.renderAnimatedPage(context, populated ? description(snapshot.description()) : "",
+                context.canvasBounds(), WorldUiRenderLayers.CONTENT, animation.description,
+                CargoManufacturingPlatformDisplay::renderDescription);
         } else if (CargoManufacturingPlatformWorldUi.CAPACITY.equals(id)) {
             metric(CAPACITY, context, populated ? capacityValue(snapshot.capacity(), snapshot.compatibleCargoClasses()) : "", animation.capacity);
         } else if (CargoManufacturingPlatformWorldUi.MASS.equals(id)) {
@@ -98,23 +100,13 @@ public final class CargoManufacturingPlatformDisplay {
         return Math.max(0, capacity) + (media.equals(java.util.List.of("solid")) ? "pcs" : "U");
     }
 
-    static MicroficheReader.Content description(String value) {
-        if (value == null || value.isBlank()) return MicroficheReader.Content.empty();
-        java.util.List<MicroficheReader.TextLine> lines = new java.util.ArrayList<>();
-        for (String manualLine : MicroficheReader.manualLines(value)) {
-            int[] codePoints = manualLine.codePoints().toArray();
-            if (codePoints.length == 0) {
-                lines.add(new MicroficheReader.TextLine(""));
-            } else {
-                for (int start = 0; start < codePoints.length && lines.size() < 8;
-                     start += 32) {
-                    lines.add(new MicroficheReader.TextLine(new String(codePoints,
-                        start, Math.min(32, codePoints.length - start))));
-                }
-            }
-            if (lines.size() >= 8) break;
-        }
-        return new MicroficheReader.Content(lines, java.util.List.of());
+    static String description(String value) {
+        return value == null ? "" : MicroficheReader.normalizeLineBreaks(value);
+    }
+
+    private static void renderDescription(WorldUiRenderContext context, String value,
+                                          SurfaceRect viewport, double offsetY, double outward) {
+        MicroficheReader.drawTextPage(context, viewport, value, MicroficheReader.TEXT_SCALE, false, false, offsetY, outward);
     }
 
     private static String compact(double value) {
@@ -130,7 +122,7 @@ public final class CargoManufacturingPlatformDisplay {
     private static final class AnimationState {
         final SplitFlapDisplay.AnimationState page=PAGE.createAnimationState(), name=NAME.createAnimationState();
         final SplitFlapDisplay.AnimationState cargoClass=CARGO_CLASS.createAnimationState();
-        final MicroficheReader.AnimationState description=DESCRIPTION.createAnimationState();
+        final MicroficheReader.PageAnimationState<String> description=DESCRIPTION.createPageAnimationState();
         final SplitFlapDisplay.AnimationState capacity=CAPACITY.createAnimationState(), mass=MASS.createAnimationState();
         final SplitFlapDisplay.AnimationState dispatch=DISPATCH.createAnimationState(), currency=CURRENCY.createAnimationState();
         final IconMonitor.AnimationState[] transportRequirements={

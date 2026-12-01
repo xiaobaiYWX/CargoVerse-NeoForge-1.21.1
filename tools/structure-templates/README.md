@@ -12,7 +12,7 @@ node tools/structure-templates/import-sky-stations.cjs <structures-root>
 node tools/structure-templates/sync-trade-point-runtime.cjs
 ```
 
-地面导入工具读取 `trade_point/<大类>/ground_station/<站名>.nbt`，天空导入工具按 manifest 的 `source_relative` 读取。两者完整保存原始导出，更新尺寸、设备、校验值与单站实录；发布工具清除实例绑定字段后写入运行时目录。G01～G08 无制造模块，按实际收售方向验收设备；天空站保留制造目录。导入遇到设备缺失或重复信息柜会停止，明确暂缓的地面站可用 `--skip G05` 排除。
+地面导入工具读取 `trade_point/<大类>/ground_station/<站名>.nbt`，天空导入工具按 manifest 的 `source_relative` 读取。两者保留原始导出，并更新尺寸、设备、校验值和单站实录。天空站设备核对与发布副本都排除已退役的设备。发布工具还会清除实例绑定字段。G01～G08 无制造模块，按实际收售方向验收设备。天空站保留制造目录。导入遇到设备缺失或重复信息柜会停止，明确暂缓的地面站可用 `--skip G05` 排除。
 
 只调整自然生成时，先编辑对应贸易点目录的 `生成规则/00_生成规则.md`，再运行 `node tools/structure-templates/sync-trade-point-runtime.cjs --worldgen-only`。该入口读取本站群系、权重、高度与共享布点参数，只更新世界结构、结构集、群系标签及 manifest 生成记录，不导入 NBT、经济定义或制造配方。同组布点参数及共用群系标签不一致时，在写入前报错；无需维护另一份天空站群系清单。
 

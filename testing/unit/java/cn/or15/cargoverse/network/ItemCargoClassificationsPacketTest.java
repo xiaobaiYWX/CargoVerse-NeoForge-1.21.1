@@ -2,6 +2,7 @@ package cn.or15.cargoverse.network;
 
 import static org.junit.jupiter.api.Assertions.*;
 import cn.or15.cargoverse.cargo.data.ItemCargoClassifications;
+import cn.or15.cargoverse.cargo.transport.ItemTransportMassTier;
 import cn.or15.cargoverse.trade.CargoClass;
 import io.netty.buffer.Unpooled;
 import java.util.LinkedHashMap;
@@ -11,10 +12,11 @@ import net.minecraft.resources.ResourceLocation;
 import org.junit.jupiter.api.Test;
 
 class ItemCargoClassificationsPacketTest {
-    @Test void currentFormAndAllNumericalTraitsRoundTripWithoutOrdinals() {
+    @Test void currentFormTraitsAndMassTierRoundTrip() {
         var id = ResourceLocation.parse("minecraft:gunpowder");
         var details = Map.of(id,new ItemCargoClassifications.Detail(
-            cn.or15.cargoverse.cargo.transport.ItemAdmissionPolicy.STANDARD,cn.or15.cargoverse.cargo.transport.model.TransportPresentation.ALL_TRAITS));
+            cn.or15.cargoverse.cargo.transport.ItemAdmissionPolicy.STANDARD,
+            cn.or15.cargoverse.cargo.transport.model.TransportPresentation.ALL_TRAITS, ItemTransportMassTier.VERY_HEAVY));
         var packet = new ItemCargoClassificationsPacket(new ItemCargoClassifications(
             CargoClass.SOLID,Map.of(id,CargoClass.LIVING),details),true,true);
         var buf = new FriendlyByteBuf(Unpooled.buffer());
@@ -23,7 +25,8 @@ class ItemCargoClassificationsPacketTest {
             assertEquals(packet,ItemCargoClassificationsPacket.decode(buf));
             assertEquals(0,buf.readableBytes());
             assertThrows(IllegalArgumentException.class, () -> new ItemCargoClassifications.Detail(
-                cn.or15.cargoverse.cargo.transport.ItemAdmissionPolicy.STANDARD,cn.or15.cargoverse.cargo.transport.model.TransportPresentation.ALL_TRAITS+1));
+                cn.or15.cargoverse.cargo.transport.ItemAdmissionPolicy.STANDARD,
+                cn.or15.cargoverse.cargo.transport.model.TransportPresentation.ALL_TRAITS+1, ItemTransportMassTier.LIGHT));
         } finally { buf.release(); }
     }
     @Test void roundTripsEveryCategoryInAFullChunkWithoutConsumingTrailingData() {
@@ -69,6 +72,13 @@ class ItemCargoClassificationsPacketTest {
                 assertThrows(IllegalArgumentException.class, () -> ItemCargoClassificationsPacket.decode(buf));
             } finally { buf.release(); }
         }
+        var buf = new FriendlyByteBuf(Unpooled.buffer());
+        try {
+            buf.writeBoolean(true).writeBoolean(true).writeUtf("solid").writeVarInt(1);
+            buf.writeUtf("test:item").writeUtf("solid").writeBoolean(true).writeUtf("standard").writeVarInt(0);
+            buf.writeByte(255);
+            assertThrows(IllegalArgumentException.class, () -> ItemCargoClassificationsPacket.decode(buf));
+        } finally { buf.release(); }
     }
 
     @Test void rejectsDuplicateItemIdsAndOversizedConstruction() {

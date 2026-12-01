@@ -76,8 +76,7 @@ public final class WorldAssemblyGameTests {
     public static void importedTerminalTemplatesAssemble(GameTestHelper helper) {
         var core = helper.absolutePos(new BlockPos(4, 3, 4));
         for (String id : List.of("automatic_cargo_loader", "automatic_cargo_unloader", "cargo_builder", "enclosure_core",
-            "player_cargo_unloader", "player_container_loader", "player_trade_beacon",
-            "player_warehouse_information_cabinet")) {
+            "player_cargo_unloader", "player_container_loader", "player_trade_beacon")) {
             var recipe = recipe(id);
             var frame = place(helper, recipe, core, Direction.NORTH);
             if (id.equals("player_container_loader")) {

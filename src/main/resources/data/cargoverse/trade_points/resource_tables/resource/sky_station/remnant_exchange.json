@@ -360,6 +360,24 @@
       "unit_price": 44,
       "license_experience_per_item": 3,
       "min_prosperity_level": 1
+    },
+    {
+      "rule_id": "buy_living_allay",
+      "type": "living",
+      "entity": "minecraft:allay",
+      "unit_price": 192,
+      "daily_limit": 1,
+      "license_experience_per_item": 4,
+      "min_prosperity_level": 3
+    },
+    {
+      "rule_id": "buy_living_shulker",
+      "type": "living",
+      "entity": "minecraft:shulker",
+      "unit_price": 600,
+      "daily_limit": 1,
+      "license_experience_per_item": 5,
+      "min_prosperity_level": 4
     }
   ]
 }

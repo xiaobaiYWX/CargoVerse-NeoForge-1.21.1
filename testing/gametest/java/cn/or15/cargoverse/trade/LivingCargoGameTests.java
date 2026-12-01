@@ -367,6 +367,10 @@ public final class LivingCargoGameTests {
             h.assertTrue(core.walletBalance()==1014,"Replayed living confirmation charged twice");
             var view=CargoInspectionProjection.create(level,player,repo.findById(asset.containerId()));
             h.assertTrue(view.living()!=null&&view.living().minimumHealth()==2&&view.living().usedSpace()==6&&view.living().count()==2&&!view.readings().isEmpty(),"PDA minimum health missing");
+            h.assertTrue(new CargoInspectionView.RemainingSpace(CargoKind.LIVING,view.living().capacity()-6)
+                .equals(view.remainingSpace()),"PDA free space did not deduct occupied chamber slots");
+            h.assertTrue(new CargoInspectionView.RemainingSpace(CargoKind.LIVING,view.living().capacity())
+                .equals(CargoInspectionProjection.create(level,player,asset).remainingSpace()),"Empty living PDA used the wrong capacity");
             repo.save(repo.findById(asset.containerId()).withPhysical(new CargoPhysicalState(level.dimension().location().toString(),"","",-1,"",h.absolutePos(new BlockPos(10,1,11)),1,1,1,1)));
             var sale=LivingCargoService.preview(level,player,PlayerTradeContext.of(unloader),repo.findById(asset.containerId()),new LivingCargoIdentity(ResourceLocation.parse("minecraft:sheep")),true,1);
             try(var failure=CargoTradeFaults.failAt("living.point_statistics")) {

@@ -6,6 +6,7 @@ const crypto = require('node:crypto');
 const assert = require('node:assert/strict');
 const {loadDesign, structureSets, biomeTags} = require('./trade-point-worldgen.cjs');
 const {STATIONS, loadEconomy} = require('./ground-station-design.cjs');
+const {read, write} = require('./typed-nbt.cjs');
 
 const RUNTIME_FIELDS = new Set([
   'InstanceId', 'TradePointId', 'TradePointDefinitionId', 'GeneratedTradePointId',
@@ -17,10 +18,37 @@ const RUNTIME_FIELDS = new Set([
 ]);
 const BUILDER_EDITOR_FIELDS = new Set(['Owner', 'Job', 'Inputs']);
 
-// Remove instance-binding and obsolete display tags from CargoVerse block entities. All other NBT
-// bytes, including geometry, block states, locator offsets and widths, survive.
+// Archived station exports still contain this retired block and its controller data.
+function removeRetiredEquipment(compressed) {
+  const retired = 'cargoverse:item_vending_machine';
+  if (!zlib.gunzipSync(compressed).includes(retired)) return compressed;
+
+  const root = read(compressed);
+  const palette = root.value.palette.value;
+  const stateIds = new Map();
+  const retiredStates = new Set();
+  palette.values = palette.values.filter((state, oldIndex) => {
+    if (state.Name.value === retired) {
+      retiredStates.add(oldIndex);
+      return false;
+    }
+    stateIds.set(oldIndex, stateIds.size);
+    return true;
+  });
+  const blocks = root.value.blocks.value;
+  blocks.values = blocks.values.filter(block => !retiredStates.has(block.state.value));
+  for (const block of blocks.values) {
+    const index = stateIds.get(block.state.value);
+    assert.notEqual(index, undefined, 'Invalid template palette index');
+    block.state.value = index;
+  }
+  return write(root);
+}
+
+// Remove retired equipment, then strip instance bindings and obsolete display tags.
+// Keep the remaining block states, geometry and locator settings from the export.
 function releaseTemplate(compressed, runtimeFields = RUNTIME_FIELDS) {
-  const raw = zlib.gunzipSync(compressed);
+  const raw = zlib.gunzipSync(removeRetiredEquipment(compressed));
   let offset = 0;
   const removals = [];
   const byte = () => raw.readUInt8(offset++);
@@ -224,4 +252,4 @@ function main() {
     retiredFiles: retired, naturalStructureSets: Object.keys(sets).length, biomeTags: Object.keys(tags).length}));
 }
 if (require.main === module) main();
-module.exports = {releaseTemplate};
+module.exports = {releaseTemplate, removeRetiredEquipment};

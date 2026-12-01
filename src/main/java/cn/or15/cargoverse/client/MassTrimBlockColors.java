@@ -28,7 +28,7 @@ public final class MassTrimBlockColors {
 
     public static void registerBlockColors(RegisterColorHandlersEvent.Block event) {
         event.register((state, level, pos, tintIndex) -> tintIndex == 0
-                ? coreColor(state.getValue(MassTrimBlock.POWER))
+                ? coreColor(state.getValue(MassTrimBlock.MASS))
                 : 0xFFFFFFFF,
             ModBlocks.MASS_TRIM_BLOCK.get());
     }
