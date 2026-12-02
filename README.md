@@ -6,9 +6,9 @@ CargoVerse 是为《天空遗民》整合包开发的 NeoForge 1.21.1 货柜贸�
 
 当前货物系统使用实际物品、原生流体与生物载荷：一柜一种完整变体，物品数量按pcs、流体按mB，运输损耗直接扣除原生载荷。玩家贸易点管理核心通过插入结算器认领，各终端独立维护报价和权限。出售、收购终端、自动装卸设备与原生仓储均使用隧道入口接入，同频入口共享仓储，实际装卸仍核验实体隧道连通和默认32格路径距离。手持入口右键已有入口复制网络频率；空白入口放置时创建新网络，原隧道链接器暂作保留组件。公共交易统一结算。货物装载机与货柜卸载机接入同频仓储后可独立运行，使用红石和检测光束触发转移。
 
-货柜卸载机 `cargoverse:automatic_cargo_unloader` 提供独立红石自动化。通电后沿光束识别货柜，按无人机往返周期把物品或生物送入同频且实际连通的仓储。入口按接入面提供对应的仓储能力，围场可独立接收。具体用法见[货柜卸载机](<../CargoVerse-Docs/docs/03组件手册/玩家物流/06_货柜卸载机.md>)。
+货柜卸载机 `cargoverse:automatic_cargo_unloader` 提供独立红石自动化。通电后沿光束识别货柜，按无人机往返周期把物品、流体或生物送入同频且实际连通的仓储。入口按接入面提供对应的仓储能力，围场可独立接收。具体用法见[货柜卸载机](<../CargoVerse-Docs/docs/03组件手册/玩家物流/06_货柜卸载机.md>)。
 
-报价与交付经验配置在具体站点，不属于物品运输参数。正式站点报价、库存和代表航程在 Beta 试运中继续校准。A／B 指令测试站保留在正式包，作为管理员主动布置的演练站，不参与自然生成。
+自然站资源表配置报价及符合资格的买卖所授予的许可证经验。物资供应推进该站繁荣度，并在有制造商归属的站点给予个人声望。正式站点报价、库存和代表航程在 Beta 试运中继续校准。A／B 指令测试站保留在正式包，作为管理员主动布置的演练站，不参与自然生成。
 
 玩家交易终端的装卸区域固定为模型南面外的 16×16×8，随朝向旋转，管理员可调节左、中、右对齐。网络归属、区域几何和表面就绪状态分别维护，状态灯不是激活前置条件。核心安装的结算器直接使用物品模型，不维护几何和贴图副本。
 
@@ -62,7 +62,8 @@ Beta 仅支持当前 CargoVerse 存档格式，不迁移开发版数据。建议
 | 项目 | 当前目标 |
 |---|---|
 | Minecraft | 1.21.1 |
-| 模组加载器 | NeoForge 21.1 |
+| Java | 21 |
+| 模组加载器 | NeoForge 21.1.233 起 |
 | 物理结构 | Sable |
 | 载具生态 | Create / Create Aeronautics |
 | 数据定义 | Minecraft 数据包 JSON 与 NBT 结构模板 |
@@ -118,7 +119,7 @@ data/<namespace>/
 └─ worldgen/
 ```
 
-内置运输属性按资源 ID 分别维护，当前含 2322 份物品属性、16 份流体属性和 80 份生物属性。作者格式统一为 schema 3。货柜有 90 份定义、105 份 G2 模板，每款声明固体、流体或活体中的一种运输介质。装载时冻结运输规则和贴花，重载不会改写途中货物。站点资源表负责报价和交付经验。实际模板清单与 SHA-256 见 `tools/container-template-catalog.json`，可用 `tools/verify-container-templates.cjs` 只读核验。详见[运输属性规范](<../CargoVerse-Docs/docs/04数据规范/运输属性/README.md>)及[货柜定义](<../CargoVerse-Docs/docs/04数据规范/货柜/01_货柜定义.md>)。
+内置运输属性按资源 ID 分别维护，当前发布包含 2346 份物品属性、26 份流体属性和 80 份生物属性。作者格式统一为 schema 3。货柜有 90 份定义、105 份 G2 模板，每款声明固体、流体或活体中的一种运输介质。装载时冻结运输规则和贴花，重载不会改写途中货物。实际模板清单与 SHA-256 见 `tools/container-template-catalog.json`，可用 `tools/verify-container-templates.cjs` 只读核验。详见[运输属性规范](<../CargoVerse-Docs/docs/04数据规范/运输属性/README.md>)及[货柜定义](<../CargoVerse-Docs/docs/04数据规范/货柜/01_货柜定义.md>)。
 
 `cargoverse:container_loader`、`cargoverse:cargo_unloader`、`cargoverse:cargo_manufacturing_platform` 与许可证注册终端分别承担装载、卸载、空柜制造和许可证业务。普通贸易点的装载、卸载和生成范围由定位点提供；玩家贸易点的装卸终端使用各自的固定检测范围。业务终端没有默认定位回退。早期无功能终端与旧舰船速度传感器已移除，不保留装饰壳或兼容注册；旧开发存档中的对应方块和物品不再受支持。
 
@@ -183,7 +184,7 @@ Create、Create Aeronautics、Sable 与 Architectury API 开发依赖均由 Grad
 | Sable | `2.0.3+mc1.21.1` | Modrinth Maven |
 | Architectury API | `13.0.8` | Architectury Maven |
 
-这些依赖是独立模组或开发 API，不会合并进 CargoVerse 成品 JAR。实际运行实例仍需安装对应模组；Gradle 的 `localRuntime` 只负责为开发客户端和测试服务器自动准备它们。
+将 CargoVerse 与表中四个前置模组的 NeoForge 版本一起放入客户端和服务端的 `mods` 目录，两端使用同一份 CargoVerse JAR。`simulated` 和 `offroad` 随 Create Aeronautics 提供。Gradle 的 `localRuntime` 只为开发客户端和测试服务器准备依赖。
 
 ## 文档与数据贡献约束
 
@@ -195,4 +196,4 @@ Create、Create Aeronautics、Sable 与 Architectury API 开发依赖均由 Grad
 
 ## 许可证
 
-项目许可证与资源使用范围以仓库中的 [TEMPLATE_LICENSE.txt](TEMPLATE_LICENSE.txt) 和发布说明为准。
+CargoVerse 自有代码和美术资源采用 [MIT 许可证](LICENSE)。NeoForge 模板文件沿用 [NeoForge 的 MIT 许可证](TEMPLATE_LICENSE.txt)。两份正文均随发布 JAR 放在 `META-INF/`。

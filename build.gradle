@@ -62,6 +62,8 @@ abstract class ExtractJarJarTask extends DefaultTask {
 
 /** Development fixtures stay available to local runs but must never enter the published mod. */
 abstract class VerifyReleaseJarTask extends DefaultTask {
+    static final List<String> LICENSE_FILES = ['LICENSE', 'TEMPLATE_LICENSE.txt'].asImmutable()
+
     @Input
     abstract Property<String> getExpectedModId()
 
@@ -100,6 +102,13 @@ abstract class VerifyReleaseJarTask extends DefaultTask {
         }
         new ZipFile(archiveFile.get().asFile).withCloseable { zip ->
             def rootFiles = ['META-INF/MANIFEST.MF', 'META-INF/neoforge.mods.toml', 'cargoverse.mixins.json', 'pack.mcmeta'] as Set
+            LICENSE_FILES.each { fileName ->
+                String path = 'META-INF/' + fileName
+                if ((zip.getEntry(path)?.size ?: 0) <= 0) {
+                    throw new GradleException("Release JAR is missing the license text at ${path}")
+                }
+                rootFiles.add(path)
+            }
             def forbidden = zip.entries().findAll { entry ->
                 if (entry.directory) return false
                 String name = entry.name
@@ -414,6 +423,9 @@ def verifyReleaseJar = tasks.register('verifyReleaseJar', VerifyReleaseJarTask) 
 tasks.named('check').configure { setDependsOn([verifyReleaseJar]) }
 
 tasks.named('jar', Jar).configure {
+    from(VerifyReleaseJarTask.LICENSE_FILES) {
+        into 'META-INF'
+    }
     manifest {
         attributes([
                 'MixinConfigs': 'cargoverse.mixins.json'
