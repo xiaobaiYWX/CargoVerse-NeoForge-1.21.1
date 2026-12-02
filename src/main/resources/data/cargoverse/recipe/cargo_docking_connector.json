@@ -1,0 +1,27 @@
+{
+  "type": "create:mechanical_crafting",
+  "accept_mirrored": false,
+  "category": "misc",
+  "pattern": [
+    "IMI",
+    " BR"
+  ],
+  "key": {
+    "I": {
+      "item": "create:iron_sheet"
+    },
+    "M": {
+      "item": "create:mechanical_bearing"
+    },
+    "B": {
+      "item": "create:brass_casing"
+    },
+    "R": {
+      "item": "minecraft:redstone"
+    }
+  },
+  "result": {
+    "id": "cargoverse:cargo_docking_connector",
+    "count": 1
+  }
+}

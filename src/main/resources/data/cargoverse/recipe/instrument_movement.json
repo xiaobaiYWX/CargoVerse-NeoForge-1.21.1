@@ -1,0 +1,79 @@
+{
+  "type": "create:sequenced_assembly",
+  "ingredient": {
+    "item": "create:brass_sheet"
+  },
+  "transitional_item": {
+    "id": "cargoverse:incomplete_instrument_movement"
+  },
+  "loops": 1,
+  "sequence": [
+    {
+      "type": "create:deploying",
+      "ingredients": [
+        {
+          "item": "cargoverse:incomplete_instrument_movement"
+        },
+        {
+          "item": "create:cogwheel"
+        }
+      ],
+      "results": [
+        {
+          "id": "cargoverse:incomplete_instrument_movement"
+        }
+      ]
+    },
+    {
+      "type": "create:deploying",
+      "ingredients": [
+        {
+          "item": "cargoverse:incomplete_instrument_movement"
+        },
+        {
+          "item": "create:electron_tube"
+        }
+      ],
+      "results": [
+        {
+          "id": "cargoverse:incomplete_instrument_movement"
+        }
+      ]
+    },
+    {
+      "type": "create:deploying",
+      "ingredients": [
+        {
+          "item": "cargoverse:incomplete_instrument_movement"
+        },
+        {
+          "item": "create:precision_mechanism"
+        }
+      ],
+      "results": [
+        {
+          "id": "cargoverse:incomplete_instrument_movement"
+        }
+      ]
+    },
+    {
+      "type": "create:pressing",
+      "ingredients": [
+        {
+          "item": "cargoverse:incomplete_instrument_movement"
+        }
+      ],
+      "results": [
+        {
+          "id": "cargoverse:incomplete_instrument_movement"
+        }
+      ]
+    }
+  ],
+  "results": [
+    {
+      "id": "cargoverse:instrument_movement",
+      "count": 1
+    }
+  ]
+}

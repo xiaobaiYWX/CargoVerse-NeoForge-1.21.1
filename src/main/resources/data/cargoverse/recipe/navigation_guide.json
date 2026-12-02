@@ -1,0 +1,31 @@
+{
+  "type": "create:mechanical_crafting",
+  "accept_mirrored": false,
+  "category": "misc",
+  "pattern": [
+    " C ",
+    "BIP",
+    "R R"
+  ],
+  "key": {
+    "C": {
+      "item": "minecraft:compass"
+    },
+    "B": {
+      "item": "create:brass_casing"
+    },
+    "I": {
+      "item": "cargoverse:instrument_movement"
+    },
+    "P": {
+      "item": "create:precision_mechanism"
+    },
+    "R": {
+      "item": "minecraft:redstone"
+    }
+  },
+  "result": {
+    "id": "cargoverse:navigation_guide",
+    "count": 1
+  }
+}

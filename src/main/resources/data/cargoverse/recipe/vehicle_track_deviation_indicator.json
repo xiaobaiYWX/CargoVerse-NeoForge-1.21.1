@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "cargoverse:instrument_movement"
+    },
+    {
+      "item": "cargoverse:calibrated_gyroscope"
+    },
+    {
+      "item": "minecraft:compass"
+    }
+  ],
+  "result": {
+    "id": "cargoverse:vehicle_track_deviation_indicator",
+    "count": 1
+  }
+}

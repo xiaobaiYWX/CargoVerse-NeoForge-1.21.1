@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "cargoverse:instrument_movement"
+    },
+    {
+      "item": "cargoverse:calibrated_gyroscope"
+    },
+    {
+      "item": "minecraft:glass_pane"
+    }
+  ],
+  "result": {
+    "id": "cargoverse:vehicle_attitude_indicator",
+    "count": 1
+  }
+}

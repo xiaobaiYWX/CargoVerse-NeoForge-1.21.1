@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "cargoverse:vehicle_speedometer_mps"
+    }
+  ],
+  "result": {
+    "id": "cargoverse:vehicle_speedometer_kph",
+    "count": 1
+  }
+}

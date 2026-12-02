@@ -80,6 +80,13 @@ public final class ModItems {
     public static final DeferredHolder<Item, Item> NAVIGATION_GUIDE =
         registerBlockItem("navigation_guide", ModBlocks.NAVIGATION_GUIDE);
 
+    public static final DeferredHolder<Item, Item> INSTRUMENT_MOVEMENT =
+        ITEMS.register("instrument_movement", () -> new Item(new Item.Properties()));
+    public static final DeferredHolder<Item, Item> INCOMPLETE_INSTRUMENT_MOVEMENT =
+        ITEMS.register("incomplete_instrument_movement", () -> new Item(new Item.Properties()));
+    public static final DeferredHolder<Item, Item> INCOMPLETE_VOID_SETTLEMENT_UNIT =
+        ITEMS.register("incomplete_void_settlement_unit", () -> new Item(new Item.Properties().stacksTo(1)));
+
     public static final DeferredHolder<Item, Item> VEHICLE_COMPASS =
         registerInstrumentModule(VehicleInstrumentType.COMPASS);
     public static final DeferredHolder<Item, Item> VEHICLE_INSTRUMENT_BASE =

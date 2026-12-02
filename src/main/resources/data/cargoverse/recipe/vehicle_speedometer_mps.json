@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "cargoverse:instrument_movement"
+    },
+    {
+      "item": "create:cogwheel"
+    },
+    {
+      "item": "create:shaft"
+    }
+  ],
+  "result": {
+    "id": "cargoverse:vehicle_speedometer_mps",
+    "count": 1
+  }
+}

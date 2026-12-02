@@ -1,0 +1,29 @@
+{
+  "type": "create:mechanical_crafting",
+  "accept_mirrored": false,
+  "category": "misc",
+  "pattern": [
+    "FBBF",
+    "BPPB",
+    "BGGB",
+    "FBBF"
+  ],
+  "key": {
+    "F": {
+      "item": "cargoverse:standard_fasteners"
+    },
+    "B": {
+      "item": "create:brass_sheet"
+    },
+    "P": {
+      "item": "create:precision_mechanism"
+    },
+    "G": {
+      "item": "create:cogwheel"
+    }
+  },
+  "result": {
+    "id": "cargoverse:assembly_core",
+    "count": 1
+  }
+}

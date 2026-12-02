@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "II",
+    "R "
+  ],
+  "key": {
+    "I": {
+      "item": "create:iron_sheet"
+    },
+    "R": {
+      "item": "cargoverse:cargo_rail"
+    }
+  },
+  "result": {
+    "id": "cargoverse:cargo_rail_stop",
+    "count": 1
+  }
+}

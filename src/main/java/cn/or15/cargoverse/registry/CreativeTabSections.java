@@ -62,6 +62,7 @@ public enum CreativeTabSections {
         output.accept(ModItems.CARGO_DOCKING_CONNECTOR.get());
         output.accept(ModItems.CARGO_DOCKING_PORT.get());
         output.accept(ModItems.NAVIGATION_GUIDE.get());
+        output.accept(ModItems.INSTRUMENT_MOVEMENT.get());
         output.accept(ModItems.VEHICLE_INSTRUMENT_BASE.get());
         output.accept(ModItems.VEHICLE_COMPASS.get());
         output.accept(ModItems.VEHICLE_ATTITUDE_INDICATOR.get());

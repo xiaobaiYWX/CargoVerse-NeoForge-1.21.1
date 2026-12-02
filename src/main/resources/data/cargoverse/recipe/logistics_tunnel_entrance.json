@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "cargoverse:player_trade_logistics_tunnel"
+    },
+    {
+      "item": "create:andesite_casing"
+    },
+    {
+      "item": "create:iron_sheet"
+    }
+  ],
+  "result": {
+    "id": "cargoverse:logistics_tunnel_entrance",
+    "count": 1
+  }
+}

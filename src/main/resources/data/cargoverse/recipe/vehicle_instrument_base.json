@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "CBC",
+    " F "
+  ],
+  "key": {
+    "C": {
+      "item": "create:copper_sheet"
+    },
+    "B": {
+      "item": "create:brass_casing"
+    },
+    "F": {
+      "item": "cargoverse:standard_fasteners"
+    }
+  },
+  "result": {
+    "id": "cargoverse:vehicle_instrument_base",
+    "count": 1
+  }
+}

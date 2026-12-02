@@ -1,0 +1,63 @@
+{
+  "type": "create:sequenced_assembly",
+  "ingredient": {
+    "item": "create:brass_casing"
+  },
+  "transitional_item": {
+    "id": "cargoverse:incomplete_void_settlement_unit"
+  },
+  "loops": 1,
+  "sequence": [
+    {
+      "type": "create:deploying",
+      "ingredients": [
+        {
+          "item": "cargoverse:incomplete_void_settlement_unit"
+        },
+        {
+          "item": "create:copper_sheet"
+        }
+      ],
+      "results": [
+        {
+          "id": "cargoverse:incomplete_void_settlement_unit"
+        }
+      ]
+    },
+    {
+      "type": "create:deploying",
+      "ingredients": [
+        {
+          "item": "cargoverse:incomplete_void_settlement_unit"
+        },
+        {
+          "item": "minecraft:ender_eye"
+        }
+      ],
+      "results": [
+        {
+          "id": "cargoverse:incomplete_void_settlement_unit"
+        }
+      ]
+    },
+    {
+      "type": "create:pressing",
+      "ingredients": [
+        {
+          "item": "cargoverse:incomplete_void_settlement_unit"
+        }
+      ],
+      "results": [
+        {
+          "id": "cargoverse:incomplete_void_settlement_unit"
+        }
+      ]
+    }
+  ],
+  "results": [
+    {
+      "id": "cargoverse:void_settlement_unit",
+      "count": 1
+    }
+  ]
+}
