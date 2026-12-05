@@ -46,7 +46,7 @@ public final class TradePointDisplayPanelBlock extends BaseEntityBlock {
     private final Kind kind;
 
     public TradePointDisplayPanelBlock(Kind kind) {
-        super(Properties.of().mapColor(MapColor.METAL).strength(2.5F, 10.0F)
+        super(Properties.of().mapColor(MapColor.METAL).strength(-1.0F, 3_600_000.0F)
             .sound(SoundType.METAL).noOcclusion().pushReaction(PushReaction.BLOCK));
         this.kind = kind;
         registerDefaultState(stateDefinition.any().setValue(FACING, Direction.NORTH).setValue(CONTROLLER, false));

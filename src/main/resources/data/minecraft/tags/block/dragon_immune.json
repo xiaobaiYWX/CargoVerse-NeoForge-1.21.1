@@ -1,0 +1,7 @@
+{
+  "replace": false,
+  "values": [
+    "cargoverse:trade_point_prosperity_panel",
+    "cargoverse:trade_point_commodity_panel"
+  ]
+}

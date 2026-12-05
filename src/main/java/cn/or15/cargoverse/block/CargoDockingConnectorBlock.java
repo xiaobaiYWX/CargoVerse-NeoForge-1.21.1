@@ -4,11 +4,11 @@ import cn.or15.cargoverse.blockentity.CargoDockingPortBlockEntity;
 import cn.or15.cargoverse.menu.CargoDockingFrequencyMenu;
 import cn.or15.cargoverse.registry.ModBlockEntities;
 import com.mojang.serialization.MapCodec;
+import com.simibubi.create.AllItems;
+import com.simibubi.create.content.equipment.wrench.IWrenchable;
 import dev.ryanhcode.sable.api.block.BlockSubLevelCollisionShape;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.SimpleMenuProvider;
@@ -18,6 +18,7 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.BlockPlaceContext;
+import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.BaseEntityBlock;
@@ -38,7 +39,7 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import net.minecraft.util.StringRepresentable;
 
-public class CargoDockingConnectorBlock extends BaseEntityBlock implements BlockSubLevelCollisionShape {
+public class CargoDockingConnectorBlock extends BaseEntityBlock implements BlockSubLevelCollisionShape, IWrenchable {
     public static final DirectionProperty FACING = BlockStateProperties.FACING;
     public static final EnumProperty<ConnectorState> CONNECTOR_STATE = EnumProperty.create("connector_state", ConnectorState.class);
 
@@ -80,12 +81,14 @@ public class CargoDockingConnectorBlock extends BaseEntityBlock implements Block
                                               Player player,
                                               InteractionHand hand,
                                               net.minecraft.world.phys.BlockHitResult hitResult) {
-        if (isCreateWrench(stack)) {
-            if (!level.isClientSide) level.destroyBlock(pos, true, player);
-        } else {
-            openFrequencyMenu(level, pos, player);
-        }
+        if (AllItems.WRENCH.isIn(stack)) return ItemInteractionResult.SKIP_DEFAULT_BLOCK_INTERACTION;
+        openFrequencyMenu(level, pos, player);
         return ItemInteractionResult.sidedSuccess(level.isClientSide);
+    }
+
+    @Override
+    public InteractionResult onWrenched(BlockState state, UseOnContext context) {
+        return InteractionResult.PASS;
     }
 
     @Override
@@ -189,8 +192,4 @@ public class CargoDockingConnectorBlock extends BaseEntityBlock implements Block
         }
     }
 
-    private static boolean isCreateWrench(ItemStack stack) {
-        return !stack.isEmpty() && ResourceLocation.fromNamespaceAndPath("create", "wrench")
-            .equals(BuiltInRegistries.ITEM.getKey(stack.getItem()));
-    }
 }

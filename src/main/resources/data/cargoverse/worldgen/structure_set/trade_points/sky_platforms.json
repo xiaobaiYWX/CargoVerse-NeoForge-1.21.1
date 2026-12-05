@@ -37,8 +37,8 @@
     "type": "minecraft:random_spread",
     "spread_type": "linear",
     "frequency_reduction_method": "default",
-    "spacing": 96,
-    "separation": 72,
+    "spacing": 80,
+    "separation": 56,
     "frequency": 0.75,
     "salt": 15487102
   }

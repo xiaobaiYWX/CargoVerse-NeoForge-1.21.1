@@ -9,10 +9,12 @@ import cn.or15.cargoverse.cargo.content.CargoSelectors;
 import cn.or15.cargoverse.registry.ModBlocks;
 import cn.or15.cargoverse.registry.ModItems;
 import cn.or15.cargoverse.trade.resource.TradePointResourceCatalog;
+import com.mojang.authlib.GameProfile;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.UUID;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.Registries;
@@ -20,12 +22,17 @@ import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtUtils;
+import net.minecraft.network.protocol.game.ServerboundPlayerActionPacket.Action;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.tags.BlockTags;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.item.MapItem;
 import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.StructureManager;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.Block;
@@ -39,6 +46,7 @@ import net.minecraft.world.level.levelgen.structure.pieces.PiecesContainer;
 import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceSerializationContext;
 import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceType;
 import net.minecraft.world.phys.AABB;
+import net.neoforged.neoforge.common.util.FakePlayer;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
@@ -46,6 +54,47 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 @PrefixGameTestTemplate(false)
 public final class TradePointProsperityScreenGameTests {
     private static final String PANEL_ID = "cargoverse:trade_point_prosperity_panel";
+
+    @GameTest(template = "rail_empty", timeoutTicks = 60, batch = "prosperity_screen")
+    public static void bothDisplayPanelsResistSurvivalMiningButCanBeEditedInCreative(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var player = new FakePlayer(level, new GameProfile(UUID.randomUUID(), "DisplayPanelTest"));
+        var prosperity = new BlockPos(7, 2, 4);
+        var commodity = new BlockPos(7, 2, 10);
+        var facing = Direction.NORTH;
+        buildScreen(helper, prosperity, facing, TradePointScreenSize.SMALL);
+        buildScreen(helper, commodity, facing, TradePointScreenSize.COMMODITY_SMALL,
+            ModBlocks.TRADE_POINT_COMMODITY_PANEL.get());
+        helper.runAfterDelay(3, () -> {
+            assertScreen(helper, prosperity, facing, TradePointScreenSize.SMALL);
+            assertScreen(helper, commodity, facing, TradePointScreenSize.COMMODITY_SMALL);
+            var prosperityCorner = TradePointScreenSize.SMALL.upperRight(prosperity, facing);
+            var commodityCorner = TradePointScreenSize.COMMODITY_SMALL.upperRight(commodity, facing);
+
+            player.gameMode.changeGameModeForPlayer(GameType.SURVIVAL);
+            player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.NETHERITE_PICKAXE));
+            for (BlockPos relative : List.of(prosperity, prosperityCorner, commodity, commodityCorner)) {
+                var pos = helper.absolutePos(relative);
+                var state = level.getBlockState(pos);
+                player.setPos(pos.getCenter().relative(facing, 2));
+                helper.assertTrue(state.getDestroyProgress(player, level, pos) == 0.0F
+                    && state.is(BlockTags.WITHER_IMMUNE) && state.is(BlockTags.DRAGON_IMMUNE),
+                    "Screen tile lacks survival protection at " + relative);
+                player.gameMode.handleBlockBreakAction(pos, Action.START_DESTROY_BLOCK, facing, level.getMaxBuildHeight(), 0);
+                player.gameMode.handleBlockBreakAction(pos, Action.ABORT_DESTROY_BLOCK, facing, level.getMaxBuildHeight(), 0);
+                helper.assertTrue(level.getBlockState(pos) == state, "Survival mining removed a screen tile at " + relative);
+            }
+
+            player.gameMode.changeGameModeForPlayer(GameType.CREATIVE);
+            for (BlockPos relative : List.of(prosperityCorner, commodityCorner)) {
+                var pos = helper.absolutePos(relative);
+                player.setPos(pos.getCenter().relative(facing, 2));
+                player.gameMode.handleBlockBreakAction(pos, Action.START_DESTROY_BLOCK, facing, level.getMaxBuildHeight(), 0);
+                helper.assertTrue(level.isEmptyBlock(pos), "Creative could not remove a screen tile at " + relative);
+            }
+            helper.succeed();
+        });
+    }
 
     @GameTest(template = "rail_empty", timeoutTicks = 60, batch = "prosperity_screen")
     public static void formsSupportedSizesAndUsesOneController(GameTestHelper helper) {

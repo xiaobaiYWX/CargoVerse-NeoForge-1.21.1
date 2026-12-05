@@ -5,6 +5,8 @@ import cn.or15.cargoverse.block.CargoDockingPortBlock;
 import cn.or15.cargoverse.cargo.CargoPhysicalState;
 import cn.or15.cargoverse.physics.CargoPhysicsAdapters;
 import cn.or15.cargoverse.registry.ModBlocks;
+import com.mojang.authlib.GameProfile;
+import com.simibubi.create.AllItems;
 import dev.ryanhcode.sable.api.sublevel.SubLevelContainer;
 import dev.ryanhcode.sable.neoforge.gametest.SableTestHelper;
 import dev.ryanhcode.sable.sublevel.ServerSubLevel;
@@ -14,14 +16,23 @@ import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.BlockHitResult;
+import net.neoforged.neoforge.common.util.FakePlayer;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 import org.joml.Quaterniond;
 import org.joml.Vector3d;
 
+import java.util.List;
+import java.util.UUID;
 import java.util.concurrent.atomic.AtomicReference;
 
 /** In-world regression coverage for the ordinary cargo docking system. */
@@ -31,6 +42,51 @@ public final class CargoDockingGameTests {
     private static final String TEMPLATE = "rail_empty";
 
     private CargoDockingGameTests() {
+    }
+
+    @GameTest(template = TEMPLATE, batch = "docking_drops", timeoutTicks = 20)
+    public static void dockingEquipmentDropsOnceAndOnlyTheConnectorCanBeRecoveredWithWrench(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos pos = helper.absolutePos(new BlockPos(4, 2, 4));
+        var player = new FakePlayer(level, new GameProfile(UUID.randomUUID(), "DockingDropTest"));
+        player.gameMode.changeGameModeForPlayer(GameType.SURVIVAL);
+        player.setPos(pos.getCenter().add(2, 0, 0));
+        var hit = new BlockHitResult(pos.getCenter().relative(Direction.EAST, 0.5), Direction.EAST, pos, false);
+        var dropArea = new AABB(pos).inflate(2);
+
+        for (Block block : List.of(ModBlocks.CARGO_DOCKING_CONNECTOR.get(), ModBlocks.CARGO_DOCKING_PORT.get())) {
+            level.setBlockAndUpdate(pos, block.defaultBlockState());
+            player.setItemInHand(InteractionHand.MAIN_HAND, Items.IRON_PICKAXE.getDefaultInstance());
+            helper.assertTrue(player.gameMode.destroyBlock(pos) && level.isEmptyBlock(pos),
+                "Survival breaking did not remove " + block);
+            var drops = level.getEntitiesOfClass(ItemEntity.class, dropArea);
+            helper.assertTrue(drops.size() == 1 && drops.getFirst().getItem().is(block.asItem())
+                && drops.getFirst().getItem().getCount() == 1, "Wrong survival drop for " + block);
+            drops.getFirst().discard();
+
+            level.setBlockAndUpdate(pos, block.defaultBlockState());
+            var wrench = AllItems.WRENCH.asStack();
+            player.setItemInHand(InteractionHand.MAIN_HAND, wrench);
+            player.setShiftKeyDown(false);
+            player.gameMode.useItemOn(player, level, wrench, InteractionHand.MAIN_HAND, hit);
+            helper.assertTrue(level.getBlockState(pos).is(block) && player.getInventory().countItem(block.asItem()) == 0,
+                "Using a wrench without sneaking must leave " + block + " installed");
+
+            player.setShiftKeyDown(true);
+            var result = player.gameMode.useItemOn(player, level, wrench, InteractionHand.MAIN_HAND, hit);
+            if (block == ModBlocks.CARGO_DOCKING_PORT.get()) {
+                helper.assertTrue(level.getBlockState(pos).is(block) && player.getInventory().countItem(block.asItem()) == 0,
+                    "Sneaking with a wrench must leave the port installed");
+            } else {
+                helper.assertTrue(result.consumesAction() && level.isEmptyBlock(pos),
+                    "Sneaking with a wrench did not remove the connector");
+                helper.assertTrue(player.getInventory().countItem(block.asItem()) == 1,
+                    "Wrench must return exactly one connector to inventory");
+            }
+            helper.assertTrue(level.getEntitiesOfClass(ItemEntity.class, dropArea).isEmpty(),
+                "Using the wrench must not leave an extra drop");
+        }
+        helper.succeed();
     }
 
     @GameTest(template = TEMPLATE, batch = "sable_ordinary_01_lock", setupTicks = 5, timeoutTicks = 80)

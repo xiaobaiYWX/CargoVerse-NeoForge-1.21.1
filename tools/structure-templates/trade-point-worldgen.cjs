@@ -5,7 +5,7 @@ const path = require('node:path');
 const assert = require('node:assert/strict');
 
 const SETS = {
-  sky_platforms: {spacing: 96, separation: 72, frequency: 0.75, salt: 15487102},
+  sky_platforms: {spacing: 80, separation: 56, frequency: 0.75, salt: 15487102},
   ground_stations: {spacing: 56, separation: 32, frequency: 0.75, salt: 15487105},
 };
 const BIOMES = {
