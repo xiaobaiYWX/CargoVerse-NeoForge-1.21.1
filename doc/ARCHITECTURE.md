@@ -2,7 +2,7 @@
 
 CargoVerse 的业务内容统一归入五个一级系统。整理不修改有效注册 ID、资源路径、货柜规格、容量或配方；领域职责通过窄入口协作。
 
-2026-11-13 经项目删减决定，重型对接套件整体下架，不再属于当前系统边界。已删除的注册 ID、旧结构重建与存档影响见[组件删减与开发维护](<../CargoVerse-Docs/docs/06制作与开发/开发实现/02_组件删减与开发维护.md>)；保留货柜历史 ID 不表示保留对应对接功能。
+2026-11-13 经项目删减决定，重型对接套件整体下架，不再属于当前系统边界。已删除的注册 ID、旧结构重建与存档影响见[组件删减与开发维护](开发实现/02_组件删减与开发维护.md)；保留货柜历史 ID 不表示保留对应对接功能。
 
 Beta 仅支持当前存档格式。世界启动不扫描旧数据、不创建额外标记、不执行迁移。存储模块仍校验各自的格式。货柜、自然站、玩家贸易点、玩家航运档案与贸易地图共享标记的账本读取失败时保留原文件并报告路径。现行货柜封套中无法识别的载荷保留原文并隔离。
 
@@ -26,13 +26,13 @@ Beta 仅支持当前存档格式。世界启动不扫描旧数据、不创建额
 
 撞击按 10 tick 错峰采样、相邻两次速度向量作一次比较；安全比较结束当前事件，持续超限只扣一次。间隔内往返变化可漏检，是明确接受的玩法误差。Samples 只保留相邻端点，due 门控位于物理读取之前，装卸与查询不增加采样。环境按 20 tick 错峰，只为真实需求读取相关输入；纯易碎柜不建立环境任务，撞击不读重力／倾角。卸空、停用、重绑、批次替换及失效取样清理缓存；断样或恢复先重建基线并以一次安全比较重新武装。旧运动封套原文隔离，不保留另一套窗口算法。
 
-正式说明分成三个独立目录：[货物运输条件](<../CargoVerse-Docs/docs/04数据规范/运输属性/运输条件/README.md>)、[货柜能力](<../CargoVerse-Docs/docs/04数据规范/货柜/能力/README.md>)、[核心能力数值](<../CargoVerse-Docs/docs/02系统规则/运输状态/README.md>)。每个类型与读数单独成页；PDA 已覆盖详细查看，不继续深化设备控制界面。
+正式说明分成三个独立目录：[货物运输条件](https://github.com/xiaobaiYWX/CargoVerse-Docs/blob/main/docs/04%E6%95%B0%E6%8D%AE%E8%A7%84%E8%8C%83/%E8%BF%90%E8%BE%93%E5%B1%9E%E6%80%A7/%E8%BF%90%E8%BE%93%E6%9D%A1%E4%BB%B6/README.md)、[货柜能力](https://github.com/xiaobaiYWX/CargoVerse-Docs/blob/main/docs/04%E6%95%B0%E6%8D%AE%E8%A7%84%E8%8C%83/%E8%B4%A7%E6%9F%9C/%E8%83%BD%E5%8A%9B/README.md)、[核心能力数值](https://github.com/xiaobaiYWX/CargoVerse-Docs/blob/main/docs/02%E7%B3%BB%E7%BB%9F%E8%A7%84%E5%88%99/%E8%BF%90%E8%BE%93%E7%8A%B6%E6%80%81/README.md)。每个类型与读数单独成页；PDA 已覆盖详细查看，不继续深化设备控制界面。
 
-物品原生单位 pcs，操作和容量按精确 ItemStack 的最大堆叠组，装载冻结 StackSize；液体／气体每份 1000mB。库存、容量空间或每日限额不足一份也允许转移实际原生量。质量按全部载荷向上取至 0.1Kpg，交易总额按比例及修正最终向上取整数；自然目的地经验每笔按实际份数向下取整，不保存经验余数。现行数量、容量、质量及报价换算职责统一见[计量边界](<../CargoVerse-Docs/docs/02系统规则/货物与货柜/12_多类型载荷与计量.md#换算职责与调整入口>)。价格与交付经验属于站点报价，不属于货物基础属性。自然收购目的地决定经验资格，不记录货物来源批次。
+物品原生单位 pcs，操作和容量按精确 ItemStack 的最大堆叠组，装载冻结 StackSize；液体／气体每份 1000mB。库存、容量空间或每日限额不足一份也允许转移实际原生量。质量按全部载荷向上取至 0.1Kpg，交易总额按比例及修正最终向上取整数；自然目的地经验每笔按实际份数向下取整，不保存经验余数。现行数量、容量、质量及报价换算职责统一见[计量边界](https://github.com/xiaobaiYWX/CargoVerse-Docs/blob/main/docs/02%E7%B3%BB%E7%BB%9F%E8%A7%84%E5%88%99/%E8%B4%A7%E7%89%A9%E4%B8%8E%E8%B4%A7%E6%9F%9C/12_%E5%A4%9A%E7%B1%BB%E5%9E%8B%E8%BD%BD%E8%8D%B7%E4%B8%8E%E8%AE%A1%E9%87%8F.md#%E6%8D%A2%E7%AE%97%E8%81%8C%E8%B4%A3%E4%B8%8E%E8%B0%83%E6%95%B4%E5%85%A5%E5%8F%A3)。价格与交付经验属于站点报价，不属于货物基础属性。自然收购目的地决定经验资格，不记录货物来源批次。
 
 贸易点实物留在能力兼容的原生容器中，玩家核心维护站点身份、权限和账户，各交易终端独立维护报价；货柜提案、原生库存、资金及经验沿既有事务守恒。公共交易对所有身份统一结算。自动装卸设备独立于贸易点，使用物流隧道与仓储转移货物。隧道入口以频率关联终端和仓储，物流隧道只在实际转移时证明可达，不传播归属、不存途中货物。
 
-正式定义、数量统计、版本及待办见[运输运行时](<../CargoVerse-Docs/docs/02系统规则/货物与货柜/14_运输数值运行时.md>)、[类型与参数](<../CargoVerse-Docs/docs/04数据规范/运输属性/00_配置公共协议.md>)、[公式与生命周期](<../CargoVerse-Docs/docs/02系统规则/货物与货柜/16_运输观测与生命周期.md>)和[唯一待完成清单](<../CargoVerse-Docs/docs/90设计草案/待完成事项清单.md>)。
+正式定义、数量统计、版本及待办见[运输运行时](https://github.com/xiaobaiYWX/CargoVerse-Docs/blob/main/docs/02%E7%B3%BB%E7%BB%9F%E8%A7%84%E5%88%99/%E8%B4%A7%E7%89%A9%E4%B8%8E%E8%B4%A7%E6%9F%9C/14_%E8%BF%90%E8%BE%93%E6%95%B0%E5%80%BC%E8%BF%90%E8%A1%8C%E6%97%B6.md)、[类型与参数](https://github.com/xiaobaiYWX/CargoVerse-Docs/blob/main/docs/04%E6%95%B0%E6%8D%AE%E8%A7%84%E8%8C%83/%E8%BF%90%E8%BE%93%E5%B1%9E%E6%80%A7/00_%E9%85%8D%E7%BD%AE%E5%85%AC%E5%85%B1%E5%8D%8F%E8%AE%AE.md)、[公式与生命周期](https://github.com/xiaobaiYWX/CargoVerse-Docs/blob/main/docs/02%E7%B3%BB%E7%BB%9F%E8%A7%84%E5%88%99/%E8%B4%A7%E7%89%A9%E4%B8%8E%E8%B4%A7%E6%9F%9C/16_%E8%BF%90%E8%BE%93%E8%A7%82%E6%B5%8B%E4%B8%8E%E7%94%9F%E5%91%BD%E5%91%A8%E6%9C%9F.md)和[唯一待完成清单](https://github.com/xiaobaiYWX/CargoVerse-Docs/blob/main/docs/90%E8%AE%BE%E8%AE%A1%E8%8D%89%E6%A1%88/%E5%BE%85%E5%AE%8C%E6%88%90%E4%BA%8B%E9%A1%B9%E6%B8%85%E5%8D%95.md)。
 
 | 一级系统 | 业务职责 | 当前主要源码 |
 | --- | --- | --- |
@@ -60,11 +60,11 @@ Beta 仅支持当前存档格式。世界启动不扫描旧数据、不创建额
 
 ### 世界组装配方
 
-`AssemblyRecipes` 重载 `assembly_recipes` 的 JSON 和对应的 `structure` 模板，解析出核心锚点、材料状态、匹配规则及产物。`WorldAssembly` 在扳手交互时按核心朝向匹配结构，经逐格权限检查后消耗材料、生成掉落物。`AssemblyScenesPacket` 在玩家加入或数据包重载时同步演示数据，客户端按成品索引并由 `AssemblyPonderScenes` 生成独立分镜，每个有效高度层设一个时间轴标记。 [外部配方规范](<../CargoVerse-Docs/docs/04数据规范/组装配方.md>)
+`AssemblyRecipes` 重载 `assembly_recipes` 的 JSON 和对应的 `structure` 模板，解析出核心锚点、材料状态、匹配规则及产物。`WorldAssembly` 在扳手交互时按核心朝向匹配结构，经逐格权限检查后消耗材料、生成掉落物。`AssemblyScenesPacket` 在玩家加入或数据包重载时同步演示数据，客户端按成品索引并由 `AssemblyPonderScenes` 生成独立分镜，每个有效高度层设一个时间轴标记。 [外部配方规范](https://github.com/xiaobaiYWX/CargoVerse-Docs/blob/main/docs/04%E6%95%B0%E6%8D%AE%E8%A7%84%E8%8C%83/%E7%BB%84%E8%A3%85%E9%85%8D%E6%96%B9.md)
 
 ## 构建与开发边界
 
-`src/main` 提供运行时代码和资源。JUnit、离线测量、GameTest 夹具及批次钩子归 `testing/`。只有 `-PwithTests` 会配置测试。专用 GameTest 和开发客户端显式加载 `testing/dev` 的开发方块、测试货物和展示代码。生产注册、事件与客户端初始化不依赖它。普通客户端和服务器使用生产源码集，正式 JAR 也只取该源码集输出。`check` 执行 `verifyReleaseJar`，核验来源和产物内容，仅允许航运手册 Markdown 进入 `assets/cargoverse/handbook/entries/`。测试入口见[测试说明](testing/README.md)。
+`src/main` 提供运行时代码和资源。JUnit、离线测量、GameTest 夹具及批次钩子归 `testing/`。只有 `-PwithTests` 会配置测试。专用 GameTest 和开发客户端显式加载 `testing/dev` 的开发方块、测试货物和展示代码。生产注册、事件与客户端初始化不依赖它。普通客户端和服务器使用生产源码集，正式 JAR 也只取该源码集输出。`check` 执行 `verifyReleaseJar`，核验来源和产物内容，仅允许航运手册 Markdown 进入 `assets/cargoverse/handbook/entries/`。测试入口见[测试说明](../testing/README.md)。
 
 专用 `runGameTestServer` 通过测试资源中的 `cargoverse.gametest.mixins.json` 将测试网格固定在 `(0,-59,0)`；原版随机网格可落到约 ±1500 万格，原生物理夹具在该处出现初始偏移，不能作为普通捕获功能的稳定基准。`gameTestOriginX/Z` Gradle 属性可显式复现超远坐标工况。该配置与 Mixin 仅属于 gametest，普通客户端／服务器启动及正式 JAR 不加载，不改生产世界或货轨捕获规则。
 
@@ -72,7 +72,7 @@ Beta 仅支持当前存档格式。世界启动不扫描旧数据、不创建额
 
 运输内禀属性从当前 `ItemCargoOption.transport()` 或 `CargoDataSet.fluidTransport(fluidId)` 读取，货柜能力在 `CargoTransportService` 中组合；不再传递无作用的货柜参数或先还原物品 ID 再查一次属性。候选筛选可直接接受已解析的 option，最终装载预检仍校验精确身份、组件、规则及货柜兼容性。
 
-`CargoInstanceRepository.peekById`／`peekAt` 只读已提交资产；物理锚点校验、派生质量／贴花刷新、既有运输调度使用这一入口，不顺带运行 `findById` 的运输结算。刷新忽略已删除资产的旧快照；资产最终删除同时释放运行时防抖期限。阶段审查范围与证据见[项目收尾审查](docs/PROJECT_CLEANUP.md)。
+`CargoInstanceRepository.peekById`／`peekAt` 只读已提交资产；物理锚点校验、派生质量／贴花刷新、既有运输调度使用这一入口，不顺带运行 `findById` 的运输结算。刷新忽略已删除资产的旧快照；资产最终删除同时释放运行时防抖期限。阶段审查范围与证据见[项目收尾审查](PROJECT_CLEANUP.md)。
 
 ## 新内容落位规则
 
@@ -120,7 +120,7 @@ Sable 原生 `physics_block_properties/mass_trim_block.json` 通过 `overrides` 
 
 `CargoInspectionService` 以玩家私有会话绑定维度、目标位置和资产 ID。清空仅所有者可用，使用 `CargoInspectionHold` 的随机一次性令牌和服务端单调时钟复核 3～15 秒；客户端松手、移出、失焦、关闭或窗口重排取消。最终重验持 PDA、非旁观、已加载、8 格投影物理距离、资产/货物身份及数量/成本；货物变化或迟到令牌不执行删除。仅删除载荷，不退款、不拆柜、不产生交付奖励，清空后进入既有物理刷新队列。只读客户端与网络公共包通过 dispatcher 隔离，协议版本以 `CargoVerseNetwork` 为唯一来源。旧文字 HUD 回包、空处理桥接、仅供旧回包使用的展示服务及过渡 LINEAR 类型已移除；能力说明直接同步翻译键和有界字符串参数，不再经 Base64 文本编码。`CargoInspectionView` 在构造及解码时约束条目与参数数量，能力条目与数值读数具有各自的明确合同。
 
-资产的 `TransportLoss` 和 `LastDamagingImpactSpeed` 分别记录本次装载以来的原生损耗和最近一次致损撞击速度。致损速度与实际扣货一起提交，卸空后随资产保留，装载或追加后重置。旧存档缺少这一记录时显示「无记录」。速度采样沿用既有十 tick 节奏，显示历史与撞击事件去重分开。PDA 使用独立三维物品模型，手持渲染器在模型屏幕上绘制简略信息。手册仍是资产管理/导航/百科入口；护目镜仍仅提示物品运输条件。操作文档见[货箱信息 PDA](<../CargoVerse-Docs/docs/03组件手册/手册与导航/04_货箱信息PDA.md>)。
+资产的 `TransportLoss` 和 `LastDamagingImpactSpeed` 分别记录本次装载以来的原生损耗和最近一次致损撞击速度。致损速度与实际扣货一起提交，卸空后随资产保留，装载或追加后重置。旧存档缺少这一记录时显示「无记录」。速度采样沿用既有十 tick 节奏，显示历史与撞击事件去重分开。PDA 使用独立三维物品模型，手持渲染器在模型屏幕上绘制简略信息。手册仍是资产管理/导航/百科入口；护目镜仍仅提示物品运输条件。操作文档见[货箱信息 PDA](https://github.com/xiaobaiYWX/CargoVerse-Docs/blob/main/docs/03%E7%BB%84%E4%BB%B6%E6%89%8B%E5%86%8C/%E6%89%8B%E5%86%8C%E4%B8%8E%E5%AF%BC%E8%88%AA/04_%E8%B4%A7%E7%AE%B1%E4%BF%A1%E6%81%AFPDA.md)。
 
 ## 圆盘形仪表
 
@@ -228,7 +228,7 @@ Sable 读取属于具体使用方，开发测试宿主与模块化基座宿主�
 
 数值精度按语义边界处理：物品数、mB、金额、Tick 使用整数；玩家读数按既定整数档位或有限小数格式化，滑轨文字按步长显示，不直接拼接原始浮点结果。几何、动画、PID 参数和物理计算保留必要精度，不为缩短小数而全局取整或修改第三方配置。`InstrumentLayout` 的居中留白限定非负，`InstrumentTextureRenderer` 的等比尺寸限定不超过视口，消除乘除回算的 ULP 误差；不放宽 `SurfaceRect` 对真正负坐标的检查，也不在每帧用十进制字符串运算修补坐标。
 
-CPU 压测通过显式任务 `gradlew.bat -PwithTests benchmarkWorldUi` 运行，测试侧代码不进入发布 JAR，也不向生产绘制热路径添加计数器；结果和限制见 [表面 UI 性能评估](docs/WORLD_UI_PERFORMANCE.md)。本阶段收尾保留已验证的 CPU 实现，GPU 持久网格、字体／图集大规模拆批重构留待游戏内剖析证明必要后再推进。
+CPU 压测通过显式任务 `gradlew.bat -PwithTests benchmarkWorldUi` 运行，测试侧代码不进入发布 JAR，也不向生产绘制热路径添加计数器；结果和限制见 [表面 UI 性能评估](WORLD_UI_PERFORMANCE.md)。本阶段收尾保留已验证的 CPU 实现，GPU 持久网格、字体／图集大规模拆批重构留待游戏内剖析证明必要后再推进。
 
 ## 载具仪表数据边界
 
@@ -267,7 +267,7 @@ CPU 压测通过显式任务 `gradlew.bat -PwithTests benchmarkWorldUi` 运行�
 
 `CargoDockingFrequency` 统一字母频率与信道的编码及 NBT；运行时组键直接使用结构 UUID 和编码值，不依赖显示字符串或物品。菜单持有准确实体，网络提交复核会话、权限、身份及投影距离，客户端编辑不直接更改世界。客户端动画只驱动主动接头的四分之一转，静态被动连接点不保存或广播旧动画状态。载荷监控仅供命令会话诊断，生产路径没有超载断裂判定或宽限调度。
 
-恢复先处理持久逻辑目标，再判断运行时句柄；恢复约束同样经过距离、世界朝向、占用和完整覆盖检查，不执行远距离强拉回。正式接口、保存及资源边界见外部[标准货柜对接实现](<../CargoVerse-Docs/docs/06制作与开发/开发实现/01_标准货柜对接.md>)；玩家操作与参数只在[组件手册](<../CargoVerse-Docs/docs/03组件手册/连接与轨道/01_货柜连接器与接口.md>)维护。
+恢复先处理持久逻辑目标，再判断运行时句柄；恢复约束同样经过距离、世界朝向、占用和完整覆盖检查，不执行远距离强拉回。正式接口、保存及资源边界见外部[标准货柜对接实现](开发实现/01_标准货柜对接.md)；玩家操作与参数只在[组件手册](https://github.com/xiaobaiYWX/CargoVerse-Docs/blob/main/docs/03%E7%BB%84%E4%BB%B6%E6%89%8B%E5%86%8C/%E8%BF%9E%E6%8E%A5%E4%B8%8E%E8%BD%A8%E9%81%93/01_%E8%B4%A7%E6%9F%9C%E8%BF%9E%E6%8E%A5%E5%99%A8%E4%B8%8E%E6%8E%A5%E5%8F%A3.md)维护。
 
 `CargoDockingClientAnimation` 检测主动接头开始回正的状态边沿。`CargoDockingEffects` 将接触点和端面法线投影到世界坐标，从该位置播放锁定铜声与火花，临时接合松脱时复用火花。已有锁定状态随区块首次加载时直接恢复姿态。
 
@@ -321,7 +321,7 @@ CPU 压测通过显式任务 `gradlew.bat -PwithTests benchmarkWorldUi` 运行�
 
 `LogisticsTunnelEntranceBlockEntity` 持有网络频率，保存在 `NetworkId`。空白入口首次放置时创建网络，手持入口右键现有入口可复制频率，对空气右键清除手持配置，普通掉落为空白入口。`TunnelNetworks` 只索引已加载入口的位置。旧链接器保留方块、物品与模型作为预留组件，旧终端地址不自动迁移。设备通过模型指定安装面接入入口，管线只在入口开口连通。站点身份、权限和报价独立于物流网络。
 
-库存浏览枚举已加载的同频入口，提交则直接读取 `PlayerTradeLogisticsNetwork` 已核验的有界可达入口。从设备入口外侧第一格管线计距，支持水平和固定轴坡道。频率、方向、入口、管线与区块变化使相关路径失效，未完成的搜索只消耗全服剩余工作预算，不为查询强制加载区块。预算和工作态贴图见[物流隧道](<../CargoVerse-Docs/docs/03组件手册/玩家物流/04_物流隧道.md>)。
+库存浏览枚举已加载的同频入口，提交则直接读取 `PlayerTradeLogisticsNetwork` 已核验的有界可达入口。从设备入口外侧第一格管线计距，支持水平和固定轴坡道。频率、方向、入口、管线与区块变化使相关路径失效，未完成的搜索只消耗全服剩余工作预算，不为查询强制加载区块。预算和工作态贴图见[物流隧道](https://github.com/xiaobaiYWX/CargoVerse-Docs/blob/main/docs/03%E7%BB%84%E4%BB%B6%E6%89%8B%E5%86%8C/%E7%8E%A9%E5%AE%B6%E7%89%A9%E6%B5%81/04_%E7%89%A9%E6%B5%81%E9%9A%A7%E9%81%93.md)。
 
 物品转移确认后，`VaultItemTransfer.Receipt` 从实际变更的槽位识别使用过的仓库入口，并复用可达搜索保留的路径。从仓库取货时倒转路径。从终端入库时沿搜索方向播放。客户端通过 `TunnelDeliveryPacket` 接收路线，为每条路线依次绘制三台机器人。动画和库存提交共用同一次转移结果，库存提交不等待播放。
 
@@ -337,7 +337,7 @@ CPU 压测通过显式任务 `gradlew.bat -PwithTests benchmarkWorldUi` 运行�
 
 物流网络验证路径，`PlayerTradeStorageAccess` 解析入口对应的已加载原生储罐，`PlayerTradeFluidInventory` 提供库存观察与报价。`FluidCargoService` 执行业务，`TankFluidTransfer` 维护本次真实操作的槽位回执与补偿，不以物品回滚日志假定流体可回滚。
 
-液体通过 `FluidCargoLoad` 和 `FluidCargoTransferBackend` 接入共用资产、确认、取消与提交生命周期，普通操作以整桶份数进行，载荷与损耗保留原生 mB。带标准 Fluid 能力的气态介质也使用这条路径。详见[液体运输](<../CargoVerse-Docs/docs/02系统规则/货物与货柜/13_液体运输.md>)。
+液体通过 `FluidCargoLoad` 和 `FluidCargoTransferBackend` 接入共用资产、确认、取消与提交生命周期，普通操作以整桶份数进行，载荷与损耗保留原生 mB。带标准 Fluid 能力的气态介质也使用这条路径。详见[液体运输](https://github.com/xiaobaiYWX/CargoVerse-Docs/blob/main/docs/02%E7%B3%BB%E7%BB%9F%E8%A7%84%E5%88%99/%E8%B4%A7%E7%89%A9%E4%B8%8E%E8%B4%A7%E6%9F%9C/13_%E6%B6%B2%E4%BD%93%E8%BF%90%E8%BE%93.md)。
 
 ## 航运手册百科首页
 
@@ -447,11 +447,11 @@ PID 与坐标数学为每引导台 `O(1)`，不做物理碰撞查询、射线或
 
 ## 逐物品属性与冻结快照边界
 
-`CargoClass.current()` 仅 solid／liquid／living 三形态；可获得物品声明 solid，准入独立验证完整原生组件。逐物品 JSON 是身份、质量、准入、贴花与条件的维护源；外部配置只接受 schema 3 注册条件；旧数值封套仅在独立的存档快照边界恢复，具体格式及默认值统一见[属性协议](<../CargoVerse-Docs/docs/04数据规范/运输属性/01_固体物品.md>)。
+`CargoClass.current()` 仅 solid／liquid／living 三形态；可获得物品声明 solid，准入独立验证完整原生组件。逐物品 JSON 是身份、质量、准入、贴花与条件的维护源；外部配置只接受 schema 3 注册条件；旧数值封套仅在独立的存档快照边界恢复，具体格式及默认值统一见[属性协议](https://github.com/xiaobaiYWX/CargoVerse-Docs/blob/main/docs/04%E6%95%B0%E6%8D%AE%E8%A7%84%E8%8C%83/%E8%BF%90%E8%BE%93%E5%B1%9E%E6%80%A7/01_%E5%9B%BA%E4%BD%93%E7%89%A9%E5%93%81.md)。
 
 新批次冻结最终属性和承运能力，途中 reload 保持冻结值，追加要求完整身份与规则兼容。当前基线中未知或损坏的载荷原文隔离，保留占用。旧货柜装备和旧暴露时钟没有升级路径。
 
-`CargoDecalPresentation` 从当前 Load 冻结的 decal／有效条件生成统一展示投影，空柜回退透明 none，不按形态猜图。`cargo_type_decal_marker`／`affix_decal_marker` 是带问号／编号的普通模板贴花；首次生成由 `CargoPhysicalComponents.createRuntimeDisplays` 转成 `cargo_artwork_display_anchor`／`cargo_condition_display_anchor`，保持朝向、尺寸和编号。这两个运行时方块才是无 Ticker、无物品的持久展示锚点，基础模型完全透明。实例 `Physical.Layout` 只保存运行时展示与质量部件位置；装卸刷新不替换世界方块、不重新转换模板占位或回查模板。客户端仅为运行时锚点包装 ModelData 静态模型选择，无 BER；模板编辑模型直接绘制，已加载实例预览读取实际结构并复用同一投影。质量锚点保留 double 补充质量，不逐块 ceil，不清零重写；分配未变时不重建 Sable 质量，发布失败仍重试。版本及旧格式处置见[当前数据契约](<../CargoVerse-Docs/docs/02系统规则/货物与货柜/07_运行时与存档.md#当前数据契约>)。护目镜元数据只在登录／数据包同步时有界分包发布，不逐物品查询网络。内置数据由 Java 解析／资源测试和真实注册 GameTest 验证，不维护第二套 JavaScript 运输 schema。
+`CargoDecalPresentation` 从当前 Load 冻结的 decal／有效条件生成统一展示投影，空柜回退透明 none，不按形态猜图。`cargo_type_decal_marker`／`affix_decal_marker` 是带问号／编号的普通模板贴花；首次生成由 `CargoPhysicalComponents.createRuntimeDisplays` 转成 `cargo_artwork_display_anchor`／`cargo_condition_display_anchor`，保持朝向、尺寸和编号。这两个运行时方块才是无 Ticker、无物品的持久展示锚点，基础模型完全透明。实例 `Physical.Layout` 只保存运行时展示与质量部件位置；装卸刷新不替换世界方块、不重新转换模板占位或回查模板。客户端仅为运行时锚点包装 ModelData 静态模型选择，无 BER；模板编辑模型直接绘制，已加载实例预览读取实际结构并复用同一投影。质量锚点保留 double 补充质量，不逐块 ceil，不清零重写；分配未变时不重建 Sable 质量，发布失败仍重试。版本及旧格式处置见[当前数据契约](开发实现/货柜/07_运行时与存档.md#当前数据契约)。护目镜元数据只在登录／数据包同步时有界分包发布，不逐物品查询网络。内置数据由 Java 解析／资源测试和真实注册 GameTest 验证，不维护第二套 JavaScript 运输 schema。
 
 ## 流体装卸与平面图标
 
@@ -459,7 +459,7 @@ PID 与坐标数学为每引导台 `O(1)`，不做物理碰撞查询、射线或
 
 `MonitorIconSource` 区分纹理、物品、流体与静态生物来源；`MonitorIconTextures` 每帧最多创建2张64px平面图像、最多缓存256张，退出世界或资源重载释放。所有来源使用同一扫描动画，不再在监视器表面绘制立体物品模型。单位由 `CargoKind` 提供 pcs/mB/mob；装卸终端快照保存 Medium，空柜不猜单位。生物沿用静态物种图标，不向客户端同步原生个体NBT。
 
-运输条件与货柜能力的 GUI 图案统一使用 `textures/gui/transport/icons.png`（252×254），围护和密封在能力区第二行。能力各等级共用同一图案。`TransportTypes.Artwork` 与 `IconMonitor.Icon` 携带源区域和整图尺寸。能力等级由冻结 `Entry.level` 提供。粉料要求一级围护，易挥发要求一级密封，保持干燥可由防水柜体保护。12 种现行条件的世界贴花使用 `textures/block/decal/transport/` 下的独立 PNG。旧碎料和易腐坏警示贴花的注册及资源已退出 Beta 基线。网络协议见[当前契约](<../CargoVerse-Docs/docs/02系统规则/货物与货柜/07_运行时与存档.md#当前数据契约>)。
+运输条件与货柜能力的 GUI 图案统一使用 `textures/gui/transport/icons.png`（252×254），围护和密封在能力区第二行。能力各等级共用同一图案。`TransportTypes.Artwork` 与 `IconMonitor.Icon` 携带源区域和整图尺寸。能力等级由冻结 `Entry.level` 提供。粉料要求一级围护，易挥发要求一级密封，保持干燥可由防水柜体保护。12 种现行条件的世界贴花使用 `textures/block/decal/transport/` 下的独立 PNG。旧碎料和易腐坏警示贴花的注册及资源已退出 Beta 基线。网络协议见[当前契约](开发实现/货柜/07_运行时与存档.md#当前数据契约)。
 
 ## 原生气态流体
 
@@ -473,7 +473,7 @@ PID 与坐标数学为每引导台 `O(1)`，不做物理碰撞查询、射线或
 
 `CargoManufacturingItemMatcher`只对外部容器槽位建立纯材料分配计划；提取与补偿由`CargoBuilderMaterials`执行。共用配方使用独立`Materials`值对象，不构造含打印价格与解锁门槛的伪投放条目。`CargoManufacturingRecipes`提供`cargo_manufacturing_recipes`中的共用配方，按`container`唯一关联货柜；同批`CargoDataReloadListener`准备、校验并发布。贸易点蓝图目录schema4投放表只保存条目ID与型号，制造配方schema3统一维护材料、打印费、许可及`required_reputation`（制造商ID＋声望等级），打印按货柜反查唯一配方。`CargoBlueprints`提供同一物品的空白／已写入状态，成功施工恢复空白，未完成拆除返还已写入蓝图。`CargoBuilderBlockEntity`只持有蓝图槽、所有者及任务引用，`CargoContainerSavedData.BuilderJobs`持有冻结模板、实际托管耗材／蓝图、输出区域与进度。开工先验证材料、许可、施工玩家对配方指定制造商的声望等级、调度点与世界／Sable净空，再以`building`资产预留调度点和施工区域；未完成资产不进入普通使用或闲置清理。完工复用`CargoContainerSpawner.spawnPrepared`与原生组件转换／组装，正常重载不依赖重新读取模板资源。
 
-施工逐tick只推进计数，客户端使用共享预览网格显示从下向上的视觉工作件，不放置中间实体方块。净空只在开工和完工检查，100%受阻时每20tick重试，已加载等待累计3600tick后取消并释放预约；超时材料返还冻结供料位置，无法接收的余量掉落，已写入蓝图保留，进度归零且不自动重启；拆台按全局托管记录返还，普通卸载暂停。预览更新不广播完整模板NBT或托管库存。贸易点只负责打印蓝图，旧即时制造渠道已移除；专用材料GUI、固定20秒和无动力／VB费用的边界见[搭建器说明](<../CargoVerse-Docs/docs/03组件手册/货柜施工/01_货柜搭建器.md>)。正常保存恢复已测，不宣称具备任意断电时刻的跨文件原子性。
+施工逐tick只推进计数，客户端使用共享预览网格显示从下向上的视觉工作件，不放置中间实体方块。净空只在开工和完工检查，100%受阻时每20tick重试，已加载等待累计3600tick后取消并释放预约；超时材料返还冻结供料位置，无法接收的余量掉落，已写入蓝图保留，进度归零且不自动重启；拆台按全局托管记录返还，普通卸载暂停。预览更新不广播完整模板NBT或托管库存。贸易点只负责打印蓝图，旧即时制造渠道已移除；专用材料GUI、固定20秒和无动力／VB费用的边界见[搭建器说明](https://github.com/xiaobaiYWX/CargoVerse-Docs/blob/main/docs/03%E7%BB%84%E4%BB%B6%E6%89%8B%E5%86%8C/%E8%B4%A7%E6%9F%9C%E6%96%BD%E5%B7%A5/01_%E8%B4%A7%E6%9F%9C%E6%90%AD%E5%BB%BA%E5%99%A8.md)。正常保存恢复已测，不宣称具备任意断电时刻的跨文件原子性。
 
 搭建器本体由中央／左／右／上四个物理成员组成，只有中央控制器有库存和 Tick，由 `TerminalControllerLifecycle` 处理成员拆除与一次性返还。`CargoBuilderSurfaces` 描述模型锚点，`CargoBuilderWorldUi` 接入共用权限、射线、动作与反馈服务。蓝图名称与缺料投影按秒刷新，遮挡灯消费开工与完工的检查结果。
 
@@ -497,7 +497,7 @@ PID 与坐标数学为每引导台 `O(1)`，不做物理碰撞查询、射线或
 
 `CargoContainerSavedData` 是唯一实体归属及待释放意图账本；捕获先持久化载荷再移除世界个体，释放先持久化移交意图再生成并保存涉及的实体区块。`LivingTransferDurability` 用两个窄Mixin调用原生实体区块存储，每Tick恢复最多4条；不强加载，不更换UUID，冲突保留原文。已有柜内归属的世界旧副本在加入和Tick时拦截。这里的持久化屏障不等价于玩家经济／核心钱包跨文件断电事务，实机恢复和吞吐仍需验收。
 
-运输求值的结果在living侧解释为对全部存活个体分别施加相同HP伤害，不以只数截断。死亡仅移除记录，无世界掉落／经验。PDA将最低生命（2HP=1颗原版爱心）、物种x数量和已用／总舱位显示在主货物卡片，运输条件列表不承载这些元数据，网络版本86；数量仍为mob。BioPod三款使用16／32／64验证舱位和AUI占位模板，Aquarium缺少模板且禁止制造，自然站活体交易已接入。配置及运行契约见[生物运输](<../CargoVerse-Docs/docs/02系统规则/货物与货柜/17_生物运输.md>)。
+运输求值的结果在living侧解释为对全部存活个体分别施加相同HP伤害，不以只数截断。死亡仅移除记录，无世界掉落／经验。PDA将最低生命（2HP=1颗原版爱心）、物种x数量和已用／总舱位显示在主货物卡片，运输条件列表不承载这些元数据，网络版本86；数量仍为mob。BioPod三款使用16／32／64验证舱位和AUI占位模板，Aquarium缺少模板且禁止制造，自然站活体交易已接入。配置及运行契约见[生物运输](https://github.com/xiaobaiYWX/CargoVerse-Docs/blob/main/docs/02%E7%B3%BB%E7%BB%9F%E8%A7%84%E5%88%99/%E8%B4%A7%E7%89%A9%E4%B8%8E%E8%B4%A7%E6%9F%9C/17_%E7%94%9F%E7%89%A9%E8%BF%90%E8%BE%93.md)。
 生物不配置max_entities，载荷编解码不再用256只作总量上限；总只数由舱位决定。每笔操作保留最多256只的批量额度，非货柜容量限制。单体原生NBT默认64KiB、整柜个体记录默认1MiB（含包装开销），分别硬限制至256KiB与4MiB；超限拒绝或只转移能容纳的部分，不截断个体数据。详情页仅同步固定大小LivingSummary，不广播逐只载荷。
 
 搭建器材料由`CargoBuilderMaterials`从中央方块背面紧邻容器的原生物品接口读取；开工模拟并实际提取，失败补偿已取部分，成功后由同一施工账本托管。搭建器不维护普通材料库存或自动化输入能力。菜单只同步八项以内材料展示和蓝图槽；不提供玩家物品栏或开工按钮，关闭不触发制造。施工中的GUI材料投影随任务冻结。
