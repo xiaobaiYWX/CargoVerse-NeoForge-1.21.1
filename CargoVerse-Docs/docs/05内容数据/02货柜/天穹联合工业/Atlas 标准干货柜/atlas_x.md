@@ -39,7 +39,7 @@ Atlas伴随AUI的飞艇与工业零件遍布航港。熟悉它的维修工常能
 | 模板资源 ID | `cargoverse:cargo/aui/atlas_g2/aui_atlas_g2_x` |
 | 导出相对路径 | `generated/cargoverse/structures/cargo/g2/aui/atlas/atlas_x.nbt` |
 | 尺寸 X×Y×Z | 12×9×10 格 |
-| 发布结构文件 | [NBT](https://github.com/xiaobaiYWX/CargoVerse-NeoForge-1.21.1/blob/main/src/main/resources/data/cargoverse/structure/cargo/aui/atlas_g2/aui_atlas_g2_x.nbt) |
+| 发布结构文件 | [NBT](../../../../../../CargoVerse-NeoForge-1.21.1/src/main/resources/data/cargoverse/structure/cargo/aui/atlas_g2/aui_atlas_g2_x.nbt) |
 
 G2模板按本系列命名，不使用其他系列作占位。尺寸沿现有模板记录；对接、结构质量和满载表现仍按[实运验收](../../制作与实运验收.md)检查。
 
@@ -70,8 +70,8 @@ G2模板按本系列命名，不使用其他系列作占位。尺寸沿现有模
 
 | 资源 | 当前 ID／来源 |
 | --- | --- |
-| 实际货柜定义 ID | `cargoverse:aui/atlas_sd_x` · [JSON](https://github.com/xiaobaiYWX/CargoVerse-NeoForge-1.21.1/blob/main/src/main/resources/data/cargoverse/cargo_containers/aui/atlas_sd_x.json) |
-| 制造配方 ID | `cargoverse:aui/atlas_sd_x` · [JSON](https://github.com/xiaobaiYWX/CargoVerse-NeoForge-1.21.1/blob/main/src/main/resources/data/cargoverse/cargo_manufacturing_recipes/aui/atlas_sd_x.json) |
+| 实际货柜定义 ID | `cargoverse:aui/atlas_sd_x` · [JSON](../../../../../../CargoVerse-NeoForge-1.21.1/src/main/resources/data/cargoverse/cargo_containers/aui/atlas_sd_x.json) |
+| 制造配方 ID | `cargoverse:aui/atlas_sd_x` · [JSON](../../../../../../CargoVerse-NeoForge-1.21.1/src/main/resources/data/cargoverse/cargo_manufacturing_recipes/aui/atlas_sd_x.json) |
 
 <details>
 <summary>完整现行货柜定义</summary>

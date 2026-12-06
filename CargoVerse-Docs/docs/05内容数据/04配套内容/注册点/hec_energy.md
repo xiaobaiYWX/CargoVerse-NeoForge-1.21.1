@@ -5,7 +5,7 @@
 | 项目 | 内容 |
 | --- | --- |
 | 资源 ID | `cargoverse:hec_energy` |
-| JSON 文件 | [hec_energy.json](https://github.com/xiaobaiYWX/CargoVerse-NeoForge-1.21.1/blob/main/src/main/resources/data/cargoverse/trade_points/trade_points_subfunctions/registration_point_definitions/hec_energy.json) |
+| JSON 文件 | [hec_energy.json](../../../../../CargoVerse-NeoForge-1.21.1/src/main/resources/data/cargoverse/trade_points/trade_points_subfunctions/registration_point_definitions/hec_energy.json) |
 | 终端名称 | 赫利俄斯能源集团 |
 | 许可证类型 | 赫利俄斯能源集团合约特派员 |
 | 初始许可证等级 | S |

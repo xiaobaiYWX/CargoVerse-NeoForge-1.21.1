@@ -5,7 +5,7 @@
 | 项目 | 内容 |
 | --- | --- |
 | 资源 ID | `cargoverse:hri_research` |
-| JSON 文件 | [hri_research.json](https://github.com/xiaobaiYWX/CargoVerse-NeoForge-1.21.1/blob/main/src/main/resources/data/cargoverse/trade_points/trade_points_subfunctions/registration_point_definitions/hri_research.json) |
+| JSON 文件 | [hri_research.json](../../../../../CargoVerse-NeoForge-1.21.1/src/main/resources/data/cargoverse/trade_points/trade_points_subfunctions/registration_point_definitions/hri_research.json) |
 | 终端名称 | 地平线研究院 |
 | 许可证类型 | 地平线研究院合约特派员 |
 | 初始许可证等级 | S |

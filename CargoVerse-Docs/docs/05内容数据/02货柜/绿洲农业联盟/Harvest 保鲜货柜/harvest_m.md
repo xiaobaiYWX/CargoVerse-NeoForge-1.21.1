@@ -39,7 +39,7 @@ Harvest服务于绿洲农业联盟的农产与育苗航线。调温、防雨和�
 | 模板资源 ID | `cargoverse:cargo/vbs/harvest_g2/vbs_harvest_g2_m` |
 | 导出相对路径 | `generated/cargoverse/structures/cargo/g2/vbs/harvest/harvest_m.nbt` |
 | 尺寸 X×Y×Z | 8×5×5 格 |
-| 发布结构文件 | [NBT](https://github.com/xiaobaiYWX/CargoVerse-NeoForge-1.21.1/blob/main/src/main/resources/data/cargoverse/structure/cargo/vbs/harvest_g2/vbs_harvest_g2_m.nbt) |
+| 发布结构文件 | [NBT](../../../../../../CargoVerse-NeoForge-1.21.1/src/main/resources/data/cargoverse/structure/cargo/vbs/harvest_g2/vbs_harvest_g2_m.nbt) |
 
 G2模板按本系列命名，不使用其他系列作占位。尺寸沿现有模板记录；对接、结构质量和满载表现仍按[实运验收](../../制作与实运验收.md)检查。
 
@@ -72,8 +72,8 @@ G2模板按本系列命名，不使用其他系列作占位。尺寸沿现有模
 
 | 资源 | 当前 ID／来源 |
 | --- | --- |
-| 实际货柜定义 ID | `cargoverse:vbs/harvest_lm_m` · [JSON](https://github.com/xiaobaiYWX/CargoVerse-NeoForge-1.21.1/blob/main/src/main/resources/data/cargoverse/cargo_containers/vbs/harvest_lm_m.json) |
-| 制造配方 ID | `cargoverse:vbs/harvest_lm_m` · [JSON](https://github.com/xiaobaiYWX/CargoVerse-NeoForge-1.21.1/blob/main/src/main/resources/data/cargoverse/cargo_manufacturing_recipes/vbs/harvest_lm_m.json) |
+| 实际货柜定义 ID | `cargoverse:vbs/harvest_lm_m` · [JSON](../../../../../../CargoVerse-NeoForge-1.21.1/src/main/resources/data/cargoverse/cargo_containers/vbs/harvest_lm_m.json) |
+| 制造配方 ID | `cargoverse:vbs/harvest_lm_m` · [JSON](../../../../../../CargoVerse-NeoForge-1.21.1/src/main/resources/data/cargoverse/cargo_manufacturing_recipes/vbs/harvest_lm_m.json) |
 
 <details>
 <summary>完整现行货柜定义</summary>

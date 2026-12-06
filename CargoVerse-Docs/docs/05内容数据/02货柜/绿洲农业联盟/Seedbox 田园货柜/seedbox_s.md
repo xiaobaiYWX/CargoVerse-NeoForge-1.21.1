@@ -35,7 +35,7 @@ Seedbox没有调温或照明设备，先供新人运输普通物资。隔壁培�
 | 模板资源 ID | `cargoverse:start_cargo/vbs/seedbox_s` |
 | 导出相对路径 | `generated/cargoverse/structures/start_cargo/vbs/seedbox_s.nbt` |
 | 尺寸 X×Y×Z | 4×5×5 格 |
-| 发布结构文件 | [NBT](https://github.com/xiaobaiYWX/CargoVerse-NeoForge-1.21.1/blob/main/src/main/resources/data/cargoverse/structure/start_cargo/vbs/seedbox_s.nbt) |
+| 发布结构文件 | [NBT](../../../../../../CargoVerse-NeoForge-1.21.1/src/main/resources/data/cargoverse/structure/start_cargo/vbs/seedbox_s.nbt) |
 
 使用本系列独立初始模板。尺寸沿现有模板记录；对接、结构质量和满载表现仍按[实运验收](../../制作与实运验收.md)检查。
 
@@ -66,8 +66,8 @@ Seedbox没有调温或照明设备，先供新人运输普通物资。隔壁培�
 
 | 资源 | 当前 ID／来源 |
 | --- | --- |
-| 实际货柜定义 ID | `cargoverse:vbs/seedbox_s` · [JSON](https://github.com/xiaobaiYWX/CargoVerse-NeoForge-1.21.1/blob/main/src/main/resources/data/cargoverse/cargo_containers/vbs/seedbox_s.json) |
-| 制造配方 ID | `cargoverse:vbs/seedbox_s` · [JSON](https://github.com/xiaobaiYWX/CargoVerse-NeoForge-1.21.1/blob/main/src/main/resources/data/cargoverse/cargo_manufacturing_recipes/vbs/seedbox_s.json) |
+| 实际货柜定义 ID | `cargoverse:vbs/seedbox_s` · [JSON](../../../../../../CargoVerse-NeoForge-1.21.1/src/main/resources/data/cargoverse/cargo_containers/vbs/seedbox_s.json) |
+| 制造配方 ID | `cargoverse:vbs/seedbox_s` · [JSON](../../../../../../CargoVerse-NeoForge-1.21.1/src/main/resources/data/cargoverse/cargo_manufacturing_recipes/vbs/seedbox_s.json) |
 
 <details>
 <summary>完整现行货柜定义</summary>

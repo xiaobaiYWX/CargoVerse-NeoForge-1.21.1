@@ -5,7 +5,7 @@
 | 项目 | 内容 |
 | --- | --- |
 | 资源 ID | `cargoverse:bds_defense` |
-| JSON 文件 | [bds_defense.json](https://github.com/xiaobaiYWX/CargoVerse-NeoForge-1.21.1/blob/main/src/main/resources/data/cargoverse/trade_points/trade_points_subfunctions/registration_point_definitions/bds_defense.json) |
+| JSON 文件 | [bds_defense.json](../../../../../CargoVerse-NeoForge-1.21.1/src/main/resources/data/cargoverse/trade_points/trade_points_subfunctions/registration_point_definitions/bds_defense.json) |
 | 终端名称 | 铁壁防务集团 |
 | 许可证类型 | 铁壁防务集团合约特派员 |
 | 初始许可证等级 | S |

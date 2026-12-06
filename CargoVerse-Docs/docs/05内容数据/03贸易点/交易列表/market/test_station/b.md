@@ -207,4 +207,4 @@
 | `cargoverse:coolant` | 40 | 不限 | 3 | 0 |
 | `cargoverse:nutrient_solution` | 40 | 不限 | 3 | 0 |
 
-[工程定义](https://github.com/xiaobaiYWX/CargoVerse-NeoForge-1.21.1/blob/main/src/main/resources/data/cargoverse/trade_points/resource_tables/market/test_station/b.json)
+[工程定义](../../../../../../../CargoVerse-NeoForge-1.21.1/src/main/resources/data/cargoverse/trade_points/resource_tables/market/test_station/b.json)

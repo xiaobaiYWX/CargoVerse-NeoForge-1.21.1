@@ -65,4 +65,4 @@ PID GUI 的绘制顺序为背景模糊、面板/文字、控件，不能在面�
 
 ## 4. 架构与性能边界
 
-源码与维护说明见[工程文档](https://github.com/xiaobaiYWX/CargoVerse-NeoForge-1.21.1/blob/main/doc/%E5%BC%80%E5%8F%91%E5%AE%9E%E7%8E%B0/%E8%BD%BD%E5%85%B7/%E8%88%AA%E8%A1%8C%E5%BC%95%E5%AF%BC%E5%8F%B0.md)。
+源码与维护说明见[工程文档](../../../../CargoVerse-NeoForge-1.21.1/doc/开发实现/载具/航行引导台.md)。

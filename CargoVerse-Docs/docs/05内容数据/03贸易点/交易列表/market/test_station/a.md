@@ -207,4 +207,4 @@
 | `cargoverse:hydraulic_oil` | 40 | 不限 | 3 | 0 |
 | `cargoverse:industrial_sealant` | 24 | 不限 | 1 | 0 |
 
-[工程定义](https://github.com/xiaobaiYWX/CargoVerse-NeoForge-1.21.1/blob/main/src/main/resources/data/cargoverse/trade_points/resource_tables/market/test_station/a.json)
+[工程定义](../../../../../../../CargoVerse-NeoForge-1.21.1/src/main/resources/data/cargoverse/trade_points/resource_tables/market/test_station/a.json)

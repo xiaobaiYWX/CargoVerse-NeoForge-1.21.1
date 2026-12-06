@@ -16,4 +16,4 @@
 - [资源制作](<资源制作/README.md>)
 - [数据包维护和服务器命令](运维与验证/README.md)
 
-模组内部实现、源码入口和发布验证见[主工程文档](https://github.com/xiaobaiYWX/CargoVerse-NeoForge-1.21.1/blob/main/doc/README.md)。
+模组内部实现、源码入口和发布验证见[主工程文档](../../../CargoVerse-NeoForge-1.21.1/doc/README.md)。

@@ -5,7 +5,7 @@
 | 项目 | 内容 |
 | --- | --- |
 | 资源 ID | `cargoverse:spl_logistics` |
-| JSON 文件 | [spl_logistics.json](https://github.com/xiaobaiYWX/CargoVerse-NeoForge-1.21.1/blob/main/src/main/resources/data/cargoverse/trade_points/trade_points_subfunctions/registration_point_definitions/spl_logistics.json) |
+| JSON 文件 | [spl_logistics.json](../../../../../CargoVerse-NeoForge-1.21.1/src/main/resources/data/cargoverse/trade_points/trade_points_subfunctions/registration_point_definitions/spl_logistics.json) |
 | 终端名称 | 云港物流集团 |
 | 许可证类型 | 云港物流集团合约特派员 |
 | 初始许可证等级 | S |

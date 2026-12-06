@@ -5,7 +5,7 @@
 | 项目 | 内容 |
 | --- | --- |
 | 资源 ID | `cargoverse:aui_industry` |
-| JSON 文件 | [aui_industry.json](https://github.com/xiaobaiYWX/CargoVerse-NeoForge-1.21.1/blob/main/src/main/resources/data/cargoverse/trade_points/trade_points_subfunctions/registration_point_definitions/aui_industry.json) |
+| JSON 文件 | [aui_industry.json](../../../../../CargoVerse-NeoForge-1.21.1/src/main/resources/data/cargoverse/trade_points/trade_points_subfunctions/registration_point_definitions/aui_industry.json) |
 | 终端名称 | 天穹联合工业 |
 | 许可证类型 | 天穹联合工业合约特派员 |
 | 初始许可证等级 | S |

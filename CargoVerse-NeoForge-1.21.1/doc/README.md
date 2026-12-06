@@ -16,4 +16,4 @@
 - [阶段性收尾审查](PROJECT_CLEANUP.md) · 已处理事项、验证结果及发布风险。
 - [代码维护工具](../tools)与[资源制作工具](../dev-tools)。
 
-玩家操作、设计草案和整合包作者所需的 JSON 字段、结构模板及配置流程见[外部文档中心](https://github.com/xiaobaiYWX/CargoVerse-Docs/blob/main/docs/README.md)。
+玩家操作、设计草案和整合包作者所需的 JSON 字段、结构模板及配置流程见[外部文档中心](../../CargoVerse-Docs/docs/README.md)。

@@ -30,7 +30,7 @@ Cistern 已满足本轮需求。
 
 ## 当前配置
 
-[源流体 JSON](https://github.com/xiaobaiYWX/CargoVerse-NeoForge-1.21.1/blob/main/src/main/resources/data/aeronautics/cargoverse_fluid_properties/liquid/levitite_blend.json) · [流动变体 JSON](https://github.com/xiaobaiYWX/CargoVerse-NeoForge-1.21.1/blob/main/src/main/resources/data/aeronautics/cargoverse_fluid_properties/liquid/flowing_levitite_blend.json)
+[源流体 JSON](../../../../../CargoVerse-NeoForge-1.21.1/src/main/resources/data/aeronautics/cargoverse_fluid_properties/liquid/levitite_blend.json) · [流动变体 JSON](../../../../../CargoVerse-NeoForge-1.21.1/src/main/resources/data/aeronautics/cargoverse_fluid_properties/liquid/flowing_levitite_blend.json)
 
 ```json
 {

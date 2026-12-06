@@ -20,4 +20,4 @@
 
 [待完成事项](<90设计草案/待完成事项清单.md>)集中记录仍需确认、实施或实机验收的工作。现行配置以相同版本 JAR 内的数据为准。
 
-维护模组代码、内置资源与发布包时，请查阅[主工程文档](https://github.com/xiaobaiYWX/CargoVerse-NeoForge-1.21.1/blob/main/doc/README.md)。
+维护模组代码、内置资源与发布包时，请查阅[主工程文档](../../CargoVerse-NeoForge-1.21.1/doc/README.md)。

@@ -30,4 +30,4 @@
 | `cargoverse:cushioning_module` | 52 | 64 | 1 | 0 |
 | `cargoverse:hydraulic_oil` | 44 | 256 | 3 | 2 |
 
-[工程定义](https://github.com/xiaobaiYWX/CargoVerse-NeoForge-1.21.1/blob/main/src/main/resources/data/cargoverse/trade_points/resource_tables/factory/ground_station/woodland_processing_yard.json)
+[工程定义](../../../../../../../CargoVerse-NeoForge-1.21.1/src/main/resources/data/cargoverse/trade_points/resource_tables/factory/ground_station/woodland_processing_yard.json)

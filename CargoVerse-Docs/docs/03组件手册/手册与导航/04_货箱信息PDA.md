@@ -33,7 +33,7 @@ PDA 提供货柜状态查看和受权限限制的清空操作。柜体防护、�
 
 ## 实现与维护边界
 
-源码与维护说明见[工程文档](https://github.com/xiaobaiYWX/CargoVerse-NeoForge-1.21.1/blob/main/doc/%E5%BC%80%E5%8F%91%E5%AE%9E%E7%8E%B0/%E8%B4%A7%E6%9F%9C/%E8%B4%A7%E7%AE%B1%E4%BF%A1%E6%81%AFPDA.md)。
+源码与维护说明见[工程文档](../../../../CargoVerse-NeoForge-1.21.1/doc/开发实现/货柜/货箱信息PDA.md)。
 
 ## 长按清空货物
 

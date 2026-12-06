@@ -38,7 +38,7 @@ Hermes将空间留给货物，也留给缓冲衬垫。天穹联合工业的航�
 | 模板资源 ID | `cargoverse:cargo/aui/hermes_g2/aui_hermes_g2_s` |
 | 导出相对路径 | `generated/cargoverse/structures/cargo/g2/aui/hermes/hermes_s.nbt` |
 | 尺寸 X×Y×Z | 4×5×5 格 |
-| 发布结构文件 | [NBT](https://github.com/xiaobaiYWX/CargoVerse-NeoForge-1.21.1/blob/main/src/main/resources/data/cargoverse/structure/cargo/aui/hermes_g2/aui_hermes_g2_s.nbt) |
+| 发布结构文件 | [NBT](../../../../../../CargoVerse-NeoForge-1.21.1/src/main/resources/data/cargoverse/structure/cargo/aui/hermes_g2/aui_hermes_g2_s.nbt) |
 
 G2模板按本系列命名，不使用其他系列作占位。尺寸沿现有模板记录；对接、结构质量和满载表现仍按[实运验收](../../制作与实运验收.md)检查。
 
@@ -70,8 +70,8 @@ G2模板按本系列命名，不使用其他系列作占位。尺寸沿现有模
 
 | 资源 | 当前 ID／来源 |
 | --- | --- |
-| 实际货柜定义 ID | `cargoverse:aui/hermes_mc_s` · [JSON](https://github.com/xiaobaiYWX/CargoVerse-NeoForge-1.21.1/blob/main/src/main/resources/data/cargoverse/cargo_containers/aui/hermes_mc_s.json) |
-| 制造配方 ID | `cargoverse:aui/hermes_mc_s` · [JSON](https://github.com/xiaobaiYWX/CargoVerse-NeoForge-1.21.1/blob/main/src/main/resources/data/cargoverse/cargo_manufacturing_recipes/aui/hermes_mc_s.json) |
+| 实际货柜定义 ID | `cargoverse:aui/hermes_mc_s` · [JSON](../../../../../../CargoVerse-NeoForge-1.21.1/src/main/resources/data/cargoverse/cargo_containers/aui/hermes_mc_s.json) |
+| 制造配方 ID | `cargoverse:aui/hermes_mc_s` · [JSON](../../../../../../CargoVerse-NeoForge-1.21.1/src/main/resources/data/cargoverse/cargo_manufacturing_recipes/aui/hermes_mc_s.json) |
 
 <details>
 <summary>完整现行货柜定义</summary>

@@ -37,7 +37,7 @@ Cistern把液体运输纳入云港物流的日常班表。密封罐体服务于�
 | 模板资源 ID | `cargoverse:cargo/spl/cistern_g2/spl_cistern_g2_xl` |
 | 导出相对路径 | `generated/cargoverse/structures/cargo/g2/spl/cistern/cistern_xl.nbt` |
 | 尺寸 X×Y×Z | 24×9×10 格 |
-| 发布结构文件 | [NBT](https://github.com/xiaobaiYWX/CargoVerse-NeoForge-1.21.1/blob/main/src/main/resources/data/cargoverse/structure/cargo/spl/cistern_g2/spl_cistern_g2_xl.nbt) |
+| 发布结构文件 | [NBT](../../../../../../CargoVerse-NeoForge-1.21.1/src/main/resources/data/cargoverse/structure/cargo/spl/cistern_g2/spl_cistern_g2_xl.nbt) |
 
 G2模板按本系列命名，不使用其他系列作占位。尺寸沿现有模板记录；对接、结构质量和满载表现仍按[实运验收](../../制作与实运验收.md)检查。
 
@@ -68,8 +68,8 @@ G2模板按本系列命名，不使用其他系列作占位。尺寸沿现有模
 
 | 资源 | 当前 ID／来源 |
 | --- | --- |
-| 实际货柜定义 ID | `cargoverse:spl/cistern_sd_xl` · [JSON](https://github.com/xiaobaiYWX/CargoVerse-NeoForge-1.21.1/blob/main/src/main/resources/data/cargoverse/cargo_containers/spl/cistern_sd_xl.json) |
-| 制造配方 ID | `cargoverse:spl/cistern_sd_xl` · [JSON](https://github.com/xiaobaiYWX/CargoVerse-NeoForge-1.21.1/blob/main/src/main/resources/data/cargoverse/cargo_manufacturing_recipes/spl/cistern_sd_xl.json) |
+| 实际货柜定义 ID | `cargoverse:spl/cistern_sd_xl` · [JSON](../../../../../../CargoVerse-NeoForge-1.21.1/src/main/resources/data/cargoverse/cargo_containers/spl/cistern_sd_xl.json) |
+| 制造配方 ID | `cargoverse:spl/cistern_sd_xl` · [JSON](../../../../../../CargoVerse-NeoForge-1.21.1/src/main/resources/data/cargoverse/cargo_manufacturing_recipes/spl/cistern_sd_xl.json) |
 
 <details>
 <summary>完整现行货柜定义</summary>

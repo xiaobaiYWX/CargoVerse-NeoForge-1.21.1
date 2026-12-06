@@ -38,7 +38,7 @@ Salvage经过REX工坊的防雨与缓冲整修，旧壳体上的痕迹却常被�
 | 模板资源 ID | `cargoverse:cargo/rex/salvage_g2/rex_salvage_g2_s` |
 | 导出相对路径 | `generated/cargoverse/structures/cargo/g2/rex/salvage/salvage_s.nbt` |
 | 尺寸 X×Y×Z | 4×5×5 格 |
-| 发布结构文件 | [NBT](https://github.com/xiaobaiYWX/CargoVerse-NeoForge-1.21.1/blob/main/src/main/resources/data/cargoverse/structure/cargo/rex/salvage_g2/rex_salvage_g2_s.nbt) |
+| 发布结构文件 | [NBT](../../../../../../CargoVerse-NeoForge-1.21.1/src/main/resources/data/cargoverse/structure/cargo/rex/salvage_g2/rex_salvage_g2_s.nbt) |
 
 G2模板按本系列命名，不使用其他系列作占位。尺寸沿现有模板记录；对接、结构质量和满载表现仍按[实运验收](../../制作与实运验收.md)检查。
 
@@ -70,8 +70,8 @@ G2模板按本系列命名，不使用其他系列作占位。尺寸沿现有模
 
 | 资源 | 当前 ID／来源 |
 | --- | --- |
-| 实际货柜定义 ID | `cargoverse:rex/salvage_lm_s` · [JSON](https://github.com/xiaobaiYWX/CargoVerse-NeoForge-1.21.1/blob/main/src/main/resources/data/cargoverse/cargo_containers/rex/salvage_lm_s.json) |
-| 制造配方 ID | `cargoverse:rex/salvage_lm_s` · [JSON](https://github.com/xiaobaiYWX/CargoVerse-NeoForge-1.21.1/blob/main/src/main/resources/data/cargoverse/cargo_manufacturing_recipes/rex/salvage_lm_s.json) |
+| 实际货柜定义 ID | `cargoverse:rex/salvage_lm_s` · [JSON](../../../../../../CargoVerse-NeoForge-1.21.1/src/main/resources/data/cargoverse/cargo_containers/rex/salvage_lm_s.json) |
+| 制造配方 ID | `cargoverse:rex/salvage_lm_s` · [JSON](../../../../../../CargoVerse-NeoForge-1.21.1/src/main/resources/data/cargoverse/cargo_manufacturing_recipes/rex/salvage_lm_s.json) |
 
 <details>
 <summary>完整现行货柜定义</summary>

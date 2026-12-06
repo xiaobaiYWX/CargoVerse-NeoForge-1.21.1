@@ -1,6 +1,6 @@
 # 货箱信息 PDA 实现
 
-对外规则与操作见[原章节](https://github.com/xiaobaiYWX/CargoVerse-Docs/blob/main/docs/03%E7%BB%84%E4%BB%B6%E6%89%8B%E5%86%8C/%E6%89%8B%E5%86%8C%E4%B8%8E%E5%AF%BC%E8%88%AA/04_%E8%B4%A7%E7%AE%B1%E4%BF%A1%E6%81%AFPDA.md)。
+对外规则与操作见[原章节](../../../../CargoVerse-Docs/docs/03组件手册/手册与导航/04_货箱信息PDA.md)。
 
 ## 实现与维护边界
 

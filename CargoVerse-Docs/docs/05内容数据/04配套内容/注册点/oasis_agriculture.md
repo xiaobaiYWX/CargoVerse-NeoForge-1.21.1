@@ -5,7 +5,7 @@
 | 项目 | 内容 |
 | --- | --- |
 | 资源 ID | `cargoverse:oasis_agriculture` |
-| JSON 文件 | [oasis_agriculture.json](https://github.com/xiaobaiYWX/CargoVerse-NeoForge-1.21.1/blob/main/src/main/resources/data/cargoverse/trade_points/trade_points_subfunctions/registration_point_definitions/oasis_agriculture.json) |
+| JSON 文件 | [oasis_agriculture.json](../../../../../CargoVerse-NeoForge-1.21.1/src/main/resources/data/cargoverse/trade_points/trade_points_subfunctions/registration_point_definitions/oasis_agriculture.json) |
 | 终端名称 | 绿洲农业联盟 |
 | 许可证类型 | 绿洲农业联盟合约特派员 |
 | 初始许可证等级 | S |

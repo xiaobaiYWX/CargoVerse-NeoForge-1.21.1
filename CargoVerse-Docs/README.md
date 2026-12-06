@@ -8,4 +8,4 @@
 - [系统规则、数据规范与内容目录](docs/README.md)
 - [整合包制作与配置](docs/06制作与开发/README.md)
 
-源码入口、构建测试、性能排查和发布维护见[主工程文档](https://github.com/xiaobaiYWX/CargoVerse-NeoForge-1.21.1/blob/main/doc/README.md)。
+源码入口、构建测试、性能排查和发布维护见[主工程文档](../CargoVerse-NeoForge-1.21.1/doc/README.md)。

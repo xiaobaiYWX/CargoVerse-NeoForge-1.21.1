@@ -154,4 +154,4 @@ icon: minecraft:chest
 
 制作时可用 F8 查看页面边界、条目 ID 与来源行号。超限、缺图与无效链接的处理见[制作检查](<01_资源与条目制作.md#制作检查>)。请在游戏内按目标语言和界面缩放检查可读性。
 
-源码与维护说明见[工程文档](https://github.com/xiaobaiYWX/CargoVerse-NeoForge-1.21.1/blob/main/doc/%E5%BC%80%E5%8F%91%E5%AE%9E%E7%8E%B0/%E8%88%AA%E8%BF%90%E7%99%BE%E7%A7%91.md)。
+源码与维护说明见[工程文档](../../../../../CargoVerse-NeoForge-1.21.1/doc/开发实现/航运百科.md)。

@@ -39,7 +39,7 @@ Apollo以调温、隔热和遮光照看温敏货物。赫利俄斯要求每一�
 | 模板资源 ID | `cargoverse:cargo/hec/apollo_g2/hec_apollo_g2_m` |
 | 导出相对路径 | `generated/cargoverse/structures/cargo/g2/hec/apollo/apollo_m.nbt` |
 | 尺寸 X×Y×Z | 8×5×5 格 |
-| 发布结构文件 | [NBT](https://github.com/xiaobaiYWX/CargoVerse-NeoForge-1.21.1/blob/main/src/main/resources/data/cargoverse/structure/cargo/hec/apollo_g2/hec_apollo_g2_m.nbt) |
+| 发布结构文件 | [NBT](../../../../../../CargoVerse-NeoForge-1.21.1/src/main/resources/data/cargoverse/structure/cargo/hec/apollo_g2/hec_apollo_g2_m.nbt) |
 
 G2模板按本系列命名，不使用其他系列作占位。尺寸沿现有模板记录；对接、结构质量和满载表现仍按[实运验收](../../制作与实运验收.md)检查。
 
@@ -72,8 +72,8 @@ G2模板按本系列命名，不使用其他系列作占位。尺寸沿现有模
 
 | 资源 | 当前 ID／来源 |
 | --- | --- |
-| 实际货柜定义 ID | `cargoverse:hec/apollo_sd_s` · [JSON](https://github.com/xiaobaiYWX/CargoVerse-NeoForge-1.21.1/blob/main/src/main/resources/data/cargoverse/cargo_containers/hec/apollo_sd_s.json) |
-| 制造配方 ID | `cargoverse:hec/apollo_sd_s` · [JSON](https://github.com/xiaobaiYWX/CargoVerse-NeoForge-1.21.1/blob/main/src/main/resources/data/cargoverse/cargo_manufacturing_recipes/hec/apollo_sd_s.json) |
+| 实际货柜定义 ID | `cargoverse:hec/apollo_sd_s` · [JSON](../../../../../../CargoVerse-NeoForge-1.21.1/src/main/resources/data/cargoverse/cargo_containers/hec/apollo_sd_s.json) |
+| 制造配方 ID | `cargoverse:hec/apollo_sd_s` · [JSON](../../../../../../CargoVerse-NeoForge-1.21.1/src/main/resources/data/cargoverse/cargo_manufacturing_recipes/hec/apollo_sd_s.json) |
 
 <details>
 <summary>完整现行货柜定义</summary>

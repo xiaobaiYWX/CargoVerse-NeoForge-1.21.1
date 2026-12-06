@@ -5,7 +5,7 @@
 | 项目 | 内容 |
 | --- | --- |
 | 资源 ID | `cargoverse:dmc_mining` |
-| JSON 文件 | [dmc_mining.json](https://github.com/xiaobaiYWX/CargoVerse-NeoForge-1.21.1/blob/main/src/main/resources/data/cargoverse/trade_points/trade_points_subfunctions/registration_point_definitions/dmc_mining.json) |
+| JSON 文件 | [dmc_mining.json](../../../../../CargoVerse-NeoForge-1.21.1/src/main/resources/data/cargoverse/trade_points/trade_points_subfunctions/registration_point_definitions/dmc_mining.json) |
 | 终端名称 | 深岩矿业集团 |
 | 许可证类型 | 深岩矿业集团合约特派员 |
 | 初始许可证等级 | S |

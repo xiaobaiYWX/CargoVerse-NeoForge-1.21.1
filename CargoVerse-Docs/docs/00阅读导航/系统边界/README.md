@@ -18,4 +18,4 @@ CargoVerse 的内容分为五个系统。从下表可查找各系统的玩法、
 
 ## 兼容边界
 
-版本与存档适用范围见[版本基线](<../01_版本基线.md>)。注册表、联机、共享组件及源码边界见[工程架构](https://github.com/xiaobaiYWX/CargoVerse-NeoForge-1.21.1/blob/main/doc/ARCHITECTURE.md)。
+版本与存档适用范围见[版本基线](<../01_版本基线.md>)。注册表、联机、共享组件及源码边界见[工程架构](../../../../CargoVerse-NeoForge-1.21.1/doc/ARCHITECTURE.md)。
