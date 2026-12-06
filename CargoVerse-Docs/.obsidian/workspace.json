@@ -1,0 +1,211 @@
+{
+  "main": {
+    "id": "fe0de44a582e6654",
+    "type": "split",
+    "children": [
+      {
+        "id": "b3502f8be368baba",
+        "type": "tabs",
+        "children": [
+          {
+            "id": "5a2eff6dfc2edc70",
+            "type": "leaf",
+            "state": {
+              "type": "markdown",
+              "state": {
+                "file": "docs/README.md",
+                "mode": "source",
+                "source": false
+              },
+              "icon": "lucide-file",
+              "title": "README"
+            }
+          }
+        ]
+      }
+    ],
+    "direction": "vertical"
+  },
+  "left": {
+    "id": "b0f237af45014872",
+    "type": "split",
+    "children": [
+      {
+        "id": "644ecb5676f9d057",
+        "type": "tabs",
+        "children": [
+          {
+            "id": "a2d3bc41be55d622",
+            "type": "leaf",
+            "state": {
+              "type": "file-explorer",
+              "state": {
+                "sortOrder": "alphabetical",
+                "autoReveal": false,
+                "showSearch": false,
+                "searchQuery": ""
+              },
+              "icon": "lucide-folder-closed",
+              "title": "文件列表"
+            }
+          },
+          {
+            "id": "61d8750810c4d81f",
+            "type": "leaf",
+            "state": {
+              "type": "search",
+              "state": {
+                "query": "",
+                "matchingCase": false,
+                "explainSearch": false,
+                "collapseAll": false,
+                "extraContext": false,
+                "sortOrder": "alphabetical"
+              },
+              "icon": "lucide-search",
+              "title": "搜索"
+            }
+          },
+          {
+            "id": "e7d4f06d5062baf5",
+            "type": "leaf",
+            "state": {
+              "type": "bookmarks",
+              "state": {
+                "showSearch": false,
+                "searchQuery": ""
+              },
+              "icon": "lucide-bookmark",
+              "title": "书签"
+            }
+          }
+        ]
+      }
+    ],
+    "direction": "horizontal",
+    "width": 300
+  },
+  "right": {
+    "id": "77c6b179820cdd84",
+    "type": "split",
+    "children": [
+      {
+        "id": "40c968e87eb5ab86",
+        "type": "tabs",
+        "children": [
+          {
+            "id": "4a3de213dde1ac7f",
+            "type": "leaf",
+            "state": {
+              "type": "backlink",
+              "state": {
+                "file": "docs/README.md",
+                "collapseAll": false,
+                "extraContext": false,
+                "sortOrder": "alphabetical",
+                "showSearch": false,
+                "searchQuery": "",
+                "backlinkCollapsed": false,
+                "unlinkedCollapsed": true
+              },
+              "icon": "links-coming-in",
+              "title": "反向链接"
+            }
+          },
+          {
+            "id": "ec579b1a0a2ce544",
+            "type": "leaf",
+            "state": {
+              "type": "outgoing-link",
+              "state": {
+                "file": "docs/README.md",
+                "linksCollapsed": false,
+                "unlinkedCollapsed": true
+              },
+              "icon": "links-going-out",
+              "title": "出链"
+            }
+          },
+          {
+            "id": "ab4c0b0c0217a44a",
+            "type": "leaf",
+            "state": {
+              "type": "tag",
+              "state": {
+                "sortOrder": "frequency",
+                "useHierarchy": true,
+                "showSearch": false,
+                "searchQuery": ""
+              },
+              "icon": "lucide-tags",
+              "title": "标签"
+            }
+          },
+          {
+            "id": "0d2b757880c63512",
+            "type": "leaf",
+            "state": {
+              "type": "all-properties",
+              "state": {
+                "sortOrder": "frequency",
+                "showSearch": false,
+                "searchQuery": ""
+              },
+              "icon": "lucide-archive",
+              "title": "添加笔记属性"
+            }
+          },
+          {
+            "id": "c8d43ca2aee7b3bc",
+            "type": "leaf",
+            "state": {
+              "type": "outline",
+              "state": {
+                "file": "docs/README.md",
+                "followCursor": false,
+                "showSearch": false,
+                "searchQuery": ""
+              },
+              "icon": "lucide-list",
+              "title": "大纲"
+            }
+          }
+        ]
+      }
+    ],
+    "direction": "horizontal",
+    "width": 300,
+    "collapsed": true
+  },
+  "left-ribbon": {
+    "hiddenItems": {
+      "switcher:打开快速切换": false,
+      "graph:查看关系图谱": false,
+      "canvas:新建白板": false,
+      "daily-notes:打开/创建今天的日记": false,
+      "templates:插入模板": false,
+      "command-palette:打开命令面板": false,
+      "bases:新建数据库": false
+    }
+  },
+  "active": "5a2eff6dfc2edc70",
+  "lastOpenFiles": [
+    "docs/90设计草案/待完成事项清单.md",
+    "docs/90设计草案/README.md",
+    "docs/90设计草案/VB船舶蓝图打印.md",
+    "docs/06制作与开发/运维与验证/03_命令.md",
+    "docs/06制作与开发/运维与验证/01_数据包维护流程.md",
+    "docs/06制作与开发/外部兼容/README.md",
+    "docs/06制作与开发/结构制作/贸易点/01_生成与制作规范.md",
+    "docs/06制作与开发/结构制作/货柜/README.md",
+    "docs/06制作与开发/结构制作/货柜/05_预留结构模板.md",
+    "docs/06制作与开发/结构制作/货柜/04_系列归属核对.md",
+    "docs/06制作与开发/结构制作/货柜/03_命名与品牌规范.md",
+    "docs/06制作与开发/结构制作/货柜/02_搭建规范.md",
+    "docs/06制作与开发/结构制作/货柜/01_模板规则.md",
+    "docs/06制作与开发/结构制作/README.md",
+    "templates/数据规范模板.md",
+    "templates/组件手册模板.md",
+    "templates/内容条目模板.md"
+  ]
+}
