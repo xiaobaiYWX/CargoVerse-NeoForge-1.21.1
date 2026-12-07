@@ -20,7 +20,7 @@ CargoVerse 是为《天空遗民》整合包开发的 NeoForge 1.21.1 货柜贸�
 
 Beta 仅支持当前 CargoVerse 存档格式，不迁移开发版数据。建议新建世界。模组不会在启动时扫描历史存档、创建额外的世界标记或自动删除磁盘数据。
 
-发布包只包含运行时所需的代码、数据、资源和游戏内航运手册。创造模式蓝图打印机保留，仍按创造模式／管理员权限使用。仪表预览方块和运输条件测试货物只由开发客户端及测试服务器加载。工具源码、设计草案、制作文件和历史资料不随 JAR 分发。
+发布包只包含运行时所需的代码、数据、资源和游戏内航运手册。创造模式蓝图打印机按创造模式／管理员权限使用。创造模式航运注册器供创造模式玩家签发和切换制造商许可。仪表预览方块和运输条件测试货物只由开发客户端及测试服务器加载。工具源码、设计草案、制作文件和历史资料不随 JAR 分发。
 
 ## 仓库导航
 
@@ -112,7 +112,7 @@ data/<namespace>/
 └─ worldgen/
 ```
 
-内置运输属性按资源 ID 分别维护，当前发布包含 2346 份物品属性、26 份流体属性和 80 份生物属性。作者格式统一为 schema 3。货柜有 90 份定义、105 份 G2 模板，每款声明固体、流体或活体中的一种运输介质。装载时冻结运输规则和贴花，重载不会改写途中货物。实际模板清单与 SHA-256 见 `tools/container-template-catalog.json`，可用 `tools/verify-container-templates.cjs` 只读核验。详见[运输属性规范](../CargoVerse-Docs/docs/04数据规范/运输属性/README.md)及[货柜定义](../CargoVerse-Docs/docs/04数据规范/货柜/01_货柜定义.md)。
+内置运输属性按资源 ID 分别维护，当前发布包含 2347 份物品属性、26 份流体属性和 80 份生物属性。作者格式统一为 schema 3。货柜有 90 份定义、105 份 G2 模板，每款声明固体、流体或活体中的一种运输介质。装载时冻结运输规则和贴花，重载不会改写途中货物。实际模板清单与 SHA-256 见 `tools/container-template-catalog.json`，可用 `tools/verify-container-templates.cjs` 只读核验。详见[运输属性规范](../CargoVerse-Docs/docs/04数据规范/运输属性/README.md)及[货柜定义](../CargoVerse-Docs/docs/04数据规范/货柜/01_货柜定义.md)。
 
 `cargoverse:container_loader`、`cargoverse:cargo_unloader`、`cargoverse:cargo_manufacturing_platform` 与许可证注册终端分别承担装载、卸载、空柜制造和许可证业务。普通贸易点的装载、卸载和生成范围由定位点提供；玩家贸易点的装卸终端使用各自的固定检测范围。业务终端没有默认定位回退。早期无功能终端与旧舰船速度传感器已移除，不保留装饰壳或兼容注册；旧开发存档中的对应方块和物品不再受支持。
 
@@ -166,7 +166,7 @@ Windows：
 build/libs/
 ```
 
-Create、Create Aeronautics、Sable 与 Architectury API 开发依赖均由 Gradle 从公开 Maven 仓库解析。构建不依赖开发者本机的游戏实例或 `.minecraft/mods` 目录。
+Gradle 默认从公开 Maven 仓库解析 Create、Create Aeronautics、Sable 与 Architectury API 的开发依赖。
 
 ### 外部模组依赖
 
@@ -174,8 +174,10 @@ Create、Create Aeronautics、Sable 与 Architectury API 开发依赖均由 Grad
 |---|---:|---|
 | Create | `6.0.10+mc1.21.1` | Modrinth Maven |
 | Create Aeronautics | `1.3.0+mc1.21.1` | Modrinth Maven |
-| Sable | `2.0.3+mc1.21.1` | Modrinth Maven |
+| Sable | `2.0.6+mc1.21.1` | Modrinth Maven |
 | Architectury API | `13.0.8` | Architectury Maven |
+
+如果 Gradle 下载 Sable 超时，从 Modrinth 下载对应开发版本的 NeoForge JAR，并将文件以原名放入项目下的 `local-mods/`。当前版本对应 `local-mods/sable-neoforge-1.21.1-2.0.6.jar`。Gradle 会优先用这份 JAR 完成编译、内嵌依赖提取和开发游戏启动，原有构建和启动命令可直接使用。 [Sable 2.0.6 发布页](https://modrinth.com/mod/sable/version/fg9dTRz9)
 
 将 CargoVerse 与表中四个前置模组的 NeoForge 版本一起放入客户端和服务端的 `mods` 目录，两端使用同一份 CargoVerse JAR。`simulated` 和 `offroad` 随 Create Aeronautics 提供。Gradle 的 `localRuntime` 只为开发客户端和测试服务器准备依赖。
 

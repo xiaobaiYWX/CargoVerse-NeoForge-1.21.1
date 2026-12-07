@@ -4,16 +4,16 @@
     "type": "split",
     "children": [
       {
-        "id": "b3502f8be368baba",
+        "id": "176730dcd15d3d06",
         "type": "tabs",
         "children": [
           {
-            "id": "5a2eff6dfc2edc70",
+            "id": "cac3af210067f65e",
             "type": "leaf",
             "state": {
               "type": "markdown",
               "state": {
-                "file": "docs/README.md",
+                "file": "docs/90设计草案/README.md",
                 "mode": "source",
                 "source": false
               },
@@ -188,24 +188,32 @@
       "bases:新建数据库": false
     }
   },
-  "active": "5a2eff6dfc2edc70",
+  "active": "cac3af210067f65e",
   "lastOpenFiles": [
+    "docs/90设计草案/对外兼容API.md",
     "docs/90设计草案/待完成事项清单.md",
     "docs/90设计草案/README.md",
-    "docs/90设计草案/VB船舶蓝图打印.md",
     "docs/06制作与开发/运维与验证/03_命令.md",
+    "docs/03组件手册/README.md",
+    "docs/04数据规范/README.md",
+    "docs/05内容数据/README.md",
+    "docs/00阅读导航/系统边界/README.md",
+    "docs/00阅读导航/README.md",
+    "docs/00阅读导航/02_文档维护约定.md",
+    "docs/00阅读导航/01_版本基线.md",
+    "docs/05内容数据/03贸易点/站点/common/货柜生产附属结构/01_BDS_露天制造场.md",
+    "docs/06制作与开发/结构制作/贸易点/01_生成与制作规范.md",
+    "docs/06制作与开发/结构制作/货柜/04_系列归属核对.md",
+    "docs/06制作与开发/结构制作/货柜/05_预留结构模板.md",
+    "docs/README.md",
     "docs/06制作与开发/运维与验证/01_数据包维护流程.md",
     "docs/06制作与开发/外部兼容/README.md",
-    "docs/06制作与开发/结构制作/贸易点/01_生成与制作规范.md",
     "docs/06制作与开发/结构制作/货柜/README.md",
-    "docs/06制作与开发/结构制作/货柜/05_预留结构模板.md",
-    "docs/06制作与开发/结构制作/货柜/04_系列归属核对.md",
     "docs/06制作与开发/结构制作/货柜/03_命名与品牌规范.md",
     "docs/06制作与开发/结构制作/货柜/02_搭建规范.md",
     "docs/06制作与开发/结构制作/货柜/01_模板规则.md",
     "docs/06制作与开发/结构制作/README.md",
     "templates/数据规范模板.md",
-    "templates/组件手册模板.md",
-    "templates/内容条目模板.md"
+    "templates/组件手册模板.md"
   ]
 }
