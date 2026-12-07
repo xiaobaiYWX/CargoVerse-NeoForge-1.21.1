@@ -302,12 +302,16 @@ configurations {
     }
 }
 
+def sableReleaseVersion = sable_version.toString().split('\\+')[0]
+def localSableJar = file("local-mods/sable-neoforge-${minecraft_version}-${sableReleaseVersion}.jar")
+def useLocalSableJar = localSableJar.isFile()
+
 dependencies {
     def createDependency = "maven.modrinth:create:${create_version}"
     def aeronauticsDependency = "maven.modrinth:create-aeronautics:${create_aeronautics_version}"
     def aeronauticsBundledVersion = create_aeronautics_version.toString()
             .split('\\+')[0]
-    def sableDependency = "maven.modrinth:sable:${sable_version}"
+    def sableDependency = useLocalSableJar ? files(localSableJar) : "maven.modrinth:sable:${sable_version}"
     def architecturyDependency = "dev.architectury:architectury-neoforge:${architectury_api_version}"
 
     compileOnly createDependency
@@ -325,9 +329,11 @@ dependencies {
             layout.buildDirectory.file("extracted-create-aeronautics/dev.eriksonn.aeronautics.aeronautics-neoforge-1.21.1-${aeronauticsBundledVersion}.jar"),
             layout.buildDirectory.file("extracted-create-aeronautics/dev.ryanhcode.offroad.offroad-neoforge-1.21.1-${aeronauticsBundledVersion}.jar"),
             layout.buildDirectory.file("extracted-create-aeronautics/dev.simulated_team.simulated.simulated-neoforge-1.21.1-${aeronauticsBundledVersion}.jar"),
-            layout.buildDirectory.file("extracted-sable/sable-companion-common-1.21.1-1.6.0.jar"),
-            layout.buildDirectory.file("extracted-sable/veil-neoforge-1.21.1-4.1.4.jar")
+            layout.buildDirectory.file("extracted-sable/sable-companion-common-1.21.1-1.6.0.jar")
     )
+    compileOnly fileTree(layout.buildDirectory.dir('extracted-sable')) {
+        include 'veil-neoforge-*.jar'
+    }
 
     localRuntime createDependency
     localRuntime aeronauticsDependency
@@ -350,7 +356,7 @@ tasks.register("extractCreateAeronauticsJarJar", ExtractJarJarTask) {
 }
 
 tasks.register("extractSableJarJar", ExtractJarJarTask) {
-    archiveName.set("sable-${sable_version}.jar")
+    archiveName.set(useLocalSableJar ? localSableJar.name : "sable-${sable_version}.jar")
     sourceFiles.from(configurations.named("sableJarJarSource"))
     outputDirectory.set(layout.buildDirectory.dir("extracted-sable"))
 }

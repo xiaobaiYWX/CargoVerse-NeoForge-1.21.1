@@ -10,11 +10,13 @@ import dev.ryanhcode.sable.sublevel.SubLevel;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
+import net.minecraft.core.SectionPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.phys.Vec3;
 
 import java.util.List;
@@ -60,20 +62,14 @@ public class CargoDockingPortBlockEntity extends SmartBlockEntity {
         super.onLoad();
         if (this.level instanceof ServerLevel level) {
             this.endpointIndexed = CargoDockingPortIndex.register(level, this);
-            this.restorer.process(level);
         }
-    }
-
-    @Override
-    public void setLevel(Level level) {
-        super.setLevel(level);
-        if (level instanceof ServerLevel server) this.restorer.scheduleAfterRegistration(server);
     }
 
     @Override
     public void tick() {
         super.tick();
         if (this.level instanceof ServerLevel serverLevel) {
+            // Sable can still be constructing the plot during block entity registration.
             if (this.restorer.process(serverLevel)) return;
             this.stateMachine.tick(serverLevel);
         } else if (this.level != null && this.level.isClientSide && this.isActiveConnector()
@@ -84,6 +80,19 @@ public class CargoDockingPortBlockEntity extends SmartBlockEntity {
 
     @Override
     public void remove() {
+        if (this.level instanceof ServerLevel level) {
+            LevelChunk chunk = level.getChunkSource().getChunkNow(
+                SectionPos.blockToSectionCoord(this.worldPosition.getX()),
+                SectionPos.blockToSectionCoord(this.worldPosition.getZ()));
+            // Read the registered instance without creating a block entity during plot loading.
+            if (chunk != null
+                && chunk.getBlockEntities().get(this.worldPosition) instanceof CargoDockingPortBlockEntity replacement
+                && replacement != this && replacement.getBlockState().is(this.getBlockState().getBlock())) {
+                this.clearLocalPairingState();
+                super.remove();
+                return;
+            }
+        }
         CargoDockingGroupKey removedGroup = CargoDockingConnectorGroupManager.removed(this);
         this.unDock();
         if (this.level != null) CargoDockingPortIndex.unregister(this.level, this.worldPosition);

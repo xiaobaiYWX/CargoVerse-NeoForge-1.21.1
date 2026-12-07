@@ -43,6 +43,7 @@ __pycache__/
 .DS_Store
 
 ### Minecraft Modding ###
+local-mods/
 run/
 run-gametest/
 logs/

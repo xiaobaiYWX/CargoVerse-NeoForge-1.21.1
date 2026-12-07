@@ -208,6 +208,24 @@ public final class CargoDockingGameTests {
             helper.assertTrue(restored.connectorState()
                     == CargoDockingConnectorBlock.ConnectorState.CONNECTED,
                 "Restored connector did not return to CONNECTED state");
+        }).thenExecute(() -> {
+            ServerLevel level = helper.getLevel();
+            CargoDockingPortBlockEntity previous = restoredReference.get();
+            var connected = level.getBlockState(connectorPos);
+            CompoundTag saved = previous.saveWithoutMetadata(level.registryAccess());
+            CargoDockingPortBlockEntity replacement = new CargoDockingPortBlockEntity(connectorPos, connected);
+            replacement.loadWithComponents(saved, level.registryAccess());
+            level.setBlockEntity(replacement);
+            helper.assertTrue(level.getBlockState(connectorPos) == connected,
+                "Replacing the block entity changed the connector's block state during registration");
+            helper.assertTrue(previous.isRemoved() && !previous.hasOtherPort() && !replacement.hasOtherPort(),
+                "Replacement must release the retired instance's handle and wait to restore");
+            restoredReference.set(replacement);
+        }).thenWaitUntil(() -> {
+            CargoDockingPortBlockEntity replacement = restoredReference.get();
+            helper.assertTrue(replacement.hasOtherPort()
+                    && replacement.connectorState() == CargoDockingConnectorBlock.ConnectorState.CONNECTED,
+                "Replacing a connected block entity did not restore the saved dock");
         }).thenSucceed();
     }
 

@@ -12,7 +12,6 @@ final class CargoDockingRestorer {
     private CargoDockingEndpointIdentity pending;
     private long nextAttemptTick;
     private int attempts;
-    private boolean registrationRestoreScheduled;
 
     CargoDockingRestorer(CargoDockingPortBlockEntity connector,
                          CargoDockingPairingService pairing) {
@@ -29,18 +28,6 @@ final class CargoDockingRestorer {
     void begin(CargoDockingEndpointIdentity endpoint) {
         this.load(endpoint);
         if (endpoint != null) this.connector.setChanged();
-    }
-
-    void scheduleAfterRegistration(ServerLevel level) {
-        if (this.pending == null || this.registrationRestoreScheduled) return;
-        this.registrationRestoreScheduled = true;
-        level.getServer().execute(() -> {
-            try {
-                if (level.getBlockEntity(this.connector.getBlockPos()) == this.connector) this.process(level);
-            } finally {
-                this.registrationRestoreScheduled = false;
-            }
-        });
     }
 
     boolean process(ServerLevel level) {
