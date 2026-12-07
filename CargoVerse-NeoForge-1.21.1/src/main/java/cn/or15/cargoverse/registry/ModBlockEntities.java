@@ -53,7 +53,8 @@ public final class ModBlockEntities {
         LICENSE_REGISTRATION_TERMINAL = BLOCK_ENTITY_TYPES.register("license_registration_terminal",
             () -> BlockEntityType.Builder.of(
                 cn.or15.cargoverse.blockentity.LicenseRegistrationTerminalBlockEntity::new,
-                ModBlocks.LICENSE_REGISTRATION_TERMINAL_PLACEHOLDER.get()).build(null));
+                ModBlocks.LICENSE_REGISTRATION_TERMINAL_PLACEHOLDER.get(),
+                ModBlocks.CREATIVE_SHIPPING_REGISTRAR.get()).build(null));
 
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<TradePointProsperityPanelBlockEntity>> TRADE_POINT_PROSPERITY_PANEL =
         BLOCK_ENTITY_TYPES.register(

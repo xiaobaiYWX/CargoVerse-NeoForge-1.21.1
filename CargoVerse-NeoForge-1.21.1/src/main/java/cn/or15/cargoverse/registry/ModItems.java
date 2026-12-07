@@ -181,6 +181,9 @@ public final class ModItems {
             "license_registration_terminal_placeholder",
             ModBlocks.LICENSE_REGISTRATION_TERMINAL_PLACEHOLDER);
 
+    public static final DeferredHolder<Item, Item> CREATIVE_SHIPPING_REGISTRAR =
+        registerBlockItem("creative_shipping_registrar", ModBlocks.CREATIVE_SHIPPING_REGISTRAR);
+
     public static final DeferredHolder<Item, Item> CARGO_DOCKING_PORT =
         registerBlockItem("cargo_docking_port", ModBlocks.CARGO_DOCKING_PORT);
 

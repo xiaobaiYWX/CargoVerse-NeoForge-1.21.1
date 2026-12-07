@@ -1,19 +1,25 @@
 package cn.or15.cargoverse.manufacturing;
 
 import cn.or15.cargoverse.block.CargoManufacturingPlatformBlock;
+import cn.or15.cargoverse.block.LicenseRegistrationTerminalPlaceholderBlock;
 import cn.or15.cargoverse.blockentity.CargoManufacturingPlatformBlockEntity;
+import cn.or15.cargoverse.blockentity.LicenseRegistrationTerminalBlockEntity;
 import cn.or15.cargoverse.cargo.*;
 import cn.or15.cargoverse.manufacturing.builder.CargoBlueprints;
 import cn.or15.cargoverse.player.PlayerShippingProfileCargoDeleteService;
+import cn.or15.cargoverse.player.PlayerShippingProfileSavedData;
 import cn.or15.cargoverse.registration.PlayerLicenseCancellationService;
+import cn.or15.cargoverse.registration.PlayerRegistrationService;
 import cn.or15.cargoverse.registry.ModBlocks;
 import cn.or15.cargoverse.trade.*;
+import cn.or15.cargoverse.worldui.terminal.LicenseRegistrationTerminalWorldUi;
 
 import net.minecraft.core.*;
 import net.minecraft.gametest.framework.*;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.level.GameType;
 import net.neoforged.neoforge.gametest.*;
 
 import java.util.*;
@@ -205,6 +211,57 @@ public final class StarterContainerGameTests {
         h.assertTrue(drops.size() == 1 && drops.getFirst().getItem().getCount() == 1,
             "Full inventory lost or duplicated the blueprint");
         drops.forEach(net.minecraft.world.entity.Entity::discard);
+        h.succeed();
+    }
+
+    @GameTest(template = "rail_empty", timeoutTicks = 30, batch = "creative_registration")
+    public static void creativeRegistrarCyclesManufacturersAndReplacesTheLicense(GameTestHelper h) {
+        var level = h.getLevel();
+        var player = CargoBuilderGameTests.setup(h, Direction.NORTH).owner();
+        PlayerLicenseCancellationService.cancel(player);
+        var profiles = PlayerShippingProfileSavedData.get(level);
+        var pos = h.absolutePos(new BlockPos(5, 1, 5));
+        var block = ModBlocks.CREATIVE_SHIPPING_REGISTRAR.get();
+        level.setBlock(pos, block.defaultBlockState(), 3);
+        h.assertTrue(LicenseRegistrationTerminalPlaceholderBlock.placeMissingParts(level, pos, Direction.NORTH),
+            "Creative registrar parts did not assemble");
+        var terminal = (LicenseRegistrationTerminalBlockEntity) level.getBlockEntity(pos);
+        var buttons = terminal.worldUiTargetSnapshot();
+        h.assertTrue(buttons.surface(LicenseRegistrationTerminalWorldUi.CONFIRM.buttonId()).isPresent()
+                && buttons.surface(LicenseRegistrationTerminalWorldUi.RETURN.buttonId()).isEmpty()
+                && !TradePointTerminalBindingService.recognizes(block.defaultBlockState())
+                && !terminal.tradePointBound(),
+            "Creative terminal requires a station or exposes the normal cancellation flow");
+        var options = PlayerRegistrationService.creativeOptions();
+        h.assertTrue(options.size() >= 8, "Built-in signing manufacturers are missing");
+        var first = options.getFirst().manufacturer().id();
+        var last = options.getLast().manufacturer().id();
+
+        player.setGameMode(GameType.SURVIVAL);
+        h.assertTrue(!terminal.changeTopLevelFunction(player, 1) && !terminal.enterSelectedFunction(player)
+                && !profiles.isRegistered(player.getUUID()),
+            "Survival player used the creative registration controls");
+
+        player.setGameMode(GameType.CREATIVE);
+        h.assertTrue(terminal.enterSelectedFunction(player)
+                && first.equals(profiles.licenseManufacturer(player.getUUID())),
+            "One press of OK did not issue the first manufacturer's license");
+        profiles.setManufacturerReputation(player.getUUID(), first, 10);
+        profiles.setLicenseExperience(player.getUUID(), 123);
+        terminal.enterSelectedFunction(player);
+        h.assertTrue(profiles.licenseExperience(player.getUUID()) == 123
+                && profiles.manufacturerReputation(player.getUUID(), first) == 10,
+            "Confirming the same manufacturer reset the existing license");
+        h.assertTrue(terminal.changeTopLevelFunction(player, -1)
+                && terminal.enterSelectedFunction(player)
+                && last.equals(profiles.licenseManufacturer(player.getUUID()))
+                && profiles.manufacturerReputation(player.getUUID(), first) == 0
+                && profiles.licenseExperience(player.getUUID()) != 123,
+            "Previous did not wrap or OK failed to replace the existing license");
+        h.assertTrue(terminal.changeTopLevelFunction(player, 1)
+                && terminal.enterSelectedFunction(player)
+                && first.equals(profiles.licenseManufacturer(player.getUUID())),
+            "Next did not wrap to the first manufacturer");
         h.succeed();
     }
 

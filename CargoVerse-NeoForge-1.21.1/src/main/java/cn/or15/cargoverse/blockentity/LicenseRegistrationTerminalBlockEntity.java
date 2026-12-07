@@ -22,11 +22,14 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+
+import java.util.Objects;
 
 /** Registration contract is selected by the bound trade point; registration grants the manufacturer's printed starter blueprint. */
 public final class LicenseRegistrationTerminalBlockEntity extends BlockEntity
@@ -40,6 +43,7 @@ public final class LicenseRegistrationTerminalBlockEntity extends BlockEntity
     public static final int UNREGISTER_AGREEMENT_PAGE_COUNT = 5;
     private String tradePointId = "";
     private String terminalDisplayName = "";
+    private ResourceLocation creativeManufacturer;
     private int selectedTopLevelFunction;
     private boolean insideSelectedFunction;
     private int functionPage;
@@ -62,7 +66,11 @@ public final class LicenseRegistrationTerminalBlockEntity extends BlockEntity
     }
 
     public String getTradePointId() { return tradePointId; }
-    public boolean tradePointBound() { return !tradePointId.isBlank(); }
+    public boolean creativeOnly() {
+        return getBlockState().getBlock() instanceof LicenseRegistrationTerminalPlaceholderBlock block
+            && block.creativeOnly();
+    }
+    public boolean tradePointBound() { return !creativeOnly() && !tradePointId.isBlank(); }
     public String terminalDisplayName() { return terminalDisplayName; }
     public int selectedTopLevelFunction() { return selectedTopLevelFunction; }
     public boolean insideSelectedFunction() { return insideSelectedFunction; }
@@ -78,7 +86,8 @@ public final class LicenseRegistrationTerminalBlockEntity extends BlockEntity
     public boolean cancellationComplete() { return cancellationComplete; }
     public long uiRevision() { return uiRevision; }
 
-    public boolean changeTopLevelFunction(int delta) {
+    public boolean changeTopLevelFunction(ServerPlayer player, int delta) {
+        if (creativeOnly()) return player.isCreative() && changeCreativeManufacturer(delta);
         if (!tradePointBound() || delta == 0 || cancellationComplete
             || registrationComplete()) return false;
         if (insideSelectedFunction) {
@@ -106,6 +115,11 @@ public final class LicenseRegistrationTerminalBlockEntity extends BlockEntity
     }
 
     public boolean enterSelectedFunction(ServerPlayer player) {
+        if (creativeOnly()) {
+            if (player.isCreative() && creativeManufacturer == null) changeCreativeManufacturer(0);
+            player.displayClientMessage(PlayerRegistrationService.registerCreative(player, creativeManufacturer), false);
+            return player.isCreative();
+        }
         if (!tradePointBound()) return false;
         if (!insideSelectedFunction) {
             insideSelectedFunction = true;
@@ -144,6 +158,7 @@ public final class LicenseRegistrationTerminalBlockEntity extends BlockEntity
         return true;
     }
     @Override public void bindTradePointInstance(String id) {
+        if (creativeOnly()) return;
         String normalized = TradePointIds.normalize(id);
         if (normalized.equals(this.tradePointId)) return;
         this.tradePointId = normalized;
@@ -157,7 +172,7 @@ public final class LicenseRegistrationTerminalBlockEntity extends BlockEntity
     }
 
     @Override public String boundTradePointInstanceId() {
-        return TradePointIds.normalize(this.tradePointId);
+        return tradePointBound() ? TradePointIds.normalize(this.tradePointId) : "";
     }
 
     @Override public boolean isWorldUiStructureValid() {
@@ -172,12 +187,12 @@ public final class LicenseRegistrationTerminalBlockEntity extends BlockEntity
             : net.minecraft.core.Direction.NORTH;
         return WorldUiTargetCache.snapshot(this,
             LicenseRegistrationTerminalWorldUi.DEFINITION_ID, uiRevision, 0,
-            () -> LicenseRegistrationTerminalSurfaces.create(worldPosition, facing));
+            () -> LicenseRegistrationTerminalSurfaces.create(worldPosition, facing, creativeOnly()));
     }
 
     @Override public void onLoad() {
         super.onLoad();
-        TradePointTerminalBindingService.trackLoaded(this);
+        if (!creativeOnly()) TradePointTerminalBindingService.trackLoaded(this);
         refreshDisplay();
     }
 
@@ -185,6 +200,7 @@ public final class LicenseRegistrationTerminalBlockEntity extends BlockEntity
         super.saveAdditional(tag, registries);
         tag.putString("TradePointId", tradePointId);
         tag.putString("UiTerminalDisplayName", terminalDisplayName);
+        if (creativeManufacturer != null) tag.putString("CreativeManufacturer", creativeManufacturer.toString());
         tag.putInt("UiSelectedTopLevelFunction", selectedTopLevelFunction);
         tag.putBoolean("UiInsideSelectedFunction", insideSelectedFunction);
         tag.putInt("UiFunctionPage", functionPage);
@@ -198,6 +214,8 @@ public final class LicenseRegistrationTerminalBlockEntity extends BlockEntity
         super.loadAdditional(tag, registries);
         tradePointId = TradePointIds.normalize(tag.getString("TradePointId"));
         terminalDisplayName = normalizeDisplayName(tag.getString("UiTerminalDisplayName"));
+        creativeManufacturer = tag.contains("CreativeManufacturer")
+            ? ResourceLocation.tryParse(tag.getString("CreativeManufacturer")) : null;
         selectedTopLevelFunction = Math.floorMod(
             tag.getInt("UiSelectedTopLevelFunction"), TOP_LEVEL_FUNCTION_COUNT);
         insideSelectedFunction = tag.getBoolean("UiInsideSelectedFunction");
@@ -228,12 +246,35 @@ public final class LicenseRegistrationTerminalBlockEntity extends BlockEntity
 
     private void refreshDisplay(boolean force) {
         if (!(level instanceof ServerLevel serverLevel)) return;
+        if (creativeOnly()) {
+            changeCreativeManufacturer(0);
+            return;
+        }
         String next = RegistrationPointResolver.resolve(serverLevel, tradePointId)
             .map(resolved -> resolved.definition().displayName()).orElse("");
         next = normalizeDisplayName(next);
         if (!force && next.equals(terminalDisplayName)) return;
         terminalDisplayName = next;
         markWorldUiChanged();
+    }
+
+    private boolean changeCreativeManufacturer(int delta) {
+        var choices = PlayerRegistrationService.creativeOptions();
+        int current = 0;
+        while (current < choices.size()
+            && !choices.get(current).manufacturer().id().equals(creativeManufacturer)) {
+            current++;
+        }
+        var manufacturer = choices.isEmpty() ? null : choices.get(
+            current == choices.size() ? 0 : Math.floorMod(current + delta, choices.size())).manufacturer();
+        var next = manufacturer == null ? null : manufacturer.id();
+        String name = manufacturer == null ? "" : normalizeDisplayName(
+            manufacturer.displayName().toComponent().getString());
+        if (Objects.equals(next, creativeManufacturer) && name.equals(terminalDisplayName)) return false;
+        creativeManufacturer = next;
+        terminalDisplayName = name;
+        markWorldUiChanged();
+        return true;
     }
 
     private void markWorldUiChanged() {

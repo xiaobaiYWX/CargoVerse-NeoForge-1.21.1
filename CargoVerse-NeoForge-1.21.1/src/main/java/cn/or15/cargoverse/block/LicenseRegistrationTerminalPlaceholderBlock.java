@@ -54,19 +54,24 @@ public final class LicenseRegistrationTerminalPlaceholderBlock
     private static final VoxelShape BACK_HALF_EAST = Block.box(0, 0, 0, 8, 16, 16);
     private static final VoxelShape BACK_HALF_SOUTH = Block.box(0, 0, 0, 16, 16, 8);
     private static final VoxelShape BACK_HALF_WEST = Block.box(8, 0, 0, 16, 16, 16);
+    private final boolean creativeOnly;
 
-    public LicenseRegistrationTerminalPlaceholderBlock() {
+    public LicenseRegistrationTerminalPlaceholderBlock(boolean creativeOnly) {
         super(Properties.of().mapColor(MapColor.METAL).strength(3.0F, 6.0F)
             .sound(SoundType.METAL).noOcclusion());
+        this.creativeOnly = creativeOnly;
         registerDefaultState(stateDefinition.any().setValue(FACING, Direction.NORTH)
             .setValue(PART, Part.CONTROLLER));
     }
 
     @Override protected MapCodec<? extends LicenseRegistrationTerminalPlaceholderBlock> codec() {
-        return simpleCodec(properties -> new LicenseRegistrationTerminalPlaceholderBlock());
+        return simpleCodec(properties -> new LicenseRegistrationTerminalPlaceholderBlock(creativeOnly));
     }
 
+    public boolean creativeOnly() { return creativeOnly; }
+
     @Override public BlockState getStateForPlacement(BlockPlaceContext context) {
+        if (creativeOnly && context.getPlayer() != null && !context.getPlayer().isCreative()) return null;
         Direction facing = context.getHorizontalDirection().getOpposite();
         BlockPos controller = context.getClickedPos();
         for (Part part : Part.values()) {
@@ -93,7 +98,7 @@ public final class LicenseRegistrationTerminalPlaceholderBlock
         for (Part part : Part.values()) {
             if (part == Part.CONTROLLER) continue;
             BlockState current = level.getBlockState(part.position(controller, facing));
-            if (!current.canBeReplaced() && !isExpectedPart(current, facing, part)) return false;
+            if (!current.canBeReplaced() && !isExpectedPart(current, root.getBlock(), facing, part)) return false;
         }
         for (Part part : Part.values()) {
             if (part != Part.CONTROLLER) level.setBlock(part.position(controller, facing),
@@ -176,7 +181,7 @@ public final class LicenseRegistrationTerminalPlaceholderBlock
                                                                  BlockState partState) {
         BlockPos controller = controllerPosition(partPos, partState);
         BlockState state = level.getBlockState(controller);
-        return isExpectedPart(state, partState.getValue(FACING), Part.CONTROLLER)
+        return isExpectedPart(state, this, partState.getValue(FACING), Part.CONTROLLER)
             ? Optional.of(controller) : Optional.empty();
     }
 
@@ -197,8 +202,8 @@ public final class LicenseRegistrationTerminalPlaceholderBlock
             .below(part.localY).relative(facing.getOpposite(), -part.localDepth);
     }
 
-    private static boolean isExpectedPart(BlockState state, Direction facing, Part part) {
-        return state.getBlock() instanceof LicenseRegistrationTerminalPlaceholderBlock
+    private static boolean isExpectedPart(BlockState state, Block block, Direction facing, Part part) {
+        return state.is(block)
             && state.getValue(FACING) == facing && state.getValue(PART) == part;
     }
 

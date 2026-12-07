@@ -170,7 +170,11 @@ public final class ModBlocks {
     public static final DeferredHolder<Block, Block>
         LICENSE_REGISTRATION_TERMINAL_PLACEHOLDER = BLOCKS.register(
             "license_registration_terminal_placeholder",
-            LicenseRegistrationTerminalPlaceholderBlock::new);
+            () -> new LicenseRegistrationTerminalPlaceholderBlock(false));
+
+    public static final DeferredHolder<Block, Block> CREATIVE_SHIPPING_REGISTRAR =
+        BLOCKS.register("creative_shipping_registrar",
+            () -> new LicenseRegistrationTerminalPlaceholderBlock(true));
 
     public static final DeferredHolder<Block, Block> CARGO_BLOCK_BLACK =
         registerCargoBlock("cargo_block_black", MapColor.COLOR_BLACK);

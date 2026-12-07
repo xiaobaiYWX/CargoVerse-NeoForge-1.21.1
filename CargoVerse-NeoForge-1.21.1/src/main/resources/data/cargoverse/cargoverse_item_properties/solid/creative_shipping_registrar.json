@@ -1,0 +1,8 @@
+{
+  "schema_version": 3,
+  "form": "solid",
+  "mass_per_item": 0,
+  "decal": "cargoverse:decal_none",
+  "admission_policy": "blocked",
+  "transport_conditions": {}
+}

@@ -15,7 +15,7 @@ public final class LicenseRegistrationTerminalSurfaces {
     private static final Vec3 PIVOT = new Vec3(12.0D, 20.75D, 21.0D);
     private static final double ANGLE = 22.5D;
 
-    public static List<SurfaceAnchor> create(BlockPos controller, Direction facing) {
+    public static List<SurfaceAnchor> create(BlockPos controller, Direction facing, boolean creativeOnly) {
         List<SurfaceAnchor> surfaces = new ArrayList<>();
         surfaces.add(anchor(controller, facing,
             LicenseRegistrationTerminalWorldUi.SPLIT_FLAP,
@@ -29,9 +29,11 @@ public final class LicenseRegistrationTerminalSurfaces {
         surfaces.add(button(controller, facing,
             LicenseRegistrationTerminalWorldUi.NEXT,
             new Vec3(2.5D, 13.5D, 13.75D)));
-        surfaces.add(button(controller, facing,
-            LicenseRegistrationTerminalWorldUi.RETURN,
-            new Vec3(28.0D, 21.0D, 12.75D)));
+        if (!creativeOnly) {
+            surfaces.add(button(controller, facing,
+                LicenseRegistrationTerminalWorldUi.RETURN,
+                new Vec3(28.0D, 21.0D, 12.75D)));
+        }
         surfaces.add(button(controller, facing,
             LicenseRegistrationTerminalWorldUi.CONFIRM,
             new Vec3(28.0D, 25.0D, 12.75D)));

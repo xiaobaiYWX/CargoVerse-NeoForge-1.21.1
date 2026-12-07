@@ -7,6 +7,7 @@ import cn.or15.cargoverse.block.ContainerLoaderBlock;
 import cn.or15.cargoverse.block.LicenseRegistrationTerminalPlaceholderBlock;
 import cn.or15.cargoverse.block.TradePointDisplayPanelBlock;
 import cn.or15.cargoverse.block.WarehouseInformationCabinetBlock;
+import cn.or15.cargoverse.blockentity.LicenseRegistrationTerminalBlockEntity;
 import cn.or15.cargoverse.blockentity.TradePointInformationCabinetBlockEntity;
 import cn.or15.cargoverse.network.ServerPacketValidation;
 import cn.or15.cargoverse.playertrade.PlayerTradeFacilityAccess;
@@ -36,8 +37,8 @@ public final class TradePointTerminalBindingService {
             || state.getBlock() instanceof CargoLocatorBlock
             || state.getBlock() instanceof WarehouseInformationCabinetBlock
             || state.getBlock() instanceof CargoManufacturingPlatformBlock
-            || state.getBlock()
-                instanceof LicenseRegistrationTerminalPlaceholderBlock;
+            || (state.getBlock() instanceof LicenseRegistrationTerminalPlaceholderBlock registration
+                && !registration.creativeOnly());
     }
 
     public static BlockEntity resolve(ServerPlayer player, BlockPos clicked, BlockState state) {
@@ -49,6 +50,8 @@ public final class TradePointTerminalBindingService {
     public static boolean canEdit(ServerPlayer player, BlockEntity terminal) {
         if (!(terminal instanceof TradePointInstanceBindingTarget)
             || !player.isAlive() || terminal.isRemoved() || terminal.getLevel() != player.serverLevel()) return false;
+        if (terminal instanceof LicenseRegistrationTerminalBlockEntity registration
+            && registration.creativeOnly()) return false;
         ServerLevel level = player.serverLevel();
         BlockPos pos = terminal.getBlockPos();
         if (!ServerPacketValidation.canEditAdministrativeBlock(player, pos)
@@ -93,6 +96,8 @@ public final class TradePointTerminalBindingService {
 
     public static boolean needsInitialization(BlockEntity terminal) {
         return terminal instanceof TradePointInstanceBindingTarget target
+            && !(terminal instanceof LicenseRegistrationTerminalBlockEntity registration
+                && registration.creativeOnly())
             && !terminal.getPersistentData().getBoolean(INITIALIZED)
             && target.boundTradePointInstanceId().isBlank();
     }

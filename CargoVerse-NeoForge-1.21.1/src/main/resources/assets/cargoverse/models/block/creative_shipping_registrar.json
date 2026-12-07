@@ -1,0 +1,7 @@
+{
+  "parent": "cargoverse:block/license_registration_terminal_placeholder",
+  "textures": {
+    "0": "cargoverse:block/creative_shipping_registrar",
+    "particle": "cargoverse:block/creative_shipping_registrar"
+  }
+}

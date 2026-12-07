@@ -113,7 +113,7 @@ class WorldUiTerminalSurfaceMatrixTest {
             new Terminal("license_registration_terminal",
                 LicenseRegistrationTerminalWorldUi.DEFINITION_ID,
                 facing -> LicenseRegistrationTerminalSurfaces.create(
-                    CONTROLLER, facing))
+                    CONTROLLER, facing, false))
         );
     }
 

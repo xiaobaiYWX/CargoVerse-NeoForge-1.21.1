@@ -4,7 +4,7 @@ import cn.or15.cargoverse.client.worldui.WorldUiViewState;
 
 /** Presentation data shown by the registration terminal's instruments. */
 public record LicenseRegistrationTerminalViewState(long revision,
-    String displayName, boolean tradePointBound,
+    String displayName, boolean tradePointBound, boolean creativeOnly,
     int selectedFunction, boolean insideFunction,
     int functionPage, boolean registrationAlreadyRegistered,
     boolean registrationComplete, String registrationLicenseType,

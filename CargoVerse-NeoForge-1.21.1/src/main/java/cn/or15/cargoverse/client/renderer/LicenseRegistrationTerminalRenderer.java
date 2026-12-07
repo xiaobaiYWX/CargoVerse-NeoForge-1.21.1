@@ -37,6 +37,8 @@ public final class LicenseRegistrationTerminalRenderer
     implements BlockEntityRenderer<LicenseRegistrationTerminalBlockEntity> {
     private static final PartialModel BODY =
         ModPartialModels.block("license_registration_terminal_placeholder");
+    private static final PartialModel CREATIVE_BODY =
+        ModPartialModels.block("creative_shipping_registrar");
     private static final SplitFlapDisplay SPLIT_FLAP = new SplitFlapDisplay(
         20, SplitFlapDisplay.Alignment.LEFT,
         InstrumentInfo.localized("split_flap"));
@@ -68,7 +70,7 @@ public final class LicenseRegistrationTerminalRenderer
         poseStack.mulPose(Axis.YP.rotationDegrees(rotationDegrees(
             state.getValue(LicenseRegistrationTerminalPlaceholderBlock.FACING))));
         poseStack.translate(-0.5D, 0.0D, -0.5D);
-        CachedBuffers.partial(BODY, state).light(packedLight)
+        CachedBuffers.partial(terminal.creativeOnly() ? CREATIVE_BODY : BODY, state).light(packedLight)
             .renderInto(poseStack, buffers.getBuffer(RenderType.cutout()));
         poseStack.popPose();
 
@@ -89,14 +91,11 @@ public final class LicenseRegistrationTerminalRenderer
                 renderOrigin, clientLevel,
                 LicenseRegistrationTerminalWorldUi.DEFINITION_ID,
                 terminal.getBlockPos(), state, poseStack, buffers, packedLight);
-            WorldUiLargeButtonComponentRenderer.renderPlaced(
-                LicenseRegistrationTerminalWorldUi.RETURN,
-                target.requireSurface(
-                    LicenseRegistrationTerminalWorldUi.RETURN.buttonId()),
-                renderOrigin, clientLevel,
-                LicenseRegistrationTerminalWorldUi.DEFINITION_ID,
-                terminal.getBlockPos(), state, poseStack, buffers, font,
-                packedLight);
+            target.surface(LicenseRegistrationTerminalWorldUi.RETURN.buttonId())
+                .ifPresent(surface -> WorldUiLargeButtonComponentRenderer.renderPlaced(
+                    LicenseRegistrationTerminalWorldUi.RETURN, surface, renderOrigin, clientLevel,
+                    LicenseRegistrationTerminalWorldUi.DEFINITION_ID,
+                    terminal.getBlockPos(), state, poseStack, buffers, font, packedLight));
             WorldUiLargeButtonComponentRenderer.renderPlaced(
                 LicenseRegistrationTerminalWorldUi.CONFIRM,
                 target.requireSurface(
@@ -110,6 +109,7 @@ public final class LicenseRegistrationTerminalRenderer
             new LicenseRegistrationTerminalViewState(terminal.uiRevision(),
                 terminal.terminalDisplayName(),
                 terminal.tradePointBound(),
+                terminal.creativeOnly(),
                 terminal.selectedTopLevelFunction(),
                 terminal.insideSelectedFunction(),
                 terminal.functionPage(),
@@ -133,7 +133,10 @@ public final class LicenseRegistrationTerminalRenderer
     private static void renderCanvas(WorldUiRenderContext context,
                                      LicenseRegistrationTerminalViewState state) {
         if (context.surfaceId().equals(LicenseRegistrationTerminalWorldUi.SPLIT_FLAP)) {
-            SPLIT_FLAP.renderAnimated(context, state.displayName(),
+            String title = state.creativeOnly()
+                ? Component.translatable("display.cargoverse.creative_shipping_registrar").getString()
+                : state.displayName();
+            SPLIT_FLAP.renderAnimated(context, title,
                 new SurfaceRect(0, 0, 176, 24), 0.0002D,
                 SPLIT_FLAP_ANIMATIONS.stateFor(state.animationKey()));
         } else if (context.surfaceId().equals(LicenseRegistrationTerminalWorldUi.MICROFICHE)) {
@@ -147,6 +150,12 @@ public final class LicenseRegistrationTerminalRenderer
 
     private static MicrofichePage microfichePage(
         LicenseRegistrationTerminalViewState state) {
+        if (state.creativeOnly()) {
+            String text = state.displayName().isBlank()
+                ? Component.translatable("message.cargoverse.registration.unavailable").getString()
+                : state.displayName();
+            return new MicrofichePage(PageKind.CREATIVE, text, 0);
+        }
         if (!state.tradePointBound()) {
             return translatedPage(PageKind.TOP_LEVEL,
                 "display.cargoverse.license_registration.unbound", 0);
@@ -209,6 +218,8 @@ public final class LicenseRegistrationTerminalRenderer
                 page.pageIndex() == 0 ? 0.78F : 0.70F, 0.53F, offsetY, outward);
             case REGISTRATION -> MicroficheReader.drawDocumentPage(context, viewport, page.text(),
                 page.pageIndex() == 0 ? 0.72F : 0.66F, 0.48F, offsetY, outward);
+            case CREATIVE -> MicroficheReader.drawTextPage(context, viewport, page.text(),
+                1.4F, true, true, offsetY, outward);
             case SUCCESS -> MicroficheReader.drawTextPage(context, viewport, page.text(),
                 0.62F, true, true, offsetY, outward);
             case TOP_LEVEL -> MicroficheReader.drawTextPage(context, viewport, page.text(),
@@ -235,7 +246,7 @@ public final class LicenseRegistrationTerminalRenderer
         };
     }
 
-    private enum PageKind { TOP_LEVEL, REGISTRATION, CANCELLATION, SUCCESS }
+    private enum PageKind { TOP_LEVEL, REGISTRATION, CANCELLATION, SUCCESS, CREATIVE }
 
     private record MicrofichePage(PageKind kind, String text, int pageIndex) {
     }

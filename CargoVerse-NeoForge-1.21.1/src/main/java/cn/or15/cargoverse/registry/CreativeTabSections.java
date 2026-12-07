@@ -134,6 +134,7 @@ public enum CreativeTabSections {
 
     private static void administration(CreativeModeTab.Output output) {
         output.accept(ModItems.CARGO_BLUEPRINT_PRINTER.get());
+        output.accept(ModItems.CREATIVE_SHIPPING_REGISTRAR.get());
         output.accept(ModItems.FOUNDATION_EXTENSION_MARKER.get());
         output.accept(ModItems.FOUNDATION_FILL_MARKER.get());
         output.accept(ModItems.CARGO_MASS_PLACEHOLDER.get());

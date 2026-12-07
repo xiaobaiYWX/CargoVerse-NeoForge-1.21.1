@@ -59,9 +59,9 @@ public final class LicenseRegistrationTerminalWorldUi {
         var builder = WorldUiButtonSet.builder(DEFINITION_ID,
             LicenseRegistrationTerminalBlockEntity.class);
         PREVIOUS.install(builder, id("previous_function"),
-            (context, terminal) -> result(terminal.changeTopLevelFunction(-1)));
+            (context, terminal) -> result(terminal.changeTopLevelFunction(context.player(), -1)));
         NEXT.install(builder, id("next_function"),
-            (context, terminal) -> result(terminal.changeTopLevelFunction(1)));
+            (context, terminal) -> result(terminal.changeTopLevelFunction(context.player(), 1)));
         RETURN.install(builder, id("return"),
             (context, terminal) -> result(terminal.returnToTopLevel()));
         CONFIRM.install(builder, id("confirm"),
