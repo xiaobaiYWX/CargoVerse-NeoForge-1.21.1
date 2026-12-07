@@ -1,6 +1,6 @@
 # CargoVerse（万物在途）
 
-这是 CargoVerse **1.0.0-beta.1**（Minecraft NeoForge 1.21.1）的第一版正式文档基线。
+这是 CargoVerse **1.0.0-beta.2**（Minecraft NeoForge 1.21.1）的正式文档。
 
 - [版本基线与使用范围](docs/00阅读导航/01_版本基线.md)
 - [玩家入门与选柜](docs/01玩法指南/README.md)
