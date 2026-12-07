@@ -8,10 +8,8 @@ import cn.or15.cargoverse.cargo.entity.*;
 import cn.or15.cargoverse.currency.CurrencyService;
 import cn.or15.cargoverse.network.CargoTransferOrderPacket;
 import cn.or15.cargoverse.player.PlayerShippingProfileSavedData;
-
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.*;
-
 import java.util.UUID;
 
 /** Species selection uses the same confirmation, claim, revalidation and cancellation lifecycle. */
@@ -185,7 +183,7 @@ final class LivingCargoTransferBackend implements CargoTransferBackend {
         return new CargoTransferPreview(
                 draft.operation(),
                 p.key(),
-                p.name(level),
+                p.name(),
                 p.amount(),
                 CargoMeasure.ENTITIES.massFor(p.amount(), unitMass),
                 p.current(),

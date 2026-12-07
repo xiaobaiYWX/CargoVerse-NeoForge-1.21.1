@@ -82,10 +82,8 @@ public final class PlayerTradeFluidInventory {
             cn.or15.cargoverse.cargo.data.CargoDataReloadListener.INSTANCE.get().registerFluid(identity);
             String id=identity.key().toString();
             var offer=offers.getOrDefault(identity,cn.or15.cargoverse.playertrade.item.ItemTradeOffer.DISABLED);
-            String name = fluid.getHoverName().getString();
-            if (name.length() > 256) name = name.substring(0, 256);
             rows.add(new PlayerWarehouseRow(id, bounded(entry.getValue()),
-                bounded(capacity.get(entry.getKey()) + emptyCapacity), offer.purchasePrice(), offer.salePrice(), offer.purchasesEnabled(), offer.salesEnabled(), name));
+                bounded(capacity.get(entry.getKey()) + emptyCapacity), offer.purchasePrice(), offer.salePrice(), offer.purchasesEnabled(), offer.salesEnabled(), fluid.getHoverName()));
             if(rows.size()>=512) break;
         }
         sampledRows = List.copyOf(rows); sampledAt = now; sampledHandlers = handlers;

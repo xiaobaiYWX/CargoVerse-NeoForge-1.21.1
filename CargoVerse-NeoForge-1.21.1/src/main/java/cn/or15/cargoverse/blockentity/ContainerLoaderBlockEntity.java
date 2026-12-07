@@ -1,5 +1,6 @@
 package cn.or15.cargoverse.blockentity;
 
+import net.minecraft.network.chat.Component;
 import cn.or15.cargoverse.trade.visual.CargoDroneFlight;
 import cn.or15.cargoverse.trade.visual.CargoDroneVisuals;
 import cn.or15.cargoverse.menu.CargoStructurePreviewSnapshot;
@@ -289,7 +290,8 @@ public final class ContainerLoaderBlockEntity extends BlockEntity
         var data=CargoDataReloadListener.INSTANCE.get();
         String key=selectedCargoKey(server);
         var kind=cn.or15.cargoverse.cargo.content.CargoSelectors.kind(key);
-        int step=1;double mass=0;String name="",affixes="";
+        int step=1;double mass=0;String affixes="";
+        Component name=Component.empty();
         if(!ItemCargoKey.NONE.id().equals(key)) {
             if(kind==cn.or15.cargoverse.cargo.content.CargoKind.SOLID) {
                 var good=data.good(ResourceLocation.parse(key)).orElse(null);
@@ -298,11 +300,11 @@ public final class ContainerLoaderBlockEntity extends BlockEntity
                 step=1000;var id=data.fluid(ResourceLocation.parse(key)).orElse(null);
                 if(id!=null) {
                     var properties=data.fluidTransport(id.fluidId());
-                    mass=properties.massPerBucket();affixes=properties.affixIdsRaw();name=new net.neoforged.neoforge.fluids.FluidStack(net.minecraft.core.registries.BuiltInRegistries.FLUID.get(id.fluidId()),1000).getHoverName().getString();
+                    mass=properties.massPerBucket();affixes=properties.affixIdsRaw();name=id.restore(server.registryAccess()).getHoverName();
                 }
             } else {
                 var id=cn.or15.cargoverse.cargo.content.CargoSelectors.entityId(key);
-                name=net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.get(id).getDescription().getString();
+                name=net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.get(id).getDescription();
                 var properties=data.entityProperties(id).orElse(null);
                 if(properties!=null) {mass=properties.transport().unitMass();affixes=properties.transport().affixIdsRaw();}
             }

@@ -1,5 +1,6 @@
 package cn.or15.cargoverse.client.screen;
 
+import cn.or15.cargoverse.client.ItemCargoNames;
 import cn.or15.cargoverse.client.gui.GuiButtonFeedback;
 import cn.or15.cargoverse.cargo.CargoInfoAccess;
 import cn.or15.cargoverse.cargo.CargoInspectionHold;
@@ -121,14 +122,17 @@ public final class CargoInspectionScreen extends CargoScreen {
         text(g,Component.literal(view.name()),131,21,116,0.8F,0xFFFFFFFF,true);
         if(view.living()!=null)CargoInspectionRenderer.health(g,font,view.living(),x+35,y+19);
         ItemCargoIcon.render(g,view.good(),20+x,28+y,32);
-        text(g,view.cargoName().isBlank()?Component.translatable(LANG+"empty"):Component.literal(view.cargoLabel()),36,63,53,0.6F,INK,true);
+        Component cargoLabel = !view.good().equals("none") || !view.cargoName().equals(Component.empty())
+            ? ItemCargoNames.name(view.good(), view.cargoLabel())
+            : Component.translatable(LANG + "empty");
+        text(g,cargoLabel,36,63,53,0.6F,INK,true);
         text(g,Component.literal(view.living()==null?view.quantity():view.living().slots()),35,83,53,0.8F,INK,true);
         if(view.living()!=null) {
             tooltip(Component.translatable(LANG+"minimum_health").append(": ")
                 .append(cn.or15.cargoverse.cargo.transport.model.TransportPresentation.number(view.living().minimumHealth())+" HP"),4,18,60,9,mx,my);
             tooltip(Component.translatable(LANG+"living_space").append(": ").append(view.living().slots()),4,80,60,20,mx,my);
         }
-        tooltip(Component.literal(view.cargoLabel()).append(" · ").append(view.living()==null?view.quantity():view.living().slots()),4,18,60,82,mx,my);
+        tooltip(cargoLabel.copy().append(" · ").append(view.living()==null?view.quantity():view.living().slots()),4,18,60,82,mx,my);
         tooltip(Component.literal(view.name()),70,18,121,15,mx,my);
         field(g,"remaining_space",remainingSpace(view.remainingSpace()),42,mx,my);
         field(g,"mass",Component.literal(view.mass()),64,mx,my);

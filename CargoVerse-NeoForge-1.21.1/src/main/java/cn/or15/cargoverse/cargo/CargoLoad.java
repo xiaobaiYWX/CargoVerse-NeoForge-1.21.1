@@ -1,4 +1,6 @@
 package cn.or15.cargoverse.cargo;
+
+import net.minecraft.network.chat.Component;
 import cn.or15.cargoverse.cargo.content.CargoContent;
 import cn.or15.cargoverse.cargo.content.CargoIdentity;
 import java.util.Objects;
@@ -28,7 +30,7 @@ public record CargoLoad(CargoContent content, CompoundTag affixState, int acquis
     public int units() { return content == null ? 0 : content.amount(); }
     public double cargoMass() { return content == null ? 0 : content.cargoMass(); }
     public int capacityIn(CargoContainerSnapshot container) { return content == null ? 0 : content.capacityIn(container); }
-    public String displayName() { return content == null ? "" : content.displayName(); }
+    public Component displayName() { return content == null ? Component.empty() : content.displayName(); }
     public String currencyId() { return "cargoverse:void_byte"; }
     public String settlementCurrencyId() { return currencyId(); }
     public String purchaseCurrencyId() { return currencyId(); }

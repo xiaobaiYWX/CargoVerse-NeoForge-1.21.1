@@ -1,5 +1,6 @@
 package cn.or15.cargoverse.client.gui.terminal;
 
+import cn.or15.cargoverse.client.ItemCargoNames;
 import cn.or15.cargoverse.client.gui.ItemCargoIcon;
 import cn.or15.cargoverse.client.gui.instrument.*;
 import cn.or15.cargoverse.client.worldui.WorldUiRenderContext;
@@ -32,7 +33,7 @@ public final class CargoAcquisitionDisplay {
                 if(hasCargo)ICON.renderAnimated(context,ItemCargoIcon.monitorIcon(data.cargoGood()),bounds,WorldUiRenderLayers.CONTENT,animation.icon);
                 else ICON.renderEmpty(context,bounds,WorldUiRenderLayers.CONTENT,animation.icon);
             }
-            case "goods_name" -> GOODS.renderAnimated(context,hasCargo?data.cargoName():unavailable,bounds,WorldUiRenderLayers.CONTENT,animation.goods);
+            case "goods_name" -> GOODS.renderAnimated(context,hasCargo?ItemCargoNames.name(data.cargoGood(), data.cargoName()).getString():unavailable,bounds,WorldUiRenderLayers.CONTENT,animation.goods);
             case "container_name" -> CONTAINER.renderAnimated(context,state.bound()&&data.hasContainer()?data.containerName():unavailable,bounds,WorldUiRenderLayers.CONTENT,animation.container);
             case "price" -> {
                 if (state.supplyRemaining() >= 0) {

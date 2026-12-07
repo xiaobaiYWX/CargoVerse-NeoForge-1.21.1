@@ -1,5 +1,7 @@
 package cn.or15.cargoverse.client.screen;
 
+import cn.or15.cargoverse.trade.ItemCargoKey;
+import cn.or15.cargoverse.client.ItemCargoNames;
 import cn.or15.cargoverse.client.gui.ItemCargoIcon;
 import cn.or15.cargoverse.cargo.content.CargoKind;
 import cn.or15.cargoverse.cargo.content.CargoMeasure;
@@ -13,7 +15,6 @@ import net.minecraft.client.gui.components.Button;
 import net.minecraft.network.chat.Component;
 import net.minecraft.Util;
 import net.neoforged.neoforge.network.PacketDistributor;
-
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.util.Locale;
@@ -219,7 +220,8 @@ public final class CargoTransferOrderScreen extends CargoScreen {
             CargoTransferConfirmationLayout.WIDTH, 256);
         drawFitted(g, title, left + 128, top + 3, 240, 0.85F, TEXT);
         ItemCargoIcon.render(g, order.cargoGood(), left + 20, top + 25, 48);
-        drawFitted(g, Component.literal(order.cargoName().isBlank() ? "---" : order.cargoName()),
+        drawFitted(g, ItemCargoKey.NONE.id().equals(ItemCargoKey.normalize(order.cargoGood()))
+            ? Component.literal("---") : ItemCargoNames.name(order.cargoGood(), order.cargoName()),
             left + 45, top + 83, 73, 0.75F, TEXT);
         drawFitted(g, order.cargoGood().isBlank() ? Component.literal("---")
                 : Component.translatable(LANG + (supply() ? "quantity_supply" : loading() ? "quantity_load" : "quantity_unload"), transferQuantity()),

@@ -1,5 +1,7 @@
 package cn.or15.cargoverse.client.screen;
 
+import net.minecraft.network.chat.Component;
+
 import static org.junit.jupiter.api.Assertions.*;
 import cn.or15.cargoverse.playertrade.PlayerWarehouseRow;
 import java.util.List;
@@ -10,18 +12,18 @@ class WarehouseGoodsViewTest {
     private static final PlayerWarehouseRow BREAD = row("minecraft:bread", "面包", 30, 2, 9);
     private static final PlayerWarehouseRow CARROT = row("minecraft:carrot", "胡萝卜", 0, 1, 1);
     private static PlayerWarehouseRow row(String id, String name, int units, int buy, int sell) {
-        return new PlayerWarehouseRow(id, units, 128, buy, sell, true, true, name);
+        return new PlayerWarehouseRow(id, units, 128, buy, sell, true, true, Component.literal(name));
     }
     private static List<PlayerWarehouseRow> query(String text, WarehouseGoodsView.Sort sort, boolean desc, boolean sale) {
         return WarehouseGoodsView.rows(List.of(WHEAT, BREAD, CARROT), text, sort, desc, sale,
-            PlayerWarehouseRow::displayName, id -> id.endsWith("wheat") ? "agriculture 农业物资" : "food 食品与食材");
+            WarehouseGoodsView::name, id -> id.endsWith("wheat") ? "agriculture 农业物资" : "food 食品与食材");
     }
     @Test void saleEditorKeepsSoldOutOffersUntilDelisted() {
         assertEquals(3, query("", WarehouseGoodsView.Sort.NAME, false, true).size());
         assertEquals(List.of(CARROT), query("carrot", WarehouseGoodsView.Sort.NAME, false, true));
         var delisted = new PlayerWarehouseRow(CARROT.cargoGoodId(), 0, 128, 1, 0, true, false, CARROT.displayName());
         assertTrue(WarehouseGoodsView.rows(List.of(delisted), "", WarehouseGoodsView.Sort.NAME, false, true,
-            PlayerWarehouseRow::displayName, id -> "").isEmpty());
+            WarehouseGoodsView::name, id -> "").isEmpty());
         assertEquals(2, query("", WarehouseGoodsView.Sort.NAME, false, false).size());
         assertTrue(query("carrot", WarehouseGoodsView.Sort.NAME, false, false).isEmpty());
     }
@@ -40,7 +42,7 @@ class WarehouseGoodsViewTest {
         var a = row("test:a", "Same", 1, 1, 1);
         var b = row("test:b", "Same", 1, 1, 1);
         var sorted = WarehouseGoodsView.rows(List.of(b, a), "", WarehouseGoodsView.Sort.NAME, true, true,
-            PlayerWarehouseRow::displayName, id -> "");
+            WarehouseGoodsView::name, id -> "");
         assertEquals(List.of(a, b), sorted);
         assertThrows(UnsupportedOperationException.class, () -> sorted.clear());
     }

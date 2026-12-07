@@ -1,11 +1,13 @@
 package cn.or15.cargoverse.cargo.data;
+
+import net.minecraft.network.chat.Component;
 import cn.or15.cargoverse.cargo.item.ItemCargoIdentity;
 import cn.or15.cargoverse.cargo.transport.ItemTransportSnapshot;
 import cn.or15.cargoverse.trade.CargoClass;
 import java.util.Objects;
 import net.minecraft.resources.ResourceLocation;
 /** Read-only selection derived from an actual item, not a separately defined abstract good. */
-public record ItemCargoOption(ItemCargoIdentity identity, String displayName,
+public record ItemCargoOption(ItemCargoIdentity identity, Component displayName,
                               ItemTransportSnapshot transport) {
     public ItemCargoOption {
         Objects.requireNonNull(identity); Objects.requireNonNull(transport); Objects.requireNonNull(displayName);

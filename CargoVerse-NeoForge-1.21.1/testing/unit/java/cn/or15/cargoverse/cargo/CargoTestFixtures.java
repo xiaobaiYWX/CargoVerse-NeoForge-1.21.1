@@ -10,6 +10,15 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
 /** Native item codecs need vanilla bootstrap; lifecycle assertions still run without a world or server. */
 public final class CargoTestFixtures {
+    // The vanilla chat codec references ItemStack through hover text.
+    public static void bootstrapNameCodec() {
+        net.minecraft.SharedConstants.tryDetectVersion();
+        if (net.neoforged.fml.loading.LoadingModList.get() == null) {
+            net.neoforged.fml.loading.LoadingModList.of(List.of(), List.of(), List.of(), List.of(), java.util.Map.of());
+        }
+        net.minecraft.server.Bootstrap.bootStrap();
+    }
+
     public static CargoContainerSavedData roundTripEquipment(CargoContainerSavedData data) {
         var raw=data.save(new CompoundTag(),null);
         // Native item/registry restoration is exercised by GameTests. This helper isolates metadata/index tests.

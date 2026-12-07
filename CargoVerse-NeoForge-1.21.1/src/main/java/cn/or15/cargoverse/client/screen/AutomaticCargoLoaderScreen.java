@@ -107,8 +107,8 @@ public final class AutomaticCargoLoaderScreen extends CargoMenuScreen<AutomaticC
         if (!selected.isEmpty()) {
             var type = PlayerWarehouseType.require(CargoSelectors.kind(selected).id());
             var row = view.selectedRow;
-            if (row == null) row = new PlayerWarehouseRow(selected, 0, 0, 0, 0, false, false, "");
-            var label = WarehouseGoodsView.name(type, row);
+            if (row == null) row = new PlayerWarehouseRow(selected, 0, 0, 0, 0, false, false, Component.empty());
+            var label = WarehouseGoodsView.name(row);
             graphics.drawString(font, font.plainSubstrByWidth(label, 119), leftPos + 99, topPos + OPTIONS_Y + 5, 0xFFF0D6, true);
         }
 
@@ -147,7 +147,7 @@ public final class AutomaticCargoLoaderScreen extends CargoMenuScreen<AutomaticC
         super.render(graphics, mouseX, mouseY, partial);
         var row = rowAt(mouseX, mouseY);
         if (row != null) {
-            graphics.renderComponentTooltip(font, List.of(Component.literal(WarehouseGoodsView.name(menu.warehouseType(), row)),
+            graphics.renderComponentTooltip(font, List.of(Component.literal(WarehouseGoodsView.name(row)),
                 Component.literal(CargoSelectors.quantity(row.cargoGoodId(), row.units()))), mouseX, mouseY);
             return;
         }
@@ -218,7 +218,7 @@ public final class AutomaticCargoLoaderScreen extends CargoMenuScreen<AutomaticC
             view.sort = sort;
             view.descending = descending;
             view.rows = WarehouseGoodsView.rows(rows, search, sort == 1 ? WarehouseGoodsView.Sort.QUANTITY : WarehouseGoodsView.Sort.NAME,
-                descending, false, row -> WarehouseGoodsView.name(view.type, row),
+                descending, false, WarehouseGoodsView::name,
                 key -> view.type == PlayerWarehouseType.SOLID ? WarehouseGoodsView.classification(key) : view.type.id());
             if (sort == 2) {
                 var comparator = Comparator.comparing(PlayerWarehouseRow::cargoGoodId);

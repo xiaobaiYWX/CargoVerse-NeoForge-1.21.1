@@ -1,5 +1,6 @@
 package cn.or15.cargoverse.network;
 
+import cn.or15.cargoverse.cargo.content.CargoName;
 import cn.or15.cargoverse.CargoVerseMod;
 import cn.or15.cargoverse.menu.AutomaticCargoLoaderMenu;
 import cn.or15.cargoverse.menu.PlayerTradeInventoryMenu;
@@ -27,7 +28,7 @@ public record PlayerTradeGoodsSnapshotPacket(int containerId, List<PlayerWarehou
             buffer.writeVarInt(packet.rows.size());
             for (var row : packet.rows) {
                 buffer.writeUtf(row.cargoGoodId(), 256);
-                buffer.writeUtf(row.displayName(), 256);
+                CargoName.write(buffer, row.displayName());
                 buffer.writeVarInt(row.units());
                 buffer.writeVarInt(row.capacity());
                 buffer.writeVarInt(row.purchasePrice());
@@ -44,7 +45,8 @@ public record PlayerTradeGoodsSnapshotPacket(int containerId, List<PlayerWarehou
             if (count < 0 || count > MAX_ROWS) throw new IllegalArgumentException("Invalid goods row count");
             var rows = new ArrayList<PlayerWarehouseRow>(count);
             for (int i = 0; i < count; i++) {
-                String key = buffer.readUtf(256), name = buffer.readUtf(256);
+                String key = buffer.readUtf(256);
+                var name = CargoName.read(buffer);
                 rows.add(new PlayerWarehouseRow(key, buffer.readVarInt(), buffer.readVarInt(),
                     buffer.readVarInt(), buffer.readVarInt(),
                     buffer.readBoolean(), buffer.readBoolean(), name,buffer.readVarInt()));

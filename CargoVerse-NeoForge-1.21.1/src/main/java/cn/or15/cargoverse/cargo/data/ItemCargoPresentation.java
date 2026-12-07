@@ -1,14 +1,13 @@
 package cn.or15.cargoverse.cargo.data;
 
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import org.jetbrains.annotations.Nullable;
 
 /** Client presentation only: never part of a cargo's authoritative runtime snapshot. */
-public record ItemCargoPresentation(String displayName, @Nullable ResourceLocation icon) {
+public record ItemCargoPresentation(Component displayName, @Nullable ResourceLocation icon) {
     public ItemCargoPresentation {
-        if (displayName == null || displayName.isBlank() || displayName.length() > ItemCargoPresentationCatalog.MAX_TEXT_LENGTH) {
-            throw new IllegalArgumentException("Invalid cargo good display_name");
-        }
+        java.util.Objects.requireNonNull(displayName, "displayName");
         validateIcon(icon);
     }
 

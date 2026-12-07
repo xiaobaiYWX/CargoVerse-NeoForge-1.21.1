@@ -1,5 +1,6 @@
 package cn.or15.cargoverse.trade;
 
+import net.minecraft.network.chat.Component;
 import cn.or15.cargoverse.playertrade.enclosure.EnclosureAdmission;
 import cn.or15.cargoverse.trade.EnclosureCargoRelease.Release;
 import cn.or15.cargoverse.blockentity.*;
@@ -36,7 +37,7 @@ public final class LivingCargoService {
         public int amount() { return unloading?releases.size():individuals.size(); }
         public boolean allowed() { return reason==null; }
         public String key() { return identity==null?"":identity.key().toString(); }
-        public String name() { return identity==null?"":net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.get(identity.entityType()).getDescription().getString(); }
+        public Component name() { return identity==null?Component.empty():net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.get(identity.entityType()).getDescription(); }
         public double mass() { return amount()==0?0:CargoMeasure.ENTITIES.massFor(amount(),asset.load().content() instanceof LivingCargoLoad living?living.transport().unitMass():definition.transport().unitMass()); }
         public String fingerprint() {
             try {

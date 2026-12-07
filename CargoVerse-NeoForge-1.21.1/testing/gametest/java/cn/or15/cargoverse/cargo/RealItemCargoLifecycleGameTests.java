@@ -1,6 +1,5 @@
 package cn.or15.cargoverse.cargo;
 import cn.or15.cargoverse.cargo.item.ItemCargoLoads;
-
 import cn.or15.cargoverse.cargo.item.*;
 import cn.or15.cargoverse.cargo.transport.*;
 import cn.or15.cargoverse.trade.CargoClass;
@@ -111,7 +110,7 @@ public final class RealItemCargoLifecycleGameTests {
         var viewer=net.neoforged.neoforge.common.util.FakePlayerFactory.get(helper.getLevel(),
             new com.mojang.authlib.GameProfile(source.ownerId(),"PdaTest"));
         var info=CargoInspectionProjection.create(helper.getLevel(),viewer,source);
-        helper.assertTrue(info.cargoName().equals("Named iron") && info.quantity().equals("12 pcs"),"PDA lost component name or item count");
+        helper.assertTrue(info.cargoName().equals(Component.literal("Named iron")) && info.quantity().equals("12 pcs"),"PDA lost component name or item count");
         helper.assertTrue(info.readings().stream().noneMatch(row->row.key().contains("integrity")),
             "Removed integrity still appears on the PDA");
         helper.succeed();

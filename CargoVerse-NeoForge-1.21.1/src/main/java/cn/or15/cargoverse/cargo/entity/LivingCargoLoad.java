@@ -1,5 +1,6 @@
 package cn.or15.cargoverse.cargo.entity;
 
+import net.minecraft.network.chat.Component;
 import cn.or15.cargoverse.cargo.*;
 import cn.or15.cargoverse.cargo.content.*;
 import cn.or15.cargoverse.cargo.transport.ItemTransportSnapshot;
@@ -27,7 +28,7 @@ public record LivingCargoLoad(LivingCargoIdentity identity,List<LivingCargoEntit
     public int usedSpace() { return Math.multiplyExact(amount(),spacePerEntity); }
     public CargoMeasure measure() { return CargoMeasure.ENTITIES; }
     public double cargoMass() { return measure().massFor(amount(),transport.unitMass()); }
-    public String displayName() { return BuiltInRegistries.ENTITY_TYPE.get(identity.entityType()).getDescription().getString(); }
+    public Component displayName() { return BuiltInRegistries.ENTITY_TYPE.get(identity.entityType()).getDescription(); }
     /** Generic quantity displays are in mob; the frozen spatial denominator determines this species' maximum count. */
     public int capacityIn(CargoContainerSnapshot container) { return container.capacityForForm(cn.or15.cargoverse.trade.CargoClass.LIVING)/spacePerEntity; }
     public LivingCargoLoad withSession(TransportSession value) { return new LivingCargoLoad(identity,entities,spacePerEntity,transport,chamber,value); }

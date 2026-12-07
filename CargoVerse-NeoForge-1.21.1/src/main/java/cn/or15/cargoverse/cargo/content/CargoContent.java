@@ -1,5 +1,6 @@
 package cn.or15.cargoverse.cargo.content;
 
+import net.minecraft.network.chat.Component;
 import cn.or15.cargoverse.cargo.CargoContainerSnapshot;
 import cn.or15.cargoverse.cargo.transport.model.TransportSession;
 
@@ -13,7 +14,7 @@ public interface CargoContent {
     CargoContent withSession(TransportSession session);
     double cargoMass();
     default double massPerNativeUnit() { return cargoMass() / amount(); }
-    String displayName();
+    Component displayName();
     int capacityIn(CargoContainerSnapshot container);
     /** Returns null only when the real amount is exhausted; never settles time implicitly. */
     CargoContent removeAmount(int nativeAmount);

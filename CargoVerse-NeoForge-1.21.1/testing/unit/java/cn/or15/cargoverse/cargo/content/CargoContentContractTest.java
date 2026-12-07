@@ -1,5 +1,6 @@
 package cn.or15.cargoverse.cargo.content;
 
+import net.minecraft.network.chat.Component;
 import cn.or15.cargoverse.cargo.*;
 import cn.or15.cargoverse.cargo.item.ItemCargoLoads;
 import cn.or15.cargoverse.cargo.transport.model.*;
@@ -19,7 +20,7 @@ class CargoContentContractTest {
         public TransportSession session() { return TransportSession.draft(TransportProperties.NONE); }
         public CargoContent withSession(TransportSession session) { return this; }
         public double cargoMass() { return measure().massFor(amount, 1); }
-        public String displayName() { return "Test water"; }
+        public Component displayName() { return Component.literal("Test water"); }
         public int capacityIn(CargoContainerSnapshot container) { return 5000; }
         public CargoContent settled(long time) { return this; }
         public CargoContent removeAmount(int count) {
@@ -41,7 +42,7 @@ class CargoContentContractTest {
     @Test void assetEnvelopeAndProportionalCostDoNotDependOnItemPayloads() {
         var original = load();
         assertEquals(1.3, original.cargoMass(), 1e-12);
-        assertEquals("Test water", original.displayName());
+        assertEquals(Component.literal("Test water"), original.displayName());
         var left = CargoLoadMutation.remove(original, 300);
         assertEquals(1000, left.units()); assertEquals(100, left.acquisitionCost());
         assertEquals(original.identity(), left.identity());

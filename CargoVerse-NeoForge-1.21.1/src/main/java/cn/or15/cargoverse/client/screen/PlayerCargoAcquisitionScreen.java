@@ -34,7 +34,7 @@ public final class PlayerCargoAcquisitionScreen extends CargoMenuScreen<PlayerCa
                         int index=scrollRow*5+offset;
                         active=index<menu.rows().size();
                         if(!active)return;
-                        setMessage(ItemCargoNames.name(menu.rows().get(index).key()));
+                        setMessage(ItemCargoNames.name(menu.rows().get(index).key(), menu.rows().get(index).name()));
                     }
                 });
         }
@@ -58,7 +58,7 @@ public final class PlayerCargoAcquisitionScreen extends CargoMenuScreen<PlayerCa
         header(g,8,"market","---");
         header(g,82,"current",selectedRow==null?"---":selectedRow.acquisitionPrice()+" VB");
         header(g,156,"change",change(selectedRow));
-        if(selectedRow!=null)g.drawString(font,font.plainSubstrByWidth(ItemCargoNames.name(selectedRow.key()).getString(),215),leftPos+5,topPos+53,0xffffffff,false);
+        if(selectedRow!=null)g.drawString(font,font.plainSubstrByWidth(ItemCargoNames.name(selectedRow.key(), selectedRow.name()).getString(),215),leftPos+5,topPos+53,0xffffffff,false);
         else g.drawString(font,text("empty"),leftPos+5,topPos+53,0xffffffff,false);
         for(int i=0;i<15;i++) {
             int index=scrollRow*5+i;if(index>=menu.rows().size())break;
@@ -109,7 +109,7 @@ public final class PlayerCargoAcquisitionScreen extends CargoMenuScreen<PlayerCa
             if(GuiButtonFeedback.contains(leftPos+4+(cell%5)*44,topPos+68+(cell/5)*36,40,33,mx,my)) {
                 var row=menu.rows().get(index);
                 String unit=CargoSelectors.kind(row.key()).unit();
-                g.renderComponentTooltip(font,List.of(ItemCargoNames.name(row.key()),
+                g.renderComponentTooltip(font,List.of(ItemCargoNames.name(row.key(), row.name()),
                     Component.literal(row.key()).withStyle(ChatFormatting.DARK_GRAY),
                     Component.translatable("screen.cargoverse.player_cargo_acquisition.unit",row.operationStep()+" "+unit),
                     Component.translatable("screen.cargoverse.player_cargo_acquisition.available",row.unlimited()?text("unlimited").getString():quantity(row))),mx,my);

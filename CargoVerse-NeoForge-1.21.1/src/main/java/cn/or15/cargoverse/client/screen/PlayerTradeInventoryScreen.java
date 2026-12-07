@@ -344,7 +344,7 @@ public final class PlayerTradeInventoryScreen extends CargoMenuScreen<PlayerTrad
     private boolean enabled(PlayerWarehouseRow row) { return saleMode ? row.salesEnabled() : row.purchasesEnabled(); }
     private int price(PlayerWarehouseRow row) { return saleMode ? row.salePrice() : row.purchasePrice(); }
     private String name(PlayerWarehouseRow row) {
-        return WarehouseGoodsView.name(menu.warehouseType(), row);
+        return WarehouseGoodsView.name(row);
     }
     static boolean validPrice(String value) {
         if (value.isEmpty()) return true;

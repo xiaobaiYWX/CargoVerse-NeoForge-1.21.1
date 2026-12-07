@@ -1,7 +1,6 @@
 package cn.or15.cargoverse.trade;
 
 import cn.or15.cargoverse.player.PlayerCareerStatisticsSavedData.TradeKind;
-
 import cn.or15.cargoverse.blockentity.*;
 import cn.or15.cargoverse.cargo.*;
 import cn.or15.cargoverse.cargo.content.*;
@@ -118,7 +117,7 @@ public final class FluidCargoService {
                           int stock,int stockCapacity,int price,double market,double signed,String reason) {
         public boolean allowed() { return reason==null; }
         public String key() { return identity==null?"":identity.key().toString(); }
-        public String name(ServerLevel level) { return identity==null?"":identity.restore(level.registryAccess()).getHoverName().getString(); }
+        public Component name(ServerLevel level) { return identity==null?Component.empty():identity.restore(level.registryAccess()).getHoverName(); }
     }
     public static CargoContainerInstance append(ServerLevel level,CargoContainerInstance asset,FluidCargoIdentity id,int amount,int cost) {
         var data=CargoDataReloadListener.INSTANCE.get();

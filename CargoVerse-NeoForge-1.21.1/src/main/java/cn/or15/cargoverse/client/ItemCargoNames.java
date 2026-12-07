@@ -1,12 +1,18 @@
 package cn.or15.cargoverse.client;
 
 import cn.or15.cargoverse.CargoVerseMod;
-import cn.or15.cargoverse.cargo.data.ItemCargoPresentationCatalog;
+import cn.or15.cargoverse.cargo.content.CargoKind;
+import cn.or15.cargoverse.cargo.content.CargoSelectors;
 import cn.or15.cargoverse.cargo.data.ItemCargoPresentation;
+import cn.or15.cargoverse.cargo.data.ItemCargoPresentationCatalog;
+import cn.or15.cargoverse.client.gui.FluidWarehouseIcon;
 import cn.or15.cargoverse.client.gui.ItemCargoIcon;
+import cn.or15.cargoverse.client.gui.LivingWarehouseIcon;
 import cn.or15.cargoverse.trade.ItemCargoKey;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.item.ItemStack;
 import org.jetbrains.annotations.Nullable;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -20,15 +26,20 @@ public final class ItemCargoNames {
     private static final ItemCargoPresentationCatalog CATALOG = new ItemCargoPresentationCatalog();
     private ItemCargoNames() {}
 
+    public static Component name(String raw, Component exactName) {
+        return exactName.equals(Component.empty()) ? name(raw) : exactName;
+    }
+
     public static Component name(String raw) {
-        if(cn.or15.cargoverse.cargo.content.CargoSelectors.kind(raw)==cn.or15.cargoverse.cargo.content.CargoKind.LIVING) return cn.or15.cargoverse.client.gui.LivingWarehouseIcon.name(raw);
-        if(cn.or15.cargoverse.cargo.content.CargoSelectors.kind(raw).isFluid()) return cn.or15.cargoverse.client.gui.FluidWarehouseIcon.sample(raw).getHoverName();
         String id = ItemCargoKey.normalize(raw);
-        return ItemCargoKey.NONE.id().equals(id) ? Component.translatable("gui.cargoverse.cargo_good.none")
-            : CATALOG.displayName(id).equals(id)
-                ? net.minecraft.core.registries.BuiltInRegistries.ITEM.get(ItemCargoIcon.itemId(id)).getName(
-                    new net.minecraft.world.item.ItemStack(net.minecraft.core.registries.BuiltInRegistries.ITEM.get(ItemCargoIcon.itemId(id))))
-                : Component.literal(CATALOG.displayName(id));
+        if (ItemCargoKey.NONE.id().equals(id)) return Component.translatable("gui.cargoverse.cargo_good.none");
+
+        var kind = CargoSelectors.kind(id);
+        if (kind == CargoKind.LIVING) return LivingWarehouseIcon.name(id);
+        if (kind.isFluid()) return FluidWarehouseIcon.sample(id).getHoverName();
+        var catalogName = CATALOG.displayName(id);
+        if (catalogName != null && !catalogName.equals(Component.empty())) return catalogName;
+        return new ItemStack(BuiltInRegistries.ITEM.get(ItemCargoIcon.itemId(id))).getHoverName();
     }
 
     public static @Nullable ResourceLocation icon(String raw) {

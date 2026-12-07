@@ -1,7 +1,7 @@
 package cn.or15.cargoverse.trade;
 
+import net.minecraft.network.chat.Component;
 import cn.or15.cargoverse.player.PlayerCareerStatisticsSavedData.TradeKind;
-
 import cn.or15.cargoverse.blockentity.*;
 import cn.or15.cargoverse.cargo.*;
 import cn.or15.cargoverse.cargo.content.*;
@@ -9,12 +9,10 @@ import cn.or15.cargoverse.cargo.data.CargoDataReloadListener;
 import cn.or15.cargoverse.cargo.entity.*;
 import cn.or15.cargoverse.currency.CurrencyService;
 import cn.or15.cargoverse.player.PlayerShippingProfileSavedData;
-
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.*;
 import net.minecraft.world.entity.Mob;
-
 import java.util.*;
 
 /**
@@ -43,13 +41,12 @@ public final class NaturalLivingCargoService {
             return identity == null ? "" : identity.key().toString();
         }
 
-        public String name(ServerLevel level) {
+        public Component name() {
             return identity == null
-                    ? ""
+                    ? Component.empty()
                     : net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE
                             .get(identity.entityType())
-                            .getDescription()
-                            .getString();
+                            .getDescription();
         }
     }
 

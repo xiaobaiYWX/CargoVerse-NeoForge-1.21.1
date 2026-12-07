@@ -1,5 +1,6 @@
 package cn.or15.cargoverse.cargo;
 
+import net.minecraft.network.chat.Component;
 import cn.or15.cargoverse.cargo.content.CargoKind;
 import cn.or15.cargoverse.cargo.entity.LivingCargoLoad;
 import cn.or15.cargoverse.cargo.transport.model.*;
@@ -110,7 +111,7 @@ public final class CargoInspectionProjection {
     private static String legacyTemperatureLabel(TransportProperties.Range range) {
         return range.min()==null?"heat_sensitive":range.max()==null?"cold_sensitive":"temperature_sensitive";
     }
-    private static String cargoName(CargoLoad load) {return load.isQuarantined()?"???":load.displayName();}
+    private static Component cargoName(CargoLoad load) {return load.isQuarantined()?Component.literal("???"):load.displayName();}
     private static String quantity(CargoLoad load) {
         return load.content()==null?"0":cn.or15.cargoverse.cargo.content.CargoSelectors.quantity(load.goodId(),load.units());
     }

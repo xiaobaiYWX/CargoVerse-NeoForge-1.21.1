@@ -1,5 +1,6 @@
 package cn.or15.cargoverse.cargo.data;
 
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import org.jetbrains.annotations.Nullable;
 import java.util.LinkedHashMap;
@@ -32,9 +33,9 @@ public final class ItemCargoPresentationCatalog {
         }
     }
 
-    public String displayName(String id) {
+    public @Nullable Component displayName(String id) {
         var entry = entries.get(id);
-        return entry == null ? id : entry.displayName();
+        return entry == null ? null : entry.displayName();
     }
 
     public @Nullable ResourceLocation icon(String id) {

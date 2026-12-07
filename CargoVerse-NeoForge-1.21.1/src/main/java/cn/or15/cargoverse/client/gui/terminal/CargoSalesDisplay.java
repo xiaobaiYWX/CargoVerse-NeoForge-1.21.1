@@ -1,5 +1,6 @@
 package cn.or15.cargoverse.client.gui.terminal;
 
+import cn.or15.cargoverse.client.ItemCargoNames;
 import cn.or15.cargoverse.client.gui.ItemCargoIcon;
 import cn.or15.cargoverse.client.gui.instrument.*;
 import cn.or15.cargoverse.client.worldui.*;
@@ -23,7 +24,7 @@ public final class CargoSalesDisplay {
         String unavailable=state.bound()?"---":TerminalDisplayText.unbound();
         switch(context.surfaceId()) {
             case "goods_icon" -> {if(goods)ICON.renderAnimated(context,ItemCargoIcon.monitorIcon(d.cargoGood()),rect,WorldUiRenderLayers.CONTENT,a.icon);else ICON.renderEmpty(context,rect,WorldUiRenderLayers.CONTENT,a.icon);}
-            case "goods_name" -> GOODS.renderAnimated(context,goods?d.cargoName():unavailable,rect,WorldUiRenderLayers.CONTENT,a.goods);
+            case "goods_name" -> GOODS.renderAnimated(context,goods?ItemCargoNames.name(d.cargoGood(), d.cargoName()).getString():unavailable,rect,WorldUiRenderLayers.CONTENT,a.goods);
             case "container_name" -> CONTAINER.renderAnimated(context,state.bound()&&d.hasContainer()?d.containerName():unavailable,rect,WorldUiRenderLayers.CONTENT,a.container);
             case "price" -> PRICE.renderAnimated(context,goods?d.cargoTotalPrice()+d.currencyName():"---",rect,WorldUiRenderLayers.CONTENT,a.price);
             case "mass" -> MASS.renderAnimated(context,goods?number(d.requestedMass())+"Kpg":"---",rect,WorldUiRenderLayers.CONTENT,a.mass);

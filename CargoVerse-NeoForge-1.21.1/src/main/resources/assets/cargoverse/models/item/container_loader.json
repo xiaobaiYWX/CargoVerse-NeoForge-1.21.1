@@ -7,7 +7,7 @@
   ],
   "textures": {
     "3": "cargoverse:block/trade_terminal/natural/terminal_components_2",
-    "4": "cargoverse:block/trade_terminal/natural/shipping_point_unload",
+    "4": "cargoverse:block/trade_terminal/natural/shipping_point_load",
     "5": "cargoverse:block/trade_terminal/natural/terminal_components_1",
     "6": "cargoverse:block/trade_terminal/natural/miscellaneous",
     "7": "cargoverse:block/trade_terminal/natural/box/box",

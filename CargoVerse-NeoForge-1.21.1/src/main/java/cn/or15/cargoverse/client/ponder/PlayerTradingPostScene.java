@@ -206,7 +206,7 @@ final class PlayerTradingPostScene {
                 "Demo Cargo Container").getString();
             var display = new ContainerLoaderDisplaySnapshot(1, name,
                 loaded == 0 ? ItemCargoKey.NONE.id() : IRON, loaded, 256, 64 + loaded, 0,
-                IRON, Items.IRON_INGOT.getDescription().getString(), "", IRON_COUNT - loaded, IRON_COUNT,
+                IRON, Items.IRON_INGOT.getDescription(), "", IRON_COUNT - loaded, IRON_COUNT,
                 1, EXAMPLE_PRICE_VB, "VB", 1, IRON_COUNT, false).withOperationStep(IRON_COUNT);
             tag.put("LoaderDisplay", display.write());
             tag.putLong("UiRevision", tag.getLong("UiRevision") + 1);

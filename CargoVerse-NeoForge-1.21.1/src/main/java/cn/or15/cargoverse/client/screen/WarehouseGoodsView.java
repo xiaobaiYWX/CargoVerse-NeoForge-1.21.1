@@ -1,10 +1,8 @@
 package cn.or15.cargoverse.client.screen;
 
+import cn.or15.cargoverse.client.ItemCargoNames;
 import cn.or15.cargoverse.playertrade.PlayerWarehouseRow;
-import cn.or15.cargoverse.playertrade.PlayerWarehouseType;
-import cn.or15.cargoverse.client.gui.FluidWarehouseIcon;
 import cn.or15.cargoverse.client.gui.ItemCargoIcon;
-import cn.or15.cargoverse.client.gui.LivingWarehouseIcon;
 import java.util.Arrays;
 import java.util.Comparator;
 import java.util.List;
@@ -15,12 +13,8 @@ import java.util.function.Function;
 public final class WarehouseGoodsView {
     public enum Sort { NAME, QUANTITY, PRICE }
     private WarehouseGoodsView() {}
-    static String name(PlayerWarehouseType type, PlayerWarehouseRow row) {
-        if (type == PlayerWarehouseType.LIVING) return LivingWarehouseIcon.name(row.cargoGoodId()).getString();
-        if (row.cargoGoodId().contains("/variant/") && !row.displayName().isBlank()) return row.displayName();
-        return type == PlayerWarehouseType.LIQUID ? FluidWarehouseIcon.sample(row.cargoGoodId()).getHoverName().getString()
-            : new net.minecraft.world.item.ItemStack(net.minecraft.core.registries.BuiltInRegistries.ITEM
-                .get(ItemCargoIcon.itemId(row.cargoGoodId()))).getHoverName().getString();
+    static String name(PlayerWarehouseRow row) {
+        return ItemCargoNames.name(row.cargoGoodId(), row.displayName()).getString();
     }
 
     static String classification(String key) {

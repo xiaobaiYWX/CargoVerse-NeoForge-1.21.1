@@ -1,5 +1,6 @@
 package cn.or15.cargoverse.cargo.data;
 
+import net.minecraft.network.chat.Component;
 import org.junit.jupiter.api.Test;
 import java.util.Map;
 import static org.junit.jupiter.api.Assertions.*;
@@ -8,58 +9,58 @@ class ItemCargoPresentationCatalogTest {
     @Test
     void duplicateChunkAbortsPendingSnapshotAndKeepsLastCompleteCatalog() {
         var catalog = new ItemCargoPresentationCatalog();
-        catalog.receive(Map.of("test:stable", new ItemCargoPresentation("Stable", null)), true, true);
-        catalog.receive(Map.of("test:next", new ItemCargoPresentation("Next", null)), true, false);
+        catalog.receive(Map.of("test:stable", new ItemCargoPresentation(Component.literal("Stable"), null)), true, true);
+        catalog.receive(Map.of("test:next", new ItemCargoPresentation(Component.literal("Next"), null)), true, false);
         assertThrows(IllegalArgumentException.class, () -> catalog.receive(
-            Map.of("test:next", new ItemCargoPresentation("Overwrite", null)), false, true));
-        catalog.receive(Map.of("test:late", new ItemCargoPresentation("Late", null)), false, true);
-        assertEquals("Stable", catalog.displayName("test:stable"));
-        assertEquals("test:next", catalog.displayName("test:next"));
-        assertEquals("test:late", catalog.displayName("test:late"));
-        catalog.receive(Map.of("test:valid", new ItemCargoPresentation("Valid", null)), true, true);
-        assertEquals("Valid", catalog.displayName("test:valid"));
-        assertEquals("test:stable", catalog.displayName("test:stable"));
+            Map.of("test:next", new ItemCargoPresentation(Component.literal("Overwrite"), null)), false, true));
+        catalog.receive(Map.of("test:late", new ItemCargoPresentation(Component.literal("Late"), null)), false, true);
+        assertEquals(Component.literal("Stable"), catalog.displayName("test:stable"));
+        assertNull(catalog.displayName("test:next"));
+        assertNull(catalog.displayName("test:late"));
+        catalog.receive(Map.of("test:valid", new ItemCargoPresentation(Component.literal("Valid"), null)), true, true);
+        assertEquals(Component.literal("Valid"), catalog.displayName("test:valid"));
+        assertNull(catalog.displayName("test:stable"));
     }
 
     @Test
     void totalLimitRejectsContinuationBeforePublishingOrRetainingTheDraft() {
         var catalog = new ItemCargoPresentationCatalog();
-        catalog.receive(Map.of("test:stable", new ItemCargoPresentation("Stable", null)), true, true);
+        catalog.receive(Map.of("test:stable", new ItemCargoPresentation(Component.literal("Stable"), null)), true, true);
         var maximum = new java.util.LinkedHashMap<String, ItemCargoPresentation>();
         for (int index=0; index<ItemCargoPresentationCatalog.MAX_GOODS; index++)
-            maximum.put("test:item_"+index, new ItemCargoPresentation("Item", null));
+            maximum.put("test:item_"+index, new ItemCargoPresentation(Component.literal("Item"), null));
         catalog.receive(maximum, true, false);
         assertThrows(IllegalArgumentException.class, () -> catalog.receive(
-            Map.of("test:overflow",new ItemCargoPresentation("Overflow",null)),false,true));
+            Map.of("test:overflow",new ItemCargoPresentation(Component.literal("Overflow"),null)),false,true));
         catalog.receive(Map.of(),false,true);
-        assertEquals("Stable",catalog.displayName("test:stable"));
-        assertEquals("test:item_0",catalog.displayName("test:item_0"));
+        assertEquals(Component.literal("Stable"),catalog.displayName("test:stable"));
+        assertNull(catalog.displayName("test:item_0"));
     }
 
     @Test
     void publishesCompleteCatalogAndRemovesDeletedGoodsOnReload() {
         ItemCargoPresentationCatalog catalog = new ItemCargoPresentationCatalog();
         String a = "a:raw_resource/ore", b = "b:raw_resource/ore";
-        catalog.receive(Map.of(a, new ItemCargoPresentation("A ore", null)), true, true);
-        catalog.receive(Map.of(b, new ItemCargoPresentation("B ore", null)), true, false);
-        assertEquals("A ore", catalog.displayName(a));
-        assertEquals(b, catalog.displayName(b));
+        catalog.receive(Map.of(a, new ItemCargoPresentation(Component.literal("A ore"), null)), true, true);
+        catalog.receive(Map.of(b, new ItemCargoPresentation(Component.literal("B ore"), null)), true, false);
+        assertEquals(Component.literal("A ore"), catalog.displayName(a));
+        assertNull(catalog.displayName(b));
         catalog.receive(Map.of(), false, true);
-        assertEquals(a, catalog.displayName(a));
-        assertEquals("B ore", catalog.displayName(b));
+        assertNull(catalog.displayName(a));
+        assertEquals(Component.literal("B ore"), catalog.displayName(b));
         catalog.receive(Map.of(), true, true);
-        assertEquals(b, catalog.displayName(b));
+        assertNull(catalog.displayName(b));
     }
 
     @Test
     void logoutDiscardsBothPublishedAndPendingData() {
         ItemCargoPresentationCatalog catalog = new ItemCargoPresentationCatalog();
         String id = "addon:agriculture/rice";
-        catalog.receive(Map.of(id, new ItemCargoPresentation("Rice", null)), true, true);
-        catalog.receive(Map.of(id, new ItemCargoPresentation("New Rice", null)), true, false);
+        catalog.receive(Map.of(id, new ItemCargoPresentation(Component.literal("Rice"), null)), true, true);
+        catalog.receive(Map.of(id, new ItemCargoPresentation(Component.literal("New Rice"), null)), true, false);
         catalog.clear();
-        catalog.receive(Map.of(id, new ItemCargoPresentation("Stale packet", null)), false, true);
-        assertEquals(id, catalog.displayName(id));
+        catalog.receive(Map.of(id, new ItemCargoPresentation(Component.literal("Stale packet"), null)), false, true);
+        assertNull(catalog.displayName(id));
     }
 
     @Test
@@ -68,22 +69,22 @@ class ItemCargoPresentationCatalogTest {
         String id = "addon:agriculture/rice";
         var oldIcon = net.minecraft.resources.ResourceLocation.parse("addon:textures/gui/rice.png");
         var newIcon = net.minecraft.resources.ResourceLocation.parse("other:textures/gui/rice.png");
-        catalog.receive(Map.of(id, new ItemCargoPresentation("Rice", oldIcon)), true, true);
-        catalog.receive(Map.of(id, new ItemCargoPresentation("New rice", newIcon)), true, false);
+        catalog.receive(Map.of(id, new ItemCargoPresentation(Component.literal("Rice"), oldIcon)), true, true);
+        catalog.receive(Map.of(id, new ItemCargoPresentation(Component.literal("New rice"), newIcon)), true, false);
         assertEquals(oldIcon, catalog.icon(id));
-        assertEquals("Rice", catalog.displayName(id));
+        assertEquals(Component.literal("Rice"), catalog.displayName(id));
         catalog.receive(Map.of(), false, true);
         assertEquals(newIcon, catalog.icon(id));
-        assertEquals("New rice", catalog.displayName(id));
-        catalog.receive(Map.of(id, new ItemCargoPresentation("Rice without icon", null)), true, true);
+        assertEquals(Component.literal("New rice"), catalog.displayName(id));
+        catalog.receive(Map.of(id, new ItemCargoPresentation(Component.literal("Rice without icon"), null)), true, true);
         assertNull(catalog.icon(id));
-        catalog.receive(Map.of(id, new ItemCargoPresentation("Rice", oldIcon)), true, true);
+        catalog.receive(Map.of(id, new ItemCargoPresentation(Component.literal("Rice"), oldIcon)), true, true);
         catalog.receive(Map.of(), true, true);
         assertNull(catalog.icon(id));
-        catalog.receive(Map.of(id, new ItemCargoPresentation("Pending rice", newIcon)), true, false);
+        catalog.receive(Map.of(id, new ItemCargoPresentation(Component.literal("Pending rice"), newIcon)), true, false);
         catalog.clear();
         catalog.receive(Map.of(), false, true);
         assertNull(catalog.icon(id));
-        assertEquals(id, catalog.displayName(id));
+        assertNull(catalog.displayName(id));
     }
 }

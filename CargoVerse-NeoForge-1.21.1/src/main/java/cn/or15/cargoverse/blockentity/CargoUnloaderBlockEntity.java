@@ -255,7 +255,7 @@ public final class CargoUnloaderBlockEntity extends BlockEntity
         var load = asset.load();
         if (!asset.hasCargo() || load.content() == null) {
             return new CargoUnloaderDisplaySnapshot(asset.containerId(), asset.displayName(),
-                ItemCargoKey.NONE.id(), "", 0, asset.container().capacity(), 0, 1, 0, "", requested, false);
+                ItemCargoKey.NONE.id(), Component.empty(), 0, asset.container().capacity(), 0, 1, 0, "", requested, false);
         }
         var content = load.content();
         var measure = content.measure();

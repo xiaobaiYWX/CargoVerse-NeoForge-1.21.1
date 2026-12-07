@@ -1,5 +1,10 @@
 package cn.or15.cargoverse.network;
 
+import cn.or15.cargoverse.cargo.CargoTestFixtures;
+
+import org.junit.jupiter.api.BeforeAll;
+
+import net.minecraft.network.chat.Component;
 import cn.or15.cargoverse.playertrade.PlayerWarehouseRow;
 import cn.or15.cargoverse.playertrade.PlayerWarehouseType;
 import io.netty.buffer.Unpooled;
@@ -12,8 +17,11 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 
 class PlayerTradeGoodsSnapshotPacketTest {
+    @BeforeAll
+    static void bootstrap() { CargoTestFixtures.bootstrapNameCodec(); }
+
     @Test void roundTripsNativeFluidReadingsWithIndependentConnectionBits() {
-        var water = new PlayerWarehouseRow("minecraft:water", 5000, 32000, 0, 0, false, false, "Water");
+        var water = new PlayerWarehouseRow("minecraft:water", 5000, 32000, 0, 0, false, false, Component.translatable("block.minecraft.water"));
         var packet = new PlayerTradeGoodsSnapshotPacket(4, List.of(water), PlayerWarehouseType.LIQUID,
             PlayerWarehouseType.SOLID.bit() | PlayerWarehouseType.LIQUID.bit());
         var buffer = new RegistryFriendlyByteBuf(Unpooled.buffer(), RegistryAccess.EMPTY);
@@ -26,8 +34,8 @@ class PlayerTradeGoodsSnapshotPacketTest {
         } finally { buffer.release(); }
     }
     @Test
-    void roundTripsFullProjectionWithoutComponentPayloadOrTrailingBytes() {
-        var row = new PlayerWarehouseRow("minecraft:iron_ingot", 75, 4096, 4, 7, true, true, "铁锭",16);
+    void roundTripsFullProjectionWithTranslationKeysAndWithoutTrailingBytes() {
+        var row = new PlayerWarehouseRow("minecraft:iron_ingot", 75, 4096, 4, 7, true, true, Component.translatable("item.minecraft.iron_ingot"),16);
         var packet = new PlayerTradeGoodsSnapshotPacket(42, Collections.nCopies(512, row), PlayerWarehouseType.SOLID, 1);
         var buffer = new RegistryFriendlyByteBuf(Unpooled.buffer(), RegistryAccess.EMPTY);
         try {
@@ -55,7 +63,7 @@ class PlayerTradeGoodsSnapshotPacketTest {
     void copiesRowsAndSupportsDisconnectedEmptyVault() {
         var rows = new java.util.ArrayList<PlayerWarehouseRow>();
         var packet = new PlayerTradeGoodsSnapshotPacket(1, rows, PlayerWarehouseType.LIQUID, 1);
-        rows.add(new PlayerWarehouseRow("minecraft:stone", 0, 0, 3, 3, false, false, "Stone"));
+        rows.add(new PlayerWarehouseRow("minecraft:stone", 0, 0, 3, 3, false, false, Component.translatable("block.minecraft.stone")));
         assertEquals(List.of(), packet.rows());
         assertFalse(packet.warehouseType().connected(packet.connectedWarehouses()));
         assertTrue(PlayerWarehouseType.SOLID.connected(packet.connectedWarehouses()));

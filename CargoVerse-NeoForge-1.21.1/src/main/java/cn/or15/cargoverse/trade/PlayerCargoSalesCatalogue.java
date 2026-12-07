@@ -1,5 +1,6 @@
 package cn.or15.cargoverse.trade;
 
+import net.minecraft.network.chat.Component;
 import cn.or15.cargoverse.blockentity.PlayerCargoTerminalBlockEntity;
 import cn.or15.cargoverse.cargo.content.CargoKind;
 import cn.or15.cargoverse.cargo.content.CargoMeasure;
@@ -13,7 +14,7 @@ import java.util.List;
 
 /** All explicitly listed sales, independent of any container or loading-area scan. */
 public final class PlayerCargoSalesCatalogue {
-    public record Offer(String key, String name, int stock, int operationStep, int price, double unitMass) {
+    public record Offer(String key, Component name, int stock, int operationStep, int price, double unitMass) {
         public CargoMeasure measure() { return new CargoMeasure(CargoSelectors.kind(key).unit(), operationStep); }
         public double massFor(int amount) { return CargoSelectors.kind(key).measure().massFor(amount, unitMass); }
     }

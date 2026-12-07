@@ -1,22 +1,30 @@
 package cn.or15.cargoverse.network;
 
+import cn.or15.cargoverse.cargo.CargoTestFixtures;
+
+import org.junit.jupiter.api.BeforeAll;
+
+import cn.or15.cargoverse.cargo.content.CargoName;
+import net.minecraft.network.chat.Component;
 import cn.or15.cargoverse.cargo.data.ItemCargoPresentation;
 import io.netty.buffer.Unpooled;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.resources.ResourceLocation;
 import org.junit.jupiter.api.Test;
-
 import java.util.LinkedHashMap;
 import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.*;
 
 class ItemCargoCatalogPacketTest {
+    @BeforeAll
+    static void bootstrap() { CargoTestFixtures.bootstrapNameCodec(); }
+
     @Test
     void roundTripsMixedIconsAndFullChunksWithoutLeavingUnreadData() {
         Map<String, ItemCargoPresentation> entries = new LinkedHashMap<>();
         for (int i = 0; i < ItemCargoCatalogPacket.CHUNK_SIZE; i++) {
-            entries.put("addon:raw_resource/ore_" + i, new ItemCargoPresentation("矿石 " + i,
+            entries.put("addon:raw_resource/ore_" + i, new ItemCargoPresentation(Component.translatable("item.minecraft.potion.effect.healing").append(" " + i),
                 i % 2 == 0 ? ResourceLocation.parse("other:textures/gui/ore_" + i + ".png") : null));
         }
         var expected = new ItemCargoCatalogPacket(entries, true, false);
@@ -57,12 +65,18 @@ class ItemCargoCatalogPacketTest {
         var buf = new FriendlyByteBuf(Unpooled.buffer());
         try {
             buf.writeBoolean(true).writeBoolean(true).writeVarInt(1);
-            buf.writeUtf("addon:raw_resource/ore").writeUtf("Ore").writeBoolean(true);
+            buf.writeUtf("addon:raw_resource/ore");
+            CargoName.write(buf, Component.literal("Ore"));
+            buf.writeBoolean(true);
             buf.writeUtf("addon:not_a_texture");
             assertThrows(IllegalArgumentException.class, () -> ItemCargoCatalogPacket.decode(buf));
             buf.clear();
             buf.writeBoolean(true).writeBoolean(true).writeVarInt(2);
-            for (int i = 0; i < 2; i++) buf.writeUtf("addon:raw_resource/ore").writeUtf("Ore").writeBoolean(false);
+            for (int i = 0; i < 2; i++) {
+                buf.writeUtf("addon:raw_resource/ore");
+                CargoName.write(buf, Component.literal("Ore"));
+                buf.writeBoolean(false);
+            }
             assertThrows(IllegalArgumentException.class, () -> ItemCargoCatalogPacket.decode(buf));
         } finally { buf.release(); }
     }

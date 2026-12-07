@@ -17,7 +17,6 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-
 import java.util.Objects;
 
 /** Server-authoritative good options and loading transaction. */
@@ -373,9 +372,9 @@ public final class CargoLoadingService {
     private static String keyPath(String translationKey) {
         return translationKey != null && translationKey.startsWith(REASON) ? translationKey.substring(REASON.length()) : "invalid";
     }
-    private static String cargoName(String id) {
+    private static Component cargoName(String id) {
         return CargoDataReloadListener.INSTANCE.get().good(ResourceLocation.tryParse(id))
-            .map(ItemCargoOption::displayName).orElse(id);
+            .map(ItemCargoOption::displayName).orElseGet(() -> Component.literal(id));
     }
 
     private record ContainerEvaluation(CargoContainerInstance instance,

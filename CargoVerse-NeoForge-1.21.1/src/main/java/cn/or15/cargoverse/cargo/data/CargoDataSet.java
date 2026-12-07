@@ -163,7 +163,7 @@ public final class CargoDataSet {
         registerIdentity(identity);
         var bound = transport.stackSize() > 0 ? transport : transport.withStackSize(identity.restore(registries()).getMaxStackSize());
         return optionCache.computeIfAbsent(new OptionKey(identity,bound),ignored ->
-            new ItemCargoOption(identity, identity.restore(registries()).getHoverName().getString(), bound));
+            new ItemCargoOption(identity, identity.restore(registries()).getHoverName(), bound));
     }
     /** Quote validation registers exact identities before the new item tags are bound. */
     public void registerIdentity(ItemCargoIdentity identity) {

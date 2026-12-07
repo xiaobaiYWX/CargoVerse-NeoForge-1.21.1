@@ -4,12 +4,11 @@ import cn.or15.cargoverse.network.CargoTransferOrderPacket;
 import cn.or15.cargoverse.network.CargoTransferOrderPacket.ManufacturerExperience;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
-
 import java.util.UUID;
 
 /** Read-only transaction projection sent to the cargo confirmation screen. */
 record CargoTransferPreview(CargoTransferOrderPacket.Operation operation,
-                            String cargoGood, String cargoName,
+                            String cargoGood, Component cargoName,
                             int transferredUnits, double mass,
                             long containerCurrent, long containerMaximum,
                             long containerDelta, long walletCurrent,
@@ -25,7 +24,7 @@ record CargoTransferPreview(CargoTransferOrderPacket.Operation operation,
                             long dataRevision, int operationStep, String nativeFingerprint,
                             ManufacturerExperience manufacturerExperience) {
     CargoTransferPreview(CargoTransferOrderPacket.Operation operation,
-                            String cargoGood, String cargoName,
+                            String cargoGood, Component cargoName,
                             int transferredUnits, double mass,
                             long containerCurrent, long containerMaximum,
                             long containerDelta, long walletCurrent,
@@ -54,7 +53,7 @@ record CargoTransferPreview(CargoTransferOrderPacket.Operation operation,
     }
 
     CargoTransferPreview(CargoTransferOrderPacket.Operation operation,
-                            String cargoGood, String cargoName,
+                            String cargoGood, Component cargoName,
                             int transferredUnits, double mass,
                             long containerCurrent, long containerMaximum,
                             long containerDelta, long walletCurrent,

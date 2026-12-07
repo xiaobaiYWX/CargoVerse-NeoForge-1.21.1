@@ -76,7 +76,7 @@ public final class PlayerTradeLivingInventory {
         rows=species.stream().limit(512).map(id -> {
             var offer=offers.getOrDefault(id,cn.or15.cargoverse.playertrade.item.ItemTradeOffer.DISABLED);
             return new PlayerWarehouseRow(CargoSelectors.living(id).toString(),counts.getOrDefault(id,0),capacity,
-                offer.purchasePrice(),offer.salePrice(),offer.purchasesEnabled(),offer.salesEnabled(),BuiltInRegistries.ENTITY_TYPE.get(id).getDescription().getString(),1);
+                offer.purchasePrice(),offer.salePrice(),offer.purchasesEnabled(),offer.salesEnabled(),BuiltInRegistries.ENTITY_TYPE.get(id).getDescription(),1);
         }).toList();
         sampledAreas=areas; sampledAt=now; revision=nextRevision; return rows;
     }

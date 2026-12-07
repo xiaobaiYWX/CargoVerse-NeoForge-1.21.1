@@ -1,5 +1,6 @@
 package cn.or15.cargoverse.network;
 
+import cn.or15.cargoverse.cargo.content.CargoName;
 import cn.or15.cargoverse.CargoVerseMod;
 import com.google.gson.JsonParser;
 import com.mojang.serialization.JsonOps;
@@ -12,13 +13,12 @@ import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.ResourceLocation;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
-
 import java.util.UUID;
 
 /** Player-private cargo transfer preview or committed result. */
 public record CargoTransferOrderPacket(
     BlockPos terminalPos, UUID token, Operation operation, Phase phase,
-    String cargoGood, String cargoName, int transferredUnits, double mass,
+    String cargoGood, Component cargoName, int transferredUnits, double mass,
     long containerCurrent, long containerMaximum, long containerDelta,
     long walletCurrent, long walletDelta, String currencyName,
     Metric thirdMetric, double thirdCurrent, double thirdDelta,
@@ -30,7 +30,7 @@ public record CargoTransferOrderPacket(
 ) implements CustomPacketPayload {
     public CargoTransferOrderPacket(
     BlockPos terminalPos, UUID token, Operation operation, Phase phase,
-    String cargoGood, String cargoName, int transferredUnits, double mass,
+    String cargoGood, Component cargoName, int transferredUnits, double mass,
     long containerCurrent, long containerMaximum, long containerDelta,
     long walletCurrent, long walletDelta, String currencyName,
     Metric thirdMetric, double thirdCurrent, double thirdDelta,
@@ -67,7 +67,7 @@ public record CargoTransferOrderPacket(
         operation = operation == null ? Operation.LOAD : operation;
         phase = phase == null ? Phase.PREVIEW : phase;
         cargoGood = safe(cargoGood);
-        cargoName = safe(cargoName);
+        cargoName = cargoName == null ? Component.empty() : cargoName;
         transferredUnits = Math.max(0, transferredUnits);
         mass = finite(mass);
         containerCurrent = Math.max(0L, containerCurrent);
@@ -99,7 +99,7 @@ public record CargoTransferOrderPacket(
         buffer.writeEnum(packet.operation);
         buffer.writeEnum(packet.phase);
         buffer.writeUtf(packet.cargoGood, MAX_TEXT);
-        buffer.writeUtf(packet.cargoName, MAX_TEXT);
+        CargoName.write(buffer, packet.cargoName);
         buffer.writeVarInt(packet.transferredUnits);
         buffer.writeDouble(packet.mass);
         buffer.writeVarLong(packet.containerCurrent);
@@ -128,7 +128,7 @@ public record CargoTransferOrderPacket(
         UUID token = buffer.readUUID();
         Operation operation = buffer.readEnum(Operation.class);
         return new CargoTransferOrderPacket(pos, token, operation, buffer.readEnum(Phase.class), buffer.readUtf(MAX_TEXT),
-            buffer.readUtf(MAX_TEXT), buffer.readVarInt(), buffer.readDouble(),
+            CargoName.read(buffer), buffer.readVarInt(), buffer.readDouble(),
             buffer.readVarLong(), buffer.readVarLong(), buffer.readLong(),
             buffer.readVarLong(), buffer.readLong(), buffer.readUtf(MAX_TEXT),
             buffer.readEnum(Metric.class), buffer.readDouble(),
@@ -208,7 +208,7 @@ public record CargoTransferOrderPacket(
     public static CargoTransferOrderPacket unavailable(BlockPos pos, UUID token,
         Operation operation, Component reason) {
         return new CargoTransferOrderPacket(pos, token, operation, Phase.FAILURE,
-            "", "---", 0, 0, 0, 0, 0, 0, 0, "VB", Metric.STOCK,
+            "", Component.empty(), 0, 0, 0, 0, 0, 0, 0, "VB", Metric.STOCK,
             0, 0, 0, 0, 0, 0, 0, 0, false, reason);
     }
 }

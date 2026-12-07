@@ -1,5 +1,15 @@
 package cn.or15.cargoverse.trade;
 
+import cn.or15.cargoverse.worldui.terminal.ContainerLoaderDisplaySnapshot;
+
+import cn.or15.cargoverse.network.CargoTransferOrderPacket;
+
+import net.minecraft.network.chat.Component;
+
+import net.minecraft.network.RegistryFriendlyByteBuf;
+
+import io.netty.buffer.Unpooled;
+
 import cn.or15.cargoverse.block.ContainerLoaderBlock;
 import cn.or15.cargoverse.blockentity.*;
 import cn.or15.cargoverse.cargo.data.CargoDataReloadListener;
@@ -87,6 +97,9 @@ public class NaturalCargoSalesMenuGameTests {
                 "Unlock did not refresh the open catalogue at the same position");
             h.assertTrue(menu.clickMenuButton(player,carrotButton) && terminal.display().cargoGood().equals(carrot.key()),
                 "An unlocked sale could not be selected");
+            var display = ContainerLoaderDisplaySnapshot.read(terminal.display().write());
+            h.assertTrue(display.cargoName().equals(Component.translatable("item.minecraft.carrot")),
+                "A terminal update flattened the item translation key");
             h.succeed();
         });
     }
@@ -131,6 +144,16 @@ public class NaturalCargoSalesMenuGameTests {
             && preview.status().getContents() instanceof net.minecraft.network.chat.contents.TranslatableContents message
             && message.getKey().equals("message.cargoverse.container_loader.reason.container_full"),
             "A full container was reported as an empty station");
+        var order = preview.packet(pos, UUID.randomUUID(), CargoTransferOrderPacket.Phase.PREVIEW);
+        var buffer = new RegistryFriendlyByteBuf(Unpooled.buffer(), level.registryAccess());
+        try {
+            CargoTransferOrderPacket.STREAM_CODEC.encode(buffer, order);
+            var restored = CargoTransferOrderPacket.STREAM_CODEC.decode(buffer);
+            h.assertTrue(restored.cargoName().equals(Component.translatable("item.minecraft.iron_ingot")),
+                "A confirmation preview flattened the item translation key");
+        } finally {
+            buffer.release();
+        }
         h.assertTrue(TradePointInventoryService.consumeOutputAmount(level,point,good.id().toString(),
             good.measure().nativeAmount(10),good.measure()),"Could not empty station stock");
         preview=backend.preview(player,level,draft);

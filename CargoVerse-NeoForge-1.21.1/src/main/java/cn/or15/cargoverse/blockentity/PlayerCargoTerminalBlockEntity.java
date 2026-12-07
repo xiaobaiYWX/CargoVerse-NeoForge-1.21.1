@@ -1,5 +1,6 @@
 package cn.or15.cargoverse.blockentity;
 
+import net.minecraft.network.chat.Component;
 import cn.or15.cargoverse.block.PlayerCargoTerminalBlock;
 import cn.or15.cargoverse.locator.CargoLocatorType;
 import cn.or15.cargoverse.playertrade.PlayerCargoTerminalType;
@@ -22,7 +23,6 @@ import cn.or15.cargoverse.trade.PlayerCargoSalesCatalogue;
 import cn.or15.cargoverse.trade.visual.CargoDroneFlight;
 import cn.or15.cargoverse.trade.visual.CargoDroneVisuals;
 import cn.or15.cargoverse.cargo.CargoContainerInstance;
-
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
@@ -382,7 +382,7 @@ public final class PlayerCargoTerminalBlockEntity
             return new ContainerLoaderDisplaySnapshot(asset.containerId(), asset.displayName(),
                 asset.hasCargo() ? asset.load().goodId() : ItemCargoKey.NONE.id(), asset.hasCargo() ? asset.load().units() : 0,
                 asset.hasCargo() ? asset.load().capacityIn(asset.container()) : 0, asset.totalMass(), 1,
-                ItemCargoKey.NONE.id(), "", "", 0, 0, 0, 0, "VB", requested, 0, false);
+                ItemCargoKey.NONE.id(), Component.empty(), "", 0, 0, 0, 0, "VB", requested, 0, false);
         }
         int amount = offer.measure().transferableAmount(requested, offer.stock(), Integer.MAX_VALUE);
         int current = asset != null && asset.hasCargo() ? asset.load().units() : 0;
@@ -405,7 +405,7 @@ public final class PlayerCargoTerminalBlockEntity
         if (core == null) return CargoUnloaderDisplaySnapshot.empty(requested);
         if (asset == null) return CargoUnloaderDisplaySnapshot.empty(requested);
         if (!asset.hasCargo() || asset.load().content() == null)
-            return new CargoUnloaderDisplaySnapshot(asset.containerId(),asset.displayName(),ItemCargoKey.NONE.id(),"",0,
+            return new CargoUnloaderDisplaySnapshot(asset.containerId(),asset.displayName(),ItemCargoKey.NONE.id(),Component.empty(),0,
                 asset.container().capacity(),0,1,0,"VB",requested,false);
         var load = asset.load(); var content = load.content(); var measure = content.measure();
         var listing = inventory.listing(load.goodId());

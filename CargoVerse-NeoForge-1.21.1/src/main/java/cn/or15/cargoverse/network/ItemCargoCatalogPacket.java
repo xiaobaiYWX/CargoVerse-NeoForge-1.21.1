@@ -1,5 +1,6 @@
 package cn.or15.cargoverse.network;
 
+import cn.or15.cargoverse.cargo.content.CargoName;
 import cn.or15.cargoverse.CargoVerseMod;
 import cn.or15.cargoverse.cargo.data.ItemCargoPresentationCatalog;
 import cn.or15.cargoverse.cargo.data.ItemCargoPresentation;
@@ -9,7 +10,6 @@ import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.ResourceLocation;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
-
 import java.util.LinkedHashMap;
 import java.util.Map;
 
@@ -38,7 +38,7 @@ public record ItemCargoCatalogPacket(Map<String, ItemCargoPresentation> entries,
         buf.writeVarInt(entries.size());
         entries.forEach((id, entry) -> {
             buf.writeUtf(id, ItemCargoPresentationCatalog.MAX_TEXT_LENGTH);
-            buf.writeUtf(entry.displayName(), ItemCargoPresentationCatalog.MAX_TEXT_LENGTH);
+            CargoName.write(buf, entry.displayName());
             buf.writeBoolean(entry.icon() != null);
             if (entry.icon() != null) buf.writeUtf(entry.icon().toString(), ItemCargoPresentationCatalog.MAX_TEXT_LENGTH);
         });
@@ -51,7 +51,7 @@ public record ItemCargoCatalogPacket(Map<String, ItemCargoPresentation> entries,
         Map<String, ItemCargoPresentation> entries = new LinkedHashMap<>();
         for (int i = 0; i < count; i++) {
             String id = buf.readUtf(ItemCargoPresentationCatalog.MAX_TEXT_LENGTH);
-            String name = buf.readUtf(ItemCargoPresentationCatalog.MAX_TEXT_LENGTH);
+            var name = CargoName.read(buf);
             ResourceLocation icon = buf.readBoolean() ? ResourceLocation.parse(buf.readUtf(ItemCargoPresentationCatalog.MAX_TEXT_LENGTH)) : null;
             if (entries.put(id, new ItemCargoPresentation(name, icon)) != null) {
                 throw new IllegalArgumentException("Duplicate cargo catalog ID: " + id);

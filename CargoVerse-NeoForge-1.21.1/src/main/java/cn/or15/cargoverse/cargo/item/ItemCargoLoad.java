@@ -1,5 +1,6 @@
 package cn.or15.cargoverse.cargo.item;
 
+import net.minecraft.network.chat.Component;
 import cn.or15.cargoverse.cargo.CargoContainerSnapshot;
 import cn.or15.cargoverse.cargo.transport.ItemTransportSnapshot;
 import cn.or15.cargoverse.cargo.transport.model.TransportSession;
@@ -25,7 +26,7 @@ public record ItemCargoLoad(ItemCargoPayload payload, ItemTransportSnapshot tran
     public ItemCargoIdentity identity() { return payload.identity(); }
     public int amount() { return payload.count(); }
     public cn.or15.cargoverse.cargo.content.CargoMeasure measure() { return transport.measure(); }
-    public String displayName() { return cn.or15.cargoverse.cargo.data.CargoDataReloadListener.INSTANCE.get().option(identity(),transport).displayName(); }
+    public Component displayName() { return cn.or15.cargoverse.cargo.data.CargoDataReloadListener.INSTANCE.get().option(identity(),transport).displayName(); }
     public int capacityIn(CargoContainerSnapshot container) { return container.capacityFor(transport); }
     public ItemCargoLoad withSession(TransportSession value) { return new ItemCargoLoad(payload,transport,value); }
     public ItemCargoLoad removeAmount(int count) { return payload.remove(count).map(p -> new ItemCargoLoad(p,transport,session)).orElse(null); }

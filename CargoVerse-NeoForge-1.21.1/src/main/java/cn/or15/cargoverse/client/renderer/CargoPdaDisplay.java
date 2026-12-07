@@ -69,10 +69,9 @@ public final class CargoPdaDisplay {
 
         if (view == null) return;
         boolean hasIcon = !view.good().equals("none");
-        String name = view.cargoName();
-        if (name.isBlank()) {
-            name = (hasIcon ? ItemCargoNames.name(view.good()) : Component.translatable(LANG + "empty")).getString();
-        }
+        String name = (!hasIcon && view.cargoName().equals(Component.empty())
+            ? Component.translatable(LANG + "empty")
+            : ItemCargoNames.name(view.good(), view.cargoName())).getString();
 
         // Face 2 holds the icon and amount, face 3 its name, and face 4 the owner.
         if (hasIcon) drawIcon(pose, buffers, view.good());

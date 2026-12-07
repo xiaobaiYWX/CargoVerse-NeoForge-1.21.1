@@ -1,5 +1,6 @@
 package cn.or15.cargoverse.cargo.fluid;
 
+import net.minecraft.network.chat.Component;
 import cn.or15.cargoverse.cargo.CargoContainerSnapshot;
 import cn.or15.cargoverse.cargo.content.*;
 import cn.or15.cargoverse.cargo.transport.model.TransportSession;
@@ -17,7 +18,7 @@ public record FluidCargoLoad(FluidCargoIdentity identity,int amount,FluidTranspo
     }
     public CargoMeasure measure() { return CargoMeasure.LIQUID; }
     public double cargoMass() { return transport.massFor(amount); }
-    public String displayName() { return identity.restore(cn.or15.cargoverse.cargo.data.CargoDataReloadListener.INSTANCE.get().registries()).getHoverName().getString(); }
+    public Component displayName() { return identity.restore(cn.or15.cargoverse.cargo.data.CargoDataReloadListener.INSTANCE.get().registries()).getHoverName(); }
     public int capacityIn(CargoContainerSnapshot container) { return container.capacityForForm(cn.or15.cargoverse.trade.CargoClass.LIQUID); }
     public FluidCargoLoad withSession(TransportSession value) { return new FluidCargoLoad(identity,amount,transport,value); }
     public FluidCargoLoad removeAmount(int removed) {

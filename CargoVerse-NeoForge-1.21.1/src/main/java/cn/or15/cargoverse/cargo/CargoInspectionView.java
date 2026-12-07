@@ -1,14 +1,16 @@
 package cn.or15.cargoverse.cargo;
 
+import cn.or15.cargoverse.cargo.content.CargoName;
+import net.minecraft.network.chat.Component;
 import cn.or15.cargoverse.cargo.content.CargoKind;
 import net.minecraft.network.FriendlyByteBuf;
 import java.util.List;
 
 /** Bounded player-facing projection, never native cargo NBT or transport rules. */
-public record CargoInspectionView(long id, String name, String cargoName, String good, String quantity,
+public record CargoInspectionView(long id, String name, Component cargoName, String good, String quantity,
     String owner, RemainingSpace remainingSpace, String mass, long loss, boolean canClear,
     List<Entry> abilities, List<Entry> readings, LivingSummary living) {
-    public CargoInspectionView(long id,String name,String cargoName,String good,String quantity,
+    public CargoInspectionView(long id,String name,Component cargoName,String good,String quantity,
         String owner,RemainingSpace remainingSpace,String mass,long loss,boolean canClear,List<Entry> abilities,List<Entry> readings) {
         this(id,name,cargoName,good,quantity,owner,remainingSpace,mass,loss,canClear,abilities,readings,null);
     }
@@ -34,7 +36,9 @@ public record CargoInspectionView(long id, String name, String cargoName, String
         public String slots() {return usedSpace+"/"+capacity;}
         public String hearts() {return cn.or15.cargoverse.cargo.transport.model.TransportPresentation.number(minimumHealth/2.0);}
     }
-    public String cargoLabel() {return living==null?cargoName:cargoName+"x"+living.count();}
+    public Component cargoLabel() {
+        return living == null || cargoName.equals(Component.empty()) ? cargoName : cargoName.copy().append("x" + living.count());
+    }
     private static final int MAX_ROWS=32,MAX_TEXT=512,MAX_ARGUMENTS=16;
     /** Readings carry a risk key in state; abilities carry their bounded icon presentation token. */
     public record Entry(String key, String value, String state, CargoInspectionGauge gauge, List<String> arguments) {
@@ -55,14 +59,14 @@ public record CargoInspectionView(long id, String name, String cargoName, String
             throw new IllegalArgumentException("Inspection abilities and readings have different presentation contracts");
     }
     public void write(FriendlyByteBuf b) {
-        b.writeVarLong(id); text(b,name); text(b,cargoName); text(b,good); text(b,quantity);
+        b.writeVarLong(id); text(b,name); CargoName.write(b,cargoName); text(b,good); text(b,quantity);
         text(b,owner); b.writeNullable(remainingSpace, (buffer, space) -> space.write(buffer));
         text(b,mass); b.writeVarLong(loss); b.writeBoolean(canClear);
         rows(b,abilities); rows(b,readings);
         b.writeBoolean(living!=null);if(living!=null){b.writeVarInt(living.count());b.writeVarInt(living.usedSpace());b.writeVarInt(living.capacity());b.writeFloat(living.minimumHealth());}
     }
     public static CargoInspectionView read(FriendlyByteBuf b) {
-        return new CargoInspectionView(b.readVarLong(), b.readUtf(MAX_TEXT),b.readUtf(MAX_TEXT),b.readUtf(MAX_TEXT),b.readUtf(MAX_TEXT),
+        return new CargoInspectionView(b.readVarLong(), b.readUtf(MAX_TEXT),CargoName.read(b),b.readUtf(MAX_TEXT),b.readUtf(MAX_TEXT),
             b.readUtf(MAX_TEXT),b.readNullable(RemainingSpace::read),b.readUtf(MAX_TEXT),b.readVarLong(),b.readBoolean(),
             rows(b),rows(b),b.readBoolean()?new LivingSummary(b.readVarInt(),b.readVarInt(),b.readVarInt(),b.readFloat()):null);
     }

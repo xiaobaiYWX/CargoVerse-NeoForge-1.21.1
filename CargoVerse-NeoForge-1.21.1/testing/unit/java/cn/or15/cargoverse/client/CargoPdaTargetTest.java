@@ -1,5 +1,6 @@
 package cn.or15.cargoverse.client;
 
+import net.minecraft.network.chat.Component;
 import cn.or15.cargoverse.cargo.CargoInspectionView;
 import java.util.List;
 import net.minecraft.core.BlockPos;
@@ -74,7 +75,7 @@ class CargoPdaTargetTest {
     }
 
     private static CargoInspectionView view(long id, String quantity) {
-        return new CargoInspectionView(id, "Container", "Stone", "minecraft:stone", quantity,
+        return new CargoInspectionView(id, "Container", Component.translatable("block.minecraft.stone"), "minecraft:stone", quantity,
             "Player", null, "", 0, false, List.of(), List.of());
     }
 }
