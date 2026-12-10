@@ -5,7 +5,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
-import net.minecraft.resources.ResourceLocation;
 
 import java.util.Collections;
 import java.util.LinkedHashMap;
@@ -42,15 +41,6 @@ final class TradePointStateCodec {
             row.putString("DefinitionId", TradePointStateSupport.safe(entry.getValue().definitionId()));
             row.putString("DimensionId", TradePointStateSupport.safe(entry.getValue().dimensionId()));
             row.putLong("Pos", entry.getValue().pos().asLong());
-            ListTag modules = new ListTag();
-            entry.getValue().modules().forEach((moduleId, binding) -> {
-                CompoundTag module = new CompoundTag();
-                module.putString("ModuleId", moduleId);
-                module.putInt("MinProsperityLevel", binding.minProsperityLevel());
-                module.putString("Definition", binding.definition().toString());
-                modules.add(module);
-            });
-            row.put("Modules", modules);
             registrationRows.add(row);
         });
         tag.put("TradePointDefinitions", registrationRows);
@@ -169,30 +159,10 @@ final class TradePointStateCodec {
             if (id.isBlank() || definition.isBlank() || dimension.isBlank() || pos == null || result.containsKey(id)) {
                 throw new IllegalArgumentException("Invalid or duplicate saved trade point registration at row " + index);
             }
-            result.put(id, new TradePointRegistration(definition, dimension, pos, decodeModules(row)));
+            // Older saves may also carry module selections. Services now follow the station definition ID.
+            result.put(id, new TradePointRegistration(definition, dimension, pos));
         }
         return Collections.unmodifiableMap(result);
-    }
-
-    private static Map<String, TradePointModuleBinding> decodeModules(CompoundTag registration) {
-        requireList(registration, "Modules");
-        ListTag rows = registration.getList("Modules", Tag.TAG_COMPOUND);
-        Map<String, TradePointModuleBinding> result = new LinkedHashMap<>();
-        for (int index = 0; index < rows.size(); index++) {
-            CompoundTag row = rows.getCompound(index);
-            String moduleId = TradePointStateSupport.safe(row.getString("ModuleId"));
-            ResourceLocation definition = ResourceLocation.tryParse(row.getString("Definition"));
-            int minLevel = row.getInt("MinProsperityLevel");
-            if (!TradePointDefinition.isSupportedModule(moduleId)) {
-                throw new IllegalArgumentException("Unsupported saved module " + moduleId);
-            }
-            if (definition == null || minLevel < 0
-                || !row.contains("MinProsperityLevel", Tag.TAG_INT) || result.containsKey(moduleId)) {
-                throw new IllegalArgumentException("Invalid or duplicate saved trade point module at row " + index);
-            }
-            result.put(moduleId, new TradePointModuleBinding(minLevel, definition));
-        }
-        return result;
     }
 
     static Map<String, Double> decodeCargoUnits(ListTag rows) {

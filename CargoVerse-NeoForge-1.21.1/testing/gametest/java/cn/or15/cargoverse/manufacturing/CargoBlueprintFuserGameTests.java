@@ -26,7 +26,7 @@ import java.util.*;
 @PrefixGameTestTemplate(false)
 public final class CargoBlueprintFuserGameTests {
     @GameTest(template = "rail_empty", timeoutTicks = 20, batch = "printer_reputation")
-    public static void reputationIsPersonalAndIndependentOfStationModuleProsperity(GameTestHelper h) {
+    public static void reputationIsPersonalAndIndependentOfStationProsperity(GameTestHelper h) {
         var level = h.getLevel();
         var pos = h.absolutePos(new BlockPos(10, 1, 10));
         level.setBlock(pos, ModBlocks.CARGO_MANUFACTURING_PLATFORM.get().defaultBlockState(), 3);
@@ -35,9 +35,7 @@ public final class CargoBlueprintFuserGameTests {
         String station = "printer-reputation-fixture";
         TradePointEconomySavedData.get(level).registerTradePoint(station,
             new TradePointRegistration("cargoverse:market/test_station/a",
-                level.dimension().location().toString(), new BlockPos(1000000, 80, 1000000),
-                Map.of(CargoManufacturingOfferService.MODULE_ID, new TradePointModuleBinding(5,
-                    ResourceLocation.parse("cargoverse:market/test_station/all_containers")))));
+                level.dimension().location().toString(), new BlockPos(1000000, 80, 1000000)));
         be.bindTradePointInstance(station);
         var catalog = CargoManufacturingOfferService.catalog(level, station);
         int index = java.util.stream.IntStream.range(0, catalog.offers().size())
@@ -108,23 +106,14 @@ public final class CargoBlueprintFuserGameTests {
                         new TradePointRegistration(
                                 "cargoverse:market/test_station/a",
                                 level.dimension().location().toString(),
-                                new BlockPos(1000000, 80, 1000000),
-                                Map.of(
-                                        CargoManufacturingOfferService.MODULE_ID,
-                                        new TradePointModuleBinding(
-                                                0,
-                                                ResourceLocation.parse(
-                                                        "cargoverse:market/test_station/all_containers")))));
+                                new BlockPos(1000000, 80, 1000000)));
         be.bindTradePointInstance(id);
         var catalog = CargoManufacturingOfferService.catalog(level, id);
         h.assertTrue(
                 !catalog.offers().isEmpty(),
                 "Fixture catalog empty; active="
                         + TradePointRegistrationService.isActive(level, id)
-                        + " definition="
-                        + (CargoManufacturingPlatformDefinitionReloadListener.INSTANCE.get(
-                                        "cargoverse:market/test_station/all_containers")
-                                != null));
+);
         var selected =
                 catalog.offers().stream()
                         .filter(o -> cn.or15.cargoverse.cargo.data.CargoDataReloadListener.INSTANCE.get()

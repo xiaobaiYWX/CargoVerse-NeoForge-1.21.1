@@ -1,37 +1,28 @@
 package cn.or15.cargoverse.trade;
 
-import cn.or15.cargoverse.test.CargoVerseTestKit;
 import com.google.gson.JsonObject;
-import com.google.gson.JsonParser;
-import java.io.IOException;
-import java.nio.file.Files;
-import java.nio.file.Path;
 import java.util.HashMap;
 import java.util.HashSet;
-import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Set;
 import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 
 class BuiltinProsperitySupplyTest {
-    private static final Path DATA = CargoVerseTestKit.projectRoot()
-        .resolve("src/main/resources/data/cargoverse/trade_points");
-
     @Test
-    void manufacturerStagesHaveSharedBasicsAndDoNotLeakIntoGroundStations() throws IOException {
-        var stations = directory("trade_points_definitions");
-        var supplies = directory("supply_tables");
-        Map<String, String> byManufacturer = new HashMap<>();
+    void manufacturerStagesHaveSharedBasicsAndDoNotLeakIntoGroundStations() throws Exception {
+        var files = TradePointTestData.stationFiles();
+        var stations = files.definitions();
+        var supplies = files.supplies();
+        assertEquals(stations.keySet(), supplies.keySet());
+        Set<String> manufacturers = new HashSet<>();
         for (var entry : stations.entrySet()) {
-            if (!entry.getKey().contains("/sky_station/")) continue;
-            var station = entry.getValue();
+            if (!entry.getKey().getPath().contains("/sky_station/")) continue;
+            var station = entry.getValue().getAsJsonObject();
             String manufacturer = station.get("manufacturer").getAsString();
-            String supplyId = station.get("supply_table").getAsString();
-            String previous = byManufacturer.putIfAbsent(manufacturer, supplyId);
-            if (previous != null) assertEquals(previous, supplyId, manufacturer);
-            var supply = supplies.get(supplyId);
-            assertNotNull(supply, supplyId);
+            assertTrue(manufacturers.add(manufacturer), manufacturer);
+            String supplyId = entry.getKey().toString();
+            var supply = supplies.get(entry.getKey()).getAsJsonObject();
             assertEquals(1, supply.get("schema_version").getAsInt());
             var stages = supply.getAsJsonArray("stages");
             assertEquals(5, stages.size());
@@ -57,23 +48,17 @@ class BuiltinProsperitySupplyTest {
                 assertEquals(rewards[level], reputation);
             }
         }
-        assertEquals(8, byManufacturer.size());
-        assertEquals(8, new HashSet<>(byManufacturer.values()).size());
-        for (var entry : stations.entrySet()) {
-            if (entry.getKey().contains("/ground_station/")) {
-                assertFalse(byManufacturer.containsValue(entry.getValue().get("supply_table").getAsString()),
-                    "Ground station inherited the large-station upgrade scale: " + entry.getKey());
-            }
-        }
+        assertEquals(8, manufacturers.size());
     }
 
     @Test
-    void everySkyStationCanReachMaximumWithoutBuyingFutureLevelMaterials() throws IOException {
-        var stations = directory("trade_points_definitions");
-        stations.entrySet().removeIf(e -> e.getKey().contains("/test_station/"));
-        var supplies = directory("supply_tables");
-        var trades = directory("resource_tables");
-        Map<String, Integer> levels = new HashMap<>();
+    void everySkyStationCanReachMaximumWithoutBuyingFutureLevelMaterials() throws Exception {
+        var files = TradePointTestData.stationFiles();
+        var stations = new HashMap<>(files.definitions());
+        stations.keySet().removeIf(id -> id.getPath().contains("/test_station/"));
+        var supplies = files.supplies();
+        var trades = files.trades();
+        Map<net.minecraft.resources.ResourceLocation, Integer> levels = new HashMap<>();
         stations.keySet().forEach(id -> levels.put(id, 0));
         // Ground stations stay at level zero: the large-station network must bootstrap
         // without assuming upgraded outposts or creative/test-only suppliers.
@@ -81,7 +66,7 @@ class BuiltinProsperitySupplyTest {
         do {
             Set<String> available = new HashSet<>();
             for (var entry : stations.entrySet()) {
-                var trade = trades.get(entry.getValue().get("resource_table").getAsString());
+                var trade = trades.get(entry.getKey()).getAsJsonObject();
                 for (var value : trade.getAsJsonArray("sales")) {
                     var sale = value.getAsJsonObject();
                     int unlock = sale.has("min_prosperity_level") ? sale.get("min_prosperity_level").getAsInt() : 0;
@@ -90,8 +75,8 @@ class BuiltinProsperitySupplyTest {
             }
             advanced = false;
             for (var entry : stations.entrySet()) {
-                if (!entry.getKey().contains("/sky_station/")) continue;
-                var stages = supplies.get(entry.getValue().get("supply_table").getAsString()).getAsJsonArray("stages");
+                if (!entry.getKey().getPath().contains("/sky_station/")) continue;
+                var stages = supplies.get(entry.getKey()).getAsJsonObject().getAsJsonArray("stages");
                 int level = levels.get(entry.getKey());
                 if (level >= stages.size()) continue;
                 boolean reachable = true;
@@ -102,7 +87,7 @@ class BuiltinProsperitySupplyTest {
             }
         } while (advanced);
         for (var entry : stations.entrySet()) {
-            if (entry.getKey().contains("/sky_station/")) {
+            if (entry.getKey().getPath().contains("/sky_station/")) {
                 assertEquals(5, levels.get(entry.getKey()), "Unreachable upgrade chain: " + entry.getKey());
             }
         }
@@ -115,16 +100,5 @@ class BuiltinProsperitySupplyTest {
             + (row.has("components") ? row.get("components").toString() : "");
     }
 
-    private static Map<String, JsonObject> directory(String name) throws IOException {
-        Path root = DATA.resolve(name);
-        Map<String, JsonObject> result = new LinkedHashMap<>();
-        try (var files = Files.walk(root)) {
-            for (var file : files.filter(p -> p.toString().endsWith(".json")).toList()) {
-                String relative = root.relativize(file).toString().replace('\\', '/');
-                result.put("cargoverse:" + relative.substring(0, relative.length() - 5),
-                    JsonParser.parseString(Files.readString(file)).getAsJsonObject());
-            }
-        }
-        return result;
-    }
+
 }

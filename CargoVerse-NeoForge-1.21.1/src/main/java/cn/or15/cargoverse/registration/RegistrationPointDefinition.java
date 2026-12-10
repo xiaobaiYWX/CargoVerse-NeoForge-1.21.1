@@ -3,30 +3,30 @@ package cn.or15.cargoverse.registration;
 import cn.or15.cargoverse.cargo.data.CargoDataJson;
 import com.google.gson.JsonObject;
 import net.minecraft.resources.ResourceLocation;
-import java.util.*;
 
-/** Registration contract; the signing manufacturer supplies its starter blueprint. */
-public record RegistrationPointDefinition(ResourceLocation id, String displayName,
-    String licenseType, String initialLicenseLevel) {
-    public static final String DIRECTORY =
-        "trade_points/trade_points_subfunctions/registration_point_definitions";
-    public static final String MODULE = "registration_point";
+import java.util.Set;
 
-    public static RegistrationPointDefinition fromJson(ResourceLocation id, JsonObject json) {
-        String context = "registration point " + id;
-        CargoDataJson.requireSchemaVersion(json, context);
-        String name = CargoDataJson.requiredString(json, "display_name", context);
-        if (name.length() > 64) throw new IllegalArgumentException("Registration name exceeds 64 characters: " + id);
-        String licenseType = CargoDataJson.requiredString(json, "license_type", context);
-        if (licenseType.length() > 64)
-            throw new IllegalArgumentException("Registration license type exceeds 64 characters: " + id);
-        String level = CargoDataJson.requiredString(json, "initial_license_level", context);
-        if (!Set.of("S", "M", "L", "X", "XL").contains(level))
-            throw new IllegalArgumentException("Unknown initial license level in " + id);
-        if (json.has("registration_rewards") || json.has("reputation_rewards")) {
-            throw new IllegalArgumentException("Registration rewards are removed in " + context
-                + "; configure starter_container on the manufacturer definition");
+/** License terms declared by a natural station. */
+public record RegistrationPointDefinition(String licenseType, String initialLicenseLevel,
+                                          int minProsperityLevel) {
+    public static RegistrationPointDefinition fromJson(ResourceLocation stationId, JsonObject json) {
+        String context = "registration at " + stationId;
+        for (String key : json.keySet()) {
+            if (!Set.of("license_type", "initial_license_level", "min_prosperity_level").contains(key)) {
+                throw new IllegalArgumentException("Unknown field " + key + " in " + context);
+            }
         }
-        return new RegistrationPointDefinition(id, name, licenseType, level);
+        String licenseType = CargoDataJson.requiredString(json, "license_type", context);
+        if (licenseType.length() > 64) {
+            throw new IllegalArgumentException("Registration license type exceeds 64 characters in " + context);
+        }
+        String level = json.has("initial_license_level")
+            ? CargoDataJson.requiredString(json, "initial_license_level", context) : "S";
+        if (!Set.of("S", "M", "L", "X", "XL").contains(level)) {
+            throw new IllegalArgumentException("Unknown initial license level in " + context);
+        }
+        int minimum = json.has("min_prosperity_level")
+            ? CargoDataJson.requiredInt(json, "min_prosperity_level", 0, 100, context) : 0;
+        return new RegistrationPointDefinition(licenseType, level, minimum);
     }
 }

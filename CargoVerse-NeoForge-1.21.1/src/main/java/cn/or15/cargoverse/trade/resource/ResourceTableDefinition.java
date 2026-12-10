@@ -12,7 +12,6 @@ import net.minecraft.resources.ResourceLocation;
 
 /** Station quotation terms with typed native identities; stock projection is supplied by implemented media. */
 public record ResourceTableDefinition(ResourceLocation id, List<Sale> sales, List<Acquisition> acquisitions) {
-    public static final String DIRECTORY = "trade_points/resource_tables";
     public static final int SCHEMA_VERSION = 3;
     public static final int MAX_ENTRIES = 256;
     public static final double MAX_PRICE_MULTIPLIER = 1000.0D;

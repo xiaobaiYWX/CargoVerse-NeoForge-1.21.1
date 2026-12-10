@@ -3,11 +3,10 @@ package cn.or15.cargoverse.cargo.data;
 import cn.or15.cargoverse.CargoVerseMod;
 import cn.or15.cargoverse.manufacturing.CargoManufacturingPlatformDefinitionReloadListener;
 import cn.or15.cargoverse.trade.TradePointDefinitionReloadListener;
+import cn.or15.cargoverse.trade.TradePointFiles;
 import cn.or15.cargoverse.trade.TradePointStructureBindingReloadListener;
-import cn.or15.cargoverse.trade.resource.ResourceTableDefinition;
 import cn.or15.cargoverse.trade.resource.ResourceTables;
 import cn.or15.cargoverse.trade.resource.TradePointSupplyTable;
-import cn.or15.cargoverse.registration.RegistrationPointDefinition;
 import com.google.gson.JsonElement;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.Resource;
@@ -30,7 +29,7 @@ public final class CargoDataReloadListener extends SimplePreparableReloadListene
     private static final String MANUFACTURER_DIRECTORY = "manufacturers";
 
     private volatile Definitions definitions = new Definitions(CargoDataSet.EMPTY,
-        ResourceTables.EMPTY, Map.of(), Map.of(), Map.of(), Map.of());
+        ResourceTables.EMPTY, Map.of(), Map.of(), Map.of());
     private volatile long revision;
     private volatile Definitions pending;
 
@@ -57,26 +56,17 @@ public final class CargoDataReloadListener extends SimplePreparableReloadListene
             prepared.setFluidProperties(loadDirectory(resourceManager, cn.or15.cargoverse.cargo.fluid.FluidPropertyDefinition.DIRECTORY));
             validateComponents(prepared);
             validateTemplates(resourceManager, prepared);
-            Map<ResourceLocation, RegistrationPointDefinition> registrations = new LinkedHashMap<>();
-            loadDirectory(resourceManager, RegistrationPointDefinition.DIRECTORY).forEach((id, value) -> {
-                var definition = RegistrationPointDefinition.fromJson(id, value.getAsJsonObject());
-                registrations.put(id, definition);
-            });
-            // Validate dependants during preparation, before publishing a replacement goods registry.
-            ResourceTables resourceTables = ResourceTables.fromJson(
-                loadDirectory(resourceManager, ResourceTableDefinition.DIRECTORY), prepared);
+            var stationFiles = TradePointFiles.fromFiles(loadDirectory(resourceManager, TradePointFiles.DIRECTORY));
+            ResourceTables resourceTables = ResourceTables.fromJson(stationFiles.trades(), prepared);
             var manufacturing = CargoManufacturingPlatformDefinitionReloadListener
-                .parseDefinitions(loadDirectory(resourceManager,
-                    CargoManufacturingPlatformDefinitionReloadListener.DIRECTORY),
-                    prepared);
+                .parseDefinitions(stationFiles.blueprints(), prepared);
             manufacturing.values().forEach(definition -> {
                 definition.displayName().toComponent();
                 definition.validateIngredients();
             });
-            var supplyTables = TradePointSupplyTable.parse(loadDirectory(resourceManager,
-                TradePointSupplyTable.DIRECTORY), prepared);
-            var tradePoints = TradePointDefinitionReloadListener.parseDefinitions(loadDirectory(resourceManager,
-                cn.or15.cargoverse.trade.TradePointDefinition.DIRECTORY), resourceTables, supplyTables);
+            var supplyTables = TradePointSupplyTable.parse(stationFiles.supplies(), prepared);
+            var tradePoints = TradePointDefinitionReloadListener.parseDefinitions(
+                stationFiles.definitions(), resourceTables, supplyTables);
             for (var definition : tradePoints.values()) {
                 if (definition.manufacturer() != null
                     && prepared.manufacturer(definition.manufacturer()).isEmpty()) {
@@ -84,15 +74,12 @@ public final class CargoDataReloadListener extends SimplePreparableReloadListene
                         + definition.manufacturer() + " referenced by trade point "
                         + definition.id());
                 }
-                validateModuleDefinitions(definition,
-                    "cargo_manufacturing_platform", manufacturing);
-                validateModuleDefinitions(definition, RegistrationPointDefinition.MODULE, registrations);
             }
             var structureBindings = TradePointStructureBindingReloadListener.parseDefinitions(
                 loadDirectory(resourceManager, TradePointStructureBindingReloadListener.DIRECTORY),
                 tradePoints);
             return new Definitions(prepared, resourceTables, tradePoints,
-                manufacturing, structureBindings, registrations);
+                manufacturing, structureBindings);
         } finally {
             profiler.pop();
         }
@@ -120,8 +107,6 @@ public final class CargoDataReloadListener extends SimplePreparableReloadListene
 
     private void publish(Definitions prepared) {
         this.definitions = prepared;
-        CargoManufacturingPlatformDefinitionReloadListener.INSTANCE.replace(
-            prepared.manufacturingDefinitions());
         this.revision++;
         CargoVerseMod.LOGGER.info("[CargoVerse] Loaded {} cargo containers, {} manufacturers, {} manufacturing definitions, {} resource tables, {} trade points and {} structure bindings",
             prepared.cargo().containers().size(), prepared.cargo().manufacturers().size(),
@@ -142,34 +127,16 @@ public final class CargoDataReloadListener extends SimplePreparableReloadListene
     public record Definitions(CargoDataSet cargo, ResourceTables resourceTables,
         Map<ResourceLocation, cn.or15.cargoverse.trade.TradePointDefinition> tradePoints,
         Map<ResourceLocation, cn.or15.cargoverse.manufacturing.CargoManufacturingPlatformDefinition> manufacturingDefinitions,
-        Map<ResourceLocation, TradePointStructureBindingReloadListener.Binding> structureBindings,
-        Map<ResourceLocation, RegistrationPointDefinition> registrationPoints) {
+        Map<ResourceLocation, TradePointStructureBindingReloadListener.Binding> structureBindings) {
         public Definitions {
             tradePoints = Map.copyOf(tradePoints);
             manufacturingDefinitions = Map.copyOf(manufacturingDefinitions);
             structureBindings = Map.copyOf(structureBindings);
-            registrationPoints = Map.copyOf(registrationPoints);
         }
     }
 
     public long revision() {
         return this.revision;
-    }
-
-    private static void validateModuleDefinitions(
-        cn.or15.cargoverse.trade.TradePointDefinition tradePoint,
-        String moduleId,
-        Map<ResourceLocation, ?> definitions
-    ) {
-        var module = tradePoint.modules().get(moduleId);
-        if (module == null) return;
-        for (var candidate : module.definitionsPool()) {
-            if (!definitions.containsKey(candidate.definition())) {
-                throw new IllegalArgumentException("Unknown " + moduleId
-                    + " definition " + candidate.definition()
-                    + " in trade point " + tradePoint.id());
-            }
-        }
     }
 
     private static Map<ResourceLocation, JsonElement> loadDirectory(ResourceManager resourceManager,

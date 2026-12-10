@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "manufacturer": "cargoverse:dmc",
+  "display_name": "深岩矿业贸易港",
+  "node_role": "heavy_supplier",
+  "ticks_per_day": 24000,
+  "tech_level": 3,
+  "prosperity": {
+    "initial_level": 0
+  },
+  "pricing": {
+    "dynamic_price": {
+      "enabled": false,
+      "min_modifier": 0.7,
+      "max_modifier": 1.3,
+      "trade_step": 0.03,
+      "daily_recovery_step": 0.05
+    }
+  },
+  "registration": {
+    "license_type": "深岩矿业集团合约特派员"
+  }
+}

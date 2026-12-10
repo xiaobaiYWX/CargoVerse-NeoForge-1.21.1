@@ -5,7 +5,7 @@ import java.util.Map;
 import static org.junit.jupiter.api.Assertions.*;
 class ResourceTablesTest {
     @Test void formalLivingMarketsHaveFiniteBudgetsAndSupportedSpecies() throws Exception {
-        var tables = ResourceTables.fromJson(TradePointTestData.bundled(ResourceTableDefinition.DIRECTORY));
+        var tables = ResourceTables.fromJson(TradePointTestData.stationFiles().trades());
         var formal = tables.all().stream().filter(t -> !t.id().getPath().startsWith("market/test_station/")).toList();
         var species = new java.util.HashSet<net.minecraft.resources.ResourceLocation>();
         for (var table : tables.all()) {
@@ -42,7 +42,7 @@ class ResourceTablesTest {
         }
     }
     @Test void manufacturerLivingRolesIncludeBreedingResearchAndDefense() throws Exception {
-        var tables = ResourceTables.fromJson(TradePointTestData.bundled(ResourceTableDefinition.DIRECTORY));
+        var tables = ResourceTables.fromJson(TradePointTestData.stationFiles().trades());
         var vbs = tables.all().stream().filter(t -> t.id().getPath().equals("factory/sky_station/biosystems_station")).findFirst().orElseThrow();
         var hri = tables.all().stream().filter(t -> t.id().getPath().equals("factory/sky_station/precision_center")).findFirst().orElseThrow();
         var bds = tables.all().stream().filter(t -> t.id().getPath().equals("factory/sky_station/defense_arsenal")).findFirst().orElseThrow();
@@ -78,7 +78,7 @@ class ResourceTablesTest {
         }
     }
     @Test void naturalTablesProvideTwoSidedMarketsAndTestStationsHaveReciprocalActualItemQuotes() throws Exception {
-        var source=TradePointTestData.bundled(ResourceTableDefinition.DIRECTORY);
+        var source=TradePointTestData.stationFiles().trades();
         var tables=ResourceTables.fromJson(source);
         assertEquals(26,tables.all().size());
         for(var definition:tables.all()) {

@@ -1,0 +1,26 @@
+{
+  "schema_version": 4,
+  "display_name": "地平线科研贸易港 · 货柜制造",
+  "recipes": [
+    {
+      "id": "hri_explorer_si_s",
+      "cargo_container_definition": "cargoverse:hri/explorer_si_s"
+    },
+    {
+      "id": "hri_explorer_si_m",
+      "cargo_container_definition": "cargoverse:hri/explorer_si_m"
+    },
+    {
+      "id": "hri_explorer_si_l",
+      "cargo_container_definition": "cargoverse:hri/explorer_si_l"
+    },
+    {
+      "id": "hri_crucible_si_l",
+      "cargo_container_definition": "cargoverse:hri/crucible_si_l"
+    },
+    {
+      "id": "hri_crucible_si_m",
+      "cargo_container_definition": "cargoverse:hri/crucible_si_m"
+    }
+  ]
+}

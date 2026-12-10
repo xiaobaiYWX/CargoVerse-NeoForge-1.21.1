@@ -51,11 +51,7 @@ public final class NativeFluidTransportGameTests {
                         0,
                         "test",
                         ResourceLocation.parse("cargoverse:skyport"),
-                        new RegistrationPointDefinition(
-                                ResourceLocation.parse("test:fluid_registration"),
-                                "Test",
-                                "cargo",
-                                "M"));
+                        new RegistrationPointDefinition("cargo", "M", 0));
         return player;
     }
 

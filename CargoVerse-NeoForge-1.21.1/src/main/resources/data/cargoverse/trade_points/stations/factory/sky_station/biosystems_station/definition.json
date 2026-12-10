@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "manufacturer": "cargoverse:vbs",
+  "display_name": "绿洲农业贸易港",
+  "node_role": "biotech_supplier",
+  "ticks_per_day": 24000,
+  "tech_level": 4,
+  "prosperity": {
+    "initial_level": 0
+  },
+  "pricing": {
+    "dynamic_price": {
+      "enabled": false,
+      "min_modifier": 0.7,
+      "max_modifier": 1.3,
+      "trade_step": 0.03,
+      "daily_recovery_step": 0.05
+    }
+  },
+  "registration": {
+    "license_type": "绿洲农业联盟合约特派员"
+  }
+}

@@ -123,8 +123,7 @@ public class NaturalCargoSalesMenuGameTests {
         economy.put(state);
         var player=FakePlayerFactory.get(level,new GameProfile(UUID.randomUUID(),"CapacityViewer"));
         cn.or15.cargoverse.player.PlayerShippingProfileSavedData.get(level).register(player.getUUID(),"CapacityViewer",0,point,
-            ResourceLocation.parse("cargoverse:skyport"),new cn.or15.cargoverse.registration.RegistrationPointDefinition(
-                ResourceLocation.parse("test:capacity_registration"),"Test","cargo","S"));
+            ResourceLocation.parse("cargoverse:skyport"),new cn.or15.cargoverse.registration.RegistrationPointDefinition("cargo", "S", 0));
         var good=data.good(ResourceLocation.parse("minecraft:iron_ingot")).orElseThrow();
         var box=data.container(ResourceLocation.parse("cargoverse:aui/atlas_sd_s")).orElseThrow();
         var equipment=new cn.or15.cargoverse.cargo.CargoContainerSnapshot(box.displayName(),"",box.template().toString(),

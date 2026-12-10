@@ -87,7 +87,7 @@ public final class NaturalTransportExperienceGameTests {
         var wallet = new ItemStack(ModItems.VOID_SETTLEMENT_UNIT.get());
         VoidSettlementUnitItem.setBalance(wallet, 1000);
         player.getInventory().setItem(0, wallet);
-        var registration = new RegistrationPointDefinition(ResourceLocation.parse("test:registration"), "Test", "cargo", "S");
+        var registration = new RegistrationPointDefinition("cargo", "S", 0);
         PlayerShippingProfileSavedData.get(level).register(player.getUUID(), "NaturalCourier", 0, origin,
             ResourceLocation.parse("cargoverse:skyport"), registration);
         var data = CargoDataReloadListener.INSTANCE.get();
@@ -172,8 +172,7 @@ public final class NaturalTransportExperienceGameTests {
             var wallet = new ItemStack(ModItems.VOID_SETTLEMENT_UNIT.get());
             VoidSettlementUnitItem.setBalance(wallet, 1000);
             player.getInventory().setItem(0, wallet);
-            var registration = new RegistrationPointDefinition(ResourceLocation.parse("test:warehouse_registration"),
-                "Test", "cargo", "S");
+            var registration = new RegistrationPointDefinition("cargo", "S", 0);
             PlayerShippingProfileSavedData.get(level).register(player.getUUID(), "WarehouseCourier", 0, destination,
                 ResourceLocation.parse("cargoverse:skyport"), registration);
             var licenses = PlayerShippingProfileSavedData.get(level);
@@ -236,8 +235,7 @@ public final class NaturalTransportExperienceGameTests {
     public static void shippingRadarUsesPaidUnitCostAndPersistsFractionalAverages(GameTestHelper helper) {
         var level = helper.getLevel();
         var playerId = UUID.randomUUID();
-        var registration = new RegistrationPointDefinition(ResourceLocation.parse("test:cost_registration"),
-            "Test", "cargo", "S");
+        var registration = new RegistrationPointDefinition("cargo", "S", 0);
         PlayerShippingProfileSavedData.get(level).register(playerId, "CostCourier", 0, "cost-origin",
             ResourceLocation.parse("cargoverse:skyport"), registration);
         var data = CargoDataReloadListener.INSTANCE.get();

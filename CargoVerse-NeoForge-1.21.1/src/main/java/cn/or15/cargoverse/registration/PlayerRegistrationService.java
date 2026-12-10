@@ -8,7 +8,6 @@ import cn.or15.cargoverse.manufacturing.builder.CargoBlueprints;
 import cn.or15.cargoverse.player.PlayerProfileDefinitionReloadListener;
 import cn.or15.cargoverse.player.PlayerShippingProfileSavedData;
 import cn.or15.cargoverse.trade.TradePointDefinition;
-import cn.or15.cargoverse.trade.TradePointDefinitionResolver;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
@@ -30,11 +29,8 @@ public final class PlayerRegistrationService {
             .orElse(null);
         if (resolved == null || !resolved.available(level, terminal.getTradePointId()))
             return message("unavailable");
-        var tradePoint = TradePointDefinitionResolver.resolve(level,
-            terminal.getTradePointId());
-        if (tradePoint.manufacturer() == null) return message("unavailable");
         return issue(player, CargoDataReloadListener.INSTANCE.get(),
-            tradePoint.manufacturer(), resolved.definition(), false);
+            resolved.manufacturer().id(), resolved.definition(), false);
     }
 
     public static List<CreativeOption> creativeOptions() {
@@ -44,16 +40,11 @@ public final class PlayerRegistrationService {
             definitions.tradePoints().values().stream()
                 .sorted(Comparator.comparing(TradePointDefinition::id))
                 .forEach(station -> {
-                    var module = station.modules().get(RegistrationPointDefinition.MODULE);
-                    if (station.manufacturer() == null || module == null) return;
+                    var contract = station.registration();
+                    if (station.manufacturer() == null || contract == null) return;
                     var manufacturer = definitions.cargo().manufacturer(station.manufacturer()).orElse(null);
-                    if (manufacturer == null || manufacturer.starterContainer() == null) return;
-                    for (var candidate : module.definitionsPool()) {
-                        var contract = definitions.registrationPoints().get(candidate.definition());
-                        if (candidate.weight() > 0 && contract != null) {
-                            options.putIfAbsent(manufacturer.id(), new CreativeOption(manufacturer, contract));
-                            break;
-                        }
+                    if (manufacturer != null && manufacturer.starterContainer() != null) {
+                        options.putIfAbsent(manufacturer.id(), new CreativeOption(manufacturer, contract));
                     }
                 });
             creativeCatalog = new CreativeCatalog(definitions, List.copyOf(options.values()));

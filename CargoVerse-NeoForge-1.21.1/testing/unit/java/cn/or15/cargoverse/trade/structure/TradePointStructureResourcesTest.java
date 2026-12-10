@@ -5,10 +5,9 @@ import cn.or15.cargoverse.manufacturing.CargoManufacturingPlatformDefinition;
 import cn.or15.cargoverse.manufacturing.CargoManufacturingPlatformDefinitionReloadListener;
 import cn.or15.cargoverse.test.CargoVerseTestKit;
 import cn.or15.cargoverse.trade.TradePointDefinition;
+import cn.or15.cargoverse.trade.TradePointFiles;
 import cn.or15.cargoverse.trade.TradePointStructureBindingReloadListener;
-import cn.or15.cargoverse.trade.resource.ResourceTableDefinition;
 import cn.or15.cargoverse.trade.resource.ResourceTables;
-import cn.or15.cargoverse.trade.resource.TradePointSupplyTable;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
@@ -41,14 +40,13 @@ class TradePointStructureResourcesTest {
 
     // Full supply identity resolution needs the loaded mod registries and runs in the station GameTests.
     private static Map<ResourceLocation, TradePointDefinition> stationDefinitions() throws IOException {
-        var supplyTables = directory(TradePointSupplyTable.DIRECTORY);
+        var files = stationFiles();
         var definitions = new LinkedHashMap<ResourceLocation, TradePointDefinition>();
-        directory(TradePointDefinition.DIRECTORY).forEach((id, value) -> {
+        files.definitions().forEach((id, value) -> {
             var json = value.getAsJsonObject();
             var point = TradePointDefinition.fromJson(id, json);
-            var supplyId = ResourceLocation.parse(json.get("supply_table").getAsString());
-            assertTrue(supplyTables.containsKey(supplyId), "Missing supply table " + supplyId);
-            var supply = supplyTables.get(supplyId).getAsJsonObject();
+            assertTrue(files.supplies().containsKey(id), "Missing supply table " + id);
+            var supply = files.supplies().get(id).getAsJsonObject();
             assertEquals(5, supply.getAsJsonArray("stages").size());
             assertEquals(point.manufacturer() != null, supply.has("repeatable") && !supply.getAsJsonArray("repeatable").isEmpty());
             definitions.put(id, point);
@@ -61,23 +59,14 @@ class TradePointStructureResourcesTest {
         var cargo = CargoDataSet.fromJson(
             directory("cargo_containers"), directory("manufacturers"));
         cargo.setManufacturingRecipes(directory("cargo_manufacturing_recipes"));
-        var tables = ResourceTables.fromJson(directory(ResourceTableDefinition.DIRECTORY));
+        var tables = ResourceTables.fromJson(stationFiles().trades());
         var points = stationDefinitions();
         var manufacturing = CargoManufacturingPlatformDefinitionReloadListener.parseDefinitions(
-            directory(CargoManufacturingPlatformDefinition.DIRECTORY), cargo);
+            stationFiles().blueprints(), cargo);
         var bindings = TradePointStructureBindingReloadListener.parseDefinitions(
             directory(TradePointStructureBindingReloadListener.DIRECTORY), points);
         assertEquals(26, bindings.size());
         Set<ResourceLocation> stations = new HashSet<>(), models = new HashSet<>();
-        Map<ResourceLocation, ResourceLocation> registrationByManufacturer = Map.of(
-            ResourceLocation.parse("cargoverse:aui"), ResourceLocation.parse("cargoverse:aui_industry"),
-            ResourceLocation.parse("cargoverse:spl"), ResourceLocation.parse("cargoverse:spl_logistics"),
-            ResourceLocation.parse("cargoverse:dmc"), ResourceLocation.parse("cargoverse:dmc_mining"),
-            ResourceLocation.parse("cargoverse:vbs"), ResourceLocation.parse("cargoverse:oasis_agriculture"),
-            ResourceLocation.parse("cargoverse:hec"), ResourceLocation.parse("cargoverse:hec_energy"),
-            ResourceLocation.parse("cargoverse:hri"), ResourceLocation.parse("cargoverse:hri_research"),
-            ResourceLocation.parse("cargoverse:bds"), ResourceLocation.parse("cargoverse:bds_defense"),
-            ResourceLocation.parse("cargoverse:rex"), ResourceLocation.parse("cargoverse:rex_exchange"));
         int recipes = 0, registrationStations = 0, groundStations = 0;
         for (var binding : bindings.values()) {
             if (binding.sourceId().getPath().contains("/test_station/")) continue;
@@ -93,9 +82,9 @@ class TradePointStructureResourcesTest {
             assertTrue(quotes.acquisitions().stream().anyMatch(row -> row.minProsperityLevel() == 0));
             if (point.id().getPath().contains("/ground_station/")) {
                 groundStations++;
-                assertTrue(point.modules().isEmpty(), "Ground stations have no manufacturing or registration service");
+                assertNull(point.registration(), "Ground stations have no manufacturing or registration service");
                 assertFalse(manufacturing.containsKey(point.id()));
-                var table = json(resource(ResourceTableDefinition.DIRECTORY, point.resourceTable().toString(), ".json"));
+                var table = stationFiles().trades().get(point.id()).getAsJsonObject();
                 assertFalse(table.getAsJsonArray("acquisitions").isEmpty());
                 for (var value : table.getAsJsonArray("acquisitions")) {
                     var acquisition = value.getAsJsonObject();
@@ -124,26 +113,24 @@ class TradePointStructureResourcesTest {
                     point.manufacturer(), "Ordinary small stations are independently operated");
                 continue;
             }
-            var module = point.modules().get("cargo_manufacturing_platform");
-            assertNotNull(module, point.id().toString());
-            assertEquals(1, module.definitionsPool().size());
-            assertEquals(point.id(), module.definitionsPool().getFirst().definition());
             var catalogue = manufacturing.get(point.id());
             assertNotNull(catalogue);
             recipes += catalogue.recipes().size();
-            catalogue.recipes().forEach(recipe -> models.add(recipe.cargoContainerDefinition()));
-            var registration = point.modules().get("registration_point");
+            for (var recipe : catalogue.recipes()) {
+                var model = cargo.container(recipe.cargoContainerDefinition()).orElseThrow();
+                assertEquals(point.manufacturer(), model.manufacturer());
+                assertTrue(models.add(model.id()), "Duplicate formal listing: " + model.id());
+            }
+            var registration = point.registration();
             assertNotNull(registration,
                 "Every manufacturer-operated sky station must offer registration: "
                     + point.id());
             assertEquals(0, registration.minProsperityLevel());
-            assertEquals(1, registration.definitionsPool().size());
-            assertEquals(registrationByManufacturer.get(point.manufacturer()),
-                registration.definitionsPool().getFirst().definition());
+            assertEquals("S", registration.initialLicenseLevel());
             registrationStations++;
         }
-        assertEquals(54, recipes);
-        assertEquals(50, models.size());
+        assertEquals(65, recipes);
+        assertEquals(65, models.size());
         assertEquals(8, registrationStations);
         assertEquals(16, groundStations);
         var formal = new HashSet<>(points.keySet());
@@ -255,13 +242,12 @@ class TradePointStructureResourcesTest {
         var cargo = CargoDataSet.fromJson(
             directory("cargo_containers"), directory("manufacturers"));
         cargo.setManufacturingRecipes(directory("cargo_manufacturing_recipes"));
-        var tables = ResourceTables.fromJson(directory(ResourceTableDefinition.DIRECTORY));
+        var tables = ResourceTables.fromJson(stationFiles().trades());
         var points = stationDefinitions();
         var bindings = TradePointStructureBindingReloadListener.parseDefinitions(
             directory(TradePointStructureBindingReloadListener.DIRECTORY), points);
         var aId = ResourceLocation.parse("cargoverse:market/test_station/a");
         var bId = ResourceLocation.parse("cargoverse:market/test_station/b");
-        var catalogId = ResourceLocation.parse("cargoverse:market/test_station/all_containers");
         var a = tables.resolve(aId).orElseThrow();
         var b = tables.resolve(bId).orElseThrow();
         assertEquals(102, a.sales().size());
@@ -280,45 +266,28 @@ class TradePointStructureResourcesTest {
                 == cn.or15.cargoverse.cargo.content.CargoKind.LIQUID)
                 .collect(java.util.stream.Collectors.toSet()));
         var manufacturing = CargoManufacturingPlatformDefinitionReloadListener.parseDefinitions(
-            directory(CargoManufacturingPlatformDefinition.DIRECTORY), cargo);
-        var recipes = manufacturing.get(catalogId).recipes();
+            stationFiles().blueprints(), cargo);
+        var recipes = manufacturing.get(aId).recipes();
+        assertEquals(recipes, manufacturing.get(bId).recipes());
         assertEquals(cargo.containers().stream().filter(cn.or15.cargoverse.cargo.data.CargoContainerDefinition::manufacturable)
             .filter(container -> !container.isStarter())
             .map(cn.or15.cargoverse.cargo.data.CargoContainerDefinition::id).collect(java.util.stream.Collectors.toSet()), recipes.stream()
             .map(CargoManufacturingPlatformDefinition.Recipe::cargoContainerDefinition)
             .collect(java.util.stream.Collectors.toSet()));
-        var formalRecipes = new HashMap<ResourceLocation, CargoManufacturingPlatformDefinition.Recipe>();
-        manufacturing.forEach((id, definition) -> {
-            definition.recipes().forEach(recipe -> assertFalse(
-                cargo.container(recipe.cargoContainerDefinition()).orElseThrow().isStarter(),
-                "Starter blueprints are registration gifts, not printer offers: " + id));
-            if (id.getPath().contains("/sky_station/")) definition.recipes().forEach(recipe -> {
-                var previous = formalRecipes.putIfAbsent(recipe.cargoContainerDefinition(), recipe);
-                if (previous != null) assertEquals(previous, recipe);
-            });
-        });
-        var unprefixedTestOnlyContainers = new HashSet<ResourceLocation>();
-        recipes.forEach(recipe -> {
-            var formal = formalRecipes.get(recipe.cargoContainerDefinition());
-            if (formal != null) assertEquals(formal, recipe,
-                "Existing manufacturing keeps formal materials, fees and license requirements");
-            else if (!recipe.id().startsWith("test_"))
-                unprefixedTestOnlyContainers.add(recipe.cargoContainerDefinition());
-        });
-        assertEquals(Set.of("vbs/biopod_sd_s", "vbs/biopod_sd_m", "vbs/biopod_sd_l").stream()
-            .map(id -> ResourceLocation.fromNamespaceAndPath("cargoverse", id))
-            .collect(java.util.stream.Collectors.toSet()), unprefixedTestOnlyContainers,
-            "BioPod validation models are available at test stations");
+        manufacturing.forEach((id, definition) -> definition.recipes().forEach(recipe -> {
+            assertFalse(cargo.container(recipe.cargoContainerDefinition()).orElseThrow().isStarter(),
+                "Starter blueprints are registration gifts: " + id);
+            assertEquals(cargo.manufacturingForContainer(recipe.cargoContainerDefinition()).orElseThrow().blueprintCost(),
+                recipe.currencyCost());
+        }));
 
         Set<String> testStructures = new HashSet<>();
         for (var id : Set.of(aId, bId)) {
             var point = points.get(id);
             assertNotNull(point);
             assertEquals(id, point.resourceTable());
-            assertEquals(catalogId, point.modules().get("cargo_manufacturing_platform")
-                .definitionsPool().getFirst().definition());
-            assertEquals(ResourceLocation.parse("cargoverse:spl_logistics"),
-                point.modules().get("registration_point").definitionsPool().getFirst().definition());
+            assertNotNull(point.registration());
+            assertEquals("S", point.registration().initialLicenseLevel());
             recipes.forEach(recipe -> assertTrue(cargo.manufacturingForContainer(recipe.cargoContainerDefinition()).isPresent()));
             var catalog = tables.resolve(id).orElseThrow();
             for (var sale : catalog.sales()) {
@@ -477,6 +446,10 @@ class TradePointStructureResourcesTest {
         ResourceLocation location = ResourceLocation.parse(id);
         assertEquals("cargoverse", location.getNamespace());
         return DATA.resolve(directory).resolve(location.getPath() + suffix);
+    }
+
+    private static TradePointFiles stationFiles() throws IOException {
+        return TradePointFiles.fromFiles(directory(TradePointFiles.DIRECTORY));
     }
 
     private static Map<ResourceLocation, JsonElement> directory(String directory) throws IOException {

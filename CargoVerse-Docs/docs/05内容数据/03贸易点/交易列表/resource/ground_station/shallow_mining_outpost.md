@@ -25,4 +25,4 @@
 | `cargoverse:textile_bundle` | 20 | 256 | 1 | 0 |
 | `cargoverse:cushioning_module` | 52 | 64 | 1 | 0 |
 
-[工程定义](../../../../../../../CargoVerse-NeoForge-1.21.1/src/main/resources/data/cargoverse/trade_points/resource_tables/resource/ground_station/shallow_mining_outpost.json)
+[工程定义](../../../../../../../CargoVerse-NeoForge-1.21.1/src/main/resources/data/cargoverse/trade_points/stations/resource/ground_station/shallow_mining_outpost/trade.json)

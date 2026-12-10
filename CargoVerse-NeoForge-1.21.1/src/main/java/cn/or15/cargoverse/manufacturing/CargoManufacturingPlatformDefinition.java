@@ -26,8 +26,6 @@ import java.util.Set;
 /** Strict v4 listing definition for player-supplied cargo-container manufacturing. */
 public record CargoManufacturingPlatformDefinition(
         ResourceLocation id, int schemaVersion, CargoDataText displayName, List<Recipe> recipes) {
-    public static final String DIRECTORY =
-            "trade_points/trade_points_subfunctions/cargo_manufacturing_platform_definitions";
     public static final int SCHEMA_VERSION = 4;
     public static final int MAX_RECIPES = 256;
     public static final int MAX_ITEM_COSTS = 8;

@@ -1,0 +1,266 @@
+{
+  "schema_version": 4,
+  "display_name": "测试全型号货柜制造目录",
+  "recipes": [
+    {
+      "id": "aui_atlas_sd_l",
+      "cargo_container_definition": "cargoverse:aui/atlas_sd_l"
+    },
+    {
+      "id": "aui_atlas_sd_m",
+      "cargo_container_definition": "cargoverse:aui/atlas_sd_m"
+    },
+    {
+      "id": "aui_atlas_sd_s",
+      "cargo_container_definition": "cargoverse:aui/atlas_sd_s"
+    },
+    {
+      "id": "aui_atlas_sd_x",
+      "cargo_container_definition": "cargoverse:aui/atlas_sd_x"
+    },
+    {
+      "id": "aui_hermes_mc_l",
+      "cargo_container_definition": "cargoverse:aui/hermes_mc_l"
+    },
+    {
+      "id": "aui_hermes_mc_m",
+      "cargo_container_definition": "cargoverse:aui/hermes_mc_m"
+    },
+    {
+      "id": "aui_hermes_mc_s",
+      "cargo_container_definition": "cargoverse:aui/hermes_mc_s"
+    },
+    {
+      "id": "aui_titan_hd_l",
+      "cargo_container_definition": "cargoverse:aui/titan_hd_l"
+    },
+    {
+      "id": "aui_titan_hd_x",
+      "cargo_container_definition": "cargoverse:aui/titan_hd_x"
+    },
+    {
+      "id": "aui_titan_hd_xl",
+      "cargo_container_definition": "cargoverse:aui/titan_hd_xl"
+    },
+    {
+      "id": "aui_vulcan_sd_l",
+      "cargo_container_definition": "cargoverse:aui/vulcan_sd_l"
+    },
+    {
+      "id": "aui_vulcan_sd_m",
+      "cargo_container_definition": "cargoverse:aui/vulcan_sd_m"
+    },
+    {
+      "id": "aui_vulcan_sd_x",
+      "cargo_container_definition": "cargoverse:aui/vulcan_sd_x"
+    },
+    {
+      "id": "bds_bastion_mc_l",
+      "cargo_container_definition": "cargoverse:bds/bastion_mc_l"
+    },
+    {
+      "id": "bds_bastion_mc_x",
+      "cargo_container_definition": "cargoverse:bds/bastion_mc_x"
+    },
+    {
+      "id": "bds_fortress_hd_xl",
+      "cargo_container_definition": "cargoverse:bds/fortress_hd_xl"
+    },
+    {
+      "id": "bds_sentinel_mc_m",
+      "cargo_container_definition": "cargoverse:bds/sentinel_mc_m"
+    },
+    {
+      "id": "bds_sentinel_mc_s",
+      "cargo_container_definition": "cargoverse:bds/sentinel_mc_s"
+    },
+    {
+      "id": "dmc_boreal_sd_l",
+      "cargo_container_definition": "cargoverse:dmc/boreal_sd_l"
+    },
+    {
+      "id": "dmc_boreal_sd_m",
+      "cargo_container_definition": "cargoverse:dmc/boreal_sd_m"
+    },
+    {
+      "id": "dmc_corevault_sd_m",
+      "cargo_container_definition": "cargoverse:dmc/corevault_sd_m"
+    },
+    {
+      "id": "dmc_corevault_sd_s",
+      "cargo_container_definition": "cargoverse:dmc/corevault_sd_s"
+    },
+    {
+      "id": "test_dmc_silo_sd_l",
+      "cargo_container_definition": "cargoverse:dmc/silo_sd_l"
+    },
+    {
+      "id": "test_dmc_silo_sd_x",
+      "cargo_container_definition": "cargoverse:dmc/silo_sd_x"
+    },
+    {
+      "id": "test_dmc_silo_sd_xl",
+      "cargo_container_definition": "cargoverse:dmc/silo_sd_xl"
+    },
+    {
+      "id": "dmc_titanhaul_hd_x",
+      "cargo_container_definition": "cargoverse:dmc/titanhaul_hd_x"
+    },
+    {
+      "id": "dmc_titanhaul_hd_xl",
+      "cargo_container_definition": "cargoverse:dmc/titanhaul_hd_xl"
+    },
+    {
+      "id": "hec_apollo_sd_l",
+      "cargo_container_definition": "cargoverse:hec/apollo_sd_l"
+    },
+    {
+      "id": "hec_apollo_sd_m",
+      "cargo_container_definition": "cargoverse:hec/apollo_sd_m"
+    },
+    {
+      "id": "hec_apollo_sd_s",
+      "cargo_container_definition": "cargoverse:hec/apollo_sd_s"
+    },
+    {
+      "id": "hec_boreas_hd_l",
+      "cargo_container_definition": "cargoverse:hec/boreas_hd_l"
+    },
+    {
+      "id": "hec_boreas_hd_s",
+      "cargo_container_definition": "cargoverse:hec/boreas_hd_s"
+    },
+    {
+      "id": "hec_boreas_hd_m",
+      "cargo_container_definition": "cargoverse:hec/boreas_hd_m"
+    },
+    {
+      "id": "hri_crucible_si_l",
+      "cargo_container_definition": "cargoverse:hri/crucible_si_l"
+    },
+    {
+      "id": "hri_crucible_si_m",
+      "cargo_container_definition": "cargoverse:hri/crucible_si_m"
+    },
+    {
+      "id": "hri_explorer_si_l",
+      "cargo_container_definition": "cargoverse:hri/explorer_si_l"
+    },
+    {
+      "id": "hri_explorer_si_m",
+      "cargo_container_definition": "cargoverse:hri/explorer_si_m"
+    },
+    {
+      "id": "hri_explorer_si_s",
+      "cargo_container_definition": "cargoverse:hri/explorer_si_s"
+    },
+    {
+      "id": "test_rex_reliquary_lm_m",
+      "cargo_container_definition": "cargoverse:rex/reliquary_lm_m"
+    },
+    {
+      "id": "test_rex_reliquary_lm_s",
+      "cargo_container_definition": "cargoverse:rex/reliquary_lm_s"
+    },
+    {
+      "id": "rex_salvage_lm_l",
+      "cargo_container_definition": "cargoverse:rex/salvage_lm_l"
+    },
+    {
+      "id": "rex_salvage_lm_m",
+      "cargo_container_definition": "cargoverse:rex/salvage_lm_m"
+    },
+    {
+      "id": "rex_salvage_lm_s",
+      "cargo_container_definition": "cargoverse:rex/salvage_lm_s"
+    },
+    {
+      "id": "spl_cargo_mc_l",
+      "cargo_container_definition": "cargoverse:spl/cargo_mc_l"
+    },
+    {
+      "id": "spl_cistern_sd_l",
+      "cargo_container_definition": "cargoverse:spl/cistern_sd_l"
+    },
+    {
+      "id": "spl_cistern_sd_m",
+      "cargo_container_definition": "cargoverse:spl/cistern_sd_m"
+    },
+    {
+      "id": "spl_courier_mc_m",
+      "cargo_container_definition": "cargoverse:spl/courier_mc_m"
+    },
+    {
+      "id": "spl_courier_mc_s",
+      "cargo_container_definition": "cargoverse:spl/courier_mc_s"
+    },
+    {
+      "id": "spl_express_mc_s",
+      "cargo_container_definition": "cargoverse:spl/express_mc_s"
+    },
+    {
+      "id": "vbs_biopod_sd_l",
+      "cargo_container_definition": "cargoverse:vbs/biopod_sd_l"
+    },
+    {
+      "id": "vbs_biopod_sd_m",
+      "cargo_container_definition": "cargoverse:vbs/biopod_sd_m"
+    },
+    {
+      "id": "vbs_biopod_sd_s",
+      "cargo_container_definition": "cargoverse:vbs/biopod_sd_s"
+    },
+    {
+      "id": "vbs_harvest_lm_l",
+      "cargo_container_definition": "cargoverse:vbs/harvest_lm_l"
+    },
+    {
+      "id": "vbs_harvest_lm_m",
+      "cargo_container_definition": "cargoverse:vbs/harvest_lm_m"
+    },
+    {
+      "id": "vbs_harvest_lm_s",
+      "cargo_container_definition": "cargoverse:vbs/harvest_lm_s"
+    },
+    {
+      "id": "test_hec_boreas_hd_x",
+      "cargo_container_definition": "cargoverse:hec/boreas_hd_x"
+    },
+    {
+      "id": "test_hec_boreas_hd_xl",
+      "cargo_container_definition": "cargoverse:hec/boreas_hd_xl"
+    },
+    {
+      "id": "test_spl_cistern_sd_x",
+      "cargo_container_definition": "cargoverse:spl/cistern_sd_x"
+    },
+    {
+      "id": "test_spl_cistern_sd_xl",
+      "cargo_container_definition": "cargoverse:spl/cistern_sd_xl"
+    },
+    {
+      "id": "test_vbs_aquarium_sd_l",
+      "cargo_container_definition": "cargoverse:vbs/aquarium_sd_l"
+    },
+    {
+      "id": "test_vbs_aquarium_sd_m",
+      "cargo_container_definition": "cargoverse:vbs/aquarium_sd_m"
+    },
+    {
+      "id": "test_vbs_aquarium_sd_x",
+      "cargo_container_definition": "cargoverse:vbs/aquarium_sd_x"
+    },
+    {
+      "id": "test_vbs_aquarium_sd_xl",
+      "cargo_container_definition": "cargoverse:vbs/aquarium_sd_xl"
+    },
+    {
+      "id": "test_vbs_biopod_sd_x",
+      "cargo_container_definition": "cargoverse:vbs/biopod_sd_x"
+    },
+    {
+      "id": "test_vbs_biopod_sd_xl",
+      "cargo_container_definition": "cargoverse:vbs/biopod_sd_xl"
+    }
+  ]
+}

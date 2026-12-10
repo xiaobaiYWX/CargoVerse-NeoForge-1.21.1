@@ -41,11 +41,7 @@ public final class NaturalLivingCargoGameTests {
                         0,
                         "test",
                         ResourceLocation.parse("cargoverse:skyport"),
-                        new RegistrationPointDefinition(
-                                ResourceLocation.parse("test:living_registration"),
-                                "Test",
-                                "cargo",
-                                "M"));
+                        new RegistrationPointDefinition("cargo", "M", 0));
         return player;
     }
 

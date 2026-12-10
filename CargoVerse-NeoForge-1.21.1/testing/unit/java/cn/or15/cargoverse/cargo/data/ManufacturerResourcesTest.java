@@ -1,7 +1,6 @@
 package cn.or15.cargoverse.cargo.data;
 
 import cn.or15.cargoverse.trade.TradePointTestData;
-import cn.or15.cargoverse.trade.resource.ResourceTableDefinition;
 import cn.or15.cargoverse.trade.resource.ResourceTables;
 import com.google.gson.JsonParser;
 import org.junit.jupiter.api.Test;
@@ -47,7 +46,7 @@ final class ManufacturerResourcesTest {
 
     @Test
     void formalNaturalStationTablesIncludeSalesAndAcquisitions() throws Exception {
-        var tables=ResourceTables.fromJson(TradePointTestData.bundled(ResourceTableDefinition.DIRECTORY));
+        var tables=ResourceTables.fromJson(TradePointTestData.stationFiles().trades());
         assertTrue(tables.all().stream()
             .filter(table -> !table.id().getPath().startsWith("market/test_station/"))
             .allMatch(table -> !table.sales().isEmpty() && !table.acquisitions().isEmpty()));

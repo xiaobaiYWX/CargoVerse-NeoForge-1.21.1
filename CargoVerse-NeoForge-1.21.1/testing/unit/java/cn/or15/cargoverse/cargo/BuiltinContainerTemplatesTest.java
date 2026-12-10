@@ -126,9 +126,9 @@ class BuiltinContainerTemplatesTest {
     }
     @Test void manufacturingRecipesFollowActualSpecificationAndTestCatalogCoversNonStarterModels() throws Exception {
         var definitions = definitions();
-        var testIds = new HashSet<ResourceLocation>();
-        try (var files = Files.walk(DATA.resolve("trade_points/trade_points_subfunctions/cargo_manufacturing_platform_definitions"))) {
-            for (var file : files.filter(f -> f.toString().endsWith(".json")).toList()) {
+        var testIds = new java.util.HashMap<Path, HashSet<ResourceLocation>>();
+        try (var files = Files.walk(DATA.resolve(cn.or15.cargoverse.trade.TradePointFiles.DIRECTORY))) {
+            for (var file : files.filter(f -> f.getFileName().toString().equals("blueprints.json")).toList()) {
                 for (var element : json(file).getAsJsonArray("recipes")) {
                     var recipe = element.getAsJsonObject();
                     var id = ResourceLocation.parse(recipe.get("cargo_container_definition").getAsString());
@@ -137,7 +137,9 @@ class BuiltinContainerTemplatesTest {
                     assertTrue(definition.manufacturable(), id.toString());
                     assertFalse(recipe.has("required_license_level"), file.toString());
                     assertFalse(recipe.has("min_prosperity_level"), file.toString());
-                    if (file.getFileName().toString().equals("all_containers.json")) assertTrue(testIds.add(id), id.toString());
+                    if (file.getParent().getParent().getFileName().toString().equals("test_station")) {
+                        assertTrue(testIds.computeIfAbsent(file, key -> new HashSet<>()).add(id), id.toString());
+                    }
                 }
             }
         }
@@ -145,7 +147,8 @@ class BuiltinContainerTemplatesTest {
             .filter(definition -> definition.manufacturable() && !definition.isStarter())
             .map(CargoContainerDefinition::id)
             .collect(java.util.stream.Collectors.toSet());
-        assertEquals(expected, testIds);
+        assertEquals(2, testIds.size());
+        testIds.values().forEach(ids -> assertEquals(expected, ids));
     }
     @Test void adjustedSpecificationValuesAndEightStarterRightsRemainExplicit() throws Exception {
         var definitions = definitions();

@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "manufacturer": "cargoverse:hri",
+  "display_name": "地平线科研贸易港",
+  "node_role": "research_supplier",
+  "ticks_per_day": 24000,
+  "tech_level": 4,
+  "prosperity": {
+    "initial_level": 0
+  },
+  "pricing": {
+    "dynamic_price": {
+      "enabled": false,
+      "min_modifier": 0.7,
+      "max_modifier": 1.3,
+      "trade_step": 0.03,
+      "daily_recovery_step": 0.05
+    }
+  },
+  "registration": {
+    "license_type": "地平线研究院合约特派员"
+  }
+}

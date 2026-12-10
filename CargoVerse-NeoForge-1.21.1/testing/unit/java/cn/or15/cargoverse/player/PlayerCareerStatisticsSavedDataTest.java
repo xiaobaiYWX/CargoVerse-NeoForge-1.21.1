@@ -94,7 +94,7 @@ final class PlayerCareerStatisticsSavedDataTest {
         var career = new PlayerCareerStatisticsSavedData();
         var profile = new PlayerShippingProfileSavedData();
         var definition = new RegistrationPointDefinition(
-            ResourceLocation.parse("test:registration"), "Terminal", "Contract Agent", "S");
+            "Contract Agent", "S", 0);
 
         profile.register(player, "Driver", 100L, "Issuer",
             ResourceLocation.parse("test:manufacturer"), definition);

@@ -1,16 +1,16 @@
 package cn.or15.cargoverse.manufacturing;
 
+import cn.or15.cargoverse.cargo.data.CargoDataReloadListener;
 import cn.or15.cargoverse.trade.CargoContainerOfferService;
-import cn.or15.cargoverse.trade.TradePointModuleBinding;
 import cn.or15.cargoverse.trade.TradePointRegistrationService;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 
 import java.util.List;
 import java.util.Optional;
 
-/** Resolves the persisted trade-point module choice into priced container recipes. */
+/** Resolves the local blueprint catalog into priced container recipes. */
 public final class CargoManufacturingOfferService {
-    public static final String MODULE_ID = "cargo_manufacturing_platform";
     private static final String SLOT_SEPARATOR = "|";
 
     private CargoManufacturingOfferService() {
@@ -22,12 +22,10 @@ public final class CargoManufacturingOfferService {
 
     public static Catalog catalog(ServerLevel level, String tradePointId) {
         if (level == null || safe(tradePointId).isBlank()) return Catalog.EMPTY;
-        TradePointModuleBinding binding = TradePointRegistrationService.moduleBinding(
-            level, tradePointId, MODULE_ID);
-        if (binding == null) return Catalog.EMPTY;
-        CargoManufacturingPlatformDefinition definition =
-            CargoManufacturingPlatformDefinitionReloadListener.INSTANCE.get(
-                binding.definition().toString());
+        var stationId = ResourceLocation.tryParse(
+            TradePointRegistrationService.registeredDefinitionId(level, tradePointId));
+        if (stationId == null) return Catalog.EMPTY;
+        var definition = CargoDataReloadListener.INSTANCE.snapshot().manufacturingDefinitions().get(stationId);
         if (definition == null) return Catalog.EMPTY;
         List<Offer> offers = definition.recipes().stream()
             .map(recipe -> create(definition, recipe))

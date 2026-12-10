@@ -251,7 +251,7 @@ public final class LicenseRegistrationTerminalBlockEntity extends BlockEntity
             return;
         }
         String next = RegistrationPointResolver.resolve(serverLevel, tradePointId)
-            .map(resolved -> resolved.definition().displayName()).orElse("");
+            .map(resolved -> resolved.manufacturer().displayName().toComponent().getString()).orElse("");
         next = normalizeDisplayName(next);
         if (!force && next.equals(terminalDisplayName)) return;
         terminalDisplayName = next;

@@ -10,16 +10,7 @@ import java.util.Map;
 
 /** Read facade over manufacturing definitions published with cargo data. */
 public final class CargoManufacturingPlatformDefinitionReloadListener {
-    public static final String DIRECTORY =
-        CargoManufacturingPlatformDefinition.DIRECTORY;
-    public static final CargoManufacturingPlatformDefinitionReloadListener
-        INSTANCE = new CargoManufacturingPlatformDefinitionReloadListener();
-
-    private volatile Map<ResourceLocation, CargoManufacturingPlatformDefinition>
-        definitions = Map.of();
-
-    private CargoManufacturingPlatformDefinitionReloadListener() {
-    }
+    private CargoManufacturingPlatformDefinitionReloadListener() {}
 
     public static Map<ResourceLocation, CargoManufacturingPlatformDefinition>
     parseDefinitions(Map<ResourceLocation, JsonElement> objects,
@@ -41,19 +32,4 @@ public final class CargoManufacturingPlatformDefinitionReloadListener {
         return Collections.unmodifiableMap(loaded);
     }
 
-    public void replace(
-        Map<ResourceLocation, CargoManufacturingPlatformDefinition> values) {
-        this.definitions = Collections.unmodifiableMap(
-            new LinkedHashMap<>(values));
-    }
-
-    public CargoManufacturingPlatformDefinition get(String id) {
-        ResourceLocation key = ResourceLocation.tryParse(
-            id == null ? "" : id.trim());
-        return key == null ? null : this.definitions.get(key);
-    }
-
-    public boolean contains(ResourceLocation id) {
-        return id != null && this.definitions.containsKey(id);
-    }
 }

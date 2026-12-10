@@ -170,7 +170,7 @@ public final class StarterContainerGameTests {
             {"rex", "resource/sky_station/remnant_exchange", "rex_exchange"}
         };
         for (var station : stations) {
-            var terminal = registrationTerminal(h, station[1], station[2]);
+            var terminal = registrationTerminal(h, station[1]);
             var manufacturer = ResourceLocation.parse("cargoverse:" + station[0]);
             var data = cn.or15.cargoverse.cargo.data.CargoDataReloadListener.INSTANCE.get();
             var recipe = data.manufacturingForContainer(data.manufacturer(manufacturer)
@@ -203,7 +203,7 @@ public final class StarterContainerGameTests {
         player.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
         for (int i = 0; i < player.getInventory().items.size(); i++)
             player.getInventory().setItem(i, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.STONE, 64));
-        var terminal = registrationTerminal(h, "market/sky_station/skycity_market", "spl_logistics");
+        var terminal = registrationTerminal(h, "market/sky_station/skycity_market");
         cn.or15.cargoverse.registration.PlayerRegistrationService.register(player, terminal);
         var drops = h.getLevel().getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class,
             player.getBoundingBox().inflate(3), entity -> ResourceLocation.parse("cargoverse:spl/parcel_s")
@@ -266,12 +266,11 @@ public final class StarterContainerGameTests {
     }
 
     private static cn.or15.cargoverse.blockentity.LicenseRegistrationTerminalBlockEntity registrationTerminal(
-            GameTestHelper h, String definition, String registration) {
+            GameTestHelper h, String definition) {
         String point = "starter-registration-" + UUID.randomUUID();
         TradePointEconomySavedData.get(h.getLevel()).registerTradePoint(point,
             new TradePointRegistration("cargoverse:" + definition,
-                h.getLevel().dimension().location().toString(), new BlockPos(1000000, 80, 1000000),
-                Map.of("registration_point", new TradePointModuleBinding(0, ResourceLocation.parse("cargoverse:" + registration)))));
+                h.getLevel().dimension().location().toString(), new BlockPos(1000000, 80, 1000000)));
         var terminal = new cn.or15.cargoverse.blockentity.LicenseRegistrationTerminalBlockEntity(
             h.absolutePos(new BlockPos(5, 1, 5)), ModBlocks.LICENSE_REGISTRATION_TERMINAL_PLACEHOLDER.get().defaultBlockState());
         terminal.setLevel(h.getLevel());
@@ -286,8 +285,7 @@ public final class StarterContainerGameTests {
         String point = "starter-print-" + UUID.randomUUID();
         TradePointEconomySavedData.get(level).registerTradePoint(point,
             new TradePointRegistration("cargoverse:market/test_station/a", level.dimension().location().toString(),
-                new BlockPos(1000000, 80, 1000000), Map.of(CargoManufacturingOfferService.MODULE_ID,
-                    new TradePointModuleBinding(0, ResourceLocation.parse("cargoverse:market/test_station/all_containers")))));
+                new BlockPos(1000000, 80, 1000000)));
         var offers = CargoManufacturingOfferService.catalog(level, point).offers();
         h.assertTrue(!offers.isEmpty() && offers.stream().noneMatch(o -> o.container().container().isStarter()),
             "Trade-point printer offered starter blueprints");

@@ -1,0 +1,26 @@
+{
+  "schema_version": 4,
+  "display_name": "遗民遗产贸易港 · 货柜制造",
+  "recipes": [
+    {
+      "id": "rex_salvage_lm_s",
+      "cargo_container_definition": "cargoverse:rex/salvage_lm_s"
+    },
+    {
+      "id": "rex_salvage_lm_m",
+      "cargo_container_definition": "cargoverse:rex/salvage_lm_m"
+    },
+    {
+      "id": "rex_salvage_lm_l",
+      "cargo_container_definition": "cargoverse:rex/salvage_lm_l"
+    },
+    {
+      "id": "rex_reliquary_lm_s",
+      "cargo_container_definition": "cargoverse:rex/reliquary_lm_s"
+    },
+    {
+      "id": "rex_reliquary_lm_m",
+      "cargo_container_definition": "cargoverse:rex/reliquary_lm_m"
+    }
+  ]
+}

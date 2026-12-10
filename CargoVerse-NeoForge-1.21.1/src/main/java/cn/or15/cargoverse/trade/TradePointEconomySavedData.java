@@ -92,7 +92,7 @@ public final class TradePointEconomySavedData extends SavedData {
         if (old != null && (!old.dimensionId().equals(registration.dimensionId())
             || !old.pos().equals(registration.pos()))) return false;
         if (!states.contains(tradePointId) && !states.hasCapacity()) return false;
-        var change = registrations.register(tradePointId, registration, false);
+        var change = registrations.register(tradePointId, registration);
         if (!registration.equals(registrations.get(tradePointId))) return false;
         boolean stateChanged = states.put(initial);
         if (change.changed() || stateChanged) setDirty();

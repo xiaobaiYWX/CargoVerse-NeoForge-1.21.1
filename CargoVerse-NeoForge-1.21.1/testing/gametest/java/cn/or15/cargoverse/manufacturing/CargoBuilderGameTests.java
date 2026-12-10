@@ -375,10 +375,9 @@ public final class CargoBuilderGameTests {
     record Setup(CargoBuilderBlockEntity builder, ServerPlayer owner, int materials) {}
 
     static void registerBuilder(GameTestHelper h,ServerPlayer player) {
-        var id=ResourceLocation.parse("cargoverse:builder_test");
         cn.or15.cargoverse.player.PlayerShippingProfileSavedData.get(h.getLevel()).register(
             player.getUUID(),player.getGameProfile().getName(),0,"test",ResourceLocation.parse("cargoverse:spl"),
-            new cn.or15.cargoverse.registration.RegistrationPointDefinition(id,"test","shipping","S"));
+            new cn.or15.cargoverse.registration.RegistrationPointDefinition("shipping", "S", 0));
     }
 
     static Setup setup(GameTestHelper h, Direction facing) {

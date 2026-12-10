@@ -32,4 +32,4 @@
 | `cargoverse:textile_bundle` | 20 | 256 | 1 | 0 |
 | `cargoverse:cushioning_module` | 52 | 64 | 1 | 0 |
 
-[工程定义](../../../../../../../CargoVerse-NeoForge-1.21.1/src/main/resources/data/cargoverse/trade_points/resource_tables/market/ground_station/wayside_construction_camp.json)
+[工程定义](../../../../../../../CargoVerse-NeoForge-1.21.1/src/main/resources/data/cargoverse/trade_points/stations/market/ground_station/wayside_construction_camp/trade.json)

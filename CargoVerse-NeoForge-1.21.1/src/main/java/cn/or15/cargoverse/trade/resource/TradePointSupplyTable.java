@@ -15,7 +15,6 @@ import net.minecraft.resources.ResourceLocation;
 
 /** Resolved supply plans with a stable native denominator for each demand. */
 public record TradePointSupplyTable(ResourceLocation id, List<List<Demand>> stages, List<Demand> repeatable) {
-    public static final String DIRECTORY = "trade_points/supply_tables";
     public static final int MAX_DEMANDS = 64;
 
     public TradePointSupplyTable {

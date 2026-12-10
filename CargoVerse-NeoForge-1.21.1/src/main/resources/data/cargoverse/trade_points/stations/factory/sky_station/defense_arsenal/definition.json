@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "manufacturer": "cargoverse:bds",
+  "display_name": "铁壁防务贸易港",
+  "node_role": "defense_supplier",
+  "ticks_per_day": 24000,
+  "tech_level": 3,
+  "prosperity": {
+    "initial_level": 0
+  },
+  "pricing": {
+    "dynamic_price": {
+      "enabled": false,
+      "min_modifier": 0.7,
+      "max_modifier": 1.3,
+      "trade_step": 0.03,
+      "daily_recovery_step": 0.05
+    }
+  },
+  "registration": {
+    "license_type": "铁壁防务集团合约特派员"
+  }
+}

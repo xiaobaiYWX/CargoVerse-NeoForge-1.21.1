@@ -27,8 +27,7 @@ public final class TradePointTestData {
              "ticks_per_day":24000,"tech_level":2,
              "prosperity":{"initial_level":0,"upgrade_experience":[30,80,180,400,800]},
              "pricing":{"dynamic_price":{"enabled":false,"min_modifier":0.7,"max_modifier":1.3,
-                 "trade_step":0.03,"daily_recovery_step":0.05}},
-             "resource_table":"test:resource/general/test","modules":{}}
+                 "trade_step":0.03,"daily_recovery_step":0.05}}}
             """);
     }
     public static TradePointDefinition definition() { return definition(config()); }
@@ -53,6 +52,9 @@ public final class TradePointTestData {
     }
     public static CargoDataSet goods() {
         return data(Map.of(id(ORE), good(1,10), id(WOOD), good(1,10), id(FOOD), good(1,10)));
+    }
+    public static TradePointFiles stationFiles() throws Exception {
+        return TradePointFiles.fromFiles(bundled(TradePointFiles.DIRECTORY));
     }
     public static Map<ResourceLocation,JsonElement> bundled(String directory) throws Exception {
         var root = Path.of("src/main/resources/data/cargoverse", directory);

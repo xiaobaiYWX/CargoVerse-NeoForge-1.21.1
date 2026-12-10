@@ -14,15 +14,16 @@ class StarterRegistrationTest {
     private static RegistrationPointDefinition definition(String name) {
         return RegistrationPointDefinition.fromJson(ResourceLocation.parse("test:" + name),
             JsonParser.parseString("""
-                {"schema_version":1,"display_name":"Contract","license_type":"Contract Agent","initial_license_level":"S"}
+                {"license_type":"Contract Agent"}
                 """).getAsJsonObject());
     }
 
     @Test void registrationDefinitionHasNoOptionalRewardSource() {
         assertEquals("S", definition("clean").initialLicenseLevel());
+        assertEquals(0, definition("clean").minProsperityLevel());
         for (String key : java.util.List.of("registration_rewards", "reputation_rewards")) {
             var json = JsonParser.parseString("""
-                {"schema_version":1,"display_name":"Contract","license_type":"Agent",
+                {"license_type":"Agent",
                  "initial_license_level":"S"}
                 """).getAsJsonObject();
             json.add(key, new com.google.gson.JsonObject());
@@ -33,8 +34,7 @@ class StarterRegistrationTest {
 
     @Test void registrationDefinitionRequiresASeparateLicenseType() {
         var json = JsonParser.parseString("""
-            {"schema_version":1,"display_name":"Terminal","initial_license_level":"S",
-             "registration_rewards":{"items":[]}}
+            {"initial_license_level":"S"}
             """).getAsJsonObject();
         assertThrows(IllegalArgumentException.class, () ->
             RegistrationPointDefinition.fromJson(ResourceLocation.parse("test:missing_type"), json));
@@ -120,13 +120,13 @@ class StarterRegistrationTest {
 
     @Test void rejectsStarterMappingInRegistrationRewards() {
         var json = JsonParser.parseString("""
-            {"schema_version":1,"display_name":"Terminal","license_type":"Agent",
+            {"license_type":"Agent",
              "initial_license_level":"S","registration_rewards":{
                "starter_container":{"definition":"test:old"},"items":[]},
              "reputation_rewards":{"reputation_rewards":0}}
             """).getAsJsonObject();
         assertTrue(assertThrows(IllegalArgumentException.class, () ->
             RegistrationPointDefinition.fromJson(ResourceLocation.parse("test:legacy"), json))
-            .getMessage().contains("configure starter_container on the manufacturer"));
+            .getMessage().contains("registration_rewards"));
     }
 }

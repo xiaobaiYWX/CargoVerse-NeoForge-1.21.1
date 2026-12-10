@@ -58,14 +58,21 @@ class TradePointStateCodecTest {
         assertThrows(IllegalArgumentException.class, () -> TradePointEconomySavedData.load(tag, null));
     }
 
-    @Test void stationRegistrationRoundTripsAndRejectsUnsupportedModules() {
+    @Test void oldModuleSelectionsDoNotAffectStationRegistration() {
         var registration = new TradePointRegistration("cargoverse:port", "minecraft:overworld",
-            BlockPos.ZERO, Map.of("registration_point", new TradePointModuleBinding(1, id("cargoverse:registration"))));
+            BlockPos.ZERO);
         var tag = TradePointStateCodec.encode(new CompoundTag(), Map.of(), Map.of("port", registration));
         assertEquals(registration, TradePointStateCodec.decode(tag).registrations().get("port"));
         var row = tag.getList("TradePointDefinitions", Tag.TAG_COMPOUND).getCompound(0);
-        row.getList("Modules", Tag.TAG_COMPOUND).getCompound(0).putString("ModuleId", "unknown");
-        assertThrows(IllegalArgumentException.class, () -> TradePointStateCodec.decode(tag));
+        assertFalse(row.contains("Modules"));
+        var modules = new net.minecraft.nbt.ListTag();
+        var previous = new CompoundTag();
+        previous.putString("ModuleId", "cargo_manufacturing_platform");
+        previous.putInt("MinProsperityLevel", 0);
+        previous.putString("Definition", "cargoverse:market/test_station/all_containers");
+        modules.add(previous);
+        row.put("Modules", modules);
+        assertEquals(registration, TradePointStateCodec.decode(tag).registrations().get("port"));
     }
 
     @Test void previousAbstractInventoryIsRejectedWithoutRefillingIt() {

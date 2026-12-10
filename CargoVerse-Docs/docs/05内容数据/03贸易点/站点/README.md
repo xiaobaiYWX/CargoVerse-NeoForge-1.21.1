@@ -54,7 +54,7 @@
 | 发布整站模板 ID | `cargoverse:trade_points/<大类>/<ground_station 或 sky_station>/<模板名>` |
 | 资源表文档 | `交易列表/<大类>/<ground_station 或 sky_station>/<主站名>.md` |
 
-各数据包目录以 ID 的命名空间和路径定位文件，相关资源统一使用同一形态段。例：地面野地居民点为 `cargoverse:market/ground_station/wilderness_settlement`，天空遗民遗产贸易港为 `cargoverse:resource/sky_station/remnant_exchange`。
+每个站点的主定义、交易、供应和可选蓝图投放文件都在 `data/<namespace>/trade_points/stations/<站点路径>/` 下。结构绑定与世界生成目录使用相同的站点路径。例：地面野地居民点为 `cargoverse:market/ground_station/wilderness_settlement`，天空遗民遗产贸易港为 `cargoverse:resource/sky_station/remnant_exchange`。
 
 8 个天空站经济定义归入 `sky_station`，每站保留 3 套建筑；16 个小站归入 `ground_station`。A／B指令测试站和共用结构素材另列，不计入24个自然站。
 
@@ -104,7 +104,7 @@ G09～G16 完整整站已接入。适宜陆地区域“小站约占 75%”仍为
 
 ## 指令专用测试贸易点
 
-[测试贸易点 A](<market/测试贸易点A/00_总体说明.md>)与[测试贸易点 B](<market/测试贸易点B/00_总体说明.md>)只通过指令生成，不计入自然站点。两站商品分组互为买卖方，数量与报价见[测试资源表](../交易列表/market/test_station/a.md)，普通货柜蓝图共用[测试目录](../蓝图投放/market/test_station/all_containers.md)。
+[测试贸易点 A](<market/测试贸易点A/00_总体说明.md>)与[测试贸易点 B](<market/测试贸易点B/00_总体说明.md>)只通过指令生成，不计入自然站点。两站商品分组互为买卖方，数量与报价见[测试资源表](../交易列表/market/test_station/a.md)，两站的普通货柜蓝图各自维护，型号见[测试目录](../蓝图投放/market/test_station/all_containers.md)。
 
 测试资源使用专用形态段 `market/test_station/a` 和 `market/test_station/b`，均复用云港民生集配站整站模板。生成命令与准备步骤直接在各测试站的生成页维护；不使用原 `resource/general/default` 定义。
 
