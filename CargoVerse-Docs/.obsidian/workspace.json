@@ -4,21 +4,19 @@
     "type": "split",
     "children": [
       {
-        "id": "176730dcd15d3d06",
+        "id": "9a1dc2c807a142ca",
         "type": "tabs",
         "children": [
           {
-            "id": "cac3af210067f65e",
+            "id": "b2c3805aaabba535",
             "type": "leaf",
             "state": {
-              "type": "markdown",
+              "type": "image",
               "state": {
-                "file": "docs/90设计草案/README.md",
-                "mode": "source",
-                "source": false
+                "file": "docs/assets/images/trade_points/resource/sky_station/aquaculture_station/master_v2/actual/station_plan.png"
               },
-              "icon": "lucide-file",
-              "title": "README"
+              "icon": "lucide-image",
+              "title": "station_plan"
             }
           }
         ]
@@ -99,7 +97,7 @@
             "state": {
               "type": "backlink",
               "state": {
-                "file": "docs/README.md",
+                "file": "docs/assets/images/trade_points/resource/sky_station/aquaculture_station/master_v2/actual/station_plan.png",
                 "collapseAll": false,
                 "extraContext": false,
                 "sortOrder": "alphabetical",
@@ -161,7 +159,7 @@
             "state": {
               "type": "outline",
               "state": {
-                "file": "docs/README.md",
+                "file": "docs/assets/images/trade_points/resource/sky_station/aquaculture_station/master_v2/actual/station_plan.png",
                 "followCursor": false,
                 "showSearch": false,
                 "searchQuery": ""
@@ -170,7 +168,8 @@
               "title": "大纲"
             }
           }
-        ]
+        ],
+        "currentTab": 4
       }
     ],
     "direction": "horizontal",
@@ -188,32 +187,43 @@
       "bases:新建数据库": false
     }
   },
-  "active": "cac3af210067f65e",
+  "active": "b2c3805aaabba535",
   "lastOpenFiles": [
+    "docs/assets/images/trade_points/resource/sky_station/aquaculture_station/master_v2/actual/station_front.png",
+    "docs/assets/images/trade_points/resource/general/default/overview.png",
+    "docs/assets/images/trade_points/resource/general/default/demo_service_pavilion_exterior.png",
+    "docs/assets/images/trade_points/resource/general/default/demo_goods_shed_exterior.png",
+    "docs/assets/images/trade_points/resource/general/default/demo_dual_apron_exterior.png",
+    "docs/assets/images/trade_points/reference/farmstead/tool_shed_rear.png",
+    "docs/assets/images/trade_points/reference/farmstead/tool_shed_exterior.png",
+    "docs/assets/images/trade_points/reference/farmstead/tool_shed_cutaway.png",
+    "docs/assets/images/trade_points/reference/farmstead/overview.png",
+    "docs/assets/images/trade_points/reference/farmstead/merchant_camp_rear.png",
+    "docs/assets/images/trade_points/reference/farmstead/merchant_camp_exterior.png",
+    "docs/README.md",
+    "docs/assets/images/trade_points/factory/ground_station/spring_water_station/concept/prompt.md",
+    "docs/05内容数据/01运输物品/固体/创造栏分类/07_战斗用品.md",
+    "README.md",
+    "未命名.md",
+    "docs/01玩法指南/04_装载边界案例.md",
+    "docs/01玩法指南/README.md",
+    "docs/01玩法指南/03_选柜与运输准备.md",
+    "docs/01玩法指南/01_项目概览.md",
+    "docs/01玩法指南/02_完成一趟运输.md",
+    "docs/00阅读导航/README.md",
+    "docs/00阅读导航/02_文档维护约定.md",
+    "docs/00阅读导航/01_版本基线.md",
+    "docs/00阅读导航/系统边界/README.md",
+    "docs/90设计草案/README.md",
     "docs/90设计草案/对外兼容API.md",
     "docs/90设计草案/待完成事项清单.md",
-    "docs/90设计草案/README.md",
     "docs/06制作与开发/运维与验证/03_命令.md",
     "docs/03组件手册/README.md",
     "docs/04数据规范/README.md",
     "docs/05内容数据/README.md",
-    "docs/00阅读导航/系统边界/README.md",
-    "docs/00阅读导航/README.md",
-    "docs/00阅读导航/02_文档维护约定.md",
-    "docs/00阅读导航/01_版本基线.md",
     "docs/05内容数据/03贸易点/站点/common/货柜生产附属结构/01_BDS_露天制造场.md",
     "docs/06制作与开发/结构制作/贸易点/01_生成与制作规范.md",
     "docs/06制作与开发/结构制作/货柜/04_系列归属核对.md",
-    "docs/06制作与开发/结构制作/货柜/05_预留结构模板.md",
-    "docs/README.md",
-    "docs/06制作与开发/运维与验证/01_数据包维护流程.md",
-    "docs/06制作与开发/外部兼容/README.md",
-    "docs/06制作与开发/结构制作/货柜/README.md",
-    "docs/06制作与开发/结构制作/货柜/03_命名与品牌规范.md",
-    "docs/06制作与开发/结构制作/货柜/02_搭建规范.md",
-    "docs/06制作与开发/结构制作/货柜/01_模板规则.md",
-    "docs/06制作与开发/结构制作/README.md",
-    "templates/数据规范模板.md",
-    "templates/组件手册模板.md"
+    "docs/06制作与开发/结构制作/货柜/05_预留结构模板.md"
   ]
 }
