@@ -4,6 +4,6 @@
 
 ## 本目录
 
-- [粒子源码可视化编辑器](../../../../CargoVerse-NeoForge-1.21.1/dev-tools/particle-source-editor/README.md)：通过滑条、行为步骤与代码双向编辑，离线预览粒子效果，导出 NeoForge 1.21.1 Java 源码及贴图。
+- 粒子源码可视化编辑器 · 独立工具集 `Minecraft-Dev-Tools` 提供离线预览与 NeoForge 1.21.1 Java 导出。
 - [Rhino 8 / Grasshopper 体素化电池](<README_GH8_Voxelizer_中文.md>)
-- [Minecraft 程序化动态贴图生成器](../../../../CargoVerse-NeoForge-1.21.1/dev-tools/procedural-texture-generator/README.md) · 离线 HTML 工具，支持无缝水面、岩浆等动态像素材质，导出 PNG 序列、Sprite Sheet 与 Minecraft 动画元数据。
+- Minecraft 程序化动态贴图生成器 · 在同一工具集制作静止与流动贴图，导出 PNG 序列、Sprite Sheet 和 Minecraft 动画元数据。

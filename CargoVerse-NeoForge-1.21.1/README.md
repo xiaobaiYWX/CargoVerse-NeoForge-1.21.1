@@ -26,7 +26,7 @@ Beta 仅支持当前 CargoVerse 存档格式，不迁移开发版数据。建议
 
 本目录包含 NeoForge 1.21.1 源码、模组资源和 Gradle 项目。玩法、设计、数据包格式与结构制作规范位于同一仓库的 [CargoVerse-Docs](../CargoVerse-Docs/README.md)。
 
-自制的小型开发与资源制作工具统一放在 [`dev-tools/`](dev-tools/README.md)，当前提供 [Minecraft 程序化动态贴图生成器](dev-tools/procedural-texture-generator/index.html)，可直接在浏览器中离线打开。
+离线贴图生成器和粒子源码编辑器已迁至独立的 `Minecraft-Dev-Tools` 项目。在本地项目目录中打开 `Minecraft-Dev-Tools/index.html`。
 
 ## 一级系统
 

@@ -14,6 +14,6 @@
 - [变更验证策略](维护/06_变更验证策略.md)、[测试工程](../testing/README.md)、[内置数据发布验证](维护/数据发布验证.md)和[货柜运输验证](维护/货柜运输验证.md)。
 - [服务端性能检查](维护/04_服务器性能检查.md)、[世界表面 UI 性能记录](WORLD_UI_PERFORMANCE.md)。
 - [阶段性收尾审查](PROJECT_CLEANUP.md) · 已处理事项、验证结果及发布风险。
-- [代码维护工具](../tools)与[资源制作工具](../dev-tools)。
+- [代码维护工具](../tools)。离线资源制作工具见独立的 `Minecraft-Dev-Tools` 项目。
 
 玩家操作、设计草案和整合包作者所需的 JSON 字段、结构模板及配置流程见[外部文档中心](../../CargoVerse-Docs/docs/README.md)。

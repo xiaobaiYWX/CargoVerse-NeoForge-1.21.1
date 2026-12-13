@@ -2,7 +2,7 @@
 
 工程测试入口已移至 [`testing/`](../testing/README.md)。
 
-自制 HTML 编辑器等小型开发工具统一放在 [`dev-tools/`](../dev-tools/README.md)。
+贴图生成器与粒子源码编辑器位于独立的 `Minecraft-Dev-Tools` 项目。
 
 ## 货物重构后的工具边界
 
