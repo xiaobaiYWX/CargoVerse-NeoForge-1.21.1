@@ -6,6 +6,7 @@
 
 - 使用 Create Aeronautics 1.3.3、NeoForge 21.1.247 和 Sable 2.0.6，升级依赖后的 50 项定向 JUnit 和 123 项服务端 GameTest 通过。客户端 Ponder 尚未手动验收。
 - 版本更新为 `1.0.0-beta.3` 后重新运行 `verifyReleaseJar`，产物为 `cargoverse-1.0.0-beta.3.jar`。旧存档升级尚未实机验收。
+- 同步 19 份天空贸易点模板及站点结构文档。8 项结构资源与绑定 JUnit、24 项站点 GameTest 通过。逐份核对发布 JAR 内的 19 份 NBT，均与源码资源一致。
 
 ## 2026-12-08 Beta.2 阶段收尾
 
