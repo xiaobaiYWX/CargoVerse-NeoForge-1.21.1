@@ -114,6 +114,11 @@ public final class NavigationGuideBlockEntity extends KineticBlockEntity {
         return arrowAngle.getValue(partialTick);
     }
 
+    @Override public void writeSafe(CompoundTag tag, HolderLookup.Provider registries) {
+        super.writeSafe(tag, registries);
+        tag.put("PidSettings", pidSettings.toTag());
+    }
+
     @Override protected void write(CompoundTag tag, HolderLookup.Provider registries, boolean clientPacket) {
         super.write(tag, registries, clientPacket);
         tag.put("PidSettings", pidSettings.toTag());

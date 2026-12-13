@@ -1,5 +1,7 @@
 package cn.or15.cargoverse.client.trademap;
 
+import cn.or15.cargoverse.client.ItemCargoNames;
+
 import cn.or15.cargoverse.client.gui.GuiTextLayout;
 import cn.or15.cargoverse.trademap.TradeMapWorldPosition;
 import cn.or15.cargoverse.trademap.TradeMapFillRegion;
@@ -86,15 +88,19 @@ public final class TradeMapView {
         TradeMapVisibleMarkers visibleMarkers = this.controller.markersInside(
             viewport.minWorldX(), viewport.minWorldZ(),
             viewport.maxWorldX(), viewport.maxWorldZ());
+        String hoveredCargo;
         graphics.enableScissor(viewport.left(), viewport.top(),
             viewport.right(), viewport.bottom());
         try {
             renderTerrain(graphics, store, viewport);
-            this.markerLayer.render(graphics, this.font, viewport,
+            hoveredCargo = this.markerLayer.render(graphics, this.font, viewport,
                 visibleMarkers, this.sourceBlockX, this.sourceBlockZ, this.sourceHeading,
                 mouseX, mouseY);
         } finally {
             graphics.disableScissor();
+        }
+        if (hoveredCargo != null) {
+            graphics.renderTooltip(font, ItemCargoNames.name(hoveredCargo), mouseX, mouseY);
         }
     }
 

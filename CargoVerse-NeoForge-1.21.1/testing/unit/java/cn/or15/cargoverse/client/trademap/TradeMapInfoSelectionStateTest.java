@@ -43,6 +43,16 @@ class TradeMapInfoSelectionStateTest {
         assertNull(state.selected());
     }
 
+    @Test
+    void cargoHoverDistinguishesBothSectionsAndIgnoresGaps() {
+        var marker = marker();
+        assertEquals("cargoverse:ore", TradeMapMarkerInfoPanel.hoveredCargo(marker, 7, 55));
+        assertEquals("cargoverse:food", TradeMapMarkerInfoPanel.hoveredCargo(marker, 7, 85));
+        assertNull(TradeMapMarkerInfoPanel.hoveredCargo(marker, 23, 55));
+        assertNull(TradeMapMarkerInfoPanel.hoveredCargo(marker, 25, 55));
+        assertNull(TradeMapMarkerInfoPanel.hoveredCargo(marker, 7, 71));
+    }
+
     private static TradeMapTradePointMarker marker() {
         return new TradeMapTradePointMarker("test",
             ResourceLocation.parse("cargoverse:test"), "Test", 1,

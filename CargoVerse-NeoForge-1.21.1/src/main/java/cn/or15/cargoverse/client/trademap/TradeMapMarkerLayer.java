@@ -49,7 +49,7 @@ final class TradeMapMarkerLayer {
         this.infoSelection.select(marker);
     }
 
-    void render(GuiGraphics graphics, Font font,
+    String render(GuiGraphics graphics, Font font,
                        TradeMapViewport viewport,
                        TradeMapVisibleMarkers visibleMarkers,
                        double sourceBlockX, double sourceBlockZ,
@@ -64,7 +64,7 @@ final class TradeMapMarkerLayer {
             visibleMarkers.tradePoints(), destination);
         TradeMapMarkerIconRenderer.drawSource(graphics, viewport,
             sourceBlockX, sourceBlockZ, sourceHeading);
-        renderHoveredMarkerInfo(graphics, font, viewport, mouseX, mouseY,
+        return renderHoveredMarkerInfo(graphics, font, viewport, mouseX, mouseY,
             visibleMarkers);
     }
 
@@ -180,7 +180,7 @@ final class TradeMapMarkerLayer {
             && marker.instanceId().equals(destination.instanceId());
     }
 
-    private void renderHoveredMarkerInfo(
+    private String renderHoveredMarkerInfo(
         GuiGraphics graphics, Font font, TradeMapViewport viewport,
         int mouseX, int mouseY, TradeMapVisibleMarkers visibleMarkers
     ) {
@@ -193,16 +193,18 @@ final class TradeMapMarkerLayer {
             graphics.pose().translate(bounds[0], bounds[1], 200.0F);
             graphics.pose().scale((float) panelScale, (float) panelScale, 1.0F);
             TradeMapMarkerInfoPanel.render(graphics, font, selected, 0, 0);
-            TradeMapMarkerInfoPanel.renderActions(graphics, font,
-                (mouseX - bounds[0]) / panelScale,
-                (mouseY - bounds[1]) / panelScale);
+            double localX = (mouseX - bounds[0]) / panelScale;
+            double localY = (mouseY - bounds[1]) / panelScale;
+            TradeMapMarkerInfoPanel.renderActions(graphics, font, localX, localY);
             graphics.pose().popPose();
-            if (TradeMapMarkerInfoPanel.actionAt((mouseX - bounds[0]) / panelScale,
-                (mouseY - bounds[1]) / panelScale) != null) return;
+            if (TradeMapMarkerInfoPanel.actionAt(localX, localY) != null) return null;
             if (mouseX >= bounds[0] && mouseX < bounds[0] + bounds[2]
-                && mouseY >= bounds[1] && mouseY < bounds[1] + bounds[3]) return;
+                && mouseY >= bounds[1] && mouseY < bounds[1] + bounds[3]) {
+                return viewport.contains(mouseX, mouseY) && selected instanceof TradeMapTradePointMarker point
+                    ? TradeMapMarkerInfoPanel.hoveredCargo(point, localX, localY) : null;
+            }
         }
-        if (!viewport.contains(mouseX, mouseY)) return;
+        if (!viewport.contains(mouseX, mouseY)) return null;
         for (int index = tradePoints.size() - 1; index >= 0; index--) {
             TradeMapTradePointMarker marker = tradePoints.get(index);
             if (!markerIconContains(viewport, marker.position().getX(),
@@ -211,7 +213,7 @@ final class TradeMapMarkerLayer {
                 TRADE_POINT_ANCHOR_Y, mouseX, mouseY)) continue;
             renderInfoBesideMouse(graphics, font, viewport, marker,
                 mouseX, mouseY);
-            return;
+            return null;
         }
 
         var structures = visibleMarkers.structures();
@@ -223,8 +225,9 @@ final class TradeMapMarkerLayer {
                 STRUCTURE_ANCHOR_Y, mouseX, mouseY)) continue;
             renderInfoBesideMouse(graphics, font, viewport, marker,
                 mouseX, mouseY);
-            return;
+            return null;
         }
+        return null;
     }
 
     private static void renderInfoBesideMouse(

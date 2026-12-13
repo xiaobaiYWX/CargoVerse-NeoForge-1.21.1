@@ -1,15 +1,16 @@
 {
-  "type": "create:cutting",
-  "ingredients": [
-    {
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "II"
+  ],
+  "key": {
+    "I": {
       "item": "create:iron_sheet"
     }
-  ],
-  "processing_time": 100,
-  "results": [
-    {
-      "id": "cargoverse:standard_fasteners",
-      "count": 8
-    }
-  ]
+  },
+  "result": {
+    "id": "cargoverse:standard_fasteners",
+    "count": 16
+  }
 }

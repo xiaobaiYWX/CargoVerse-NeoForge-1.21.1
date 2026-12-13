@@ -3,9 +3,12 @@ package cn.or15.cargoverse.blockentity;
 import cn.or15.cargoverse.block.MassTrimBlock;
 import cn.or15.cargoverse.physics.MassTrimSettings;
 import cn.or15.cargoverse.registry.ModBlocks;
+import cn.or15.cargoverse.navigation.NavigationPidSettings;
+import com.simibubi.create.foundation.utility.BlockHelper;
 import dev.ryanhcode.sable.physics.config.block_properties.PhysicsBlockPropertyHelper;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.GlobalPos;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.world.item.ItemStack;
@@ -13,6 +16,7 @@ import net.minecraft.world.item.context.DirectionalPlaceContext;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.RedStoneWireBlock;
+import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.state.properties.RedstoneSide;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
@@ -107,6 +111,48 @@ public final class MassTrimGameTests {
                 "Disconnecting neighbor did not restore zero on " + direction);
             level.removeBlock(pos, false);
         }
+        helper.succeed();
+    }
+
+    @GameTest(template = "rail_empty", timeoutTicks = 20, batch = "mass_trim_schematic")
+    public static void schematicRestoresConfigurationAndUsesDestinationPower(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var source = helper.absolutePos(TRIM);
+        var target = source.south(2);
+        var block = ModBlocks.MASS_TRIM_BLOCK.get();
+        helper.setBlock(TRIM, block.defaultBlockState().setValue(MassTrimBlock.FACING, Direction.EAST));
+        level.setBlock(source.above(), Blocks.REDSTONE_BLOCK.defaultBlockState(), Block.UPDATE_ALL);
+        var settings = new MassTrimSettings(0, 15, 40, 100);
+        ((MassTrimBlockEntity) level.getBlockEntity(source)).setSettings(settings);
+        var state = level.getBlockState(source);
+        var data = BlockHelper.prepareBlockEntityData(level, state, level.getBlockEntity(source));
+        helper.assertTrue(data != null && settings.save().equals(data.getCompound("MassMapping")),
+            "Create discarded the mass trim mapping");
+        BlockHelper.placeSchematicBlock(level, state.rotate(Rotation.CLOCKWISE_90), target, new ItemStack(block), data);
+        helper.runAfterDelay(2, () -> {
+            var placed = (MassTrimBlockEntity) level.getBlockEntity(target);
+            helper.assertTrue(placed.settings().equals(settings), "Printed mapping was reset");
+            var printed = level.getBlockState(target);
+            helper.assertTrue(printed.getValue(MassTrimBlock.FACING) == Direction.SOUTH, "Printed facing did not rotate");
+            helper.assertTrue(printed.getValue(MassTrimBlock.MASS) == 40, "Printed trim inherited the source signal or used defaults");
+            helper.succeed();
+        });
+    }
+
+    @GameTest(template = "rail_empty", timeoutTicks = 20, batch = "navigation_schematic")
+    public static void schematicKeepsNavigationPidSettings(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var source = helper.absolutePos(TRIM);
+        var block = ModBlocks.NAVIGATION_GUIDE.get();
+        helper.setBlock(TRIM, block);
+        var guide = (NavigationGuideBlockEntity) level.getBlockEntity(source);
+        var settings = new NavigationPidSettings(0.1, 0.2, 0.3, 4);
+        guide.setPidSettings(settings);
+        guide.setDestination(GlobalPos.of(level.dimension(), source));
+        var state = level.getBlockState(source);
+        var data = BlockHelper.prepareBlockEntityData(level, state, guide);
+        helper.assertTrue(data != null && data.getCompound("PidSettings").equals(settings.toTag())
+            && !data.contains("Destination"), "Schematic lost PID settings or copied the world destination");
         helper.succeed();
     }
 

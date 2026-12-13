@@ -12,12 +12,15 @@ import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.crafting.CraftingInput;
 import net.minecraft.world.item.crafting.Recipe;
+import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.material.Fluids;
 import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
+import java.util.List;
 import java.util.Map;
 
 @GameTestHolder("cargoverse_builder")
@@ -31,7 +34,7 @@ public final class IndustryRecipeGameTests {
     @GameTest(template = "rail_empty", timeoutTicks = 20)
     public static void allIndustryRecipesLoadWithValidInputsAndExactOutputs(GameTestHelper h) {
         var expected = Map.ofEntries(
-            Map.entry("standard_fasteners", 8), Map.entry("industrial_components", 4),
+            Map.entry("standard_fasteners", 16), Map.entry("industrial_components", 4),
             Map.entry("textile_bundle", 8), Map.entry("processed_produce", 8),
             Map.entry("fine_ceramic_powder", 2), Map.entry("refined_desiccant", 8),
             Map.entry("containment_panels", 4), Map.entry("sealing_joints", 4),
@@ -62,15 +65,23 @@ public final class IndustryRecipeGameTests {
             && sealant.getFluidResults().getFirst().getAmount() == 1000
             && sealant.getFluidIngredients().getFirst().amount() == 250
             && sealant.getRollableResults().isEmpty(), "Sealant must produce fluid without a bucket");
-        // Single-input recipes must not compete with an existing recipe of the same machine type.
-        for (String name : java.util.List.of("standard_fasteners", "fine_ceramic_powder")) {
-            var ours = recipe(h, name);
-            var input = ours.getIngredients().getFirst().getItems()[0];
-            long matches = h.getLevel().getRecipeManager().getRecipes().stream().map(r -> r.value())
-                .filter(r -> r.getType() == ours.getType() && r.getIngredients().size() == 1
-                    && r.getIngredients().getFirst().test(input)).count();
-            h.assertTrue(matches == 1, "Competing single-input processing recipe: " + name);
-        }
+        var powder = recipe(h, "fine_ceramic_powder");
+        var input = powder.getIngredients().getFirst().getItems()[0];
+        long matches = h.getLevel().getRecipeManager().getRecipes().stream().map(r -> r.value())
+            .filter(r -> r.getType() == powder.getType() && r.getIngredients().size() == 1
+                && r.getIngredients().getFirst().test(input)).count();
+        h.assertTrue(matches == 1, "Competing single-input processing recipe for fine ceramic powder");
+        h.succeed();
+    }
+
+    @GameTest(template = "rail_empty", timeoutTicks = 20)
+    public static void fastenersCraftWithoutAnOutputFilter(GameTestHelper h) {
+        var level = h.getLevel();
+        var sheet = BuiltInRegistries.ITEM.get(ResourceLocation.parse("create:iron_sheet"));
+        var input = CraftingInput.of(2, 1, List.of(new ItemStack(sheet), new ItemStack(sheet)));
+        var matches = level.getRecipeManager().getRecipesFor(RecipeType.CRAFTING, input, level);
+        h.assertTrue(matches.size() == 1 && matches.getFirst().value() == recipe(h, "standard_fasteners"),
+            "Two iron sheets must match exactly the standard fasteners recipe");
         h.succeed();
     }
 

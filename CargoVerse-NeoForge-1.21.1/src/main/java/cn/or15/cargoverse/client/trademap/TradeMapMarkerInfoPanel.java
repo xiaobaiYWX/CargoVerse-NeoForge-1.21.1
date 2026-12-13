@@ -28,6 +28,11 @@ final class TradeMapMarkerInfoPanel {
     private static final int ICON_SIZE = 16;
     private static final int ICON_GAP = 2;
     private static final int DETAIL_HEADER_HEIGHT = 38;
+    private static final int ICON_STEP = ICON_SIZE + ICON_GAP;
+    private static final int CONTENT_WIDTH = WIDTH - PADDING * 2;
+    private static final int ICON_COLUMNS = (CONTENT_WIDTH + ICON_GAP) / ICON_STEP;
+    private static final int ICON_TOP_OFFSET = 10;
+    private static final int CARGO_START_Y = PADDING + DETAIL_HEADER_HEIGHT;
     private static final int BUTTON_SIZE = 20;
     private static final int BUTTON_Y = -BUTTON_SIZE - 2;
     private static final ResourceLocation BUTTON =
@@ -61,11 +66,8 @@ final class TradeMapMarkerInfoPanel {
     }
 
     static int height(TradeMapTradePointMarker marker) {
-        int contentWidth = WIDTH - PADDING * 2;
-        int y = PADDING + DETAIL_HEADER_HEIGHT;
-        y += cargoSectionHeight(marker.consumedCargoGoods(), contentWidth);
-        y += cargoSectionHeight(marker.outputCargoGoods(), contentWidth);
-        return y + PADDING;
+        return CARGO_START_Y + cargoSectionHeight(marker.consumedCargoGoods())
+            + cargoSectionHeight(marker.outputCargoGoods()) + PADDING;
     }
 
     private static void renderLocation(GuiGraphics graphics, Font font,
@@ -102,7 +104,7 @@ final class TradeMapMarkerInfoPanel {
             : Component.translatable("screen.cargoverse.trade_map.info.manufacturer", manufacturer);
         drawText(graphics, font, ownership,
             left + PADDING, top + PADDING + 22);
-        int y = top + PADDING + DETAIL_HEADER_HEIGHT;
+        int y = top + CARGO_START_Y;
         y = renderCargoSection(graphics, font,
             Component.translatable("screen.cargoverse.trade_map.info.consumed_cargo"),
             marker.consumedCargoGoods(), left, y);
@@ -200,22 +202,33 @@ final class TradeMapMarkerInfoPanel {
         }
         drawText(graphics, font, label, x, y);
 
-        int contentWidth = WIDTH - PADDING * 2;
-        int perRow = Math.max(1, (contentWidth + ICON_GAP)
-            / (ICON_SIZE + ICON_GAP));
-        int iconY = y + 10;
-        ItemCargoIcon.renderGrid(graphics, cargoGoods, x, iconY, contentWidth, ICON_SIZE, ICON_GAP, ICON_GAP);
-        int rows = (cargoGoods.size() + perRow - 1) / perRow;
-        return iconY + rows * (ICON_SIZE + ICON_GAP) + 2;
+        ItemCargoIcon.renderGrid(graphics, cargoGoods, x, y + ICON_TOP_OFFSET,
+            CONTENT_WIDTH, ICON_SIZE, ICON_GAP, ICON_GAP);
+        return y + cargoSectionHeight(cargoGoods);
     }
 
-    private static int cargoSectionHeight(List<String> cargoGoods,
-                                          int contentWidth) {
+    static String hoveredCargo(TradeMapTradePointMarker marker, double x, double y) {
+        var consumed = marker.consumedCargoGoods();
+        int outputY = CARGO_START_Y + cargoSectionHeight(consumed);
+        return y < outputY ? cargoAt(consumed, x, y, CARGO_START_Y)
+            : cargoAt(marker.outputCargoGoods(), x, y, outputY);
+    }
+
+    private static String cargoAt(List<String> goods, double x, double y, int sectionY) {
+        double gridX = x - PADDING;
+        double gridY = y - sectionY - ICON_TOP_OFFSET;
+        if (gridX < 0 || gridX >= CONTENT_WIDTH || gridY < 0
+            || gridX % ICON_STEP >= ICON_SIZE || gridY % ICON_STEP >= ICON_SIZE) return null;
+        int column = (int) (gridX / ICON_STEP);
+        if (column >= ICON_COLUMNS) return null;
+        int index = (int) (gridY / ICON_STEP) * ICON_COLUMNS + column;
+        return index < goods.size() ? goods.get(index) : null;
+    }
+
+    private static int cargoSectionHeight(List<String> cargoGoods) {
         if (cargoGoods.isEmpty()) return LINE_STEP;
-        int perRow = Math.max(1, (contentWidth + ICON_GAP)
-            / (ICON_SIZE + ICON_GAP));
-        int rows = (cargoGoods.size() + perRow - 1) / perRow;
-        return 10 + rows * (ICON_SIZE + ICON_GAP) + 2;
+        int rows = (cargoGoods.size() + ICON_COLUMNS - 1) / ICON_COLUMNS;
+        return ICON_TOP_OFFSET + rows * ICON_STEP + 2;
     }
 
     private static void drawText(GuiGraphics graphics, Font font,

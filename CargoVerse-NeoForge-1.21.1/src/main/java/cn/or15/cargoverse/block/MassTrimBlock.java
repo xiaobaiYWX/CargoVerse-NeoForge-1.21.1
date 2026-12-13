@@ -19,6 +19,8 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.EntityBlock;
 import net.minecraft.world.level.block.HorizontalDirectionalBlock;
+import net.minecraft.world.level.block.Mirror;
+import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
@@ -50,6 +52,14 @@ public final class MassTrimBlock extends HorizontalDirectionalBlock implements E
         return defaultBlockState()
             .setValue(FACING, context.getHorizontalDirection().getOpposite())
             .setValue(MASS, MassTrimSettings.DEFAULT.massAt(context.getLevel().getBestNeighborSignal(context.getClickedPos())));
+    }
+
+    @Override protected BlockState rotate(BlockState state, Rotation rotation) {
+        return state.setValue(FACING, rotation.rotate(state.getValue(FACING)));
+    }
+
+    @Override protected BlockState mirror(BlockState state, Mirror mirror) {
+        return state.setValue(FACING, mirror.mirror(state.getValue(FACING)));
     }
 
     @Override public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
