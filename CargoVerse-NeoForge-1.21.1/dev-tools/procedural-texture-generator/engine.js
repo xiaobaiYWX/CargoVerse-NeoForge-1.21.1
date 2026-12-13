@@ -13,6 +13,7 @@
     soft: '柔和叠加', bands: '流动条带', scan: '扫描条纹'
   };
   const presetShapes = {water:'ripple',lava:'ridges',energy:'filaments',clouds:'soft',pipe:'bands',scan:'scan'};
+  const legacyShapeScale = (shape,scale) => ['ripple','filaments','bands','scan'].includes(shape)?scale:1;
   const presets = {
     water: { name: '动态水面', subtitle: 'WATER', colors: ['#103459','#18788e','#63ced0','#d1faf0'], scale: 3, amplitude: 0.65, warp: 0.35, contrast: 1.25 },
     lava: { name: '熔融岩浆', subtitle: 'LAVA', colors: ['#260e20','#922329','#f77422','#ffe49b'], scale: 3, amplitude: 0.8, warp: 0.6, contrast: 1.6 },
@@ -21,10 +22,10 @@
     pipe: { name: '管道液体', subtitle: 'LIQUID', colors: ['#073e37','#117957','#5cce85','#d1fba1'], scale: 3, amplitude: 0.6, warp: 0.25, contrast: 1.3 },
     scan: { name: '扫描光栅', subtitle: 'SCAN', colors: ['#091c28','#123e50','#22a5a3','#b4fff0'], scale: 4, amplitude: 0.5, warp: 0.15, contrast: 1.6 }
   };
-  for (const [type,preset] of Object.entries(presets)) Object.assign(preset,{algorithm:'fourier',shape:presetShapes[type],octaves:3,persistence:0.25});
+  for (const [type,preset] of Object.entries(presets)) Object.assign(preset,{algorithm:'fourier',shape:presetShapes[type],shapeScale:legacyShapeScale(presetShapes[type],preset.scale),octaves:3,persistence:0.25});
   function defaults(type = 'water') {
     const preset = presets[type] || presets.water;
-    return { version: 2, type, size: 32, frames: 32, frametime: 2, cycles: 1, direction: 'down', seed: 2084, levels: 12, ...preset, ...(type==='custom'?{shape:'raw'}:{}), colors: [...preset.colors] };
+    return { version: 2, type, size: 32, tileRepeat: 1, frames: 32, frametime: 2, cycles: 1, direction: 'down', seed: 2084, levels: 12, ...preset, ...(type==='custom'?{shape:'raw',shapeScale:1}:{}), colors: [...preset.colors] };
   }
   function validate(s) {
     if (!s || ![1,2].includes(s.version)) throw Error('不支持的配方版本');
@@ -34,7 +35,10 @@
     }
     if (s.type !== 'custom' && !Object.hasOwn(presets,s.type)) throw Error('预设来源无效');
     if (!Object.hasOwn(algorithms,s.algorithm) || !Object.hasOwn(shapes,s.shape)) throw Error('噪声算法或塑形方式无效');
-    const bounds = { frames: [8, 128], frametime: [1, 20], cycles: [0, 4], seed: [0, 999999], levels: [2, 32], scale: [1, 8], amplitude: [0, 1], warp: [0, 1], contrast: [0.5, 2.5], octaves: [1,4], persistence: [0.1,0.9] };
+    // Missing in older v1/v2 recipes: preserve their original shaping frequencies.
+    if(s.shapeScale===undefined)s={...s,shapeScale:legacyShapeScale(s.shape,s.scale)};
+    if(s.tileRepeat===undefined)s={...s,tileRepeat:1};
+    const bounds = { frames: [8, 128], frametime: [1, 20], cycles: [0, 4], seed: [0, 999999], levels: [2, 32], scale: [1, 8], shapeScale: [1, 16], tileRepeat: [1, 8], amplitude: [0, 1], warp: [0, 1], contrast: [0.5, 2.5], octaves: [1,4], persistence: [0.1,0.9] };
     if (![16,32,64].includes(s.size)) throw Error('分辨率必须为 16、32 或 64');
     for (const [k,[lo,hi]] of Object.entries(bounds)) {
       if (!Number.isFinite(s[k]) || s[k] < lo || s[k] > hi) throw Error('参数超出范围：' + k);
@@ -96,6 +100,9 @@
   function createSampler(settings) {
     const s = validate(settings), noise=createNoise(s);
     return (x,y,t) => {
+      // Scale the complete material domain, including warp and shaping, without
+      // changing its seeded noise or time: g(x,y,t) = f(repeat*x,repeat*y,t).
+      x *= s.tileRepeat; y *= s.tileRepeat;
       t = ((t % 1) + 1) % 1;
       const shift = t*s.cycles;
       if (s.direction === 'down') y -= shift;
@@ -105,15 +112,18 @@
       const u = x + s.warp*0.18*Math.sin(TAU*(y + t));
       const v = y + s.warp*0.18*Math.sin(TAU*(x - t));
       const n = noise(u,v,t), detail = noise(u*2,v*2,-t);
+      // Shape sampling is independent of the base noise grid and its seed.
+      const shaped = s.shape==='ridges' && s.shapeScale!==1 ? noise(u*s.shapeScale,v*s.shapeScale,t) : n;
+      const shapeDetail = ['ridges','soft'].includes(s.shape) && s.shapeScale!==1 ? noise(u*2*s.shapeScale,v*2*s.shapeScale,-t) : detail;
       let f;
       switch (s.shape) {
         case 'raw': f = 0.5+n*(0.5+s.amplitude*0.5); break;
-        case 'ridges': f = 1-Math.abs(n*2 + detail*s.amplitude*0.5); break;
-        case 'filaments': f = Math.pow(1-Math.abs(Math.sin(TAU*(s.scale*x + s.amplitude*n + t))),3)*0.85 + detail*0.15; break;
-        case 'soft': f = 0.5+n*0.9+detail*s.amplitude*0.2; break;
-        case 'bands': f = 0.5+0.27*Math.sin(TAU*(s.scale*y+s.amplitude*n))+n*0.4; break;
-        case 'scan': f = Math.pow(0.5+0.5*Math.cos(TAU*(s.scale*y+t+s.warp*n)),6) + detail*s.amplitude*0.25; break;
-        default: f = 0.5+n*0.65+Math.sin(TAU*(s.scale*u+s.scale*v+t)+n*4)*s.amplitude*0.18;
+        case 'ridges': f = 1-Math.abs(shaped*2 + shapeDetail*s.amplitude*0.5); break;
+        case 'filaments': f = Math.pow(1-Math.abs(Math.sin(TAU*(s.shapeScale*x + s.amplitude*n + t))),3)*0.85 + detail*0.15; break;
+        case 'soft': f = 0.5+n*0.9+shapeDetail*s.amplitude*0.2; break;
+        case 'bands': f = 0.5+0.27*Math.sin(TAU*(s.shapeScale*y+s.amplitude*n))+n*0.4; break;
+        case 'scan': f = Math.pow(0.5+0.5*Math.cos(TAU*(s.shapeScale*y+t+s.warp*n)),6) + detail*s.amplitude*0.25; break;
+        default: f = 0.5+n*0.65+Math.sin(TAU*(s.shapeScale*u+s.shapeScale*v+t)+n*4)*s.amplitude*0.18;
       }
       return Math.max(0,Math.min(1,(f-0.5)*s.contrast+0.5));
     };

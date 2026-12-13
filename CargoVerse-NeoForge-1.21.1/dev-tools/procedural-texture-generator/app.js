@@ -5,7 +5,7 @@ const storageKey = 'cargoverse-texture-lab-v1';
 let settings = E.defaults(), storageAvailable = true;
 try { const saved = localStorage.getItem(storageKey); if(saved) settings=E.validate(JSON.parse(saved)); } catch { storageAvailable=false; }
 let current=0, playing=true, view='tile', lastTime=0, elapsed=0, cache=new Map(), sampler, scheduled=false, exporting=false;
-const numeric=['size','frames','frametime','scale','amplitude','warp','cycles','seed','levels','contrast','octaves','persistence'];
+const numeric=['size','frames','frametime','scale','shapeScale','tileRepeat','amplitude','warp','cycles','seed','levels','contrast','octaves','persistence'];
 for(const [id,options] of [['algorithm',E.algorithms],['shape',E.shapes]]){
   for(const [value,option] of Object.entries(options))$(id).add(new Option(option.name||option,value));
   $(id).onchange=()=>{settings[id]=$(id).value;settings.type='custom';invalidate();};
@@ -31,10 +31,14 @@ function sync(){
 }
 function labels(){
   for(const k of numeric)if($(k+'-value'))$(k+'-value').textContent=k==='frametime'?settings[k]+' tick':settings[k];
+  $('tileRepeat-value').textContent=settings.tileRepeat+' × '+settings.tileRepeat;
+  $('tile-repeat-description').textContent='把同一图案重复装入一张贴图，不重新生成噪声。每份图案约 '+(settings.size/settings.tileRepeat).toFixed(1)+' 像素；细节不足时提高分辨率。';
   $('duration').textContent=`${(20/settings.frametime).toFixed(1)} FPS · 完整循环 ${(settings.frames*settings.frametime/20).toFixed(2)} 秒`;
   document.querySelectorAll('.preset').forEach(b=>{const active=b.dataset.type===settings.type;b.classList.toggle('active',active);b.setAttribute('aria-pressed',active);});
+  $('shapeScale').disabled=exporting||settings.shape==='raw';
+  $('shape-scale-description').textContent=settings.shape==='raw'?'原始噪声不使用塑形尺度。':settings.shape==='soft'?'仅调整叠加细节的密度，保留基础噪声斑块；波动幅度为 0 时无影响。':settings.shape==='ridges'?'调整脊线的采样密度，不修改基础噪声参数。数值越大，脊线越细密。':'独立控制波纹或条纹的重复次数。数值越大，图案越小、越细密。';
   $('algorithm-description').textContent=E.algorithms[settings.algorithm].description;
-  $('preview-info').textContent=`${settings.type==='custom'?'自定义配方':E.presets[settings.type].name} / ${E.algorithms[settings.algorithm].name} / ${E.shapes[settings.shape]} / ${settings.size} × ${settings.size} px / ${settings.frames} 帧`;
+  $('preview-info').textContent=`${settings.type==='custom'?'自定义配方':E.presets[settings.type].name} / ${E.algorithms[settings.algorithm].name} / ${E.shapes[settings.shape]} / 单格 ${settings.tileRepeat}×${settings.tileRepeat} / ${settings.size} × ${settings.size} px / ${settings.frames} 帧`;
   $('scrub').max=settings.frames-1;
 }
 function invalidate(){
@@ -97,7 +101,7 @@ async function exportAsset(kind){
       entries.push(textEntry(name+'/recipe.json',settings),textEntry(name+'/timing.json',{frames:settings.frames,frametimeTicks:settings.frametime,fps:20/settings.frametime,loop:true}));download(TextureZip.zip(entries),name+'_sequence.zip');
     }
     status('已生成文件并交给浏览器下载。');
-  }catch(e){status('导出失败：'+e.message,true);}finally{exporting=false;document.querySelectorAll('button,input,select').forEach(e=>e.disabled=false);lastTime=0;}
+  }catch(e){status('导出失败：'+e.message,true);}finally{exporting=false;document.querySelectorAll('button,input,select').forEach(e=>e.disabled=false);labels();lastTime=0;}
 }
 ['pack','sheet','sequence','frame'].forEach(kind=>$('export-'+kind).onclick=()=>exportAsset(kind));
 $('save-recipe').onclick=()=>{try{download(new Blob([JSON.stringify(settings,null,2)],{type:'application/json'}),assetName()+'.recipe.json');status('配方已生成');}catch(e){status(e.message,true);}};

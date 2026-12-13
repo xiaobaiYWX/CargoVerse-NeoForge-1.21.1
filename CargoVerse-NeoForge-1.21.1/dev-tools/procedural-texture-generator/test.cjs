@@ -42,9 +42,53 @@ async function main(){
   const crypto=require('node:crypto'),hash=b=>crypto.createHash('sha256').update(b).digest('hex');
   const oldHashes={water:'8783f7f21376f5d53f62136a4aef6922eca53bcbfa67e05c9a2609e660cd59ed',lava:'aadf76474d2399259cdedcacbc9e90710c03fc3a914eb6ca89ed83c0c6897b3f',energy:'211d962331a6e6f7fae6214d7b607a82c667fff1a4407f81b0e202f1f505dc19',clouds:'a881c0bc50bb06ccf654a86820d53ea7da04e289fe670eb9c36e18455da9317c',pipe:'3ccd0ae441f0a5c923c754df205f46b14f586bf6e916d7ffb8d4343928138f8b',scan:'7932d974f6a110ac610c0983d0a1151fe2381499bc8981f8a9fbc19fe886899f'};
   for(const [type,expected] of Object.entries(oldHashes)){
-    const old={...E.defaults(type),version:1};for(const k of ['algorithm','shape','octaves','persistence'])delete old[k];
+    const old={...E.defaults(type),version:1};for(const k of ['algorithm','shape','shapeScale','octaves','persistence'])delete old[k];
     const migrated=E.validate(old);assert.equal(migrated.version,2);assert.equal(hash(E.frame(migrated,7)),expected,'legacy appearance: '+type);
   }
+  for(const algorithm of Object.keys(E.algorithms))for(const shape of Object.keys(E.shapes)){
+    const base={...E.defaults('custom'),algorithm,shape,warp:.7,amplitude:.8};
+    const frames=[1,3,16].map(shapeScale=>E.frame({...base,shapeScale},5));
+    if(shape==='raw')assert.deepEqual(frames[0],frames[1],'raw ignores shape scale');
+    else assert.notDeepEqual(frames[0],frames[1],algorithm+'/'+shape+' independent shape scale');
+    for(const shapeScale of [1,3,16]){
+      const config={...base,shapeScale},sample=E.createSampler(config);
+      for(const [x,y,t] of [[.137,.687,.123],[-.4,1.3,.71]]){
+        for(const other of [sample(x+1,y,t),sample(x,y+1,t),sample(x,y,t+1)])assert.ok(Math.abs(sample(x,y,t)-other)<1e-8,'shape scale periodicity');
+        assert.ok(Math.abs(sample(1-1e-9,y,t)-sample(1e-9,y,t))<.001,'shape scale spatial continuity');
+        assert.ok(Math.abs(sample(x,y,1-1e-9)-sample(x,y,1e-9))<.001,'shape scale time continuity');
+      }
+      assert.deepEqual(E.frame(config,5),E.frame(E.validate(JSON.parse(JSON.stringify(config))),5));
+    }
+    const old={...base};delete old.shapeScale;
+    assert.equal(E.validate(old).shapeScale,['ripple','filaments','bands','scan'].includes(shape)?old.scale:1);
+  }
+  const band={...E.defaults(),shape:'bands',amplitude:0,contrast:.5,shapeScale:5,warp:0};
+  const raw=E.createSampler({...band,shape:'raw'}),shaped=E.createSampler(band);
+  for(const y of [.13,.31,.67]){
+    const n=(raw(.17,y,.2)-.5)/(.5*band.contrast);
+    assert.ok(Math.abs(shaped(.17,y,.2)-(.5+(.27*Math.sin(2*Math.PI*5*(y-.2))+n*.4)*band.contrast))<1e-10,'shape frequency separate from noise');
+  }
+  for(const shapeScale of [0,17,1.5,null,NaN])assert.throws(()=>E.validate({...E.defaults(),shapeScale}));
+  console.log('PASS: independent shaping scale, all 28 algorithm/shape pairs at 3 densities, continuity, recipe migration and validation.');
+  // Repetition must sample the identical material, not regenerate a denser noise field.
+  for(const algorithm of Object.keys(E.algorithms))for(const shape of Object.keys(E.shapes))for(const direction of ['up','down','left','right']){
+    const base={...E.defaults('custom'),algorithm,shape,direction,warp:.7,shapeScale:3},original=E.createSampler(base);
+    for(const tileRepeat of [2,3,8]){
+      const settings={...base,tileRepeat},repeated=E.createSampler(settings);
+      for(const [x,y,t] of [[.137,.687,.123],[-.4,1.3,.71]]){
+        assert.ok(Math.abs(repeated(x,y,t)-original(x*tileRepeat,y*tileRepeat,t))<1e-10,'identical scaled material');
+        for(const b of [repeated(x+1,y,t),repeated(x,y+1,t),repeated(x,y,t+1),repeated(x+1/tileRepeat,y,t)])assert.ok(Math.abs(repeated(x,y,t)-b)<1e-8,'repeat seamless');
+        assert.ok(Math.abs(repeated(1-1e-10,y,t)-repeated(1e-10,y,t))<.001,'repeat spatial continuity');
+        assert.ok(Math.abs(repeated(x,y,1-1e-10)-repeated(x,y,1e-10))<.001,'repeat time continuity');
+      }
+      assert.deepEqual(E.frame(settings,5),E.frame(E.validate(JSON.parse(JSON.stringify(settings))),5),'repeat recipe roundtrip');
+    }
+    const legacy={...base};delete legacy.tileRepeat;
+    assert.equal(E.validate(legacy).tileRepeat,1);
+    assert.deepEqual(E.frame(legacy,5),E.frame(base,5),'legacy repeat appearance');
+  }
+  for(const tileRepeat of [0,9,1.5,NaN,null])assert.throws(()=>E.validate({...E.defaults(),tileRepeat}));
+  console.log('PASS: whole-material repetition at 2/3/8, all algorithm/shape/direction combinations, spatial/time continuity and legacy recipes.');
   const signatures=new Set();
   for(const algorithm of Object.keys(E.algorithms)){
     const s={...E.defaults('custom'),algorithm};signatures.add(hash(E.frame(s,3)));
