@@ -375,6 +375,7 @@ var generateModMetadata = tasks.register("generateModMetadata", ProcessResources
             minecraft_version_range: minecraft_version_range,
             neo_version            : neo_version,
             create_min_version     : create_version.split('\\+')[0],
+            aeronautics_min_version: create_aeronautics_version.split('\\+')[0],
             loader_version_range   : loader_version_range,
             mod_id                 : mod_id,
             mod_name               : mod_name,

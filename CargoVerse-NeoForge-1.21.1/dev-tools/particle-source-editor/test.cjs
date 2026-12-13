@@ -50,7 +50,13 @@ if(process.argv.includes('--compile')){
   const list=fs.readFileSync(path.join(project,'build/moddev/clientLegacyClasspath.txt'),'utf8').split(/\r?\n/).filter(p=>p&&fs.existsSync(p));
   // Compile against Minecraft/NeoForge dependencies, not CargoVerse classes or Create.
   const classpath=list.filter(p=>!p.includes('CargoVerse')&&!/create|sable|aeronautics/i.test(path.basename(p)));
-  for(const name of ['neoforge-21.1.233.jar','neoforge-21.1.233-merged.jar']){const p=path.join(project,'build/moddev/artifacts',name);if(fs.existsSync(p))classpath.push(p);}
+  const properties = fs.readFileSync(path.join(project, 'gradle.properties'), 'utf8');
+  const neoVersion = properties.match(/^neo_version\s*=\s*([^\s#]+)/m)?.[1];
+  assert.ok(neoVersion, 'Missing neo_version in gradle.properties');
+  for (const suffix of ['.jar', '-merged.jar']) {
+    const artifact = path.join(project, 'build/moddev/artifacts', `neoforge-${neoVersion}${suffix}`);
+    if (fs.existsSync(artifact)) classpath.push(artifact);
+  }
   const javaFiles=fs.readdirSync(out,{recursive:true}).filter(p=>p.endsWith('.java')).map(p=>path.join(out,p));
   const checks=[];
   for(const key of Object.keys(E.presets)){

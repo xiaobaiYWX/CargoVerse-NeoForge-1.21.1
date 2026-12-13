@@ -56,7 +56,7 @@ Beta 仅支持当前 CargoVerse 存档格式，不迁移开发版数据。建议
 |---|---|
 | Minecraft | 1.21.1 |
 | Java | 21 |
-| 模组加载器 | NeoForge 21.1.233 起 |
+| 模组加载器 | NeoForge 21.1.247 起 |
 | 物理结构 | Sable |
 | 载具生态 | Create / Create Aeronautics |
 | 数据定义 | Minecraft 数据包 JSON 与 NBT 结构模板 |
@@ -173,7 +173,7 @@ Gradle 默认从公开 Maven 仓库解析 Create、Create Aeronautics、Sable �
 | 依赖 | 开发版本 | 获取方式 |
 |---|---:|---|
 | Create | `6.0.10+mc1.21.1` | Modrinth Maven |
-| Create Aeronautics | `1.3.0+mc1.21.1` | Modrinth Maven |
+| Create Aeronautics | `1.3.3+mc1.21.1` | [Modrinth](https://modrinth.com/mod/create-aeronautics/version/demX2roU) |
 | Sable | `2.0.6+mc1.21.1` | Modrinth Maven |
 | Architectury API | `13.0.8` | Architectury Maven |
 
