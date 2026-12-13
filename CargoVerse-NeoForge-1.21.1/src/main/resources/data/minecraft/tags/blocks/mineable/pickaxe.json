@@ -1,9 +1,6 @@
 {
   "replace": false,
   "values": [
-    "cargoverse:cargo_docking_connector",
-    "cargoverse:cargo_rail",
-    "cargoverse:cargo_rail_stop",
-    "cargoverse:cargo_rail_interface"
+    "cargoverse:cargo_docking_connector"
   ]
 }

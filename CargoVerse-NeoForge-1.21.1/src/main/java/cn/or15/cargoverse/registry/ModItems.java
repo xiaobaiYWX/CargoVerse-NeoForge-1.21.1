@@ -160,7 +160,6 @@ public final class ModItems {
     public static final DeferredHolder<Item, Item> PLAYER_TRADE_BEACON =
         registerBlockItem("player_trade_beacon",
             ModBlocks.PLAYER_TRADE_BEACON);
-    public static final DeferredHolder<Item, Item> TUNNEL_LINKER = registerBlockItem("tunnel_linker",ModBlocks.TUNNEL_LINKER);
     public static final DeferredHolder<Item, Item> LOGISTICS_TUNNEL_ENTRANCE =
         ITEMS.register("logistics_tunnel_entrance",()->new cn.or15.cargoverse.item.LogisticsTunnelEntranceItem(ModBlocks.LOGISTICS_TUNNEL_ENTRANCE.get()));
 
@@ -189,15 +188,6 @@ public final class ModItems {
 
     public static final DeferredHolder<Item, Item> CARGO_DOCKING_CONNECTOR =
         registerBlockItem("cargo_docking_connector", ModBlocks.CARGO_DOCKING_CONNECTOR);
-
-    public static final DeferredHolder<Item, Item> CARGO_RAIL =
-        registerBlockItem("cargo_rail", ModBlocks.CARGO_RAIL);
-
-    public static final DeferredHolder<Item, Item> CARGO_RAIL_STOP =
-        registerBlockItem("cargo_rail_stop", ModBlocks.CARGO_RAIL_STOP);
-
-    public static final DeferredHolder<Item, Item> CARGO_RAIL_INTERFACE =
-        registerBlockItem("cargo_rail_interface", ModBlocks.CARGO_RAIL_INTERFACE);
 
     public static final DeferredHolder<Item, Item> CARGO_BLOCK_BLACK =
         registerBlockItem("cargo_block_black", ModBlocks.CARGO_BLOCK_BLACK);

@@ -4,11 +4,14 @@ import cn.or15.cargoverse.playertrade.PlayerTradeLogisticsNetwork;
 import cn.or15.cargoverse.playertrade.PlayerTradeTunnelConnections;
 import cn.or15.cargoverse.playertrade.PlayerTradeTunnelShape;
 import com.mojang.serialization.MapCodec;
+import com.simibubi.create.content.equipment.wrench.IWrenchable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.item.context.BlockPlaceContext;
+import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
@@ -25,7 +28,7 @@ import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 /** Rail-like inclines and planar junctions share valid-layout states, not a Cartesian product of independent flags. */
-public final class PlayerTradeLogisticsTunnelBlock extends Block {
+public final class PlayerTradeLogisticsTunnelBlock extends Block implements IWrenchable {
     public static final BooleanProperty ACTIVE = BooleanProperty.create("active");
     public static final EnumProperty<PlayerTradeTunnelShape> SHAPE = EnumProperty.create("shape", PlayerTradeTunnelShape.class);
     public PlayerTradeLogisticsTunnelBlock() {
@@ -40,6 +43,11 @@ public final class PlayerTradeLogisticsTunnelBlock extends Block {
         var initial = PlayerTradeTunnelShape.planar(0, context.getHorizontalDirection().getAxis());
         return defaultBlockState().setValue(SHAPE, PlayerTradeTunnelConnections.calculate(context.getLevel(), context.getClickedPos(), initial));
     }
+    @Override
+    public InteractionResult onWrenched(BlockState state, UseOnContext context) {
+        return InteractionResult.PASS;
+    }
+
     private void schedule(LevelAccessor level, BlockPos pos) {
         if (level instanceof ServerLevel server) for (var neighbor : PlayerTradeTunnelConnections.affected(pos))
             if (PlayerTradeTunnelConnections.loaded(server, neighbor) && server.getBlockState(neighbor).is(this)) server.scheduleTick(neighbor, this, 1);

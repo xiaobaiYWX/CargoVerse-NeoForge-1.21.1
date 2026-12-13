@@ -1,7 +1,6 @@
 package cn.or15.cargoverse.registry;
 
 import cn.or15.cargoverse.CargoVerseMod;
-import cn.or15.cargoverse.blockentity.CargoRailTrolleyBlockEntity;
 import cn.or15.cargoverse.blockentity.CargoDockingPortBlockEntity;
 import cn.or15.cargoverse.blockentity.CargoMassPlaceholderBlockEntity;
 import cn.or15.cargoverse.blockentity.TradePointCommodityPanelBlockEntity;
@@ -188,11 +187,6 @@ public final class ModBlockEntities {
                 ModBlocks.CARGO_MASS_PLACEHOLDER.get()
             ).build(null)
         );
-
-    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<CargoRailTrolleyBlockEntity>> CARGO_RAIL_TROLLEY =
-        BLOCK_ENTITY_TYPES.register("cargo_rail_trolley", () -> BlockEntityType.Builder.of(
-            CargoRailTrolleyBlockEntity::new,
-            ModBlocks.CARGO_RAIL_INTERFACE.get()).build(null));
 
     private ModBlockEntities() {
     }

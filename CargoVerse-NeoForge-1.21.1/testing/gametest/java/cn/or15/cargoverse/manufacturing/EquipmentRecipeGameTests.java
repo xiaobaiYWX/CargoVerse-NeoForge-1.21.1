@@ -38,12 +38,12 @@ public final class EquipmentRecipeGameTests {
     public static void survivalEquipmentRecipesLoadAndHaveUniqueWorkbenchInputs(GameTestHelper helper) {
         var level = helper.getLevel();
         var outputs = Map.of(
-            "enclosure_fence", 4, "cargo_rail", 8, "cargo_docking_port", 2);
+            "enclosure_fence", 4, "cargo_docking_port", 2);
         for (String id : List.of(
             "logistics_tunnel_entrance", "enclosure_fence", "player_shipping_profile", "cargo_information_pda",
             "vehicle_instrument_base", "vehicle_compass", "vehicle_attitude_indicator", "vehicle_vertical_speed_indicator",
             "vehicle_track_deviation_indicator", "vehicle_speedometer", "vehicle_speedometer_mps", "vehicle_barometer",
-            "mass_trim_block", "cargo_rail", "cargo_rail_stop", "cargo_docking_port",
+            "mass_trim_block", "cargo_docking_port",
             "vehicle_speedometer_kph_from_mps", "vehicle_speedometer_knots_from_kph", "vehicle_speedometer_mps_from_knots")) {
             var crafting = (CraftingRecipe) recipe(helper, id);
             var stacks = new ArrayList<ItemStack>();
@@ -66,7 +66,7 @@ public final class EquipmentRecipeGameTests {
             helper.assertTrue(BuiltInRegistries.ITEM.getKey(actual.getItem()).toString().equals("cargoverse:" + output)
                 && actual.getCount() == outputs.getOrDefault(id, 1), "Wrong crafting output: " + id);
         }
-        for (String id : List.of("assembly_core", "navigation_guide", "cargo_rail_interface", "cargo_docking_connector")) {
+        for (String id : List.of("assembly_core", "navigation_guide", "cargo_docking_connector")) {
             var mechanical = (MechanicalCraftingRecipe) recipe(helper, id);
             helper.assertTrue(mechanical.getResultItem(level.registryAccess()).getCount() == 1,
                 "Wrong mechanical crafting count: " + id);

@@ -12,7 +12,6 @@
     "minecraft.StructureStartMixin",
     "simulated.PlaceMergingGluePacketMixin",
     "sable.PhysicsBlockPropertyHelperMixin",
-    "sable.StraightRailBodyRemovalMixin",
     "minecraft.ServerLevelEntityStorageAccessor",
     "minecraft.PersistentEntityStorageAccessor"
   ],

@@ -5,7 +5,7 @@ icon: cargoverse:player_shipping_profile
 
 # 连接货柜与载具
 
-<!-- 状态：已按百科／Ponder分工调整，待实机验证；配图占位保留（按本轮要求）；后续画面建议：全接口匹配、编组界面和红蓝绿连接状态。事实核对：组件手册/连接与轨道/01。 -->
+<!-- 状态：已按百科／Ponder分工调整，待实机验证；配图占位保留（按本轮要求）；后续画面建议：全接口匹配、编组界面和红蓝绿连接状态。事实核对：组件手册/货柜连接/01。 -->
 ![载具与仪表](cargoverse:textures/gui/player_shipping_profile/encyclopedia/vehicle_instruments.png){width=48 max_height=48}
 
 货柜不会因为停在甲板上就自动绑牢。货柜连接器负责把载具与货柜的被动接口接成一组，运输货物仍靠整只柜子随船移动。
@@ -20,4 +20,4 @@ icon: cargoverse:player_shipping_profile
 
 [Ponder：接口对准、编组与连接释放](ponder:cargoverse:cargo_docking_connector)
 
-满载准备见[载荷、质量与配平](entry:cargoverse:vehicle_instruments/balance)，吊装机构见[机械直轨与滑车](entry:cargoverse:vehicle_instruments/handling)。
+满载准备见[载荷、质量与配平](entry:cargoverse:vehicle_instruments/balance)。

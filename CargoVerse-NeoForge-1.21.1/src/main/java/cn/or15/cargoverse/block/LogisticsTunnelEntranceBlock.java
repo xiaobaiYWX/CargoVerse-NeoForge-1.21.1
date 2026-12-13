@@ -3,9 +3,12 @@ package cn.or15.cargoverse.block;
 import cn.or15.cargoverse.blockentity.LogisticsTunnelEntranceBlockEntity;
 import cn.or15.cargoverse.registry.ModBlockEntities;
 import com.mojang.serialization.MapCodec;
+import com.simibubi.create.content.equipment.wrench.IWrenchable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.item.context.BlockPlaceContext;
+import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.BaseEntityBlock;
@@ -23,7 +26,7 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 /** Freestanding network endpoint: terminal/storage behind SOUTH, tunnel through NORTH. */
-public final class LogisticsTunnelEntranceBlock extends BaseEntityBlock {
+public final class LogisticsTunnelEntranceBlock extends BaseEntityBlock implements IWrenchable {
     public static final DirectionProperty FACING = BlockStateProperties.FACING;
     public static final BooleanProperty BOUND = BooleanProperty.create("bound");
     public LogisticsTunnelEntranceBlock() {
@@ -40,6 +43,11 @@ public final class LogisticsTunnelEntranceBlock extends BaseEntityBlock {
         var face=context.getClickedFace();
         return defaultBlockState().setValue(FACING,face.getAxis().isHorizontal()?face:context.getHorizontalDirection().getOpposite());
     }
+    @Override
+    public InteractionResult onWrenched(BlockState state, UseOnContext context) {
+        return InteractionResult.PASS;
+    }
+
     @Override public void setPlacedBy(Level level,BlockPos pos,BlockState state,net.minecraft.world.entity.LivingEntity placer,net.minecraft.world.item.ItemStack stack) {
         super.setPlacedBy(level,pos,state,placer,stack);
         var frequency=cn.or15.cargoverse.item.LogisticsTunnelEntranceItem.frequency(stack);

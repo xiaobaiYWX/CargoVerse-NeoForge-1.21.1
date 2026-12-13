@@ -298,8 +298,7 @@ public final class CargoDockingGameTests {
                 -expected.getStepX() * 3, -expected.getStepY() * 3, -expected.getStepZ() * 3);
             if (pose != null) eye = pose.transformPosition(eye);
             player.setPos(eye.x, eye.y - player.getEyeHeight(), eye.z);
-            for (Block block : java.util.List.of(ModBlocks.CARGO_DOCKING_PORT.get(), ModBlocks.CARGO_DOCKING_CONNECTOR.get(),
-                    ModBlocks.CARGO_RAIL_INTERFACE.get())) {
+            for (Block block : List.of(ModBlocks.CARGO_DOCKING_PORT.get(), ModBlocks.CARGO_DOCKING_CONNECTOR.get())) {
                 var context = new net.minecraft.world.item.context.BlockPlaceContext(helper.getLevel(), player,
                     net.minecraft.world.InteractionHand.MAIN_HAND, new net.minecraft.world.item.ItemStack(block),
                     new net.minecraft.world.phys.BlockHitResult(net.minecraft.world.phys.Vec3.atCenterOf(pos),
@@ -307,14 +306,8 @@ public final class CargoDockingGameTests {
                 helper.assertTrue(context.getClickedPos().equals(pos), "Placement fixture selected another position");
                 var state = block.getStateForPlacement(context);
                 helper.assertTrue(state != null, "Placement unexpectedly rejected " + block + ", face=" + expected + ", pos=" + pos);
-                Direction front = java.util.Arrays.stream(context.getNearestLookingDirections())
-                    .filter(direction -> direction.getAxis() != expected.getAxis()).findFirst().orElseThrow().getOpposite();
                 helper.assertTrue(state.getValue(CargoDockingPortBlock.FACING) == expected,
                     "Placement does not use the native local directions: " + block + ", face=" + expected + ", pose=" + pose);
-                if (block == ModBlocks.CARGO_RAIL_INTERFACE.get()) helper.assertTrue(
-                    state.getValue(cn.or15.cargoverse.block.CargoRailInterfaceBlock.AXIS) == front.getAxis(),
-                    "Trolley axis does not follow the native local look order");
-
             }
         }
     }

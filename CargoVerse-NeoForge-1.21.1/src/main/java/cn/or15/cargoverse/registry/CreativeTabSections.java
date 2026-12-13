@@ -74,9 +74,6 @@ public enum CreativeTabSections {
         output.accept(ModItems.VEHICLE_SPEEDOMETER_KNOTS.get());
         output.accept(ModItems.VEHICLE_BAROMETER.get());
         output.accept(ModItems.MASS_TRIM_BLOCK.get());
-        output.accept(ModItems.CARGO_RAIL.get());
-        output.accept(ModItems.CARGO_RAIL_INTERFACE.get());
-        output.accept(ModItems.CARGO_RAIL_STOP.get());
     }
 
     private static void naturalTrade(CreativeModeTab.Output output) {
@@ -101,7 +98,6 @@ public enum CreativeTabSections {
         output.accept(ModItems.PLAYER_TRADE_BEACON.get());
         output.accept(ModItems.PLAYER_TRADE_LOGISTICS_TUNNEL.get());
         output.accept(ModItems.LOGISTICS_TUNNEL_ENTRANCE.get());
-        output.accept(ModItems.TUNNEL_LINKER.get());
         output.accept(ModItems.AUTOMATIC_CARGO_LOADER.get());
         output.accept(ModItems.AUTOMATIC_CARGO_UNLOADER.get());
         output.accept(ModItems.ENCLOSURE_CORE.get());

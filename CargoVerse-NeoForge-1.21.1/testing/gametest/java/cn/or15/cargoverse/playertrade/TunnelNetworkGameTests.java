@@ -5,13 +5,16 @@ import cn.or15.cargoverse.registry.*;
 import cn.or15.cargoverse.item.LogisticsTunnelEntranceItem;
 import cn.or15.cargoverse.cargo.item.ItemCargoIdentity;
 import com.mojang.authlib.GameProfile;
+import com.simibubi.create.AllItems;
 import java.util.*;
 import net.minecraft.core.*;
 import net.minecraft.gametest.framework.*;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.*;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.*;
 import net.minecraft.world.item.context.UseOnContext;
+import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.*;
 import net.minecraft.world.level.block.entity.*;
 import net.minecraft.world.phys.*;
@@ -72,6 +75,46 @@ public final class TunnelNetworkGameTests {
             h.assertTrue(!s.terminal.inventory().vaultAvailable(),"Removing adapter left storage linked");h.succeed();
         });
     }
+    @GameTest(template = "rail_empty", timeoutTicks = 40, batch = "tunnel_wrench")
+    public static void wrenchRecoversTunnelBlocksAndInvalidatesRoutes(GameTestHelper helper) {
+        var setup = setup(helper, Blocks.BARREL);
+        var level = helper.getLevel();
+        var player = setup.player();
+        player.gameMode.changeGameModeForPlayer(GameType.SURVIVAL);
+        var origin = setup.terminal().getBlockPos();
+        var entrance = setup.entrance().getBlockPos();
+        helper.assertTrue(PlayerTradeLogisticsTestFixture.link(setup.terminal(), setup.entrance()), "Could not wire the barrel");
+        var network = PlayerTradeLogisticsNetwork.get(level);
+        helper.assertTrue(network.reachableForTransfer(level, origin).contains(entrance), "Initial tunnel route unavailable");
+        var cut = network.transferPath(origin, entrance).get(1);
+        var wrench = AllItems.WRENCH.asStack();
+        player.setItemInHand(InteractionHand.MAIN_HAND, wrench);
+
+        for (var pos : List.of(cut, entrance)) {
+            var state = level.getBlockState(pos);
+            var item = state.getBlock().asItem();
+            player.setPos(pos.getCenter().relative(Direction.NORTH, 2));
+            var hit = new BlockHitResult(pos.getCenter().relative(Direction.UP, .5), Direction.UP, pos, false);
+            player.setShiftKeyDown(false);
+            player.gameMode.useItemOn(player, level, wrench, InteractionHand.MAIN_HAND, hit);
+            helper.assertTrue(level.getBlockState(pos) == state, "Ordinary wrench click changed " + state);
+
+            player.setShiftKeyDown(true);
+            var result = player.gameMode.useItemOn(player, level, wrench, InteractionHand.MAIN_HAND, hit);
+            helper.assertTrue(result.consumesAction() && level.isEmptyBlock(pos), "Wrench did not remove " + state);
+            helper.assertTrue(player.getInventory().countItem(item) == 1
+                && level.getEntitiesOfClass(ItemEntity.class, new AABB(pos).inflate(2)).isEmpty(),
+                "Wrench must return exactly one item for " + state);
+            helper.assertTrue(network.transferPath(origin, entrance).isEmpty(), "Removed block left a cached route");
+        }
+
+        helper.assertTrue(PlayerTradeStorageAccess.items(level, origin, false).isEmpty()
+            && level.getBlockState(setup.storage()).is(Blocks.BARREL), "Removing the entrance did not unlink the intact barrel");
+        helper.assertTrue(player.getInventory().items.stream().filter(stack -> stack.is(ModItems.LOGISTICS_TUNNEL_ENTRANCE.get()))
+            .allMatch(stack -> LogisticsTunnelEntranceItem.frequency(stack) == null), "Recovered entrance retained its frequency");
+        helper.succeed();
+    }
+
     @GameTest(template = "rail_empty", timeoutTicks = 40, batch = "reachable_warehouse_budget")
     public static void disconnectedSameFrequencyEntrancesDoNotConsumeTheTransferView(GameTestHelper helper) {
         var setup = setup(helper, Blocks.BARREL);

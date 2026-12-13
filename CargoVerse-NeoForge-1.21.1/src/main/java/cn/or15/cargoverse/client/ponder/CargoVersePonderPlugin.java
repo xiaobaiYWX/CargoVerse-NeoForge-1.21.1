@@ -19,7 +19,6 @@ public final class CargoVersePonderPlugin implements PonderPlugin {
     static final String BALLAST_BLOCKS_SCENE = "ballast_blocks";
     static final String NAVIGATION_GUIDE_CONTROLS_SCENE = "guiding_desk_0";
     static final String NAVIGATION_GUIDE_AIRSHIP_SCENE = "guiding_desk_1";
-    static final String SLIDE_RAIL_SCENE = "slide_rail";
 
     public static void register() {
         PonderIndex.addPlugin(new CargoVersePonderPlugin());
@@ -58,7 +57,5 @@ public final class CargoVersePonderPlugin implements PonderPlugin {
         helper.addStoryBoard(ModItems.NAVIGATION_GUIDE.getId(), NAVIGATION_GUIDE_CONTROLS_SCENE, NavigationGuideScenes::controls);
         helper.addStoryBoard(ModItems.NAVIGATION_GUIDE.getId(), NAVIGATION_GUIDE_AIRSHIP_SCENE, NavigationGuideScenes::airship)
             .orderAfter(NAVIGATION_GUIDE_CONTROLS_SCENE);
-        helper.forComponents(ModItems.CARGO_RAIL.getId(), ModItems.CARGO_RAIL_STOP.getId(), ModItems.CARGO_RAIL_INTERFACE.getId())
-            .addStoryBoard(SLIDE_RAIL_SCENE, SlideRailScene::build);
     }
 }

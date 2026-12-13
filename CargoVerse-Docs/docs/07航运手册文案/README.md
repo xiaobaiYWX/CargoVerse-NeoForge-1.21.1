@@ -91,7 +91,6 @@ Ponder 可以提示完成当前操作所必需的限制。地图和报价界面�
 | 条目 | 百科负责解释 | 已接入的 Ponder 物品入口 |
 | --- | --- | --- |
 | [连接货柜与载具](zh_cn/vehicle_instruments/connectors.md) | 整组连接、接口职责与起吊安全边界 | `cargoverse:cargo_docking_connector` |
-| [机械直轨与滑车](zh_cn/vehicle_instruments/handling.md) | 轨道约束、供电状态与行程边界 | `cargoverse:cargo_rail` |
 | [载荷、质量与配平](zh_cn/vehicle_instruments/balance.md) | 柜体与载荷质量、承载与配平、满载试航 | `cargoverse:mass_trim_block` |
 | [航行引导台](zh_cn/vehicle_instruments/guidance.md) | 个人与载具目标独立、控制边界与驾驶责任 | `cargoverse:navigation_guide` |
 | [看懂载具仪表](zh_cn/vehicle_instruments/instruments.md) | 姿态、速度、气压与航迹偏差的读数含义 | `cargoverse:vehicle_instrument_base` |
