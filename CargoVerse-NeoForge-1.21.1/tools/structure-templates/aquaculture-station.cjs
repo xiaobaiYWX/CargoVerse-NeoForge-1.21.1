@@ -105,7 +105,7 @@ module.exports=({Building,M,foundation,shell,doubleDoor,gable,hanger,planter,pal
     b.box(1,0,31,31,0,35,'birch_planks');
     for(const x of [3,27]){b.box(x,1,32,x+2,2,34,'packed_ice');barrel(b,x+1,3,33);}
     for(const x of [1,31]){b.post(x,35,3,white);b.set(x,4,35,'sea_lantern');}
-    b.box(12,0,31,20,0,35,'cyan_concrete');b.reserve('货柜装载机与鲜货交接',12,32,20,35,5);
+    b.box(12,0,31,20,0,35,'cyan_concrete');b.reserve('货物出售终端与鲜货交接',12,32,20,35,5);
     for(const x of [1,31])handrail(b,x,31,x,34,1);return b;
   }
   function receiving(){
@@ -115,7 +115,7 @@ module.exports=({Building,M,foundation,shell,doubleDoor,gable,hanger,planter,pal
     pallet(b,34,5,3,3,'hay_block[axis=y]',2);pallet(b,34,11,3,3,'white_wool',1);
     b.box(33,3,17,37,3,18,'smooth_quartz_slab[type=bottom,waterlogged=false]');
     b.post(33,18,2,white);b.post(37,18,2,white);barrel(b,35,1,18);
-    stripe(b,12,31,27,35);b.reserve('卸载机与净水设备交接',13,32,26,35,5);
+    stripe(b,12,31,27,35);b.reserve('货物收购终端与净水设备交接',13,32,26,35,5);
     for(const x of [1,31]){b.post(x,35,3,white);b.set(x,4,35,'sea_lantern');}
     return b;
   }
