@@ -1,6 +1,7 @@
 package cn.or15.cargoverse.client;
 
 import cn.or15.cargoverse.network.CargoDamageFlashPacket;
+import cn.or15.cargoverse.network.CargoOwnershipOutlinesPacket;
 import cn.or15.cargoverse.network.TunnelDeliveryPacket;
 import cn.or15.cargoverse.client.renderer.TunnelDeliveryRenderer;
 import cn.or15.cargoverse.network.ClientPacketDispatcher;
@@ -70,6 +71,11 @@ final class CargoVerseClientPacketHandler implements ClientPacketDispatcher.Hand
 
     @Override public void inspectCargo(cn.or15.cargoverse.network.CargoInspectionPacket packet) {
         cn.or15.cargoverse.client.screen.CargoInspectionScreen.receive(packet);
+    }
+
+    @Override
+    public void showCargoOwnershipOutlines(CargoOwnershipOutlinesPacket packet) {
+        CargoOwnershipOutlineRenderer.receive(packet);
     }
 
     @Override

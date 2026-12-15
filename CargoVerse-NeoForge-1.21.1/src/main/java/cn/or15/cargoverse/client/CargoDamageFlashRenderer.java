@@ -5,9 +5,6 @@ import cn.or15.cargoverse.network.CargoDamageFlashPacket;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import dev.ryanhcode.sable.api.sublevel.SubLevelContainer;
-import dev.ryanhcode.sable.companion.math.BoundingBox3ic;
-import dev.ryanhcode.sable.companion.math.Pose3dc;
-import dev.ryanhcode.sable.sublevel.ClientSubLevel;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.LevelRenderer;
 import net.minecraft.client.renderer.RenderType;
@@ -17,12 +14,11 @@ import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
-import org.joml.Quaternionf;
-import org.joml.Vector3dc;
 
 import java.util.HashMap;
 import java.util.Iterator;
 import java.util.Map;
+import java.util.UUID;
 
 @EventBusSubscriber(modid = CargoVerseMod.MOD_ID, value = Dist.CLIENT)
 public final class CargoDamageFlashRenderer {
@@ -67,6 +63,7 @@ public final class CargoDamageFlashRenderer {
         long now = System.currentTimeMillis();
         NEXT_ALLOWED_AT.entrySet().removeIf(entry -> now >= entry.getValue());
         Vec3 camera = event.getCamera().getPosition();
+        float partialTick = event.getPartialTick().getGameTimeDeltaPartialTick(false);
         Iterator<Flash> iterator = ACTIVE.values().iterator();
         while (iterator.hasNext()) {
             Flash flash = iterator.next();
@@ -75,7 +72,7 @@ public final class CargoDamageFlashRenderer {
                 iterator.remove();
                 continue;
             }
-            renderFlash(event.getPoseStack(), minecraft, camera, flash.packet(), flashAlpha(age));
+            renderFlash(event.getPoseStack(), minecraft, camera, flash.packet(), partialTick, flashAlpha(age));
         }
     }
 
@@ -100,25 +97,19 @@ public final class CargoDamageFlashRenderer {
                                     Minecraft minecraft,
                                     Vec3 camera,
                                     CargoDamageFlashPacket packet,
+                                    float partialTick,
                                     float alpha) {
-        ClientSubLevel subLevel = findSubLevel(minecraft, packet.physicsId());
-        if (subLevel == null) {
+        CargoSubLevelRenderBounds bounds;
+        try {
+            var container = SubLevelContainer.getContainer(minecraft.level);
+            bounds = CargoSubLevelRenderBounds.find(container, UUID.fromString(packet.physicsId()), partialTick);
+        } catch (IllegalArgumentException ignored) {
             return;
         }
-        Pose3dc renderPose = subLevel.renderPose();
-        BoundingBox3ic bounds = subLevel.getPlot().getBoundingBox();
-        if (renderPose == null || bounds == null) {
-            return;
-        }
-        Vector3dc position = renderPose.position();
-        Vector3dc rotationPoint = renderPose.rotationPoint();
-        Vector3dc scale = renderPose.scale();
-        AABB localBox = bounds.toAABB().move(-rotationPoint.x(), -rotationPoint.y(), -rotationPoint.z());
+        if (bounds == null) return;
 
-        poseStack.pushPose();
-        poseStack.translate(position.x() - camera.x, position.y() - camera.y, position.z() - camera.z);
-        poseStack.mulPose(new Quaternionf(renderPose.orientation()));
-        poseStack.scale((float) scale.x(), (float) scale.y(), (float) scale.z());
+        AABB localBox = bounds.relativeBounds();
+        bounds.pushCameraRelativePose(poseStack, camera);
 
         VertexConsumer fill = minecraft.renderBuffers().bufferSource().getBuffer(RenderType.debugFilledBox());
         LevelRenderer.addChainedFilledBoxVertices(poseStack, fill,
@@ -131,18 +122,6 @@ public final class CargoDamageFlashRenderer {
         LevelRenderer.renderLineBox(poseStack, lines, localBox, 1.0F, 0.55F, 0.08F, 0.90F * alpha);
         minecraft.renderBuffers().bufferSource().endBatch(RenderType.lines());
         poseStack.popPose();
-    }
-
-    private static ClientSubLevel findSubLevel(Minecraft minecraft, String physicsId) {
-        if (minecraft.level == null || physicsId == null || physicsId.isBlank()) {
-            return null;
-        }
-        try {
-            var subLevel = SubLevelContainer.getContainer(minecraft.level).getSubLevel(java.util.UUID.fromString(physicsId));
-            return subLevel instanceof ClientSubLevel clientSubLevel ? clientSubLevel : null;
-        } catch (IllegalArgumentException ignored) {
-            return null;
-        }
     }
 
     private record Flash(CargoDamageFlashPacket packet, long startedAtMillis) {

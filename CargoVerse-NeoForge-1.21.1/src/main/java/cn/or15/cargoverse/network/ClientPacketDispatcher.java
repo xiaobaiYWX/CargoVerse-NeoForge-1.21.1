@@ -34,6 +34,10 @@ public final class ClientPacketDispatcher {
 
     public static void inspectCargo(CargoInspectionPacket packet) { handler.inspectCargo(packet); }
 
+    public static void showCargoOwnershipOutlines(CargoOwnershipOutlinesPacket packet) {
+        handler.showCargoOwnershipOutlines(packet);
+    }
+
     public static void flashCargoDamage(CargoDamageFlashPacket packet) {
         handler.flashCargoDamage(packet);
     }
@@ -108,6 +112,7 @@ public final class ClientPacketDispatcher {
 
         default void openCargoBlueprint(OpenCargoBlueprintPacket packet) {}
         default void inspectCargo(CargoInspectionPacket packet) { }
+        default void showCargoOwnershipOutlines(CargoOwnershipOutlinesPacket packet) {}
         default void syncPlayerNavigation(PlayerNavigationWaypoint waypoint) {
         }
         default void openNavigationGuideSettings(OpenNavigationGuideSettingsPacket packet) {

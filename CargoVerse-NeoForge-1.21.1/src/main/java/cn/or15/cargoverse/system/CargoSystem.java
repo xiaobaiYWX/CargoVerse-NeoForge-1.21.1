@@ -4,6 +4,7 @@ import cn.or15.cargoverse.block.CargoDockingConnectorInteractionHandler;
 import cn.or15.cargoverse.block.DecalInteractionHandler;
 import cn.or15.cargoverse.cargo.transport.CargoTransportScheduler;
 import cn.or15.cargoverse.cargo.CargoInstanceRepository;
+import cn.or15.cargoverse.cargo.CargoOwnershipOutlines;
 import cn.or15.cargoverse.cargo.CargoPhysicalRefreshService;
 import cn.or15.cargoverse.cargo.CargoProtectionHandler;
 import cn.or15.cargoverse.cargo.CargoVisualEffects;
@@ -36,6 +37,7 @@ public final class CargoSystem {
         CargoTransportScheduler.tick(server);
         CargoTransferOrderService.tick(server);
         CargoVisualEffects.tick(server);
+        CargoOwnershipOutlines.tick(server);
     }
 
     private CargoSystem() {
